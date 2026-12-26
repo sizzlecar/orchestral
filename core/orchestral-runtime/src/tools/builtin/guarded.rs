@@ -16,9 +16,10 @@ use orchestral_core::tool_protocol::{
     ToolIdempotency, ToolOutcome, ToolRestriction,
 };
 use serde_json::{json, Value};
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::time::timeout;
+use tokio_util::task::AbortOnDropHandle;
 
 use crate::tool_runtime::{CompleteFileRead, GuardedToolExecution, GuardedToolExecutor};
 use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSandboxPolicy};
@@ -157,6 +158,7 @@ fn validate_program_alias(alias: &str) -> Result<(), String> {
 }
 
 const DEFAULT_FILE_READ_LINES: usize = 400;
+const DEFAULT_FILE_READ_TAIL_BYTES: u64 = 1024;
 const MAX_FILE_READ_LINES: usize = 2_000;
 const MAX_FILE_READ_LINE_BYTES: usize = 64 * 1024;
 const MAX_FILE_READ_SCAN_BYTES: usize = 32 * 1024 * 1024;
@@ -169,6 +171,11 @@ pub struct GuardedFileReadExecutor {
 }
 
 impl GuardedFileReadExecutor {
+    /// Identity used by the descriptor and Host-specific output limits.
+    pub fn tool_id() -> ToolId {
+        ToolId::new("orchestral/file_read/v3")
+    }
+
     pub fn new(workspace: impl AsRef<Path>) -> io::Result<Self> {
         Self::new_with_roots(workspace, std::iter::empty::<PathBuf>())
     }
@@ -184,8 +191,8 @@ impl GuardedFileReadExecutor {
         })
     }
 
-    /// Prefer a whole-line page that fits the Host's inline model budget when
-    /// the caller omits the line limit. Explicit ranges retain spill behavior.
+    /// Fit ordinary pages and partial ranges within the Host's inline budget.
+    /// An explicit complete read may still be retrieved as a single artifact.
     pub fn with_default_page_budget(mut self, bytes: Option<u64>) -> Self {
         self.default_page_bytes = bytes;
         self
@@ -194,8 +201,27 @@ impl GuardedFileReadExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileReadExecutor {
+    fn inline_output_budget(
+        &self,
+        invocation: &orchestral_core::tool_protocol::ToolInvocation,
+    ) -> Option<std::num::NonZeroU64> {
+        // Only an explicitly sized first page can request a complete snapshot.
+        // Keep the normal ceiling even when fit_file_page cannot split a line.
+        let args = &invocation.arguments;
+        if args.get("limit").is_some()
+            && args.get("offset").and_then(Value::as_u64).unwrap_or(1) == 1
+        {
+            return None;
+        }
+        self.default_page_bytes.and_then(std::num::NonZeroU64::new)
+    }
+
     fn model_output_contract(&self) -> Value {
         super::model_output::contract("file-read")
+    }
+
+    fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+        super::model_output::file_snapshot_summary(output, max_chars)
     }
 
     fn project_model_output(
@@ -207,8 +233,8 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-read-planner/v3", "complete_read_evidence": true,
-            "default_page_bytes": self.default_page_bytes })
+        json!({ "contract": "orchestral.file-read-planner/v4", "complete_read_evidence": true,
+            "default_page_bytes": self.default_page_bytes, "workspaces": self.workspaces.contract() })
     }
 
     fn complete_file_read(
@@ -337,14 +363,12 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
                 "file_read offset is a 1-indexed line number and must be at least 1",
             );
         }
-        let line_limit = execution
+        let requested_lines = execution
             .invocation
             .arguments
             .get("limit")
             .and_then(Value::as_u64)
-            .and_then(|value| usize::try_from(value).ok())
-            .unwrap_or(DEFAULT_FILE_READ_LINES)
-            .min(MAX_FILE_READ_LINES);
+            .and_then(|value| usize::try_from(value).ok());
         let metadata = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => return ToolOutcome::Cancelled,
@@ -368,7 +392,8 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
         let page = match read_file_page(
             BufReader::new(file),
             start_line,
-            line_limit,
+            requested_lines,
+            metadata.len(),
             host_limit,
             &execution.cancellation,
         )
@@ -421,9 +446,16 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
             "file_size_bytes": metadata.len(),
             "scanned_bytes": page.scanned_bytes,
         });
-        if execution.invocation.arguments.get("limit").is_none() {
+        // A line limit is an upper bound. Spilling a partial range would add a
+        // second byte cursor on top of the line cursor. Preserve the complete
+        // read path so the model can still obtain full-file edit evidence.
+        let explicit_complete = execution.invocation.arguments.get("limit").is_some()
+            && start_line == 1
+            && page.eof
+            && page.truncation_reasons.is_empty();
+        if !explicit_complete {
             if let Some(budget) = self.default_page_bytes {
-                fit_default_file_page(&mut output, budget);
+                fit_file_page(&mut output, budget);
             }
         }
         ToolOutcome::Completed {
@@ -458,7 +490,7 @@ fn activity_path(value: &str) -> Option<String> {
 
 pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/file_read/v3"),
+        tool_id: GuardedFileReadExecutor::tool_id(),
         model_schema: ModelToolSchema {
             name: "file_read".to_owned(),
             description: "Read a UTF-8 file by 1-indexed lines. Read known paths directly. If more content is needed and eof is false, continue at next_offset. Check explicit truncation reasons."
@@ -484,7 +516,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_READ_LINES,
-                        "description": "Line limit (default up to 400, sized for inline output)."
+                        "description": "Maximum lines. If omitted, read 400 lines plus a final tail up to 1 KiB. Pages may be shorter. Continue at next_offset."
                     }
                 },
                 "additionalProperties": false
@@ -529,16 +561,9 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
 }
 
 // Size the model representation, including JSON escapes and continuation
-// metadata. Never split a line merely to stay inline. A single oversized line
-// or an already clipped excerpt uses the ordinary artifact path.
-fn fit_default_file_page(output: &mut Value, budget: u64) {
-    if !output["truncated_line_numbers"]
-        .as_array()
-        .unwrap()
-        .is_empty()
-    {
-        return;
-    }
+// metadata. Keep a prefix of intact lines when a later excerpt is clipped.
+// A single oversized line still uses the ordinary artifact path.
+fn fit_file_page(output: &mut Value, budget: u64) {
     let mut view = super::model_output::file_read_fields(output);
     let size = |v: &Value| serde_jcs::to_vec(v).map_or(u64::MAX, |bytes| bytes.len() as u64);
     if size(&view) <= budget {
@@ -547,13 +572,21 @@ fn fit_default_file_page(output: &mut Value, budget: u64) {
     let content = output["content"].as_str().unwrap();
     view["content"] = json!("");
     view["eof"] = json!(false);
+    // Splitting a previously complete read adds the partial-page size field.
+    view["file_size_bytes"] = output["file_size_bytes"].clone();
     view["truncated"] = json!(true);
     view["truncation_reasons"] = json!(["byte_limit"]);
+    let start = output["start_line"].as_u64().unwrap();
+    let first_clipped = output["truncated_line_numbers"][0].as_u64();
+    view["truncated_line_numbers"] = json!([]);
     // The original end and next line numbers bound their shorter replacements.
     let mut remaining = budget.saturating_sub(size(&view));
     let mut bytes = 0;
     let mut lines = 0;
     for line in content.split_inclusive('\n') {
+        if first_clipped == Some(start + lines) {
+            break;
+        }
         let encoded = serde_json::to_vec(line).expect("valid UTF-8 string");
         let Some(left) = remaining.checked_sub((encoded.len() - 2) as u64) else {
             break;
@@ -565,7 +598,7 @@ fn fit_default_file_page(output: &mut Value, budget: u64) {
     if lines == 0 || bytes == content.len() {
         return;
     }
-    let next = output["start_line"].as_u64().unwrap() + lines;
+    let next = start + lines;
     let prefix = &content[..bytes];
     let digest = Digest::sha256(prefix.as_bytes());
     output["content"] = json!(prefix);
@@ -575,6 +608,7 @@ fn fit_default_file_page(output: &mut Value, budget: u64) {
     output["eof"] = view["eof"].take();
     output["truncated"] = view["truncated"].take();
     output["truncation_reasons"] = view["truncation_reasons"].take();
+    output["truncated_line_numbers"] = view["truncated_line_numbers"].take();
 }
 
 #[derive(Debug)]
@@ -600,10 +634,14 @@ enum FilePageError {
 async fn read_file_page(
     mut reader: BufReader<tokio::fs::File>,
     start_line: usize,
-    line_limit: usize,
+    requested_lines: Option<usize>,
+    file_bytes: u64,
     content_budget: usize,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<FilePage, FilePageError> {
+    let line_limit = requested_lines
+        .unwrap_or(DEFAULT_FILE_READ_LINES)
+        .min(MAX_FILE_READ_LINES);
     let mut content = String::new();
     let mut line_number = 1_usize;
     let mut end_line = start_line.saturating_sub(1);
@@ -639,29 +677,30 @@ async fn read_file_page(
                 rendered.pop();
             }
             rendered.push_str("… [line truncated]\n");
-            reasons.insert("line_too_long");
-            truncated_line_numbers.push(line_number);
         }
         if content.len().saturating_add(rendered.len()) > content_budget {
             reasons.insert("byte_limit");
-            if content.is_empty() {
-                rendered = truncate_line_to_budget(&rendered, content_budget);
-                content.push_str(&rendered);
-                end_line = line_number;
-                selected_lines = selected_lines.saturating_add(1);
-                line_number = line_number.saturating_add(1);
+            if !content.is_empty() {
                 next_offset = line_number;
-                stopped_after_partial_line = true;
-            } else {
-                next_offset = line_number;
+                break;
             }
-            break;
+            rendered = truncate_line_to_budget(&rendered, content_budget);
+            stopped_after_partial_line = true;
+        }
+        if line.truncated {
+            reasons.insert("line_too_long");
+        }
+        if line.truncated || stopped_after_partial_line {
+            truncated_line_numbers.push(line_number);
         }
         content.push_str(&rendered);
         end_line = line_number;
         selected_lines = selected_lines.saturating_add(1);
         line_number = line_number.saturating_add(1);
         next_offset = line_number;
+        if stopped_after_partial_line {
+            break;
+        }
     }
 
     if (selected_lines == line_limit || stopped_after_partial_line) && !eof {
@@ -671,6 +710,36 @@ async fn read_file_page(
             result = reader.fill_buf() => result.map_err(FilePageError::Io)?.is_empty(),
         };
         eof = at_eof;
+        // Avoid a separate page for a short suffix. Metadata alone cannot
+        // establish EOF. Read at most one byte beyond the expected tail to
+        // detect growth and never clip a line to fit this optional extension.
+        let remaining = file_bytes.saturating_sub(scanned_bytes as u64);
+        if !eof
+            && requested_lines.is_none()
+            && reasons.is_empty()
+            && (1..=DEFAULT_FILE_READ_TAIL_BYTES).contains(&remaining)
+            && remaining <= content_budget.saturating_sub(content.len()) as u64
+            && file_bytes < MAX_FILE_READ_SCAN_BYTES as u64
+        {
+            let mut bytes = Vec::new();
+            let mut tail = reader.take(remaining + 1);
+            let read = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => return Err(FilePageError::Cancelled),
+                result = tail.read_to_end(&mut bytes) => result.map_err(FilePageError::Io)?,
+            };
+            scanned_bytes += read;
+            if read as u64 == remaining {
+                if let Ok(suffix) = std::str::from_utf8(&bytes) {
+                    let lines = suffix.lines().count();
+                    if selected_lines + lines <= MAX_FILE_READ_LINES {
+                        content.push_str(suffix);
+                        end_line += lines;
+                        eof = true;
+                    }
+                }
+            }
+        }
         if !eof && selected_lines == line_limit && !stopped_after_partial_line {
             reasons.insert("line_limit");
         }
@@ -998,24 +1067,26 @@ impl GuardedToolExecutor for GuardedShellExecutor {
             Ok(child) => child,
             Err(error) => return failed("shell_spawn_failed", error.to_string(), false),
         };
-        let process_group_id = child.id();
+        let mut group = ShellProcessGroup(child.id());
         let Some(stdout) = child.stdout.take() else {
-            let _ = terminate_child_tree(&mut child, process_group_id).await;
+            let _ = terminate_child_tree(&mut child, &mut group).await;
             return failed("shell_stdout_missing", "stdout pipe was not created", false);
         };
         let Some(stderr) = child.stderr.take() else {
-            let _ = terminate_child_tree(&mut child, process_group_id).await;
+            let _ = terminate_child_tree(&mut child, &mut group).await;
             return failed("shell_stderr_missing", "stderr pipe was not created", false);
         };
-        let mut stdout_task =
-            tokio::spawn(async move { read_stream_limited(stdout, max_output_bytes).await });
-        let mut stderr_task =
-            tokio::spawn(async move { read_stream_limited(stderr, max_output_bytes).await });
+        let mut stdout_task = AbortOnDropHandle::new(tokio::spawn(async move {
+            read_stream_limited(stdout, max_output_bytes).await
+        }));
+        let mut stderr_task = AbortOnDropHandle::new(tokio::spawn(async move {
+            read_stream_limited(stderr, max_output_bytes).await
+        }));
 
         let wait = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stdout_task.abort();
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
@@ -1030,16 +1101,14 @@ impl GuardedToolExecutor for GuardedShellExecutor {
                 return failed("shell_wait_failed", error.to_string(), true);
             }
             Err(_) => (
-                terminate_child_tree(&mut child, process_group_id)
-                    .await
-                    .ok(),
+                terminate_child_tree(&mut child, &mut group).await.ok(),
                 true,
             ),
         };
         let stdout = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stdout_task.abort();
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
@@ -1049,12 +1118,12 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let (stdout, stdout_stream_truncated) = match stdout {
             Ok(Ok(output)) => output,
             Ok(Err(error)) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return failed("shell_stdout_read_failed", error.to_string(), true);
             }
             Err(error) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return failed("shell_stdout_join_failed", error.to_string(), true);
             }
@@ -1062,7 +1131,7 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let stderr = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
             }
@@ -1071,15 +1140,15 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let (stderr, stderr_stream_truncated) = match stderr {
             Ok(Ok(output)) => output,
             Ok(Err(error)) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 return failed("shell_stderr_read_failed", error.to_string(), true);
             }
             Err(error) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 return failed("shell_stderr_join_failed", error.to_string(), true);
             }
         };
-        terminate_process_group(process_group_id);
+        group.terminate();
         let (stdout, stdout_truncated, _) = truncate_utf8_lossy(&stdout, max_output_bytes);
         let (stderr, stderr_truncated, _) = truncate_utf8_lossy(&stderr, max_output_bytes);
         let stdout = stdout.trim_end().to_owned();
@@ -1260,11 +1329,29 @@ fn isolate_process_group(command: &mut Command, backend_starts_new_session: bool
 #[cfg(not(unix))]
 fn isolate_process_group(_command: &mut Command, _backend_starts_new_session: bool) {}
 
+// Tokio's kill_on_drop covers only the leader. Keep ownership through pipe
+// draining, even if the leader has exited or the host drops the whole future.
+struct ShellProcessGroup(Option<u32>);
+
+impl ShellProcessGroup {
+    fn terminate(&mut self) {
+        terminate_process_group(self.0.take());
+    }
+}
+
+impl Drop for ShellProcessGroup {
+    fn drop(&mut self) {
+        self.terminate();
+    }
+}
+
 async fn terminate_child_tree(
     child: &mut Child,
-    process_group_id: Option<u32>,
+    group: &mut ShellProcessGroup,
 ) -> io::Result<ExitStatus> {
-    terminate_process_group(process_group_id);
+    #[cfg(unix)]
+    let process_group_id = group.0;
+    group.terminate();
     let _ = child.start_kill();
     let status = child.wait().await?;
     #[cfg(unix)]
@@ -1330,7 +1417,8 @@ fn process_group_exists(group: i32) -> io::Result<bool> {
 
 #[cfg(unix)]
 fn terminate_process_group(process_group_id: Option<u32>) {
-    if let Some(process_group_id) = process_group_id.filter(|id| *id <= i32::MAX as u32) {
+    if let Some(process_group_id) = process_group_id.filter(|id| (2..=i32::MAX as u32).contains(id))
+    {
         // SAFETY: the child was spawned as the leader of a fresh process group.
         unsafe {
             libc::kill(-(process_group_id as i32), libc::SIGKILL);

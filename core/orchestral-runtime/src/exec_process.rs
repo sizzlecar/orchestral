@@ -59,6 +59,13 @@ pub struct ExecSpawnSpec {
     pub operation: ToolOperationPlan,
 }
 
+/// Streams whose beginning may already have been consumed by another poll.
+pub(crate) struct PriorOutput {
+    pub(crate) stdout: bool,
+    pub(crate) stderr: bool,
+    pub(crate) stderr_fragment_only: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExecPollResult {
     pub stdout: String,
@@ -193,7 +200,8 @@ impl SharedOutput {
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        Ok((state.generation, state.closed, !state.bytes.is_empty()))
+        let ready = crate::process_output::readable_len(&state.bytes, state.closed) != 0;
+        Ok((state.generation, state.closed, ready))
     }
 
     fn tail_lines(&self) -> Result<Vec<String>, ExecProcessError> {
@@ -224,7 +232,8 @@ impl SharedOutput {
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        let raw = state.bytes.drain(..).collect::<Vec<_>>();
+        let ready = crate::process_output::readable_len(&state.bytes, state.closed);
+        let raw = state.bytes.drain(..ready).collect::<Vec<_>>();
         let dropped = std::mem::take(&mut state.dropped_bytes);
         Ok((String::from_utf8_lossy(&raw).into_owned(), dropped))
     }
@@ -369,7 +378,12 @@ impl PipeSession {
     }
 
     async fn terminate(&self) {
-        self.stdin.lock().await.take();
+        // The terminal transition interrupts in-flight sends. A suspended
+        // caller can still hold the writer lock until it is polled or dropped.
+        // Reaping the child must not depend on that caller making progress.
+        if let Ok(mut stdin) = self.stdin.try_lock() {
+            stdin.take();
+        }
         let mut child = self.child.lock().await;
         terminate_process_group(self.process_group_id);
         #[cfg(windows)]
@@ -406,6 +420,11 @@ async fn poll_pipe_output(
         if cancellation.is_cancelled() {
             return Err(ExecProcessError::Cancelled);
         }
+        // Create each listener before inspecting its state. notify_waiters
+        // reaches existing Notified futures even before their first poll.
+        let out_changed = stdout.changed.notified();
+        let err_changed = stderr.changed.notified();
+        let status_changed = lifecycle.changed.notified();
         let status = lifecycle.status()?;
         let exit_code = match &status {
             ExecSessionStatus::Running => None,
@@ -425,25 +444,32 @@ async fn poll_pipe_output(
         if exit_code.is_some() && stdout_state.1 && stderr_state.1 {
             break exit_code;
         }
-        if options.yield_requested.is_cancelled()
-            || started.elapsed() >= wait
-            || (options.mode == ExecWaitMode::Output
-                && (stdout_state.2 || stderr_state.2)
-                && last_change.elapsed() >= settle)
+        let remaining = wait.saturating_sub(started.elapsed());
+        // Only a running, interactive observation needs a quiet-period timer.
+        // After exit both readers get the remaining window to drain.
+        let pause = if exit_code.is_none()
+            && options.mode == ExecWaitMode::Output
+            && (stdout_state.2 || stderr_state.2)
         {
+            remaining.min(settle.saturating_sub(last_change.elapsed()))
+        } else {
+            remaining
+        };
+        if options.yield_requested.is_cancelled() || pause.is_zero() {
             // Exit alone is not a terminal observation: stdout/stderr
             // readers may still own bytes that have not reached the buffers.
             // Keep this session addressable across deadlines and yields.
             break None;
         }
-        let remaining = wait.saturating_sub(started.elapsed());
-        let pause = remaining.min(Duration::from_millis(20));
+        // Readers accumulate progress independently. A completion wait only
+        // needs stream notifications once exit is known and EOF is pending.
+        let watch_streams = options.mode == ExecWaitMode::Output || exit_code.is_some();
         tokio::select! {
             _ = cancellation.cancelled() => return Err(ExecProcessError::Cancelled),
             _ = options.yield_requested.cancelled() => {},
-            _ = stdout.changed.notified() => {},
-            _ = stderr.changed.notified() => {},
-            _ = lifecycle.changed.notified() => {},
+            _ = out_changed, if watch_streams => {},
+            _ = err_changed, if watch_streams => {},
+            _ = status_changed => {},
             _ = tokio::time::sleep(pause) => {},
         }
     };
@@ -675,12 +701,33 @@ impl ProcessSupervisor {
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
     ) -> Result<ExecPollResult, ExecProcessError> {
+        self.poll_with_stream_position(run_id, session_id, input, options, cancellation)
+            .await
+            .map(|(result, _)| result)
+    }
+
+    /// Return the same chunk plus whether earlier polls may already have
+    /// consumed stdout or stderr. No stream contents are retained for this purpose.
+    pub(crate) async fn poll_with_stream_position(
+        &self,
+        run_id: &RunId,
+        session_id: ExecSessionId,
+        input: Option<&str>,
+        options: ExecWaitOptions,
+        cancellation: &CancellationToken,
+    ) -> Result<(ExecPollResult, PriorOutput), ExecProcessError> {
         if options.duration.is_zero() {
             return Err(ExecProcessError::Invalid(
                 "exec poll duration must be positive".to_owned(),
             ));
         }
+        if cancellation.is_cancelled() {
+            return Err(ExecProcessError::Cancelled);
+        }
         let session = self.session(run_id, session_id)?;
+        // Subscribe before checking the status. Closing the Run must also
+        // release a pending writer when the child isn't reading its pipe.
+        let status_changed = session.lifecycle.changed.notified();
         let requested_input = input.filter(|input| !input.is_empty());
         let input_to_deliver = if requested_input.is_some() {
             match session.lifecycle.status()? {
@@ -696,10 +743,19 @@ impl ProcessSupervisor {
         } else {
             None
         };
-        let result = match session.process.clone() {
+        let result = match &session.process {
             ManagedProcess::Pipe(process) => {
                 if let Some(input) = input_to_deliver {
-                    if let Err(error) = process.send(input).await {
+                    // A cancelled write may have delivered a prefix. Drop the
+                    // write without retrying it. Guarded non-idempotent tools
+                    // journal post-dispatch cancellation as an unknown effect.
+                    let sent = tokio::select! {
+                        biased;
+                        _ = cancellation.cancelled() => return Err(ExecProcessError::Cancelled),
+                        _ = status_changed => Ok(()),
+                        result = process.send(input) => result,
+                    };
+                    if let Err(error) = sent {
                         if !matches!(
                             session.lifecycle.status()?,
                             ExecSessionStatus::Exited { .. }
@@ -760,6 +816,38 @@ impl ProcessSupervisor {
                 }
             }
         };
+        // A gap may have affected either stream. Advance both positions in
+        // one operation so concurrent polls cannot each see a fresh stream.
+        const OUT: u8 = 1;
+        const ERR: u8 = 2;
+        const ERR_LINE_OR_COUNT: u8 = 4;
+        let mut streams = 0;
+        if !result.stdout.is_empty() || result.dropped_bytes != 0 {
+            streams |= OUT;
+        }
+        if !result.stderr.is_empty() || result.dropped_bytes != 0 {
+            streams |= ERR;
+        }
+        // A complete Rust or unittest report includes a numeric count.
+        // Remember if stderr could contain one, including across arbitrary
+        // poll boundaries. Never retain bytes or reset history on an empty read.
+        if result.dropped_bytes != 0
+            || result
+                .stderr
+                .bytes()
+                .any(|b| b.is_ascii_digit() || matches!(b, b'\r' | b'\n'))
+        {
+            streams |= ERR_LINE_OR_COUNT;
+        }
+        let prior = session
+            .lifecycle
+            .streams_started
+            .fetch_or(streams, Ordering::Relaxed);
+        let continued = PriorOutput {
+            stdout: prior & OUT != 0,
+            stderr: prior & ERR != 0,
+            stderr_fragment_only: prior & (ERR | ERR_LINE_OR_COUNT) == ERR,
+        };
         if !result.alive {
             if let Some(exit_code) = result.exit_code {
                 transition_session(
@@ -770,9 +858,9 @@ impl ProcessSupervisor {
                     ExecSessionStatus::Exited { exit_code },
                 )?;
             }
-            self.remove_finished(run_id, session_id, session).await;
+            self.remove_finished(run_id, session_id, &session).await;
         }
-        Ok(result)
+        Ok((result, continued))
     }
 
     pub async fn close(
@@ -878,7 +966,7 @@ impl ProcessSupervisor {
         &self,
         run_id: &RunId,
         session_id: ExecSessionId,
-        session: ManagedSession,
+        session: &ManagedSession,
     ) {
         if let Ok(mut sessions) = self.sessions.lock() {
             sessions.remove(&(run_id.clone(), session_id));
@@ -894,7 +982,8 @@ impl ProcessSupervisor {
                 let _ = guard.wait().await;
             }
         }
-        if let ManagedProcess::Pty { process_id } = session.process {
+        if let ManagedProcess::Pty { process_id } = &session.process {
+            let process_id = process_id.clone();
             let pty = self.pty.clone();
             let run_id = run_id.clone();
             let _ = tokio::task::spawn_blocking(move || pty.close(&run_id, &process_id)).await;
@@ -983,6 +1072,54 @@ fn transition_session(
     Ok(changed)
 }
 
+// A pipe child supports async exit notification. Coalesce output bursts for
+// the UI independently, so a quiet child needs neither polling nor previews.
+async fn watch_pipe(
+    process: &PipeSession,
+    session: &ManagedSession,
+    key: &SessionKey,
+    pty: &PtyProcessManager,
+    events: &broadcast::Sender<ExecSessionEvent>,
+) -> Result<Option<i32>, String> {
+    let closed = session.lifecycle.changed.notified();
+    if session
+        .lifecycle
+        .status()
+        .map_err(|e| e.to_string())?
+        .is_terminal()
+    {
+        return Ok(None);
+    }
+    // close/close_run transition the lifecycle before taking the child
+    // lock. Dropping the wait future releases that lock for termination.
+    let exit = async { process.child.lock().await.wait().await };
+    tokio::pin!(closed, exit);
+    let mut previous = (0, 0);
+    let mut next_preview = tokio::time::Instant::now();
+    loop {
+        let out_changed = process.stdout.changed.notified();
+        let err_changed = process.stderr.changed.notified();
+        let current = (
+            process.stdout.snapshot().map_or(0, |s| s.0),
+            process.stderr.snapshot().map_or(0, |s| s.0),
+        );
+        tokio::select! {
+            biased;
+            _ = &mut closed => return Ok(None),
+            status = &mut exit => {
+                return status.map(|s| Some(exit_status_code(&s))).map_err(|e| e.to_string());
+            }
+            _ = out_changed, if current == previous => {},
+            _ = err_changed, if current == previous => {},
+            _ = tokio::time::sleep_until(next_preview), if current != previous => {
+                previous = current;
+                publish_session_event(events, key, session, pty);
+                next_preview = tokio::time::Instant::now() + PROCESS_WATCH_INTERVAL;
+            }
+        }
+    }
+}
+
 fn spawn_exit_watcher(
     key: SessionKey,
     session: ManagedSession,
@@ -999,20 +1136,19 @@ fn spawn_exit_watcher(
             {
                 return;
             }
-            let (output_gen, _) = session_recent_output(&key.0, &session, &pty);
-            if output_gen != last_output_gen {
-                last_output_gen = output_gen;
-                publish_session_event(&events, &key, &session, &pty);
-            }
             let observed = match &session.process {
-                ManagedProcess::Pipe(process) => process
-                    .child
-                    .lock()
-                    .await
-                    .try_wait()
-                    .map(|status| status.map(|status| exit_status_code(&status)))
-                    .map_err(|error| error.to_string()),
+                ManagedProcess::Pipe(process) => {
+                    match watch_pipe(process, &session, &key, &pty, &events).await {
+                        Ok(None) => return,
+                        result => result,
+                    }
+                }
                 ManagedProcess::Pty { process_id } => {
+                    let (output_gen, _) = session_recent_output(&key.0, &session, &pty);
+                    if output_gen != last_output_gen {
+                        last_output_gen = output_gen;
+                        publish_session_event(&events, &key, &session, &pty);
+                    }
                     let pty = pty.clone();
                     let run_id = key.0.clone();
                     let process_id = process_id.clone();
@@ -1034,6 +1170,8 @@ fn spawn_exit_watcher(
                         ExecSessionStatus::Exited { exit_code },
                     );
                     if let ManagedProcess::Pipe(process) = &session.process {
+                        // On a normal exit a descendant can still need EOF to
+                        // close its output. The writer sees the transition above.
                         process.stdin.lock().await.take();
                     }
                     return;

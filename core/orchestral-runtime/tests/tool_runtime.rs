@@ -17,7 +17,7 @@ use orchestral_core::tool_effect::{
     replay_tool_effect, InMemoryToolEffectJournalStore, PreparedToolEffect,
     ToolAuthorizationEvidence, ToolEffectAppend, ToolEffectAttemptId, ToolEffectError,
     ToolEffectEvent, ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalRecord,
-    ToolEffectJournalStore, ToolEffectKey, ToolEffectPhase,
+    ToolEffectJournalStore, ToolEffectKey, ToolEffectPhase, ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::HostApprovalIssuer;
 use orchestral_core::tool_protocol::{
@@ -571,6 +571,47 @@ async fn seed_effect_trace(
     key
 }
 
+#[test]
+fn advertising_omits_only_optional_aliases_and_binds_the_view_to_the_contract() {
+    struct ProjectedEcho;
+
+    #[async_trait]
+    impl GuardedToolExecutor for ProjectedEcho {
+        fn hidden_model_arguments(&self) -> &'static [&'static str] {
+            &["value", "alias"]
+        }
+
+        async fn execute(&self, _: GuardedToolExecution) -> ToolOutcome {
+            unreachable!()
+        }
+    }
+
+    let bounds = policy(ApprovalPolicy::Required);
+    let projected = runtime(bounds.clone());
+    let original = runtime(bounds.clone());
+    let mut desc = descriptor(bounds, ToolConcurrency::ParallelSafe);
+    let expected = desc.model_schema.clone();
+    desc.model_schema.input_schema["properties"]["alias"] = json!({"type":"string"});
+    projected
+        .register(desc.clone(), Arc::new(ProjectedEcho))
+        .unwrap();
+    original
+        .register(
+            desc.clone(),
+            Arc::new(EchoExecutor {
+                calls: AtomicUsize::new(0),
+                delay: Duration::ZERO,
+            }),
+        )
+        .unwrap();
+    assert_eq!(projected.model_tool_schemas().unwrap(), [expected]);
+    assert_eq!(original.model_tool_schemas().unwrap(), [desc.model_schema]);
+    assert_ne!(
+        projected.execution_contract_digest().unwrap(),
+        original.execution_contract_digest().unwrap()
+    );
+}
+
 #[tokio::test]
 async fn approval_required_never_calls_executor() {
     let bounds = policy(ApprovalPolicy::Required);
@@ -821,6 +862,48 @@ impl ToolPermissionPolicy for AlwaysAllowPermissionPolicy {
     ) -> ToolPermissionDecision {
         ToolPermissionDecision::Allow
     }
+}
+
+#[tokio::test]
+async fn custom_policy_is_never_consulted_speculatively_by_default() {
+    use orchestral_runtime::AgentToolRuntime;
+    struct Stateful;
+    impl ToolPermissionPolicy for Stateful {
+        fn contract_digest(&self) -> Digest {
+            Digest::sha256("test.policy/stateful")
+        }
+        fn decide(
+            &self,
+            _: &ToolDescriptor,
+            _: &ToolOperationPlan,
+            _: &EffectiveToolPolicy,
+        ) -> ToolPermissionDecision {
+            panic!("a speculative decision could consume an authorization")
+        }
+    }
+    let bounds = policy(ApprovalPolicy::NotRequired);
+    let runtime = runtime(bounds.clone()).with_permission_policy(Arc::new(Stateful));
+    let mut reader = descriptor(bounds.clone(), ToolConcurrency::ParallelSafe);
+    reader.idempotency = ToolIdempotency::Pure;
+    reader.effect_scopes.clear();
+    runtime
+        .register(
+            reader,
+            Arc::new(EchoExecutor {
+                calls: AtomicUsize::new(0),
+                delay: Duration::ZERO,
+            }),
+        )
+        .unwrap();
+    assert!(runtime
+        .prepare_parallel_read(
+            invocation("read"),
+            &RunToolGrant { bounds },
+            CancellationToken::new(),
+            CancellationToken::new()
+        )
+        .await
+        .is_none());
 }
 
 #[tokio::test]
@@ -1230,7 +1313,7 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
         )
         .unwrap();
     let script = format!(
-        "printf '%s' \"$$\" > '{}'; printf x >> '{}'; while :; do :; done",
+        "printf '%s' \"$$\" > '{}'; printf x >> '{}'; while (( SECONDS < 60 )); do :; done",
         pid_file.display(),
         marker.display()
     );
@@ -1286,7 +1369,11 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
                 {
                     break;
                 }
-                tokio::task::yield_now().await;
+                assert!(
+                    !task.is_finished(),
+                    "Shell ended before the marker at {index}"
+                );
+                tokio::time::sleep(Duration::from_millis(1)).await;
             }
         })
         .await
@@ -1321,6 +1408,95 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
     );
 
     std::fs::remove_dir_all(workspace).unwrap();
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn aborting_guarded_shell_invocation_stops_descendants_holding_pipes() {
+    for leader in ["exit 0", "wait"] {
+        let dir = std::env::temp_dir().join(format!("orch-shell-abort-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        let dir = std::fs::canonicalize(dir).unwrap();
+        let pid_file = dir.join("holder");
+        let executable = std::fs::canonicalize("/bin/bash")
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let (mut bounds, _) = strict_shell_security_bounds(&dir);
+        bounds.process = interactive_process(BTreeSet::from([executable.clone()]));
+        bounds.max_timeout_ms = Some(30_000);
+        let runtime = runtime(bounds.clone());
+        runtime
+            .register(
+                guarded_shell_descriptor(ToolRestriction {
+                    bounds: bounds.clone(),
+                }),
+                Arc::new(GuardedShellExecutor::default()),
+            )
+            .unwrap();
+        // The child exits on its own even if the tested cleanup is broken.
+        let script = format!(
+            "(trap '' HUP; while (( SECONDS < 5 )); do :; done) & printf '%s' \"$!\" > '{}'; {leader}",
+            pid_file.display()
+        );
+        let invocation = ToolInvocation {
+            run_id: RunId::new("abort-shell-run"),
+            call_id: ToolCallId::new("abort-shell-call"),
+            tool_id: ToolId::new("orchestral/shell_exec/v1"),
+            arguments: json!({"command": executable, "args":["--noprofile","--norc","-c",script]}),
+        };
+        let grant = RunToolGrant { bounds };
+        let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
+            .invoke(
+                invocation.clone(),
+                grant.clone(),
+                None,
+                CancellationToken::new(),
+            )
+            .await
+        else {
+            panic!("expected exact approval")
+        };
+        let approval = HostApprovalIssuer::new(SIGNING_KEY)
+            .unwrap()
+            .issue(binding, i64::MAX)
+            .unwrap();
+        let task = tokio::spawn(async move {
+            runtime
+                .invoke(invocation, grant, Some(approval), CancellationToken::new())
+                .await
+        });
+        let pid = tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if let Some(pid) = std::fs::read_to_string(&pid_file)
+                    .ok()
+                    .and_then(|s| s.parse::<i32>().ok())
+                {
+                    break pid;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        // SAFETY: signal 0 checks existence without sending a signal.
+        assert!(pid > 0 && unsafe { libc::kill(pid, 0) } == 0);
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+        let stopped = tokio::time::timeout(Duration::from_secs(1), async {
+            // SAFETY: signal 0 only checks whether the child still exists.
+            while unsafe { libc::kill(pid, 0) } == 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            stopped.is_ok(),
+            "pipe holder survived abort with leader command {leader}"
+        );
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -1374,7 +1550,7 @@ async fn one_thousand_guarded_shell_read_cancellations_reap_pipe_holders_with_su
         )
         .unwrap();
     let script = format!(
-        "(trap '' HUP; while :; do :; done) & child=$!; printf '%s' \"$child\" > '{}'; printf x >> '{}'; exit 0",
+        "(trap '' HUP; while (( SECONDS < 60 )); do :; done) & child=$!; printf '%s' \"$child\" > '{}'; printf x >> '{}'; exit 0",
         pid_file.display(),
         marker.display()
     );
@@ -1430,7 +1606,11 @@ async fn one_thousand_guarded_shell_read_cancellations_reap_pipe_holders_with_su
                 {
                     break;
                 }
-                tokio::task::yield_now().await;
+                assert!(
+                    !task.is_finished(),
+                    "Shell ended before the marker at {index}"
+                );
+                tokio::time::sleep(Duration::from_millis(1)).await;
             }
         })
         .await
@@ -2855,4 +3035,278 @@ async fn guarded_file_read_uses_effective_roots_without_model_authority_fields()
     assert_eq!(second["eof"], json!(true));
     assert_eq!(second["next_offset"], json!(4));
     std::fs::remove_dir_all(root).unwrap();
+}
+
+/// Force two distinct runtimes past the same Prepared snapshot. Hold one
+/// acknowledgement to cover both in-flight and already committed races.
+struct CompetingInvocations {
+    inner: InMemoryToolEffectJournalStore,
+    ready: tokio::sync::Barrier,
+    delay_duplicate: bool,
+    release: tokio::sync::Notify,
+}
+
+#[async_trait]
+impl ToolEffectJournalStore for CompetingInvocations {
+    async fn load_effect(
+        &self,
+        key: &ToolEffectKey,
+    ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
+        self.inner.load_effect(key).await
+    }
+
+    async fn append(
+        &self,
+        expected_previous: u64,
+        draft: ToolEffectEventDraft,
+    ) -> Result<ToolEffectAppend, ToolEffectError> {
+        let invoked = matches!(draft.payload, ToolEffectEvent::Invoked { .. });
+        let committed = matches!(draft.payload, ToolEffectEvent::Committed { .. });
+        if invoked {
+            self.ready.wait().await;
+        }
+        let result = self.inner.append(expected_previous, draft).await?;
+        if committed {
+            self.release.notify_one();
+        }
+        if invoked && result.exact_duplicate == self.delay_duplicate {
+            self.release.notified().await;
+        }
+        Ok(result)
+    }
+}
+
+#[tokio::test]
+async fn duplicate_invoked_acknowledgement_does_not_grant_a_second_execution() {
+    race_invocations(true).await;
+}
+
+#[tokio::test]
+async fn losing_dispatcher_leaves_the_winners_observation_slot_open() {
+    race_invocations(false).await;
+}
+
+async fn race_invocations(delay_duplicate: bool) {
+    let bounds = policy(ApprovalPolicy::NotRequired);
+    let journal = Arc::new(CompetingInvocations {
+        inner: Default::default(),
+        ready: tokio::sync::Barrier::new(2),
+        delay_duplicate,
+        release: tokio::sync::Notify::new(),
+    });
+    let executor = Arc::new(EchoExecutor {
+        calls: AtomicUsize::new(0),
+        delay: Duration::ZERO,
+    });
+    let dispatch = || async {
+        let runtime = runtime_with_effect_journal(bounds.clone(), journal.clone());
+        let mut schema = descriptor(bounds.clone(), ToolConcurrency::PerRunSerial);
+        schema.idempotency = ToolIdempotency::NonIdempotent;
+        runtime.register(schema, executor.clone()).unwrap();
+        let result = runtime
+            .invoke(
+                invocation("once"),
+                RunToolGrant {
+                    bounds: bounds.clone(),
+                },
+                None,
+                CancellationToken::new(),
+            )
+            .await;
+        if matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::UnknownEffect { .. },
+                ..
+            }
+        ) {
+            journal.release.notify_one();
+        }
+        result
+    };
+    let (a, b) = tokio::time::timeout(Duration::from_secs(5), async {
+        tokio::join!(dispatch(), dispatch())
+    })
+    .await
+    .unwrap();
+    assert_eq!(executor.calls.load(Ordering::SeqCst), 1);
+    let results = [a, b];
+    let winner = |r: &GuardedToolResult| {
+        matches!(
+            r,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Completed { .. },
+                cached: false,
+            }
+        )
+    };
+    assert_eq!(results.iter().filter(|r| winner(r)).count(), 1);
+    let loser = results
+        .into_iter()
+        .find(|r| !winner(r))
+        .expect("only one executor");
+    if delay_duplicate {
+        assert!(matches!(
+            loser,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Completed { .. },
+                cached: true
+            }
+        ));
+    } else {
+        assert!(matches!(
+            loser,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::UnknownEffect { .. },
+                cached: false
+            }
+        ));
+    }
+    let call = invocation("once");
+    let key = ToolEffectKey::new(call.run_id, call.call_id);
+    let records = journal.load_effect(&key).await.unwrap();
+    assert!(matches!(
+        replay_tool_effect(&key, &records).unwrap().unwrap().phase,
+        ToolEffectPhase::Committed { .. }
+    ));
+}
+
+struct InterruptedStart {
+    inner: InMemoryToolEffectJournalStore,
+    cancel_after_write: Option<CancellationToken>,
+}
+
+#[async_trait]
+impl ToolEffectJournalStore for InterruptedStart {
+    async fn load_effect(
+        &self,
+        key: &ToolEffectKey,
+    ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
+        self.inner.load_effect(key).await
+    }
+
+    async fn append(
+        &self,
+        previous: u64,
+        draft: ToolEffectEventDraft,
+    ) -> Result<ToolEffectAppend, ToolEffectError> {
+        self.inner.append(previous, draft).await
+    }
+
+    async fn try_start_policy(
+        &self,
+        effect: &PreparedToolEffect,
+        prepared_id: ToolEffectEventId,
+        invoked_id: ToolEffectEventId,
+        attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        let key = effect.key();
+        self.inner
+            .append(
+                0,
+                ToolEffectEventDraft {
+                    event_id: prepared_id,
+                    key: key.clone(),
+                    payload: ToolEffectEvent::Prepared {
+                        effect: effect.clone(),
+                    },
+                },
+            )
+            .await?;
+        self.inner
+            .append(
+                1,
+                ToolEffectEventDraft {
+                    event_id: invoked_id,
+                    key,
+                    payload: ToolEffectEvent::Invoked {
+                        attempt_id,
+                        authorization: ToolAuthorizationEvidence::Policy,
+                    },
+                },
+            )
+            .await?;
+        if let Some(token) = &self.cancel_after_write {
+            token.cancel();
+            Ok(ToolPolicyStart::Invoked)
+        } else {
+            Err(ToolEffectError::StoreUnavailable(
+                "start acknowledgement lost".into(),
+            ))
+        }
+    }
+}
+
+#[tokio::test]
+async fn atomic_policy_start_respects_approval_cancellation_and_lost_acknowledgement() {
+    for (approval, cancel) in [
+        (ApprovalPolicy::Required, false),
+        (ApprovalPolicy::NotRequired, true),
+        (ApprovalPolicy::NotRequired, false),
+    ] {
+        let token = CancellationToken::new();
+        let journal = Arc::new(InterruptedStart {
+            inner: Default::default(),
+            cancel_after_write: cancel.then(|| token.clone()),
+        });
+        let bounds = policy(approval);
+        let executor = Arc::new(EchoExecutor {
+            calls: AtomicUsize::new(0),
+            delay: Duration::ZERO,
+        });
+        let invoke = |token| {
+            let runtime = runtime_with_effect_journal(bounds.clone(), journal.clone());
+            runtime
+                .register(
+                    descriptor(bounds.clone(), ToolConcurrency::ParallelSafe),
+                    executor.clone(),
+                )
+                .unwrap();
+            let grant = RunToolGrant {
+                bounds: bounds.clone(),
+            };
+            async move {
+                runtime
+                    .invoke(invocation("start"), grant, None, token)
+                    .await
+            }
+        };
+        let result = invoke(token).await;
+        let call = invocation("start");
+        let key = ToolEffectKey::new(call.run_id, call.call_id);
+        let records = journal.load_effect(&key).await.unwrap();
+        let phase = replay_tool_effect(&key, &records).unwrap().unwrap().phase;
+        if approval == ApprovalPolicy::Required {
+            assert!(matches!(result, GuardedToolResult::ApprovalRequired { .. }));
+            assert_eq!(phase, ToolEffectPhase::Prepared);
+        } else if cancel {
+            assert!(matches!(
+                result,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Cancelled,
+                    ..
+                }
+            ));
+            assert!(matches!(
+                phase,
+                ToolEffectPhase::Committed {
+                    outcome: ToolOutcome::Cancelled,
+                    ..
+                }
+            ));
+        } else {
+            assert!(
+                matches!(result,GuardedToolResult::Outcome {outcome:ToolOutcome::Rejected{code,..},..} if code=="effect_journal_unavailable")
+            );
+            assert!(matches!(phase, ToolEffectPhase::Invoked { .. }));
+            assert!(matches!(
+                invoke(CancellationToken::new()).await,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::UnknownEffect { .. },
+                    ..
+                }
+            ));
+        }
+        assert_eq!(executor.calls.load(Ordering::SeqCst), 0);
+    }
 }

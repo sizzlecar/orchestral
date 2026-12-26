@@ -221,6 +221,38 @@ fn rejected_with(result: GuardedToolResult, expected: &str) {
 }
 
 #[tokio::test]
+async fn default_file_read_tail_only_allows_replacement_from_a_visible_whole_file() {
+    let fixture = Fixture::new(ApprovalPolicy::NotRequired, 64 * 1024);
+    let runtime = fixture.runtime();
+    let source = format!("{}last\r\nend", "row\n".repeat(400));
+    fs::write(fixture.file(), &source).unwrap();
+    for (id, args) in [
+        ("range", json!({"path":"source.rs","limit":400})),
+        ("later", json!({"path":"source.rs","offset":2})),
+        ("whole", json!({"path":"source.rs"})),
+    ] {
+        let read = fixture.read(&runtime, "run", id, args).await;
+        assert_eq!(read["eof"], id != "range");
+        let write_id = format!("write-{id}");
+        let observations = freeze(&runtime, "run", &[tool_message(id, read)], &[&write_id]).await;
+        let outcome = fixture
+            .write(
+                &runtime,
+                replace("run", &write_id, "changed"),
+                &observations,
+            )
+            .await;
+        if id == "whole" {
+            completed(outcome);
+            assert_eq!(fs::read_to_string(fixture.file()).unwrap(), "changed");
+        } else {
+            rejected_with(outcome, "file_write_precondition_missing");
+            assert_eq!(fs::read_to_string(fixture.file()).unwrap(), source);
+        }
+    }
+}
+
+#[tokio::test]
 async fn complete_visible_read_resolves_only_host_arguments_and_replays_without_new_reads() {
     let fixture = Fixture::new(ApprovalPolicy::NotRequired, 64 * 1024);
     let runtime = fixture.runtime();

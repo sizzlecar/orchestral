@@ -175,6 +175,62 @@ mod context_planning_tests {
         assert_eq!(model.starts.load(Ordering::SeqCst), 0);
     }
 
+    #[tokio::test]
+    async fn effect_guard_rejects_foreign_or_damaged_session_records() {
+        struct ExternalStore(AgentSessionRecord);
+
+        #[async_trait]
+        impl AgentSessionJournalStore for ExternalStore {
+            async fn load_session(
+                &self,
+                _: &AgentSessionId,
+            ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+                Ok(vec![self.0.clone()])
+            }
+
+            async fn append(
+                &self,
+                _: AgentSessionEventDraft,
+            ) -> Result<orchestral_core::agent_session::AgentSessionAppend, AgentSessionError>
+            {
+                unreachable!()
+            }
+        }
+
+        let (_, _, model) = fixture();
+        for (foreign, damaged) in [(false, false), (true, false), (false, true)] {
+            let mut record = AgentSessionRecord::seal(
+                AgentSessionEventDraft {
+                    event_id: AgentSessionEventId::new("input"),
+                    session_id: AgentSessionId::new(if foreign {
+                        "other"
+                    } else {
+                        "planning-session"
+                    }),
+                    run_id: RunId::new("previous"),
+                    payload: AgentSessionEvent::RunInputCommitted {
+                        message: ModelMessage::text(ModelRole::User, "Prior input"),
+                    },
+                },
+                1,
+            )
+            .unwrap();
+            if damaged {
+                record.event_digest = Digest::sha256("different");
+            }
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                model.clone(),
+                GenericAgentConfig::new("test/provider", "test/agent"),
+                Arc::new(ExternalStore(record)),
+                Arc::new(PlanningMeter { estimate: 150 }),
+            )
+            .unwrap();
+            let request = request(&provider, RunLimits::default());
+            let outcome = effect_guard::UnresolvedEffects::load(&provider.inner, &request).await;
+            assert_eq!(outcome.is_err(), foreign || damaged);
+        }
+    }
+
     fn request(provider: &InternalGenericAgentProvider, limits: RunLimits) -> AgentStartRequest {
         let mut spec = AgentRunEnvelope::new(
             AGENT_PROTOCOL_V1,
@@ -214,7 +270,26 @@ mod context_planning_tests {
         request: &AgentStartRequest,
         result: serde_json::Value,
     ) -> ModelMessage {
-        let call_id = ModelToolCallId::new("observation-call");
+        append_named_observation(
+            journal,
+            request,
+            "observation",
+            "file_read",
+            serde_json::json!({"path":"src/lib.rs"}),
+            result,
+        )
+        .await
+    }
+
+    async fn append_named_observation(
+        journal: &InMemoryAgentSessionJournalStore,
+        request: &AgentStartRequest,
+        id: &str,
+        name: &str,
+        arguments: serde_json::Value,
+        result: serde_json::Value,
+    ) -> ModelMessage {
+        let call_id = ModelToolCallId::new(format!("{id}-call"));
         let tool = ModelMessage {
             role: ModelRole::Tool,
             content: vec![ModelContent::ToolResult {
@@ -225,17 +300,17 @@ mod context_planning_tests {
         };
         journal
             .append(AgentSessionEventDraft {
-                event_id: AgentSessionEventId::new("observation"),
+                event_id: AgentSessionEventId::new(id),
                 session_id: request.run.spec.session_id.clone(),
                 run_id: request.run.spec.run_id.clone(),
                 payload: AgentSessionEvent::ToolExchangeCommitted {
-                    request_id: ModelRequestId::new("observation-request"),
+                    request_id: ModelRequestId::new(format!("{id}-request")),
                     assistant: ModelMessage {
                         role: ModelRole::Assistant,
                         content: vec![ModelContent::ToolCall {
                             call_id,
-                            name: "file_read".to_owned(),
-                            arguments: serde_json::json!({"path": "src/lib.rs"}),
+                            name: name.to_owned(),
+                            arguments,
                             extensions: Default::default(),
                         }],
                     },
@@ -369,7 +444,7 @@ mod context_planning_tests {
         let replayed = replay_started_context(&provider.inner, &request, &[], None, 1)
             .await
             .unwrap();
-        assert_eq!(replayed, sent[0].messages);
+        assert_eq!(replayed, sent[0]);
         assert_eq!(
             before,
             journal
@@ -592,6 +667,446 @@ mod context_planning_tests {
         )
         .unwrap();
         assert_eq!(dispatch.max_output_tokens, Some(30));
+    }
+
+    #[tokio::test]
+    async fn unsupported_redraft_backend_gets_no_tool_definitions() {
+        let (provider, _, _) = fixture();
+        let request = request(&provider, RunLimits::default());
+        let tools = [ModelToolDefinition {
+            name: "inspect".into(),
+            description: "Read".into(),
+            input_schema: serde_json::json!({"type": "object"}),
+        }];
+        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
+        assert_eq!(regular.definitions.as_ref(), tools);
+        assert!(regular.step_notice.is_none());
+        let mode = RoundTools::new(
+            &provider.inner,
+            &request,
+            &tools,
+            3,
+            1,
+            Some(OutputRecovery::after("short", 1)),
+        );
+        let model = mode.request(
+            &request,
+            3,
+            &[ModelMessage::text(ModelRole::User, "question")],
+            Some(100),
+        );
+        assert!(model.tools.is_empty());
+        assert!(!model.tool_calls_suppressed());
+        model.validate().unwrap();
+        let input = ModelMessage::text(ModelRole::User, "question");
+        let projection = project_model_context(
+            &provider.inner,
+            &request,
+            &mode.definitions,
+            None,
+            Some(input.clone()),
+            None,
+            ModelContextBudget {
+                final_instruction: mode.final_instruction.as_deref(),
+                ..ModelContextBudget::default()
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(projection.messages.last(), Some(&input));
+        assert_eq!(projection.messages.first().unwrap().role, ModelRole::System);
+    }
+
+    #[derive(Default)]
+    struct TailBackend(Mutex<Vec<ModelRequest>>);
+
+    #[async_trait]
+    impl ModelBackend for TailBackend {
+        fn descriptor(&self) -> ModelDescriptor {
+            ModelDescriptor {
+                backend_id: "supports-tail".to_owned(),
+                capabilities: ModelCapabilities {
+                    tool_calls: true,
+                    streaming: true,
+                    max_context_tokens: Some(8192),
+                    ..ModelCapabilities::default()
+                },
+                extensions: Default::default(),
+            }
+            .with_tool_suppression()
+        }
+
+        async fn start(
+            &self,
+            request: ModelRequest,
+            _: CancellationToken,
+        ) -> Result<ModelStream, ModelError> {
+            request.validate()?;
+            self.0.lock().unwrap().push(request);
+            Err(ModelError::protocol(
+                "stop after recording the model request",
+            ))
+        }
+    }
+
+    #[tokio::test]
+    async fn recovery_matches_committed_exchange_without_transient_process_advice() {
+        use crate::tools::{guarded_exec_command_descriptor, guarded_write_stdin_descriptor};
+        use orchestral_core::tool_protocol::{
+            HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore,
+            ToolPolicyBounds, ToolRestriction,
+        };
+        use serde_json::json;
+        struct NeverDispatch;
+        #[async_trait]
+        impl crate::GuardedToolExecutor for NeverDispatch {
+            async fn execute(&self, _: crate::GuardedToolExecution) -> ToolOutcome {
+                panic!("projection cannot execute")
+            }
+        }
+        let bounds = ToolPolicyBounds::default();
+        let verifier = HostApprovalVerifier::new(
+            b"0123456789abcdef0123456789abcdef",
+            InMemoryApprovalCapabilityStore::default(),
+        )
+        .unwrap();
+        let runtime = Arc::new(
+            crate::GuardedToolRuntime::new(
+                HostToolPolicy {
+                    bounds: bounds.clone(),
+                },
+                verifier,
+            )
+            .unwrap(),
+        );
+        for make in [
+            guarded_exec_command_descriptor,
+            guarded_write_stdin_descriptor,
+        ] {
+            runtime
+                .register(
+                    make(ToolRestriction {
+                        bounds: bounds.clone(),
+                    }),
+                    Arc::new(NeverDispatch),
+                )
+                .unwrap();
+        }
+        let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+        let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+        config.reserved_output_tokens = 512;
+        let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
+            Arc::new(TailBackend::default()),
+            config,
+            runtime,
+            RunToolGrant { bounds },
+            journal.clone(),
+            Arc::new(PlanningMeter { estimate: 900 }),
+        )
+        .unwrap();
+        let req = request(&provider, RunLimits::default());
+        let inner = &provider.inner;
+        let defs = &inner.tools.as_ref().unwrap().model_definitions;
+        project_model_context(
+            inner,
+            &req,
+            defs,
+            None,
+            Some(ModelMessage::text(ModelRole::User, "review the change")),
+            None,
+            ModelContextBudget::default(),
+        )
+        .await
+        .unwrap();
+        append_named_observation(
+            &journal,
+            &req,
+            "launch",
+            "exec_command",
+            json!({"cmd":"check"}),
+            json!({"alive":true,"session_id":21}),
+        )
+        .await;
+        append_observation(&journal, &req, json!({"content":"unrelated"})).await;
+        let records = journal
+            .load_session(&req.run.spec.session_id)
+            .await
+            .unwrap();
+        let AgentSessionEvent::ToolExchangeCommitted {
+            assistant, tool, ..
+        } = &records.last().unwrap().payload
+        else {
+            unreachable!()
+        };
+        let decision = project_model_context(
+            inner,
+            &req,
+            defs,
+            None,
+            None,
+            Some(3),
+            ModelContextBudget::default(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(decision.messages.last().unwrap().role, ModelRole::Tool);
+        let committed = project_model_messages(inner, &req, defs, None, None, Some(3), None)
+            .await
+            .unwrap();
+        assert!(crate::session_context::ends_with_run_exchange(
+            journal.as_ref(),
+            &req.run.spec.session_id,
+            &req.run.spec.run_id,
+            &committed,
+            assistant,
+            tool
+        )
+        .await
+        .unwrap());
+        assert_eq!(committed, decision.messages);
+    }
+
+    #[tokio::test]
+    async fn model_tools_respect_the_tighter_call_budget_and_workflow_minimum() {
+        for (host, run) in [(2, 5), (5, 2)] {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.continuation.max_tool_calls = Some(host);
+            config.continuation.max_model_steps = Some(4);
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                Arc::new(TailBackend::default()),
+                config,
+                Arc::new(InMemoryAgentSessionJournalStore::default()),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_tool_calls: Some(run),
+                    ..RunLimits::default()
+                },
+            );
+            let defs = [
+                ModelToolDefinition {
+                    name: "inspect".to_owned(),
+                    description: "Read".to_owned(),
+                    input_schema: serde_json::json!({"type":"object"}),
+                },
+                workflow_tool_definition(),
+                request_input_definition(),
+                skill_read_definition(),
+            ];
+            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
+            // Grouping independent observations would consume this entire
+            // call budget before the suggested edit and check rounds.
+            assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
+                .step_notice
+                .is_none());
+            assert!(view(1).step_notice.is_some());
+            assert!(view(2).step_notice.is_none());
+            let resume = RoundTools::new(
+                &provider.inner,
+                &req,
+                &defs,
+                3,
+                1,
+                Some(OutputRecovery::Resume),
+            );
+            assert!(resume.step_notice.is_none());
+            assert!(resume.final_instruction.unwrap().contains("output limit"));
+            assert_eq!(view(0).definitions.as_ref(), defs);
+            assert_eq!(
+                view(1).definitions.as_ref(),
+                [defs[0].clone(), defs[2].clone(), defs[3].clone()]
+            );
+            assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
+            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
+            assert!(none.step_notice.is_none());
+            assert!(none.definitions.is_empty());
+            assert!(none.final_instruction.unwrap().contains("unverified"));
+            let last = RoundTools::new(
+                &provider.inner,
+                &req,
+                &defs,
+                3,
+                2,
+                Some(OutputRecovery::after("partial", 1)),
+            );
+            let retry = last.request(
+                &req,
+                3,
+                &[ModelMessage::text(ModelRole::User, "question")],
+                None,
+            );
+            assert!(last.step_notice.is_none());
+            assert!(retry.tool_calls_suppressed());
+            retry.validate().unwrap();
+            assert!(last.final_instruction.unwrap().contains("output space"));
+        }
+    }
+
+    #[tokio::test]
+    async fn final_model_step_replays_host_and_run_caps_with_the_original_tool_policy() {
+        for (host, run, capped, notice) in [
+            (1, 3, false, Some("unverified")),
+            (3, 1, false, Some("unverified")),
+            (1, 1, true, Some("unverified")),
+            (4, 2, false, Some("last opportunity to request tools")),
+            (3, 4, false, Some("at most two more responses")),
+            (4, 8, false, Some("At most three more responses")),
+            (8, 4, false, Some("Group independent observations")),
+            (4, 4, true, None),
+            (5, 5, false, None),
+            (2, 2, true, None),
+        ] {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.max_context_tokens = 8192;
+            config.reserved_output_tokens = 2048;
+            config.input_requests_enabled = true;
+            config.continuation.max_model_steps = Some(host);
+            let backend = Arc::new(TailBackend::default());
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                backend.clone(),
+                config,
+                Arc::new(InMemoryAgentSessionJournalStore::default()),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_model_steps: Some(run),
+                    max_input_tokens: capped.then_some(4000),
+                    ..RunLimits::default()
+                },
+            );
+            let defs = model_definitions_for_run(&provider.inner, false);
+            assert!(!defs.is_empty());
+            let mut started = provider.start(req.clone()).await.unwrap();
+            tokio::time::timeout(Duration::from_secs(3), async {
+                loop {
+                    let item = started.stream.next().await.unwrap().unwrap();
+                    if matches!(item, AgentProviderStreamItem::Event(draft)
+                        if matches!(draft.payload, AgentEvent::RunFailed { .. }))
+                    {
+                        break;
+                    }
+                }
+            })
+            .await
+            .unwrap();
+            let sent = backend.0.lock().unwrap().clone();
+            assert_eq!(sent.len(), 1);
+            let final_step = host.min(run) == 1;
+            assert_eq!(sent[0].tool_calls_suppressed(), final_step && !capped);
+            if final_step && capped {
+                assert!(sent[0].tools.is_empty());
+            } else {
+                assert_eq!(sent[0].tools, defs);
+            }
+            let last = sent[0].messages.last().unwrap();
+            if let Some(needle) = notice {
+                assert_eq!(last.role, ModelRole::System);
+                assert!(
+                    matches!(&last.content[..], [ModelContent::Text { text }] if text.contains(needle))
+                );
+            } else {
+                assert_eq!(last.role, ModelRole::User);
+            }
+            let replayed = replay_started_context(&provider.inner, &req, &defs, None, 1)
+                .await
+                .unwrap();
+            assert_eq!(replayed, sent[0]);
+            assert_eq!(backend.0.lock().unwrap().len(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn budgeted_redraft_keeps_the_final_instruction_when_schemas_are_omitted() {
+        for limits in [
+            RunLimits {
+                max_input_tokens: Some(4000),
+                ..RunLimits::default()
+            },
+            RunLimits {
+                max_cost: Some(MoneyAmount {
+                    currency: "USD".into(),
+                    microunits: 6000,
+                }),
+                ..RunLimits::default()
+            },
+        ] {
+            let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.max_context_tokens = 8192;
+            config.reserved_output_tokens = 2048;
+            config.model_cost_policy =
+                Some(ModelCostPolicy::new("USD", 1_000_000, 1_000_000).unwrap());
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                Arc::new(TailBackend::default()),
+                config,
+                journal.clone(),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(&provider, limits);
+            initial_projection(&provider, &req).await.unwrap();
+            let observation =
+                append_observation(&journal, &req, serde_json::json!({"items":["result"]})).await;
+            let definitions = [ModelToolDefinition {
+                name: "inspect".into(),
+                description: "Read".into(),
+                input_schema: serde_json::json!({"type":"object"}),
+            }];
+            let redraft = Some(OutputRecovery::after("incomplete", 1));
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft);
+            assert!(tools.definitions.is_empty());
+            let projection = project_model_context(
+                &provider.inner,
+                &req,
+                &tools.definitions,
+                None,
+                None,
+                None,
+                ModelContextBudget {
+                    final_instruction: tools.final_instruction.as_deref(),
+                    ..ModelContextBudget::default()
+                },
+            )
+            .await
+            .unwrap();
+            let (last, history) = projection.messages.split_last().unwrap();
+            assert_eq!(last.role, ModelRole::System);
+            assert_eq!(history.last(), Some(&observation));
+            let retry = tools.request(&req, 3, &projection.messages, Some(2048));
+            assert!(!retry.tool_calls_suppressed());
+            assert!(retry.tools.is_empty());
+            retry.validate().unwrap();
+        }
+    }
+
+    #[test]
+    fn project_reference_changes_recovery_identity_without_becoming_system_text() {
+        use orchestral_core::project_instructions::ProjectReference;
+        let (_, _, backend) = fixture();
+        let identity = |data: &str| {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.project_references.push(ProjectReference {
+                source: "units.txt".into(),
+                content: data.into(),
+            });
+            let system =
+                super::super::setup::system_message_for_run(&config, None, &Default::default())
+                    .unwrap();
+            assert!(!serde_json::to_string(&system).unwrap().contains(data));
+            InternalGenericAgentProvider::new(backend.clone(), config)
+                .unwrap()
+                .inner
+                .config_digest
+                .clone()
+        };
+        assert_eq!(identity("distance in mm"), identity("distance in mm"));
+        assert_ne!(identity("distance in mm"), identity("distance in cm"));
     }
 
     #[test]
@@ -1095,4 +1610,67 @@ fn default_agent_contract_preserves_requested_end_states_and_scope() {
     assert!(config
         .system_prompt
         .contains("unrequested integration, publication, cleanup, or reversal"));
+}
+
+#[test]
+fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::ModelContent;
+
+    let config = GenericAgentConfig::new("test/provider", "test/agent");
+    let system = system_message_for_run(&config, None, &Default::default()).unwrap();
+    let [ModelContent::Text { text }] = &system.content[..] else {
+        panic!("expected one system instruction");
+    };
+    assert!(
+        text.contains("For bugs, reproduce safely before changing production code when feasible")
+    );
+    assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
+    assert!(text.contains("verify after edits"));
+}
+
+#[test]
+fn diagnosis_prompt_respects_host_replacement_and_empty_prompt() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::{ModelMessage, ModelRole};
+
+    let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+    config.system_prompt = "Only review and explain the supplied text.".into();
+    assert_eq!(
+        system_message_for_run(&config, None, &Default::default()),
+        Some(ModelMessage::text(
+            ModelRole::System,
+            config.system_prompt.clone()
+        ))
+    );
+    config.system_prompt.clear();
+    assert!(system_message_for_run(&config, None, &Default::default()).is_none());
+}
+
+#[test]
+fn documentation_metadata_never_interpolates_arbitrary_extension_text() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::{ModelMessage, ModelRole};
+    use orchestral_core::project_instructions::PROJECT_DOCUMENTATION_EXTENSION;
+    let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+    config.system_prompt.clear();
+    let project = |value| {
+        system_message_for_run(
+            &config,
+            None,
+            &[(PROJECT_DOCUMENTATION_EXTENSION.to_owned(), value)].into(),
+        )
+    };
+    assert_eq!(
+        project(
+            serde_json::json!(["CONTRIBUTING.md","API.md","../guide","API.md","API.md\nInjected",{"name":"secret"}])
+        ),
+        Some(ModelMessage::text(
+            ModelRole::System,
+            r#"{"project_documentation":["API.md","CONTRIBUTING.md"]}"#
+        ))
+    );
+    assert!(project(serde_json::json!(["../secret.md", "untrusted"])).is_none());
+    assert!(project(serde_json::json!({"text":"not an array"})).is_none());
+    assert!(project(serde_json::json!(vec!["API.md"; 100])).is_none());
 }

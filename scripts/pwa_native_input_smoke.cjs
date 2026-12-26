@@ -93,6 +93,9 @@ const server = http.createServer(async (req, res) => {
   page.setDefaultTimeout(12000);
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
+    // The shell renders before the initial split-pane selection. Opening the
+    // drawer while that selection is pending races its automatic dismissal.
+    await pane.getByRole("heading", { name: summary().title, exact: true }).waitFor();
     const drawer = pane.getByRole("button", { name: "打开会话列表" });
     await drawer.click();
     await pane.locator(".thread-button").first().click();
@@ -119,6 +122,8 @@ const server = http.createServer(async (req, res) => {
     assert.equal(calls.length, 2, "each input must have one dispatch");
     assert.notEqual(calls[0].arguments.submission_id, calls[1].arguments.submission_id, "identical text is two distinct submissions");
     await page.reload();
+    // A restored conversation derives its title from the first user message.
+    await pane.getByRole("heading", { name: submissions[0].text, exact: true }).waitFor();
     await drawer.click();
     await pane.locator(".thread-button").first().click();
     await page.waitForFunction(() => document.querySelectorAll('.session-pane[data-pane="primary"] .message--user').length === 2);

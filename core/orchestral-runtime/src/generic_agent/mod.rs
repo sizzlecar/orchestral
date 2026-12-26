@@ -172,6 +172,9 @@ pub struct GenericAgentConfig {
     pub input_requests_enabled: bool,
     /// Host-lifetime instruction snapshot, included in the recovery identity.
     pub project_instructions: Vec<ProjectInstruction>,
+    /// Immutable Host-provided data. Included in request costs and recovery
+    /// identity but never promoted to instructions or saved as conversation.
+    pub project_references: Vec<orchestral_core::project_instructions::ProjectReference>,
     /// Retries before model content or Finish; never replays tool execution.
     pub model_retry: ModelRetryPolicy,
     pub context_recovery: ContextRecoveryPolicy,
@@ -248,7 +251,17 @@ impl GenericAgentConfig {
                 "Wait for dependencies and verify after edits. Prefer dedicated tools. ",
                 "With multiple workspaces use exact Host workspace selectors and matching exec_command ",
                 "workdir. Omit redundant default arguments. ",
-                "Inspect before editing. Use file_edit for exact replacements, apply_patch across ",
+                "Default to foreground with cmd alone. Honor requested session modes: background ",
+                "(closed stdin), tty (terminal) or pipe (later input). ",
+                "For independent slow checks safe to overlap, batch launches in one response ",
+                "with session kind background and return_after_ms=1. Then batch write_stdin ",
+                "exit polls for all live checks. Repeat only for those still running. ",
+                "Keep single, short, dependent or conflicting commands in the foreground with cmd alone. ",
+                "Confirm success before dependent steps. ",
+                "Run required Host verification last in the foreground. ",
+                "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
+                "Keep fixes local unless evidence requires a wider change. ",
+                "Use file_edit for exact replacements, apply_patch across ",
                 "files, file_write for creation or full rewrites. ",
                 "Correct failures within budget. Check final exit status and actual test counts. ",
                 "Zero tests or a running process cannot establish a pass. ",
@@ -258,6 +271,7 @@ impl GenericAgentConfig {
             stream_buffer: 128,
             input_requests_enabled: true,
             project_instructions: Vec::new(),
+            project_references: Vec::new(),
             model_retry: ModelRetryPolicy::default(),
             context_recovery: ContextRecoveryPolicy::default(),
             continuation: ContinuationPolicy::default(),
@@ -302,6 +316,10 @@ struct GenericTools {
 
 #[derive(Default)]
 struct GenericState {
+    previous_input: Option<(
+        Digest,
+        crate::session_context::observed_prefix::ObservedPrefixAnchor,
+    )>,
     runs: BTreeMap<RunId, GenericRun>,
     sessions: BTreeMap<orchestral_core::agent_protocol::wire::AgentSessionId, GenericSession>,
 }
@@ -393,6 +411,14 @@ struct GenericExecutionSeed {
 // durable-boundary fields behind unrelated heap payload types.
 #[allow(clippy::large_enum_variant)]
 enum GenericRecoveryContinuation {
+    LimitReached {
+        round: u64,
+        request_id: ModelRequestId,
+        request_digest: Digest,
+        response: String,
+        usage: ModelUsage,
+        limit: RunLimitKind,
+    },
     ModelLoop {
         restore_initial_input: bool,
     },
@@ -501,6 +527,7 @@ mod model_step;
 use model_step::*;
 mod batch_policy;
 mod effect_guard;
+mod process_status;
 use batch_policy::*;
 mod tool_step;
 use tool_step::*;

@@ -53,6 +53,22 @@ impl ObservedPrefixAnchor {
             && self.observed_input_tokens > 0
     }
 
+    fn matches(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+    ) -> Result<bool, ModelError> {
+        let Some(prefix) = messages.get(..self.input.messages_len) else {
+            return Ok(false);
+        };
+        Ok(digest(prefix)? == self.input.messages_digest
+            && digest(tools)? == self.input.tools_digest
+            && messages[self.input.messages_len..].iter().all(|message| {
+                matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
+                    || placement::is_summary_context(message)
+            }))
+    }
+
     fn estimate(
         &self,
         meter: &dyn ModelTokenMeter,
@@ -60,17 +76,7 @@ impl ObservedPrefixAnchor {
         tools: &[ModelToolDefinition],
     ) -> Result<ModelContextEstimate, ModelError> {
         let raw = meter.estimate_context_input(messages, tools)?;
-        let Some(prefix) = messages.get(..self.input.messages_len) else {
-            return Ok(raw);
-        };
-        if raw.accounting != ModelTokenAccounting::Estimated
-            || digest(prefix)? != self.input.messages_digest
-            || digest(tools)? != self.input.tools_digest
-            || messages[self.input.messages_len..].iter().any(|message| {
-                !matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
-                    && !placement::is_summary_context(message)
-            })
-        {
+        if raw.accounting != ModelTokenAccounting::Estimated || !self.matches(messages, tools)? {
             return Ok(raw);
         }
         let Some(tokens) = raw
@@ -98,6 +104,25 @@ struct ObservedPrefixMeter {
 }
 
 impl ModelTokenMeter for ObservedPrefixMeter {
+    fn historical_transport_overhead(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        // An observed prefix already accounts for the historical payload.
+        if self.anchor.matches(messages, tools) == Ok(false) {
+            self.inner
+                .historical_transport_overhead(messages, tools, outputs)
+        } else {
+            0
+        }
+    }
+
+    fn supports_observed_prefix_estimation(&self) -> bool {
+        self.inner.supports_observed_prefix_estimation()
+    }
+
     fn meter_descriptor(&self) -> ModelTokenMeterDescriptor {
         self.inner.meter_descriptor()
     }
@@ -142,6 +167,8 @@ impl AgentSessionContextEngine {
         Self {
             journal: self.journal.clone(),
             token_meter,
+            project_references: self.project_references.clone(),
+            trailing_system: self.trailing_system.clone(),
         }
     }
 
@@ -173,5 +200,100 @@ impl AgentSessionContextEngine {
     }
 }
 
+/// A prior observation only changes the historical share, never dispatch
+/// accounting. Replay uses the recorded selection and rechecks the complete
+/// request digest instead of depending on another Run's continued availability.
+pub(crate) enum HistorySource<'a> {
+    Ordinary,
+    RecordedFull,
+    Previous {
+        lookup: &'a (dyn Fn(&AgentSessionRecord) -> Option<ObservedPrefixAnchor> + Sync),
+        cached: &'a (dyn Fn(&AgentSessionRecord) -> bool + Sync),
+    },
+}
+
+fn previous_output<'a>(
+    request: &SessionContextRequest,
+    records: &'a [AgentSessionRecord],
+) -> Option<&'a AgentSessionRecord> {
+    let first = records
+        .iter()
+        .position(|r| r.run_id == request.current_run_id)?;
+    let previous = records.get(first.checked_sub(1)?)?;
+    if records[first..]
+        .iter()
+        .any(|r| r.run_id != request.current_run_id)
+    {
+        return None;
+    }
+    Some(previous)
+}
+
+impl HistorySource<'_> {
+    // Never open a previous checkpoint just to optimize selection. For cold
+    // history, keep the original lookup after ordinary selection falls short.
+    pub(super) fn ready(
+        &self,
+        request: &SessionContextRequest,
+        records: &[AgentSessionRecord],
+    ) -> bool {
+        match self {
+            Self::Ordinary => false,
+            Self::RecordedFull => request.through_session_seq.is_some(),
+            Self::Previous { cached, .. } => previous_output(request, records).is_some_and(cached),
+        }
+    }
+
+    pub(super) fn accepts(
+        &self,
+        request: &SessionContextRequest,
+        records: &[AgentSessionRecord],
+        allowance: u64,
+        assemble: impl FnOnce() -> Vec<ModelMessage>,
+    ) -> Option<Vec<ModelMessage>> {
+        let lookup = match self {
+            Self::Ordinary => return None,
+            Self::RecordedFull => return request.through_session_seq.is_some().then(assemble),
+            Self::Previous { lookup, .. } => lookup,
+        };
+        let previous = previous_output(request, records)?;
+        let AgentSessionEvent::RunOutputCommitted {
+            request_id,
+            message,
+            usage: Some(usage),
+        } = &previous.payload
+        else {
+            return None;
+        };
+        let input = usage.input_tokens?;
+        let output = usage.output_tokens?;
+        // Include even the previous system prompt and tools in the allowance.
+        if input == 0 || output == 0 || input.checked_add(output)? > allowance {
+            return None;
+        }
+        let anchor = lookup(previous)?;
+        if !anchor.validate()
+            || anchor.run_id != previous.run_id
+            || anchor.config_digest != request.config_digest
+            || anchor.observed_input_tokens != input
+            || anchor.source_request_id != *request_id
+            || digest(&request.tools).ok()? != anchor.input.tools_digest
+        {
+            return None;
+        }
+        let messages = assemble();
+        let index = anchor.input.messages_len;
+        if messages.get(index)? != message
+            || digest(&messages[..index]).ok()? != anchor.input.messages_digest
+        {
+            return None;
+        }
+        Some(messages)
+    }
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod follow_up;

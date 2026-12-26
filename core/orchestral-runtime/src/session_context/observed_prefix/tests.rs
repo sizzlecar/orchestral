@@ -4,6 +4,14 @@ use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
 struct Meter(bool);
 
 impl ModelTokenMeter for Meter {
+    fn historical_transport_overhead(
+        &self,
+        _: &[ModelMessage],
+        _: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        outputs.len() as u64 * 100
+    }
     fn supports_observed_prefix_estimation(&self) -> bool {
         self.0
     }
@@ -90,6 +98,57 @@ fn append_exchange(messages: &mut Vec<ModelMessage>) {
             is_error: false,
         }],
     });
+}
+
+#[test]
+fn historical_transport_is_not_discounted_twice_on_an_observed_prefix() {
+    let engine = new_engine(true);
+    let tools = tools();
+    let mut messages = vec![
+        ModelMessage::text(ModelRole::Assistant, "history"),
+        ModelMessage::text(ModelRole::User, "continue"),
+    ];
+    let anchor = anchor(&engine, &messages, &tools, 250);
+    let observed =
+        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&anchor));
+    append_exchange(&mut messages);
+    let overhead = |messages: &[ModelMessage]| {
+        observed
+            .token_meter
+            .historical_transport_overhead(messages, &tools, &[(&messages[0], 50)])
+    };
+    assert_eq!(overhead(&messages), 0);
+    messages[0] = ModelMessage::text(ModelRole::Assistant, "another history");
+    assert_eq!(overhead(&messages), 100);
+}
+
+#[test]
+fn optional_notice_does_not_discard_a_larger_observed_input() {
+    let engine = new_engine(true);
+    let tools = tools();
+    let mut messages = vec![ModelMessage::text(ModelRole::User, "review")];
+    let first = anchor(&engine, &messages, &tools, 2_000);
+    let observed =
+        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&first));
+    append_exchange(&mut messages);
+    let (bound, estimate) = observed
+        .measure_selected(&messages, &tools, ContextTokenPolicy::Planning, 4_000)
+        .unwrap();
+    assert_eq!(estimate.as_ref().unwrap().tokens, 2_200);
+    let mut selected = SessionContextProjection {
+        messages: messages.clone(),
+        included_ranges: vec![],
+        deferred_ranges: vec![],
+        used_input_tokens: bound,
+        context_estimate: estimate,
+        planning: None,
+        input_budget_tokens: 4_000,
+        through_session_seq: 2,
+        config_digest: Digest::sha256("config"),
+    };
+    observed.try_append_notice(&mut selected, &tools, 3_000, "last tool opportunity");
+    assert_eq!(selected.context_estimate.unwrap().tokens, 2_200);
+    assert_eq!(selected.messages, messages);
 }
 
 #[test]
@@ -205,4 +264,141 @@ fn completed_request_after_new_user_can_establish_a_fresh_anchor() {
     let fresh = anchor(&engine, &messages, &tools, 420);
     append_exchange(&mut messages);
     assert_eq!(estimate(&engine, &fresh, &messages, &tools), 620);
+}
+
+async fn follow_up(
+    input: u64,
+    output: u64,
+    recorded: bool,
+    policy: ContextTokenPolicy,
+    change: &str,
+) -> SessionContextProjection {
+    let engine = new_engine(true);
+    let session_id = AgentSessionId::new("long");
+    let messages = (0..44)
+        .map(|i| ModelMessage::text(ModelRole::User, format!("history {i}")))
+        .collect::<Vec<_>>();
+    let mut prior = anchor(&engine, &messages, &tools(), input);
+    let mut messages = messages;
+    if change == "history" {
+        messages[0] = ModelMessage::text(ModelRole::User, "replacement");
+    }
+    let mut payloads = messages
+        .into_iter()
+        .map(|message| AgentSessionEvent::RunInputCommitted { message })
+        .collect::<Vec<_>>();
+    payloads.push(AgentSessionEvent::RunOutputCommitted {
+        request_id: prior.source_request_id.clone(),
+        message: ModelMessage::text(ModelRole::Assistant, "done"),
+        usage: Some(orchestral_core::model_protocol::ModelUsage {
+            input_tokens: Some(input),
+            output_tokens: Some(output),
+        }),
+    });
+    payloads.push(AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, "next"),
+    });
+    for (index, payload) in payloads.into_iter().enumerate() {
+        engine
+            .journal
+            .append(AgentSessionEventDraft {
+                session_id: session_id.clone(),
+                event_id: AgentSessionEventId::new(format!("event-{index}")),
+                run_id: if index == 45 {
+                    RunId::new("next")
+                } else {
+                    prior.run_id.clone()
+                },
+                payload,
+            })
+            .await
+            .unwrap();
+    }
+    match change {
+        "wrong-run" => prior.run_id = RunId::new("other"),
+        "wrong-request" => prior.source_request_id = ModelRequestId::new("other"),
+        "wrong-usage" => prior.observed_input_tokens += 1,
+        _ => {}
+    }
+    let previous = |_: &AgentSessionRecord| recorded.then(|| prior.clone());
+    let source = match change {
+        "replay" | "no-cursor" => HistorySource::RecordedFull,
+        "partial" => HistorySource::Ordinary,
+        _ => HistorySource::Previous {
+            lookup: &previous,
+            cached: &|_| true,
+        },
+    };
+    engine
+        .project_with_history(
+            SessionContextRequest {
+                session_id,
+                current_run_id: RunId::new("next"),
+                through_session_seq: matches!(change, "replay" | "partial").then_some(46),
+                system_message: (change == "system")
+                    .then(|| ModelMessage::text(ModelRole::System, "changed")),
+                tools: if change == "tools" { vec![] } else { tools() },
+                history_limit: if change == "limit" { 20 } else { 64 },
+                max_context_tokens: if change == "capacity" { 5200 } else { 16_384 },
+                reserved_output_tokens: 512,
+                config_digest: if change == "config" {
+                    Digest::sha256("other")
+                } else {
+                    prior.config_digest.clone()
+                },
+                allowed_skill_digests: BTreeMap::new(),
+            },
+            policy,
+            source,
+        )
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn completed_history_fits_with_bound_observation_only() {
+    use ContextTokenPolicy::Planning;
+    let old = follow_up(3500, 100, false, Planning, "").await;
+    assert!(!old.deferred_ranges.is_empty());
+    let new = follow_up(3500, 100, true, Planning, "").await;
+    assert!(new.deferred_ranges.is_empty(), "{:?}", new.deferred_ranges);
+    assert_eq!(new.messages.len(), 46);
+    assert_eq!(new.used_input_tokens, 20_000);
+    assert_eq!(new.context_estimate.unwrap().tokens, 5650);
+    for change in [
+        "tools",
+        "system",
+        "limit",
+        "capacity",
+        "config",
+        "history",
+        "wrong-run",
+        "wrong-request",
+        "wrong-usage",
+    ] {
+        let fallback = follow_up(3500, 100, true, Planning, change).await;
+        assert!(!fallback.deferred_ranges.is_empty(), "{change}");
+    }
+    for (input, output) in [(0, 100), (3500, 0), (4000, 100), (u64::MAX, 1)] {
+        assert!(!follow_up(input, output, true, Planning, "")
+            .await
+            .deferred_ranges
+            .is_empty());
+    }
+}
+
+#[tokio::test]
+async fn replay_reconstructs_full_or_partial_selection_without_prior_store() {
+    use ContextTokenPolicy::Planning;
+    let live = follow_up(3500, 100, true, Planning, "").await;
+    let replay = follow_up(3500, 100, false, Planning, "replay").await;
+    assert_eq!(live.messages, replay.messages);
+    assert_eq!(live.included_ranges, replay.included_ranges);
+    assert_eq!(live.context_estimate, replay.context_estimate);
+    let ordinary = follow_up(3500, 100, false, Planning, "").await;
+    for change in ["no-cursor", "partial"] {
+        let fallback = follow_up(3500, 100, true, Planning, change).await;
+        assert_eq!(ordinary.messages, fallback.messages);
+        assert_eq!(ordinary.deferred_ranges, fallback.deferred_ranges);
+    }
 }

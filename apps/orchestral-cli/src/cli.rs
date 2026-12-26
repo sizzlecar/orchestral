@@ -123,7 +123,7 @@ struct LocalOptions {
     /// Require this command to exit 0 after changes. The model sees the command.
     #[arg(long, value_name = "COMMAND", help_heading = "Task", value_parser = nonempty_command)]
     verify: Option<String>,
-    /// Control follow-up questions on stdin.
+    /// Control follow-up questions and headless approval replies on stdin.
     #[arg(long, value_enum, help_heading = "Task")]
     input_mode: Option<InputMode>,
 }

@@ -26,6 +26,7 @@ pub(super) async fn reconcile(
     round: u64,
     request_id: &ModelRequestId,
     observation: GenericModelObservation,
+    rejection: Option<AgentFailure>,
 ) -> Result<(), AgentProtocolError> {
     let request = &registration.request;
     let run_id = &request.run.spec.run_id;
@@ -39,7 +40,7 @@ pub(super) async fn reconcile(
     // A preflight rejection can be durable before its loop boundary. Rebuild
     // the exact rejection only if no sibling has a recorded invocation.
     if batch.count == 0 {
-        if let Some(failure) = unknown_call(inner, &observation) {
+        if let Some(failure) = rejection.or_else(|| unknown_call(inner, &observation)) {
             messages.1.content = observation
                 .tool_calls
                 .iter()
@@ -268,10 +269,7 @@ pub(super) async fn collect(
                 ..
             })
         ) {
-            ToolOutcome::Rejected {
-                code: "approval_denied".into(),
-                message: "Host denied this Tool invocation".into(),
-            }
+            denied_outcome()
         } else if effect.is_none_or(|effect| matches!(effect.phase, ToolEffectPhase::Prepared)) {
             ToolOutcome::Rejected {
                 code: "batch_interrupted".into(),

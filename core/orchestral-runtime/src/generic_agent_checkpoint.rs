@@ -623,6 +623,8 @@ impl GenericCheckpointRecord {
     }
 
     fn computed_event_digest(&self) -> Result<Digest, GenericCheckpointError> {
+        #[cfg(test)]
+        RECORD_DIGESTS.with(|count| count.set(count.get() + 1));
         canonical_digest(&GenericCheckpointRecordDigestView {
             checkpoint_seq: self.checkpoint_seq,
             draft_digest: &self.draft_digest,
@@ -642,7 +644,6 @@ pub struct StoredGenericAgentRun {
 
 impl StoredGenericAgentRun {
     pub fn validate(&self) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
-        self.registration.validate()?;
         replay_generic_agent_checkpoint(self)
     }
 
@@ -746,8 +747,47 @@ pub struct CommandCheckpoint {
     pub approval_capability: Option<ApprovalCapability>,
 }
 
+#[cfg(test)]
+std::thread_local! {
+    static RECORD_DIGESTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Reuse record validation between successive journal snapshots. Retains one
+/// successful trace until dropped. The store owns the size and lifetime limits.
+#[derive(Default)]
+pub struct GenericCheckpointValidationCache {
+    records: Vec<GenericCheckpointRecord>,
+}
+
+impl GenericCheckpointValidationCache {
+    /// Replay the complete state machine for this snapshot.
+    pub fn validate(
+        &mut self,
+        run: &StoredGenericAgentRun,
+    ) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
+        // Compare every field, including the payload. A matching event ID,
+        // sequence number or stored digest alone cannot establish integrity.
+        let validated = if run.records.starts_with(&self.records) {
+            self.records.len()
+        } else {
+            0
+        };
+        let projection = replay_checkpoint(run, validated)?;
+        self.records.truncate(validated);
+        self.records.extend_from_slice(&run.records[validated..]);
+        Ok(projection)
+    }
+}
+
 pub fn replay_generic_agent_checkpoint(
     run: &StoredGenericAgentRun,
+) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
+    replay_checkpoint(run, 0)
+}
+
+fn replay_checkpoint(
+    run: &StoredGenericAgentRun,
+    validated: usize,
 ) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
     run.registration.validate()?;
     let run_id = run.registration.run_id();
@@ -762,7 +802,9 @@ pub fn replay_generic_agent_checkpoint(
     let mut started_context: Option<(GenericModelContextTrace, Option<u64>)> = None;
 
     for (index, record) in run.records.iter().enumerate() {
-        record.validate()?;
+        if index >= validated {
+            record.validate()?;
+        }
         let expected_seq = index as u64 + 1;
         if record.run_id != *run_id || record.checkpoint_seq != expected_seq {
             return Err(GenericCheckpointError::InvalidData(format!(
@@ -1334,6 +1376,50 @@ mod tests {
             planning: None,
             input_budget_tokens: 100,
         }
+    }
+
+    #[test]
+    fn checkpoint_append_validates_only_new_records_and_replays_all_transitions() {
+        let registration = registration();
+        let run_id = registration.run_id().clone();
+        let mut run = StoredGenericAgentRun {
+            registration,
+            records: vec![GenericCheckpointRecord::seal(boundary(&run_id, 1), 1).unwrap()],
+        };
+        let mut cache = GenericCheckpointValidationCache::default();
+        cache.validate(&run).unwrap();
+        let attempt = GenericCheckpointDraft {
+            event_id: GenericCheckpointEventId::new("attempt"),
+            run_id: run_id.clone(),
+            payload: GenericCheckpointEvent::ModelAttemptStarted {
+                round: 1,
+                request_id: ModelRequestId::new("request"),
+                request_digest: Digest::sha256("request"),
+                max_output_tokens: None,
+                context: context_trace(),
+            },
+        };
+        run.records
+            .push(GenericCheckpointRecord::seal(attempt, 2).unwrap());
+        RECORD_DIGESTS.with(|count| count.set(0));
+        let projection = cache.validate(&run).unwrap();
+        assert_eq!(RECORD_DIGESTS.with(|count| count.get()), 1);
+        assert_eq!(projection, run.validate().unwrap());
+
+        let mut altered = run.clone();
+        if let GenericCheckpointEvent::LoopBoundaryCommitted { last_response, .. } =
+            &mut altered.records[0].payload
+        {
+            last_response.push_str("changed");
+        }
+        assert!(cache.validate(&altered).is_err());
+        assert!(cache.validate(&altered).is_err());
+        let mut stale = boundary(&run_id, 1);
+        stale.event_id = GenericCheckpointEventId::new("stale");
+        run.records
+            .push(GenericCheckpointRecord::seal(stale, 3).unwrap());
+        assert!(cache.validate(&run).is_err());
+        assert!(run.validate().is_err());
     }
 
     #[test]

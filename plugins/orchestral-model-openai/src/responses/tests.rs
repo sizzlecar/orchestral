@@ -25,6 +25,36 @@ fn backend(endpoint: &str) -> OpenAiCompatibleBackend {
 fn request() -> ModelRequest {
     crate::tests::request()
 }
+
+#[test]
+fn suppressing_calls_keeps_the_same_metered_definitions_only_on_capable_backends() {
+    let adapter = backend("http://127.0.0.1:1/v1/responses");
+    let mut request = request();
+    let original = adapter.build_request_body(&request).unwrap();
+    assert!(adapter.descriptor().supports_tool_suppression());
+    assert!(!request.tool_calls_suppressed());
+    request.suppress_tool_calls();
+    request.validate().unwrap();
+    let disabled = adapter.build_request_body(&request).unwrap();
+    assert_eq!(original["tools"], disabled["tools"]);
+    assert_eq!(disabled["tool_choice"], "none");
+    assert_eq!(original.to_string().len(), disabled.to_string().len());
+    assert!(
+        adapter
+            .count_request_input(&request.messages, &request.tools)
+            .unwrap()
+            >= disabled.to_string().len() as u64
+    );
+    let chat = adapter.with_api(OpenAiApi::ChatCompletions);
+    assert!(!chat.descriptor().supports_tool_suppression());
+    assert_eq!(
+        chat.build_request_body(&request).unwrap_err().code,
+        ModelErrorCode::Unsupported
+    );
+    request.tools.clear();
+    assert!(request.validate().is_err());
+}
+
 fn text_item(text: &str) -> Value {
     json!({"type":"message","id":"msg-1","role":"assistant","status":"completed","content":[{"type":"output_text","text":text,"annotations":[]}]})
 }
@@ -341,6 +371,30 @@ async fn parallel_calls_and_encrypted_reasoning_round_trip_without_visible_dupli
         *arguments = json!({"value":999});
     }
     assert!(backend.build_request_body(&tampered).is_err());
+}
+
+#[test]
+fn transport_estimate_counts_total_output_once_and_ignores_visible_content() {
+    let native = json!([
+        {"type":"reasoning","encrypted_content":"a".repeat(3000),"summary":[]},
+        {"type":"reasoning","encrypted_content":"b".repeat(6000),"summary":[]},
+        {"type":"message","role":"assistant","content":[{"type":"output_text","text":"c".repeat(9000)}]},
+    ]);
+    let mut assistant = ModelMessage::text(ModelRole::Assistant, "c".repeat(9000));
+    assistant.content.push(ModelContent::Continuation {
+        namespace: NAMESPACE.into(),
+        value: native,
+    });
+    assert_eq!(transport_overhead(&assistant, 2000), 1000);
+    assert_eq!(transport_overhead(&assistant, 0), 0);
+    assert_eq!(transport_overhead(&assistant, 3001), 0);
+    assistant.role = ModelRole::User;
+    assert_eq!(transport_overhead(&assistant, 2000), 0);
+    assistant.role = ModelRole::Assistant;
+    if let ModelContent::Continuation { namespace, .. } = &mut assistant.content[1] {
+        *namespace = "other".into();
+    }
+    assert_eq!(transport_overhead(&assistant, 2000), 0);
 }
 
 #[tokio::test]

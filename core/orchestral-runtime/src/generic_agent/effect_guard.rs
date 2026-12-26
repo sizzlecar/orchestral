@@ -16,7 +16,7 @@ impl UnresolvedEffects {
     ) -> Result<Self, AgentFailure> {
         let records = inner
             .session_journal
-            .load_session(&request.run.spec.session_id)
+            .load_checked_session(&request.run.spec.session_id)
             .await
             .map_err(session_journal_failure)?;
         let mut calls = Vec::new();
@@ -105,7 +105,7 @@ impl UnresolvedEffects {
     }
 }
 
-/// Only the comparison used to prevent retries may ignore observation options.
+/// Only the retry comparison normalizes defaults and ignores observation options.
 /// The original invocation remains intact for approval and effect replay.
 pub(super) fn same_effect(
     tool_id: &str,
@@ -113,18 +113,43 @@ pub(super) fn same_effect(
     next: &serde_json::Value,
 ) -> bool {
     use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+    use std::path::Path;
+
     if !matches!(tool_id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
         return prior == next;
     }
     let identity = |args: &serde_json::Value| {
         let mut args = args.clone();
+        if tool_id == EXEC_COMMAND_ID && args.get("session").is_some() {
+            let Ok(launch) = crate::tools::CommandLaunch::parse(&args) else {
+                return args;
+            };
+            args.as_object_mut().unwrap().remove("session");
+            args["tty"] = launch.tty.into();
+            args["stdin_open"] = launch.stdin_open.into();
+        }
         if let Some(map) = args.as_object_mut() {
             for key in ["wait_mode", "yield_time_ms", "max_output_tokens"] {
                 map.remove(key);
             }
             if tool_id == EXEC_COMMAND_ID {
                 map.remove("justification");
+                // Both forms require the same default workspace. Compare only
+                // dot components, without resolving links or parent paths.
+                if map
+                    .get("workdir")
+                    .and_then(|value| value.as_str())
+                    .is_some_and(|dir| Path::new(dir) == Path::new("."))
+                {
+                    map.remove("workdir");
+                }
                 map.entry("tty").or_insert(false.into());
+                // A PTY supplies its own input. For a pipe the default is closed.
+                if map.get("tty") == Some(&serde_json::Value::Bool(true)) {
+                    map.remove("stdin_open");
+                } else {
+                    map.entry("stdin_open").or_insert(false.into());
+                }
                 map.entry("sandbox_permissions")
                     .or_insert("use_default".into());
             }
@@ -141,6 +166,7 @@ pub(super) async fn record_lost_processes(
     inner: &GenericInner,
     request: &AgentStartRequest,
 ) -> Result<(), AgentProtocolError> {
+    use super::process_status::ProcessStatus;
     use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
     use orchestral_core::tool_effect::ToolEffectPhase;
     let Some(tools) = &inner.tools else {
@@ -178,21 +204,36 @@ pub(super) async fn record_lost_processes(
                 | ToolEffectPhase::Observed { outcome, .. } => outcome,
                 _ => continue,
             };
-            let ToolOutcome::Completed {
-                output: ToolOutput::Inline(result),
-            } = outcome
-            else {
+            let ToolOutcome::Completed { output } = outcome else {
                 continue;
             };
             let invocation = effect.prepared.invocation;
             match invocation.tool_id.as_str() {
-                EXEC_COMMAND_ID if result["alive"] == true => {
-                    if let Some(id) = result["session_id"].as_u64() {
-                        live.insert(id, (*round, call));
+                EXEC_COMMAND_ID => {
+                    match ProcessStatus::inspect(tools.runtime.as_ref(), &output).await {
+                        Some(ProcessStatus::Running(id)) => {
+                            live.insert(id, (*round, call));
+                        }
+                        Some(ProcessStatus::Exited(_)) => {}
+                        None => {
+                            // An unavailable launch result cannot safely be paired
+                            // with a later poll using an untrusted preview.
+                            append_effect_uncertainty(inner, request, *round, &call.call_id, &call.name,
+                                "Host restarted without verifiable command status. Its final effects are unknown. Inspect the workspace before continuing.")
+                                .await.map_err(observed_recovery_error)?;
+                        }
                     }
                 }
-                WRITE_STDIN_ID if result["alive"] == false || result["exit_code"].is_i64() => {
-                    if let Some(id) = invocation.arguments["session_id"].as_u64() {
+                WRITE_STDIN_ID => {
+                    let Some(id) = invocation.arguments["session_id"].as_u64() else {
+                        continue;
+                    };
+                    if live.contains_key(&id)
+                        && matches!(
+                            ProcessStatus::inspect(tools.runtime.as_ref(), &output).await,
+                            Some(ProcessStatus::Exited(_))
+                        )
+                    {
                         live.remove(&id);
                     }
                 }
@@ -212,6 +253,53 @@ pub(super) async fn record_lost_processes(
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn exec_effect_compares_effective_stdin() {
+        use crate::tools::EXEC_COMMAND_ID;
+        let closed = json!({"cmd":"run"});
+        let pipe = json!({"cmd":"run","stdin_open":true});
+        let tty = json!({"cmd":"run","tty":true});
+        for (prior, retry) in [
+            (&closed, json!({"cmd":"run","stdin_open":false})),
+            (&tty, json!({"cmd":"run","tty":true,"stdin_open":true})),
+            (&tty, json!({"cmd":"run","tty":true,"stdin_open":false})),
+        ] {
+            assert!(same_effect(EXEC_COMMAND_ID, prior, &retry));
+            assert!(same_effect(EXEC_COMMAND_ID, &retry, prior));
+            assert!(!same_effect("other", prior, &retry));
+        }
+        assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &closed));
+        assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &tty));
+        for (kind, expected) in [("tty", &tty), ("pipe", &pipe), ("background", &closed)] {
+            let launch = json!({"cmd":"run", "session":{"kind":kind, "return_after_ms":200}});
+            assert!(same_effect(EXEC_COMMAND_ID, &launch, expected));
+            assert!(same_effect(EXEC_COMMAND_ID, expected, &launch));
+            assert_eq!(
+                same_effect(EXEC_COMMAND_ID, &launch, &closed),
+                kind == "background"
+            );
+        }
+    }
+
+    #[test]
+    fn exec_retry_recognizes_only_dot_paths_as_the_default_workdir() {
+        use crate::tools::EXEC_COMMAND_ID;
+
+        let implicit = json!({"cmd":"run"});
+        for dir in [".", "./", "././", ".//."] {
+            let explicit = json!({"cmd":"run", "workdir":dir});
+            assert!(same_effect(EXEC_COMMAND_ID, &implicit, &explicit), "{dir}");
+            assert!(same_effect(EXEC_COMMAND_ID, &explicit, &implicit), "{dir}");
+            assert!(!same_effect("other", &implicit, &explicit));
+        }
+        for dir in [
+            "", ". ", "..", "./..", "link/..", "subdir/.", "/.", "/other",
+        ] {
+            let explicit = json!({"cmd":"run", "workdir":dir});
+            assert!(!same_effect(EXEC_COMMAND_ID, &implicit, &explicit), "{dir}");
+        }
+    }
+
     #[test]
     fn wait_options_are_not_part_of_an_exec_effect() {
         let original = json!({"cmd":"run", "yield_time_ms":80});

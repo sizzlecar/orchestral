@@ -139,10 +139,7 @@ pub(super) async fn resume_observed_tool(
                         .await
                 }
                 ApprovalWaitOutcome::Denied => GuardedToolResult::Outcome {
-                    outcome: ToolOutcome::Rejected {
-                        code: "approval_denied".to_owned(),
-                        message: "Host denied this Tool invocation".to_owned(),
-                    },
+                    outcome: denied_outcome(),
                     cached: false,
                 },
                 ApprovalWaitOutcome::Cancelled => {
@@ -366,7 +363,7 @@ pub(super) async fn recovered_tool_exchange_record(
 ) -> Result<Option<AgentSessionRecord>, AgentProtocolError> {
     let records = inner
         .session_journal
-        .load_session(&request.run.spec.session_id)
+        .load_checked_session(&request.run.spec.session_id)
         .await
         .map_err(|error| session_context_recovery_error(SessionContextError::Journal(error)))?;
     recovered_tool_exchange_record_from(&records, request, round, request_id)
@@ -382,6 +379,9 @@ fn recovered_tool_exchange_record_from(
         .iter()
         .filter(|record| match &record.payload {
             AgentSessionEvent::ToolExchangeCommitted {
+                request_id: actual, ..
+            }
+            | AgentSessionEvent::RunOutputUnverified {
                 request_id: actual, ..
             }
             | AgentSessionEvent::RunOutputCommitted {
@@ -477,7 +477,7 @@ pub(super) async fn prepare_recovered_skill(
 ) -> Result<RecoveredSkillPreparation, AgentProtocolError> {
     let records = inner
         .session_journal
-        .load_session(&request.run.spec.session_id)
+        .load_checked_session(&request.run.spec.session_id)
         .await
         .map_err(|error| session_context_recovery_error(SessionContextError::Journal(error)))?;
     let expected_load_id = skill_load_event_id(&request.run.spec.run_id, round, &call.call_id);

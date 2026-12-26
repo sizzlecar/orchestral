@@ -478,6 +478,24 @@ pub struct ToolEffectAppend {
     pub exact_duplicate: bool,
 }
 
+/// Result of attempting an atomic start for a policy-authorized call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToolPolicyStart {
+    /// No write attempted. Use separate Prepared and Invoked appends.
+    Unsupported,
+    /// This caller uniquely published both records and may execute.
+    Invoked,
+}
+
+/// Durability reached after recording a known executor outcome.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToolObservationStatus {
+    /// Reload the observation and verify it before committing.
+    Observed,
+    /// Both records were durably published with the supplied outcome.
+    Committed,
+}
+
 #[async_trait]
 pub trait ToolEffectJournalStore: Send + Sync {
     async fn load_effect(
@@ -490,6 +508,48 @@ pub trait ToolEffectJournalStore: Send + Sync {
         expected_previous: u64,
         draft: ToolEffectEventDraft,
     ) -> Result<ToolEffectAppend, ToolEffectError>;
+
+    /// Atomically publish Prepared and Invoked with policy evidence only on
+    /// an empty journal. Return SequenceConflict for any existing history,
+    /// including identical records. Never grant execution on a retry.
+    async fn try_start_policy(
+        &self,
+        _effect: &PreparedToolEffect,
+        _prepared_id: ToolEffectEventId,
+        _invoked_id: ToolEffectEventId,
+        _attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        Ok(ToolPolicyStart::Unsupported)
+    }
+
+    /// Record an outcome after Invoked. Stores may publish Observed and
+    /// Committed atomically, checking the prior sequence and outcome digest.
+    /// On a race return SequenceConflict so the runtime reloads the winner.
+    /// Unknown effects must follow the separate EffectUnknown path.
+    async fn append_observation(
+        &self,
+        expected_previous: u64,
+        key: &ToolEffectKey,
+        observed_id: ToolEffectEventId,
+        _committed_id: ToolEffectEventId,
+        outcome: ToolOutcome,
+    ) -> Result<ToolObservationStatus, ToolEffectError> {
+        if matches!(outcome, ToolOutcome::UnknownEffect { .. }) {
+            return Err(ToolEffectError::InvalidEvent(
+                "unknown effect cannot be committed as an observation".to_owned(),
+            ));
+        }
+        self.append(
+            expected_previous,
+            ToolEffectEventDraft {
+                event_id: observed_id,
+                key: key.clone(),
+                payload: ToolEffectEvent::Observed { outcome },
+            },
+        )
+        .await?;
+        Ok(ToolObservationStatus::Observed)
+    }
 }
 
 #[derive(Default)]
@@ -651,18 +711,31 @@ mod tests {
         let outcome = ToolOutcome::Completed {
             output: json!({ "ok": true }).into(),
         };
-        store
-            .append(
+        let key = prepared().key();
+        let observe = |outcome| {
+            store.append_observation(
                 2,
-                draft(
-                    "observed",
-                    ToolEffectEvent::Observed {
-                        outcome: outcome.clone(),
-                    },
-                ),
+                &key,
+                ToolEffectEventId::new("observed"),
+                ToolEffectEventId::new("committed"),
+                outcome,
             )
-            .await
-            .unwrap();
+        };
+        assert!(observe(ToolOutcome::UnknownEffect {
+            message: "lost executor".into()
+        })
+        .await
+        .is_err());
+        assert_eq!(store.load_effect(&key).await.unwrap().len(), 2);
+        assert_eq!(
+            observe(outcome.clone()).await.unwrap(),
+            ToolObservationStatus::Observed
+        );
+        let partial = store.load_effect(&key).await.unwrap();
+        assert!(matches!(
+            replay_tool_effect(&key, &partial).unwrap().unwrap().phase,
+            ToolEffectPhase::Observed { .. }
+        ));
         store
             .append(
                 3,

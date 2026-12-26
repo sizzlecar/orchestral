@@ -23,6 +23,10 @@ running tests concurrently.
 Ferrum is an optional local model server for this example, not an Orchestral
 dependency. Orchestral also connects to other OpenAI-compatible providers.
 
+**Upgrading to 0.6.0**
+
+Finish pending tasks with the original executable and configuration. Keep a backup of the workspace and session data. The official 0.5.0 CLI cannot resume built-in Agent sessions after 0.6.0 writes to them. If you switch back, use a new session or one untouched by 0.6.0. Reopen newer sessions with 0.6.0.
+
 On macOS (Apple Silicon) or Linux (x86_64), install the latest releases:
 
 ```sh
@@ -184,15 +188,47 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
+Sandboxed commands use a separate Python bytecode cache per launch and suppress automatic writes by default. On Unix, a direct Python command may reuse the installed cache for top-level standard library modules through a temporary link. Only runtime directories already readable outside the workspace qualify. Commands that explicitly compile a module and then regenerate it should recheck it in a separate launch. Finish interrupted runs with the original binary before upgrading.
+
+The local CLI creates per-directory Git ignore rules for generated files in `.orchestral/agent-journal` and `.orchestral/artifacts`. Existing ignore files are left alone. Review your own rules and any already tracked history before committing. Ignore rules do not protect files that Git already tracks.
+
 Run `orchestral doctor` to inspect the active configuration and available profiles. Start with `orchestral --profile deepseek-chat` for a one-off selection, or use `/model` within a conversation. See the [usage guide](docs/guide/usage.md).
 
-To require a passing test for a local built-in Agent task, supply the command explicitly.
+For unattended runs, use `--input-mode none`. Headless execution denies operations needing new approval. The default `auto` accepts replies only from a terminal. To answer questions or approvals through a trusted pipe, pass the prompt as an argument and explicitly set `--input-mode interactive`.
+
+If the Host denies an approval request, the Generic Agent skips the rest of that tool batch. For the rest of the Run it can inspect data using dedicated read-only tools and report the limitation. A new Run in the same session uses the normal Host policy again.
+
+Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment.
+
+To require a verification command for a local built-in Agent task, supply it explicitly.
 
 ```sh
 orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
 ```
 
-The Agent uses the existing tools and approvals. The exact command must exit 0 in the primary workspace during this Run after the last potentially mutating action. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run. Success only attests to that command's exit status.
+The Agent uses the existing tools and approvals. The Agent must start the exact command in the primary workspace after the last potentially mutating action in this Run, with TTY and interactive stdin disabled. It must then observe exit code 0. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run.
+
+If the model answers before the Host can confirm the required check, the session journal keeps the draft and the verification issue together. Future model requests and summary inputs use the Host issue in place of that draft. The TUI labels the partial answer as unverified. This applies to new records only. Earlier binaries cannot read the new `run_output_unverified` record. Back up sessions before upgrading and restore that backup if you need to roll back.
+
+A complete report without a confirmed passing test can also leave the Run incomplete with `verification_empty`. This covers empty or entirely ignored standard Rust suites and Python `unittest` reports with zero tests or matching progress showing only skips and expected failures. A test marked as an expected failure does not count as a passing test. In quiet mode the count of expected failures must match the number of tests run, with no skips. When both setup and test methods are skipped, use verbose mode (`-v`) with a runner that prints the full names of both. Compact output alone cannot distinguish these skips from skipped subtests. Python 3.9 can report a mix of passed and skipped subtests as a skipped method. If this leaves the Run incomplete, put the required check in a separate test method. A quiet skip count by itself is ambiguous. A partial log, an unfamiliar format, or more than 1 MiB of combined output falls back to exit status. To require a specific case, make your command fail if that case is missing or skipped. Finish interrupted runs with the binary that started them before upgrading. This also applies to runs without `--verify` because command output now tracks earlier stderr.
+
+For Node.js `node --test`, `--verify` also returns `verification_empty` for a complete, uncolored, flat spec or TAP 13 report with zero tests or only skips and passing TODO entries. If several reports run back to back on one stream, each must be complete and its individual results must match its totals. A passing test in any report rules out this warning. Additional logs, nested suites and failure diagnostics may prevent recognition. Node.js may report a file as passing when a name filter selects no tests. To require a particular test, have the command check its execution directly.
+
+For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. For direct `pytest` and `python -m pytest` commands, Orchestral also checks complete `-qq` progress percentages and `-q -s` progress followed by matching totals on stdout. Script wrappers, custom options, interleaved logs and incomplete output can prevent recognition.
+
+To require a passing test body regardless of display format, copy [verify_pytest.py](examples/verify_pytest.py) into the project root and run the following in an environment with pytest installed. It runs the suite once, preserves nonzero pytest exit codes and excludes unexpected passes of expected failures (XPASS). To require a specific test, select only that test.
+
+```sh
+orchestral --verify 'python3 -B -m verify_pytest -qq' "Fix the failing test"
+```
+
+For Python suites that use subtests, copy [verify_unittest.py](examples/verify_unittest.py) from the release archive or source tree to your project root and run the following from that directory.
+
+```bash
+orchestral --verify 'python3 -B -m verify_unittest discover' "Fix the failing test"
+```
+
+This optional standard-library runner requires a successful suite and at least one passing test or subtest. A later failure still fails verification. It cannot establish that a particular test ran. Review project code before running tests.
 
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection
@@ -224,3 +260,24 @@ the supported control boundaries.
 
 Connect models, MCP tools, and skills through the [configuration](configs/orchestral.cli.yaml).
 For Rust integration, use the [SDK](core/orchestral). Run `orchestral --help` for commands.
+
+### Discover project documentation
+
+At startup the built-in Agent checks the primary workspace root for nonempty regular files named `README.md`, `README.rst`, `README.adoc`, `README`, `API.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md` and `DEVELOPMENT.md`. It sends only matching names to the model. This check skips symlinks and never reads document contents. The model can request relevant files through the normal tools and permissions. An available name does not establish that the Agent has read or tested anything.
+
+The Host records the list with each new Run. Restart the Host to refresh it. Setting `agent.project_instructions.enabled` to `false` disables this check along with automatic instruction discovery. Specifying any `agent.project_references` also skips this filename check.
+
+### Supply project references
+
+When a fix depends on project conventions, list the relevant files in a configuration dedicated to that project. The list defaults to empty.
+
+```yaml
+agent:
+  project_references:
+    - docs/api.md
+    - docs/units.txt
+```
+
+The Host reads these paths relative to the primary workspace at startup. Files must contain nonempty UTF-8 text and fit within 16 KiB in total. Missing files, symbolic links and oversized inputs stop loading. Restart the Host to refresh the snapshot. Recovering an unfinished run requires the original snapshot.
+
+Each Generic Agent request sends the reference text to the model as user data and counts it against the input budget. Project instructions and tool permissions remain separate. Exclude secrets and material you cannot share. Keep repository-specific paths out of shared configurations.

@@ -1763,17 +1763,15 @@ fn local_cli_remembers_a_risky_mcp_approval_for_the_host_session() {
     ]);
     workspace.configure_local_openai(&model_endpoint);
 
-    let output = run_with_piped_input(
-        local_default_agent_command(
-            &workspace,
-            "mcp-session-approval",
-            "Publish the first marker, then publish the second marker with the same MCP Tool.",
-            false,
-            true,
-        ),
-        b"a\n",
-        LOCAL_PROCESS_TIMEOUT,
+    let mut command = local_default_agent_command(
+        &workspace,
+        "mcp-session-approval",
+        "Publish the first marker, then publish the second marker with the same MCP Tool.",
+        false,
+        true,
     );
+    command.args(["--input-mode", "interactive"]);
+    let output = run_with_piped_input(command, b"a\n", LOCAL_PROCESS_TIMEOUT);
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(output.stdout_text().trim(), FINAL_RESULT);
     assert_eq!(
@@ -2042,6 +2040,14 @@ fn local_cli_host_execution_ceiling_denies_without_prompt_or_spawn() {
             Box::new(move |request| {
                 let context = model_request_text(&request.body);
                 assert!(context.contains(expected_code), "{context}");
+                if !request_escalation {
+                    let results = model_tool_result_envelopes(&request.body);
+                    let message = results[0]["result"]["message"].as_str().unwrap();
+                    assert!(
+                        message.contains("workdir") && message.contains("Omit workdir"),
+                        "{message}"
+                    );
+                }
                 openai_text_response(FINAL_MARKER)
             }),
         ]);
@@ -3690,6 +3696,28 @@ fn well_known_adc_path() -> Option<PathBuf> {
     }
 }
 
+// Windows offers approved host execution only. Supply the native command and
+// answer each exact-operation prompt from the fixture's scripted model.
+fn fixture_exec(posix: &str, powershell: &str) -> Value {
+    if cfg!(windows) {
+        json!({
+            "cmd": powershell,
+            "sandbox_permissions": "require_escalated",
+            "justification": "Run the scripted command in this isolated test workspace"
+        })
+    } else {
+        json!({"cmd": posix})
+    }
+}
+
+fn run_exec_fixture(command: Command, timeout: Duration) -> ProcessOutput {
+    if cfg!(windows) {
+        run_with_approval(command, true, timeout)
+    } else {
+        run_to_completion(command, timeout)
+    }
+}
+
 fn run_to_completion(mut command: Command, timeout: Duration) -> ProcessOutput {
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = command.spawn().expect("spawn orchestral CLI");
@@ -3768,6 +3796,7 @@ fn run_with_approval_observed(
     };
     let workspace = command.get_current_dir().map(Path::to_path_buf);
     command
+        .args(["--input-mode", "interactive"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -4160,6 +4189,14 @@ fn spawn_fixture_http_server_with_models(
     handlers: Vec<FixtureHttpHandler>,
     models: Option<FixtureHttpHandler>,
 ) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
+    spawn_fixture_http_server_with_timeout(handlers, models, Duration::from_secs(35))
+}
+
+fn spawn_fixture_http_server_with_timeout(
+    handlers: Vec<FixtureHttpHandler>,
+    models: Option<FixtureHttpHandler>,
+    timeout: Duration,
+) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind local HTTP fixture");
     listener
         .set_nonblocking(true)
@@ -4171,7 +4208,7 @@ fn spawn_fixture_http_server_with_models(
         for handler in handlers {
             loop {
                 assert!(
-                    started.elapsed() < Duration::from_secs(35),
+                    started.elapsed() < timeout,
                     "local HTTP fixture exceeded its original request deadline"
                 );
                 let mut stream = loop {
@@ -4179,7 +4216,7 @@ fn spawn_fixture_http_server_with_models(
                         Ok((stream, _)) => break stream,
                         Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
                             assert!(
-                                started.elapsed() < Duration::from_secs(35),
+                                started.elapsed() < timeout,
                                 "local HTTP fixture did not receive every expected request"
                             );
                             thread::sleep(Duration::from_millis(10));

@@ -1,0 +1,1 @@
+For a batch of independent, slow commands that can safely overlap, launch them together using session kind background with return_after_ms=1, then collect each exit with write_stdin. Keep single or dependent commands in the foreground with cmd alone. Wait for successful completion before any dependent action. Host-required verification stays in the foreground.

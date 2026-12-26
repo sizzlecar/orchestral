@@ -23,8 +23,7 @@ use orchestral_core::agent_protocol::{
 };
 use orchestral_core::agent_session::{AgentSessionJournalStore, InMemoryAgentSessionJournalStore};
 use orchestral_core::config::{
-    load_config, BackendSpec, McpTransportSpec, ModelProfile, OrchestralConfig,
-    SessionSummarizerStrategy,
+    BackendSpec, McpTransportSpec, ModelProfile, OrchestralConfig, SessionSummarizerStrategy,
 };
 use orchestral_core::io::BlobStore;
 use orchestral_core::mcp_protocol::{McpServerId, McpTransportFactory};
@@ -52,19 +51,18 @@ use orchestral_model_openai::{
 use orchestral_runtime::api::AgentApi;
 use orchestral_runtime::session_history::JournalSessionHistory;
 use orchestral_runtime::tools::{
-    approved_host_exec_command_descriptor, guarded_apply_patch_descriptor,
-    guarded_artifact_read_v2_descriptor, guarded_file_edit_descriptor,
-    guarded_file_read_descriptor, guarded_file_search_descriptor, guarded_file_write_descriptor,
-    guarded_goal_update_descriptor, guarded_schedule_create_descriptor,
-    guarded_schedule_delete_descriptor, guarded_schedule_list_descriptor,
-    guarded_session_read_descriptor, guarded_text_search_descriptor,
-    workspace_exec_command_descriptor, workspace_write_stdin_descriptor,
-    CommandEnvironmentSnapshot, GuardedApplyPatchExecutor, GuardedArtifactReadExecutor,
-    GuardedExecCommandExecutor, GuardedFileEditExecutor, GuardedFileReadExecutor,
-    GuardedFileSearchExecutor, GuardedFileWriteExecutor, GuardedGoalUpdateExecutor,
-    GuardedScheduleCreateExecutor, GuardedScheduleDeleteExecutor, GuardedScheduleListExecutor,
-    GuardedSessionReadExecutor, GuardedTextSearchExecutor, GuardedWriteStdinExecutor,
-    SessionGoalRegistry, SessionScheduleRegistry,
+    approved_host_exec_command_descriptor, guarded_artifact_read_v2_descriptor,
+    guarded_file_edit_descriptor, guarded_file_read_descriptor, guarded_file_search_descriptor,
+    guarded_file_write_descriptor, guarded_goal_update_descriptor,
+    guarded_schedule_create_descriptor, guarded_schedule_delete_descriptor,
+    guarded_schedule_list_descriptor, guarded_session_read_descriptor,
+    guarded_text_search_descriptor, workspace_exec_command_descriptor,
+    workspace_write_stdin_descriptor, CommandEnvironmentSnapshot, GuardedApplyPatchExecutor,
+    GuardedArtifactReadExecutor, GuardedExecCommandExecutor, GuardedFileEditExecutor,
+    GuardedFileReadExecutor, GuardedFileSearchExecutor, GuardedFileWriteExecutor,
+    GuardedGoalUpdateExecutor, GuardedScheduleCreateExecutor, GuardedScheduleDeleteExecutor,
+    GuardedScheduleListExecutor, GuardedSessionReadExecutor, GuardedTextSearchExecutor,
+    GuardedWriteStdinExecutor, SessionGoalRegistry, SessionScheduleRegistry,
 };
 use orchestral_runtime::{
     AgentClient, AgentControlEvent, AgentController, AgentSessionSummarizer, ContinuationPolicy,
@@ -81,7 +79,7 @@ use tokio_util::sync::CancellationToken;
 use crate::google_auth::{
     google_adc_is_explicitly_requested, resolve_google_vertex_auth, GoogleCredentialSource,
 };
-use crate::runtime::client::prepare_runtime_config_path;
+use crate::runtime::client::resolve_runtime_config;
 use crate::runtime::ModelOverrides;
 use crate::skill_command::{build_skill_setup, SkillManager};
 
@@ -102,15 +100,15 @@ pub struct AgentRunOptions {
     pub add_dirs: Vec<PathBuf>,
 }
 
-/// Availability of follow-up user input for a local CLI run.
+/// Availability of follow-up input and headless approval replies.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
 pub enum InputMode {
-    /// Enable follow-up input only when stdin is a terminal.
+    /// Only prompt for replies and approvals when stdin is a terminal.
     #[default]
     Auto,
-    /// Allow replies on stdin; a piped initial prompt cannot share that stream.
+    /// Accept replies and approvals on stdin. Pass the initial prompt as an argument.
     Interactive,
-    /// Do not offer model-requested user input.
+    /// Disable questions. Headless runs also deny requests for new approvals.
     None,
 }
 
@@ -253,8 +251,6 @@ pub struct AgentHost {
     pub(crate) skill_manager: SkillManager,
     pub(crate) schedules: SessionScheduleRegistry,
     pub(crate) goals: SessionGoalRegistry,
-    controller: Arc<AgentController>,
-    resources: Vec<ResourceBinding>,
     mcp_registry: McpToolsAdapterRegistry,
     // None denotes a Host with its own input channel (for example HTTP serve).
     // Local runs retain their resolved capability across TUI reconfiguration.
@@ -267,9 +263,7 @@ impl AgentHost {
         &self.session_origin
     }
     pub fn client(&self, session_id: AgentSessionId) -> AgentClient {
-        AgentClient::new(self.controller.clone(), session_id)
-            .with_resources(self.resources.clone())
-            .with_default_extensions(self.session_origin.extensions())
+        self.api.new_client(session_id)
     }
 
     pub(crate) async fn reconfigure(&self, options: &AgentRunOptions) -> anyhow::Result<Self> {
@@ -324,14 +318,12 @@ async fn build_agent_host_with_journals(
     session_timers_enabled: bool,
 ) -> anyhow::Result<AgentHost> {
     let workspaces = CliWorkspaceSet::resolve(options.cwd.as_deref(), &options.add_dirs)?;
-    let config_path = prepare_runtime_config_path(
+    let (mut config, _) = resolve_runtime_config(
         options.config.clone(),
         &workspaces.primary,
         &options.model_overrides,
         options.credential_file.as_deref(),
     )?;
-    let mut config = load_config(&config_path)
-        .with_context(|| format!("load Generic Agent config '{}'", config_path.display()))?;
     if options.config.is_none() && options.cwd.is_some() && local_input_available.is_some() {
         crate::local_sessions::resolve_storage(&mut config, &workspaces.primary)?;
     }
@@ -377,6 +369,11 @@ async fn build_agent_host_with_journals(
             tracing::info!(source = %document.source, scope = %document.scope, "loaded project instructions");
         }
     }
+    agent_config.project_references = orchestral_project_instructions_fs::reference_snapshot(
+        &workspaces.primary,
+        &config.agent.project_references,
+    )
+    .context("load project reference snapshot")?;
     agent_config.stream_buffer = config.agent.stream_buffer;
     agent_config.continuation = ContinuationPolicy {
         max_model_steps: config.agent.max_model_steps,
@@ -423,6 +420,14 @@ async fn build_agent_host_with_journals(
         workspaces.primary.display(),
         workspace_context
     ));
+    if workspaces.additional.is_empty() && config.tools.exec.enabled {
+        agent_config.system_prompt.push_str(concat!(
+            "\nEvery command starts at the project root (the workspace root above). ",
+            "Omit workdir for that directory. ",
+            "Use a relative workdir for a subdirectory. Each workdir applies to one call. ",
+            "Follow explicit command restrictions without extra commands."
+        ));
+    }
     let base_journal_root = std::path::PathBuf::from(&config.journal.root_dir);
     let journal_root = if local_input_available.is_some()
         && matches!(config.journal.backend.as_str(), "fs" | "filesystem")
@@ -451,6 +456,7 @@ async fn build_agent_host_with_journals(
                     FileAgentJournalStore::open_single_writer(root)
                         .with_context(|| format!("open Agent Journal at '{}'; if resuming, close the other terminal controlling this session", root.display()))?,
                 );
+                crate::local_state::exclude_from_git(&base_journal_root);
                 CliJournalStores {
                     run: store.clone(),
                     session: store.clone(),
@@ -467,17 +473,31 @@ async fn build_agent_host_with_journals(
         effect: effect_journal,
         checkpoint: generic_checkpoint_journal,
     } = journals.clone();
+    let reference_summary = if agent_config.project_references.is_empty() {
+        String::new()
+    } else {
+        let sources = agent_config
+            .project_references
+            .iter()
+            .map(|doc| doc.source.as_str())
+            .collect::<Vec<_>>();
+        format!(
+            "\n\nProject references (Host snapshot)\n{}",
+            sources.join("\n")
+        )
+    };
     let metadata = HostMetadata {
         context_budget: declared_context_capacity.map(|_| agent_config.max_context_tokens),
         workspaces: std::iter::once(workspaces.primary.clone()).chain(workspaces.additional.clone()).collect(),
         journal_location: if config.journal.backend == "memory" { "In memory (this process only)".to_owned() } else { std::fs::canonicalize(&journal_root)?.display().to_string() },
-        context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}",
+        context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}{}",
             declared_context_capacity.map_or_else(|| "unknown (not reported or configured)".to_owned(), |capacity| format!("{capacity} tokens")),
             model_descriptor.extensions.get("orchestral/context-capacity-source").and_then(serde_json::Value::as_str)
                 .unwrap_or(if declared_context_capacity.is_some() { "backend declaration/configuration" } else { "unknown; Host fallback or explicit budget" }),
             agent_config.max_context_tokens, output_budget, output_budget_source,
             if config.agent.compaction.enabled { "automatic" } else { "disabled" },
-            agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n")),
+            agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n"),
+            reference_summary),
         models: config.providers.models.clone(),
         model_backend: backend.clone(),
         model_controls: model_backend.clone(),
@@ -498,17 +518,8 @@ async fn build_agent_host_with_journals(
     } else {
         configured_mcp_servers(&config, &options.mcp_config, &workspaces.primary)?
     };
-    let artifact_store = ToolArtifactStore::new(
-        build_cli_blob_store(&config)?,
-        config.artifacts.max_bytes,
-        config.artifacts.summary_max_chars,
-    )
-    .context("configure Tool Artifact store")?
-    .with_inline_output_limit(model_inline_output_limit(
-        &config,
-        model_backend.descriptor().capabilities.max_context_tokens,
-        output_budget,
-    ));
+    let context_tokens = model_backend.descriptor().capabilities.max_context_tokens;
+    let artifact_store = build_cli_artifact_store(&config, context_tokens, output_budget)?;
     let artifact_reader = GuardedArtifactReadExecutor::new_session_scoped(
         artifact_store.clone(),
         run_journal.clone(),
@@ -709,8 +720,19 @@ async fn build_agent_host_with_journals(
         reasoning: Some(reasoning.clone()),
         permissions: Some(config.tools.permissions),
     };
-    let api = AgentApi::with_resources(controller.clone(), resources.clone())
-        .with_default_extensions(session_origin.extensions());
+    // Pin discovery to each new Run. A file created by a command must not
+    // change the Host configuration identity needed to recover that Run.
+    let mut extensions = session_origin.extensions();
+    if config.agent.project_instructions.enabled && config.agent.project_references.is_empty() {
+        let names = orchestral_project_instructions_fs::documentation_names(&workspaces.primary);
+        if !names.is_empty() {
+            extensions.insert(
+                orchestral_core::project_instructions::PROJECT_DOCUMENTATION_EXTENSION.to_owned(),
+                serde_json::json!(names),
+            );
+        }
+    }
+    let api = AgentApi::with_resources(controller, resources).with_default_extensions(extensions);
     Ok(AgentHost {
         metadata,
         journals,
@@ -733,8 +755,6 @@ async fn build_agent_host_with_journals(
         goals,
         session_history,
         session_origin,
-        controller,
-        resources,
         mcp_registry,
         local_input_available,
         session_timers_enabled,
@@ -788,19 +808,22 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 session_id, history.summary.title
             );
         }
-        let resumed = resume_unfinished(&client, history.as_ref()).await?;
+        let resumed = match &entry_mode {
+            EntryMode::Tui => resume_unfinished(&client, history.as_ref()).await?,
+            EntryMode::HeadlessPrompt(_) | EntryMode::HeadlessPipe => {
+                recover_unfinished(&client, history.as_ref()).await?
+            }
+        };
         let history = host.session_history.read(&session_id).await?;
         match entry_mode {
             EntryMode::HeadlessPrompt(input) => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
-                let mut lines = BufReader::new(tokio::io::stdin()).lines();
                 run_turn(
                     &client,
                     &host.approvals,
                     1,
                     input,
-                    &mut lines,
-                    false,
+                    local_input_available,
                     resumed,
                 )
                 .await
@@ -815,14 +838,12 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 if input.trim().is_empty() {
                     bail!("stdin pipe did not contain an Agent prompt")
                 }
-                let mut lines = BufReader::new(tokio::io::stdin()).lines();
                 run_turn(
                     &client,
                     &host.approvals,
                     1,
                     input,
-                    &mut lines,
-                    false,
+                    local_input_available,
                     resumed,
                 )
                 .await
@@ -922,6 +943,19 @@ pub(crate) async fn resume_unfinished(
     client: &AgentClient,
     history: Option<&SessionHistory>,
 ) -> anyhow::Result<Option<orchestral_runtime::AgentRunHandle>> {
+    // The TUI renders settled runs from its refreshed transcript.
+    let Some(handle) = recover_unfinished(client, history).await? else {
+        return Ok(None);
+    };
+    Ok((!handle.inspect().await?.state.is_terminal()).then_some(handle))
+}
+
+// Retain the handle selected from the original history even if recovery
+// finishes before the headless caller has read its input.
+async fn recover_unfinished(
+    client: &AgentClient,
+    history: Option<&SessionHistory>,
+) -> anyhow::Result<Option<orchestral_runtime::AgentRunHandle>> {
     let Some(history) = history else {
         return Ok(None);
     };
@@ -941,11 +975,7 @@ pub(crate) async fn resume_unfinished(
     if !handle.inspect().await?.state.is_terminal() {
         tokio::task::yield_now().await;
     }
-    if !handle.inspect().await?.state.is_terminal() {
-        Ok(Some(handle))
-    } else {
-        Ok(None)
-    }
+    Ok(Some(handle))
 }
 
 /// Unknown models retain a conservative Host fallback, separately from a
@@ -987,7 +1017,52 @@ fn model_output_budget(
     (output, source)
 }
 
+fn build_cli_artifact_store(
+    config: &OrchestralConfig,
+    context_tokens: Option<u64>,
+    output_budget: u64,
+) -> anyhow::Result<ToolArtifactStore> {
+    let mut artifact_store = ToolArtifactStore::new(
+        build_cli_blob_store(config)?,
+        config.artifacts.max_bytes,
+        config.artifacts.summary_max_chars,
+    )
+    .context("configure Tool Artifact store")?
+    .with_inline_output_limit(model_inline_output_limit(
+        config,
+        context_tokens,
+        output_budget,
+    ));
+    if let Some(limit) = explicit_read_page_limit(config, context_tokens, output_budget) {
+        artifact_store = artifact_store
+            .with_tool_inline_output_limit(GuardedArtifactReadExecutor::session_tool_id(), limit)
+            .with_tool_inline_output_limit(GuardedFileReadExecutor::tool_id(), limit);
+    }
+    Ok(artifact_store)
+}
+
 const DEFAULT_MAX_INLINE_TOOL_OUTPUT_BYTES: u64 = 32 * 1024;
+
+// Large windows can accommodate explicitly requested source snapshots and
+// artifact pages. Each reader keeps its ordinary pages at the default budget.
+// The runtime checks the projected JSON size and the effective Host policy.
+fn explicit_read_page_limit(
+    config: &OrchestralConfig,
+    backend_context_tokens: Option<u64>,
+    reserved_output_tokens: u64,
+) -> Option<std::num::NonZeroU64> {
+    if config.tools.max_inline_output_bytes.is_some()
+        || (config.agent.max_context_tokens.is_none() && backend_context_tokens.is_none())
+    {
+        return None;
+    }
+    let usable =
+        model_context_budget(config, backend_context_tokens).saturating_sub(reserved_output_tokens);
+    if usable < 64 * 1024 {
+        return None;
+    }
+    std::num::NonZeroU64::new((usable / 2).min(64 * 1024))
+}
 
 fn model_inline_output_limit(
     config: &OrchestralConfig,
@@ -1360,18 +1435,16 @@ fn build_cli_tool_runtime(
             ),
         )
         .context("register guarded file_edit Tool")?;
+    let patch =
+        GuardedApplyPatchExecutor::new_with_roots(&workspaces.primary, &workspaces.additional)
+            .context("open apply_patch workspace capability")?
+            .with_parent_creation();
     runtime
         .register(
-            workspaces.file_tool_descriptor(guarded_apply_patch_descriptor(ToolRestriction {
+            workspaces.file_tool_descriptor(patch.descriptor(ToolRestriction {
                 bounds: workspace_bounds,
             })),
-            Arc::new(
-                GuardedApplyPatchExecutor::new_with_roots(
-                    &workspaces.primary,
-                    &workspaces.additional,
-                )
-                .context("open apply_patch workspace capability")?,
-            ),
+            Arc::new(patch),
         )
         .context("register guarded apply_patch Tool")?;
     if let Some(exec_host) = exec_host {
@@ -1397,8 +1470,23 @@ fn build_cli_tool_runtime(
         })
         .map_err(anyhow::Error::msg)
         .context("configure guarded exec_command Tool")?
+        .with_output_artifacts(&artifact_store)
+        .with_primary_workspace(workspaces.primary.clone())
         .with_sandboxed_execution_enabled(config.tools.exec.sandboxed_execution_enabled)
         .with_full_access(full_access);
+        if !workspaces.additional.is_empty() {
+            descriptor.model_schema.input_schema["properties"]["workdir"]["description"] =
+                serde_json::json!("Omitted and relative paths use the primary workspace. For another workspace use its exact absolute path.");
+        }
+        if config.tools.exec.sandboxed_execution_enabled
+            && config.tools.permissions == orchestral_core::config::PermissionPreset::Auto
+        {
+            descriptor.model_schema.description.push_str(concat!(
+                " Use a new subdirectory of $TMPDIR for scratch work. The Host handles cleanup.",
+                " Deletion commands such as rm require approval for the entire script.",
+                " A denial makes the rest of this Run read-only."
+            ));
+        }
         descriptor.model_schema.description.push_str(if executor.enables_pipefail() {
             " Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer."
         } else {
@@ -1412,7 +1500,10 @@ fn build_cli_tool_runtime(
                 workspace_write_stdin_descriptor(ToolRestriction {
                     bounds: exec_bounds,
                 }),
-                Arc::new(GuardedWriteStdinExecutor::new(process_supervisor.clone())),
+                Arc::new(
+                    GuardedWriteStdinExecutor::new(process_supervisor.clone())
+                        .with_output_artifacts(&artifact_store),
+                ),
             )
             .context("register guarded write_stdin Tool")?;
     } else {
@@ -1450,13 +1541,47 @@ fn command_runtime_temp_root(workspace_roots: &BTreeSet<String>) -> anyhow::Resu
 fn build_cli_blob_store(config: &OrchestralConfig) -> anyhow::Result<Arc<dyn BlobStore>> {
     match config.artifacts.backend.trim() {
         "memory" | "in_memory" => Ok(Arc::new(InMemoryBlobStore::default())),
-        "local" | "filesystem" | "fs" => Ok(Arc::new(
-            FileBlobStore::open(&config.artifacts.root_dir).with_context(|| {
-                format!("open Artifact BlobStore at '{}'", config.artifacts.root_dir)
-            })?,
-        )),
+        "local" | "filesystem" | "fs" => {
+            let root = Path::new(&config.artifacts.root_dir);
+            let store = FileBlobStore::open(root)
+                .with_context(|| format!("open Artifact BlobStore at '{}'", root.display()))?;
+            crate::local_state::exclude_from_git(root);
+            Ok(Arc::new(store))
+        }
         mode => bail!("unsupported BlobStore mode for Generic Agent Artifact results: {mode}"),
     }
+}
+
+// Cargo's build fingerprint depends on these scalar profile choices. Take
+// only known values from the Host. Paths, wrappers, flags and credentials
+// must never be discovered by forwarding an environment prefix.
+fn cargo_profile_settings(read: impl Fn(&str) -> Option<String>) -> BTreeMap<String, String> {
+    [
+        "CARGO_INCREMENTAL",
+        "CARGO_PROFILE_DEV_DEBUG",
+        "CARGO_PROFILE_TEST_DEBUG",
+    ]
+    .into_iter()
+    .filter_map(|name| {
+        let value = read(name)?;
+        let valid = match name {
+            "CARGO_INCREMENTAL" => matches!(value.as_str(), "0" | "1"),
+            _ => matches!(
+                value.as_str(),
+                "0" | "1"
+                    | "2"
+                    | "false"
+                    | "true"
+                    | "none"
+                    | "limited"
+                    | "full"
+                    | "line-tables-only"
+                    | "line-directives-only"
+            ),
+        };
+        valid.then(|| (name.to_owned(), value))
+    })
+    .collect()
 }
 
 fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliExecHost>> {
@@ -1501,7 +1626,7 @@ fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliE
             .map(PathBuf::from)
             .context("no command shell is available; set tools.exec.shell")?
     };
-    let environment_names = [
+    let mut environment_names = [
         "PATH",
         "HOME",
         "USERPROFILE",
@@ -1536,12 +1661,20 @@ fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliE
     .into_iter()
     .map(str::to_owned)
     .collect::<BTreeSet<_>>();
+    // Use the values we validated, even if the environment changes during setup.
+    let mut values = cargo_profile_settings(|name| std::env::var(name).ok());
+    values.extend(
+        environment_names
+            .iter()
+            .filter_map(|name| std::env::var(name).ok().map(|value| (name.clone(), value))),
+    );
+    environment_names.extend(values.keys().cloned());
     Ok(Some(CliExecHost {
         allow_host_execution,
         runtime_readable_roots: exec_runtime_readable_roots(&shell),
         runtime_readable_files: exec_runtime_readable_files(),
         shell,
-        environment: CommandEnvironmentSnapshot::capture(environment_names.iter().cloned()),
+        environment: CommandEnvironmentSnapshot::from_values(values),
         environment_names,
         network_targets: config.tools.exec.network_targets.iter().cloned().collect(),
     }))
@@ -2164,7 +2297,9 @@ async fn start_or_continue_turn(
 ) -> anyhow::Result<(orchestral_runtime::AgentRunHandle, Option<RequestId>)> {
     if let Some(handle) = resumed {
         let view = handle.inspect().await?;
-        if !view.state.is_terminal() {
+        let settled = if view.state.is_terminal() {
+            view.state
+        } else {
             let submitted_request = view
                 .pending_requests
                 .iter()
@@ -2190,24 +2325,31 @@ async fn start_or_continue_turn(
                     if !matches!(
                         ack.state,
                         CommandAckState::Rejected { .. } | CommandAckState::Unsupported { .. }
-                    ) || !client
-                        .controller()
-                        .wait_for_terminal(handle.run_id())
-                        .await?
-                        .state
-                        .is_terminal()
-                    {
+                    ) {
                         bail!(
                             "resumed Run did not accept the follow-up input: {:?}",
                             ack.state
                         );
                     }
+                    // Only a definitive refusal can allow a fresh Run.
+                    client
+                        .controller()
+                        .wait_for_terminal(handle.run_id())
+                        .await?
+                        .state
                 }
                 Err(error) => return Err(error.into()),
             }
-            // A recovered Run can finish while input is offered. Only an
-            // explicit rejection permits a new Run; an uncertain command
-            // result must never cause duplicate input.
+        };
+        // Report a recovery failure once, including when it races a rejected
+        // Steer. A later user invocation sees a settled Run in its history.
+        if matches!(
+            settled,
+            AgentRunState::Terminal {
+                terminal: AgentTerminalState::Failed { .. }
+            }
+        ) {
+            return Ok((handle, None));
         }
     }
     client
@@ -2225,8 +2367,7 @@ async fn run_turn(
     approval_broker: &Arc<InMemoryHostApprovalBroker>,
     turn: u64,
     input: String,
-    lines: &mut tokio::io::Lines<BufReader<tokio::io::Stdin>>,
-    accept_unsolicited_stdin: bool,
+    allow_replies: bool,
     resumed: Option<orchestral_runtime::AgentRunHandle>,
 ) -> anyhow::Result<()> {
     let (handle, submitted_request) = start_or_continue_turn(client, resumed, input, turn).await?;
@@ -2236,7 +2377,9 @@ async fn run_turn(
     // the initial resume answer like later answers, instead of prompting again
     // (and cancelling on closed stdin) while that same command is being applied.
     let mut handled_requests = submitted_request.into_iter().collect::<BTreeSet<_>>();
-    let mut stdin_open = true;
+    // Construct the reader only for an explicitly available reply channel.
+    // A pipe intended for another use must never become a source of grants.
+    let mut replies = allow_replies.then(|| BufReader::new(tokio::io::stdin()).lines());
     let view = loop {
         let view = handle.inspect().await.context("inspect Agent Run")?;
         if is_terminal(view.state.status()) {
@@ -2249,17 +2392,14 @@ async fn run_turn(
             .cloned()
         {
             handled_requests.insert(request.request_id.clone());
-            if !resolve_cli_request(
+            resolve_cli_request(
                 client.controller(),
                 approval_broker,
                 &run_id,
                 request,
-                lines,
+                replies.as_mut(),
             )
-            .await?
-            {
-                continue;
-            }
+            .await?;
             continue;
         }
         tokio::select! {
@@ -2287,39 +2427,6 @@ async fn run_turn(
                 eprintln!("\nCancelling current Agent Run...");
                 if let Err(error) = handle.cancel("CLI interrupted by user").await {
                     tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
-                }
-            }
-            line = lines.next_line(), if stdin_open && accept_unsolicited_stdin => {
-                let line = line.context("read running Agent input")?;
-                let Some(line) = line else {
-                    stdin_open = false;
-                    continue;
-                };
-                let input = line.trim();
-                if input.is_empty() {
-                    continue;
-                }
-                if matches!(input, "/cancel" | "/stop") {
-                    if let Err(error) = handle.cancel("CLI cancellation command").await {
-                        tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
-                    }
-                    continue;
-                }
-                let ack = handle
-                    .steer_text(input.to_owned())
-                    .await
-                    .context("steer running Agent")?;
-                match ack.state {
-                    CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => {
-                        eprintln!("\n[steer accepted]");
-                    }
-                    CommandAckState::Rejected { code, message, .. } => {
-                        eprintln!("\n[steer rejected: {code:?}: {message}]");
-                    }
-                    CommandAckState::Unsupported { feature, .. } => {
-                        eprintln!("\n[steer unsupported: {feature}]");
-                    }
-                    _ => eprintln!("\n[steer acknowledgement pending]"),
                 }
             }
         }
@@ -2367,10 +2474,17 @@ async fn resolve_cli_request(
     approval_broker: &Arc<InMemoryHostApprovalBroker>,
     run_id: &RunId,
     request: PendingRequest,
-    lines: &mut tokio::io::Lines<BufReader<tokio::io::Stdin>>,
-) -> anyhow::Result<bool> {
+    replies: Option<&mut tokio::io::Lines<BufReader<tokio::io::Stdin>>>,
+) -> anyhow::Result<()> {
     let resolution = match &request.payload {
         PendingRequestPayload::Input { prompt, .. } => {
+            let Some(lines) = replies else {
+                controller
+                    .cancel(run_id, "CLI has no reply channel")
+                    .await
+                    .context("cancel Agent waiting for unavailable input")?;
+                return Ok(());
+            };
             eprintln!("\nInput required:");
             for item in prompt {
                 eprintln!("{}", display_content(item));
@@ -2385,7 +2499,7 @@ async fn resolve_cli_request(
                     if let Err(error) = controller.cancel(run_id, "CLI interrupted during input request").await {
                         tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
                     }
-                    return Ok(false);
+                    return Ok(());
                 }
             };
             let Some(answer) = answer else {
@@ -2393,7 +2507,7 @@ async fn resolve_cli_request(
                     .cancel(run_id, "CLI input closed during input request")
                     .await
                     .context("cancel Agent after stdin closed")?;
-                return Ok(false);
+                return Ok(());
             };
             if answer.trim().is_empty() {
                 bail!("input response must not be empty")
@@ -2416,7 +2530,7 @@ async fn resolve_cli_request(
                     decision: ApprovalDecision::Allow,
                     grant_ref: Some(grant_ref),
                 }
-            } else {
+            } else if let Some(lines) = replies {
                 eprintln!("\nApproval required: {reason}");
                 eprintln!("Effects: {}", requested_scope.join(", "));
                 if session_approval_scope.is_some() {
@@ -2433,7 +2547,7 @@ async fn resolve_cli_request(
                         if let Err(error) = controller.cancel(run_id, "CLI interrupted during approval").await {
                             tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
                         }
-                        return Ok(false);
+                        return Ok(());
                     }
                 };
                 let answer = answer
@@ -2464,6 +2578,12 @@ async fn resolve_cli_request(
                         grant_ref: None,
                     }
                 }
+            } else {
+                eprintln!("Approval denied (no reply channel): {reason}");
+                RequestResolution::Approval {
+                    decision: ApprovalDecision::Deny,
+                    grant_ref: None,
+                }
             }
         }
         PendingRequestPayload::ExternalAction { .. } => {
@@ -2485,7 +2605,7 @@ async fn resolve_cli_request(
         .await
         .context("resolve Agent request")?;
     match ack.state {
-        CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => Ok(true),
+        CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => Ok(()),
         CommandAckState::Rejected { code, message, .. } => {
             bail!("request resolution was rejected ({code:?}): {message}")
         }
@@ -2720,6 +2840,40 @@ mod entry_mode_tests {
         assert_eq!(
             omitted_meter.meter_descriptor(),
             text_meter.meter_descriptor()
+        );
+    }
+
+    #[test]
+    fn cargo_profile_inheritance_is_limited_to_valid_scalars() {
+        let settings = super::cargo_profile_settings(|name| {
+            Some(
+                match name {
+                    "CARGO_INCREMENTAL" => "0",
+                    "CARGO_PROFILE_DEV_DEBUG" => "line-tables-only",
+                    "CARGO_PROFILE_TEST_DEBUG" => "1",
+                    other => panic!("unexpected host variable {other}"),
+                }
+                .to_owned(),
+            )
+        });
+        assert_eq!(settings.len(), 3);
+        assert_eq!(settings["CARGO_INCREMENTAL"], "0");
+        assert_eq!(settings["CARGO_PROFILE_DEV_DEBUG"], "line-tables-only");
+        assert_eq!(settings["CARGO_PROFILE_TEST_DEBUG"], "1");
+        for raw in [
+            "",
+            " 1",
+            "2 ",
+            "true\n",
+            "secret",
+            "-C link-arg=x",
+            "0; echo",
+        ] {
+            assert!(super::cargo_profile_settings(|_| Some(raw.into())).is_empty());
+        }
+        assert!(super::cargo_profile_settings(|_| None).is_empty());
+        assert!(
+            !super::cargo_profile_settings(|_| Some("2".into())).contains_key("CARGO_INCREMENTAL")
         );
     }
 

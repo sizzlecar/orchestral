@@ -3,9 +3,7 @@ use std::sync::Arc;
 
 use orchestral_core::agent_protocol::spi::AgentJournalStore;
 use orchestral_core::agent_protocol::wire::{AgentSessionId, ArtifactRef, RunId};
-use orchestral_core::agent_session::{
-    validate_session_trace, AgentSessionEvent, AgentSessionJournalStore,
-};
+use orchestral_core::agent_session::{AgentSessionEvent, AgentSessionJournalStore};
 use orchestral_core::model_protocol::ModelContent;
 use orchestral_core::tool_effect::{
     replay_tool_effect, ToolEffectJournalStore, ToolEffectKey, ToolEffectPhase,
@@ -47,10 +45,9 @@ impl SessionArtifactResolver {
         let session_id = self.session_for_run(run_id).await?;
         let records = self
             .sessions
-            .load_session(&session_id)
+            .load_checked_session(&session_id)
             .await
             .map_err(|error| error.to_string())?;
-        validate_session_trace(&session_id, &records).map_err(|error| error.to_string())?;
         let mut verified_runs = BTreeSet::from([run_id.clone()]);
         let mut resolved: Option<ToolArtifact> = None;
         for record in records {

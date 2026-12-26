@@ -16,13 +16,27 @@ Use `--profile` for a single launch. Your project configuration stays unchanged.
 | Choose a provider and model ID | `orchestral --backend google -m gemini-2.5-flash` |
 | Continue the latest session | `orchestral resume --last "Continue testing"` |
 | Start with read-only permissions | `orchestral --permissions read-only` |
-| Require a successful test | `orchestral --verify 'cargo test' "Fix the failing test"` |
+| Require a verification command | `orchestral --verify 'cargo test' "Fix the failing test"` |
 
 Place model and task flags after the subcommand. A profile selects both service and model, so `--profile` conflicts with `--backend`, `--base-url` and `-m`. With only `--backend`, the CLI prefers that service's active or default profile, then a unique profile. If several match, the error lists choices.
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
-With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Run in the foreground and omit `session`. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+
+When every reported Rust suite is empty or skips all selected tests (including in `--quiet` mode), `verification_empty` keeps the Run incomplete even if the command exited 0. Check the package, target, test filter and ignored tests. The built-in Host checks standard libtest text across foreground polls, including archived output, up to 64 KiB of combined output. It requires a complete capture. With `2>&1`, stdout may also include standard right-aligned Cargo progress and recognized compiler warnings before Cargo finishes building and starts the tests. Reports with at least one executed test, other output formats, truncated output and larger captures retain the exit-status check. To require a named test, choose a command that itself fails if the test is missing or skipped. Finish older in-progress Runs using `--verify` with their original version and settings before upgrading.
+
+For Node.js `node --test`, `--verify` also returns `verification_empty` for a complete, uncolored, flat spec or TAP 13 report with zero tests or only skips and passing TODO entries. Individual results must match the totals on a single stream. Additional logs, nested suites and failure diagnostics may prevent recognition. Node.js may report a file as passing when a name filter selects no tests. To require a particular test, have the command check its execution directly.
+
+For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. The `-qq` option hides the summary, and extra logs can prevent recognition.
+
+To require a passing test body regardless of display format, copy [verify_pytest.py](../../examples/verify_pytest.py) into the project root and run the following in an environment with pytest installed. It runs the suite once, preserves nonzero pytest exit codes and excludes unexpected passes of expected failures (XPASS). To require a specific test, select only that test.
+
+```sh
+orchestral --verify 'python3 -B -m verify_pytest -qq' "Fix the failing test"
+```
+
+Sandboxed commands default to `PYTHONDONTWRITEBYTECODE=1` and a fresh `PYTHONPYCACHEPREFIX` per launch. Ordinary Python imports in separate processes can then see equal-size edits with unchanged timestamps, even inside one build script. Explicit compilation still writes to the temporary cache. If a script compiles a module and then changes it, run verification in a separate command. The Host removes these directories with the Run’s temporary storage. An explicit prefix in the Host environment passed to the command overrides both defaults. Explicit bytecode write settings are respected. Interpreters that ignore the environment and approved host execution are outside this protection. Finish pending Runs with the previous version before upgrading.
 
 ### Your own OpenAI-compatible server
 
@@ -195,10 +209,10 @@ for confirmation before another response is allowed. When a question ends, its p
 is restored; edit it or move the cursor before sending so an extra Enter cannot send it accidentally.
 
 The CLI discovers `.orchestral/config.yaml`, `.orchestral/config.yml`,
-`configs/orchestral.cli.yaml`, then `orchestral.yaml`; if none exists it creates
-an immutable configuration cache under `.orchestral/generated/`. Generated defaults and
-CLI overrides are published atomically and identified by content, so concurrent terminals
-cannot read a partial file or replace another terminal's connection settings.
+`configs/orchestral.cli.yaml`, then `orchestral.yaml`. If none exists, the CLI uses embedded
+defaults. Each invocation validates the source settings and applies any CLI
+overrides in memory. Concurrent terminals can use different connections with
+the same read-only configuration file. Older generated files are left untouched.
 Use `--config`, `--backend`, `--profile`, or `--model` for
 explicit selection. For example:
 
@@ -282,6 +296,11 @@ Ancestor instructions precede more specific ones; shared sources are deduplicate
 across overlapping workspaces. Every document retains its source and directory
 scope. Unrelated descendants and other agents' global profiles are not imported
 automatically; select additional directories with `--add-dir`.
+
+For each command the built-in Agent starts, an omitted `workdir` selects the
+primary workspace. Relative directories resolve from that same root. Use the
+absolute path to run in an additional workspace. A previous command's working
+directory does not change the default.
 
 Instructions are a Host-startup snapshot, retained through compaction and model
 retries. Restart the Host to reload changes. Recovery rejects an old Run if its
@@ -395,20 +414,48 @@ restarts; existing Run directories from another Host or a crash are never silent
 SDK Hosts must include `ProcessSupervisor::runtime_temp_root()` in the Host/Run/exec Tool
 filesystem read/write grants. File Tools retain their workspace-only restrictions.
 
-Ordinary commands start with standard input connected to the null device. Shell pipelines
-and explicit redirections still work. Set `tty: true` for a terminal or `stdin_open: true`
-to send input through a pipe using `write_stdin`. Both options default to waiting for output
-on the first call.
+Use `exec_command` with just `cmd` for foreground work. Standard input is closed.
+Pipelines and redirections still work. The runtime consumes output while waiting up to
+60 seconds for exit. At the limit it returns a session ID and leaves the process running.
+Workdir, permissions and output limits remain separate options.
 
-Process waits support `wait_mode: "completion"` to collect output until exit or the observation
-deadline, and `wait_mode: "output"` to return after a short pause in output. Non-interactive commands
-and empty non-TTY `write_stdin` polls default to completion mode with a window of up to
-60 seconds per call. TTY sessions and input writes default to output mode,
-with up to 10 seconds for an initial command and 5 seconds for a subsequent poll. Host bounds
-can shorten these windows. `yield_time_ms` overrides the window within the Host execution limit;
-reaching that window leaves the process running and returns its session ID.
-New Steer input can yield either wait without stopping or
-replaying the process, so the Agent can consider the instruction alongside the collected output.
+| Intent | Optional launch argument | Default wait |
+|---|---|---|
+| Background with stdin closed | `"session":{"kind":"background"}` | 1 second or exit |
+| Interactive terminal | `"session":{"kind":"tty"}` | Up to 10 seconds or a pause in output |
+| Pipe for later input | `"session":{"kind":"pipe"}` | Up to 10 seconds or a pause in output |
+
+Use `return_after_ms` inside `session` to set a custom observation window.
+Use `write_stdin` to send input or poll. Empty non-TTY polls wait for exit for up to 60 seconds.
+TTY polls and writes wait up to 5 seconds for an output pause. For these follow-up calls
+use `wait_mode` to choose `completion` or `output` and `yield_time_ms` to set the window.
+Host limits can shorten either wait. Steer input can return control early without stopping
+or replaying the process.
+
+In output mode, a result without exit status includes `output_wait_ms`, the elapsed milliseconds
+for this observation. A pause in output can end even a long wait early. To check the exit code,
+poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit `chars`.
+
+### Overlapping independent slow checks
+
+The Generic Agent normally runs commands in the foreground. When several slow checks are
+independent and safe to run together, the default instructions ask the model to launch them in
+one response. Each `exec_command` call uses the following option.
+
+```json
+{"session":{"kind":"background","return_after_ms":1}}
+```
+
+The 1 ms limit applies to the first wait. Once the tool returns, the next launch can start while
+the previous process continues. The model can collect exit codes with a batch of `write_stdin`
+calls and keep waiting only for sessions that are still running. Sessions belong to one Run.
+The Host closes any remaining processes when that Run ends.
+
+An extra model round trip can outweigh the savings on short commands. Run commands that share
+writable state or depend on each other in sequence. Confirm exit code 0 before taking a step that
+requires the previous one to succeed. With `--verify`, wait for all checks to finish, then run the
+required command separately in the foreground. Host permissions, approvals and default waits stay
+the same. Actual overlap depends on the calls the model chooses.
 
 ### Output allowance and execution order
 
@@ -416,6 +463,11 @@ The CLI, TUI, and `serve` share the `tools.max_inline_output_bytes` setting. A l
 can reduce Artifact paging while using more model context. It applies to each result; the entire
 request still has to fit the model's context window. Command capture limits remain separately
 controlled by `tools.max_output_bytes`.
+
+With no explicit inline limit, ordinary results use up to 32 KiB. When the known context
+window has at least 65,536 tokens left after the output reserve, a file read from line one
+with an explicit line count or an explicitly sized artifact page can return up to 64 KiB
+inline, including escaping and metadata.
 
 Merge these optional fields into an existing connection configuration. `agent.system_prompt`
 adds Host instructions to the Agent contract. If you already use that field, combine the desired

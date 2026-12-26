@@ -38,6 +38,7 @@ struct PrefixModel {
     rounds: AtomicUsize,
     requests: Mutex<Vec<ModelRequest>>,
     invalid_usage: bool,
+    silent_second: bool,
 }
 
 #[async_trait]
@@ -59,9 +60,13 @@ impl ModelBackend for PrefixModel {
         _: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         let round = self.rounds.fetch_add(1, Ordering::SeqCst) + 1;
-        assert!(round <= 3);
+        let silent = self.silent_second && round == 2;
+        let last = if self.silent_second { 4 } else { 3 };
+        assert!(round <= last);
         self.requests.lock().unwrap().push(request.clone());
-        let mut events = if round < 3 {
+        let mut events = if silent {
+            Vec::new()
+        } else if round < last {
             let call_id = ModelToolCallId::new(format!("observed-call-{round}"));
             vec![
                 ModelEvent::ToolCallStart {
@@ -91,7 +96,9 @@ impl ModelBackend for PrefixModel {
             },
         });
         events.push(ModelEvent::Finish {
-            reason: if round < 3 {
+            reason: if silent {
+                ModelFinishReason::Length
+            } else if round < last {
                 ModelFinishReason::ToolCalls
             } else {
                 ModelFinishReason::Stop
@@ -116,6 +123,9 @@ enum Cut {
     Observed,
     ToolExchange,
     InvalidUsage,
+    ObservedAfterSilentLimit,
+    LastStep,
+    ExactUsage,
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -138,7 +148,26 @@ async fn observed_prefix_ack_lost_over_output_cap_is_rejected_before_effects() {
     run_cut(Cut::InvalidUsage).await;
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_action_after_silent_limit_recovers_only_the_new_action() {
+    run_cut(Cut::ObservedAfterSilentLimit).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_action_on_final_step_cannot_run_on_recovery() {
+    run_cut(Cut::LastStep).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_action_at_exact_output_limit_cannot_run_on_recovery() {
+    run_cut(Cut::ExactUsage).await;
+}
+
 async fn run_cut(cut: Cut) {
+    let paused_before_ack = matches!(cut, Cut::Started | Cut::ToolExchange);
+    let exhausted = matches!(cut, Cut::LastStep | Cut::ExactUsage);
+    let silent_second = matches!(cut, Cut::ObservedAfterSilentLimit);
+    let crash_round = if silent_second { 3 } else { 2 };
     let run_id = RunId::new("prefix-recovery-run");
     let session_id = AgentSessionId::new("prefix-recovery-session");
     let pausing = Arc::new(PausingCheckpointStore::at(match cut {
@@ -146,12 +175,13 @@ async fn run_cut(cut: Cut) {
         _ => CheckpointCrashCut::ModelObservationRound(2),
     }));
     let ack_lost = Arc::new(AckLostAfterModelObservationCheckpointStore {
-        target_round: Some(2),
+        target_round: Some(crash_round),
         ..Default::default()
     });
-    let checkpoints: Arc<dyn GenericAgentCheckpointStore> = match cut {
-        Cut::Observed | Cut::InvalidUsage => ack_lost.clone(),
-        _ => pausing.clone(),
+    let checkpoints: Arc<dyn GenericAgentCheckpointStore> = if paused_before_ack {
+        pausing.clone()
+    } else {
+        ack_lost.clone()
     };
     let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
     let host = Arc::new(InMemoryAgentJournalStore::default());
@@ -163,7 +193,7 @@ async fn run_cut(cut: Cut) {
         ..Default::default()
     };
     let mut config = GenericAgentConfig::new("internal-provider", "generic-agent");
-    config.max_context_tokens = if matches!(cut, Cut::InvalidUsage) {
+    config.max_context_tokens = if silent_second || exhausted || matches!(cut, Cut::InvalidUsage) {
         5_000
     } else {
         2_250
@@ -172,6 +202,7 @@ async fn run_cut(cut: Cut) {
     let first_model = Arc::new(PrefixModel {
         rounds: AtomicUsize::new(0),
         requests: Mutex::new(Vec::new()),
+        silent_second,
         invalid_usage: matches!(cut, Cut::InvalidUsage),
     });
     let first_tool = Arc::new(EchoTool {
@@ -207,12 +238,19 @@ async fn run_cut(cut: Cut) {
     )
     .unwrap()
     .spec;
-    spec.limits.max_output_tokens = Some(100);
+    spec.limits.max_output_tokens = Some(if matches!(cut, Cut::ExactUsage) {
+        14
+    } else {
+        100
+    });
+    if matches!(cut, Cut::LastStep) {
+        spec.limits.max_model_steps = Some(2);
+    }
     first
         .start(AgentRunEnvelope::seal(spec).unwrap())
         .await
         .unwrap();
-    if !matches!(cut, Cut::Observed | Cut::InvalidUsage) {
+    if paused_before_ack {
         tokio::time::timeout(std::time::Duration::from_secs(2), paused)
             .await
             .expect("second-round crash boundary reached");
@@ -240,7 +278,7 @@ async fn run_cut(cut: Cut) {
         })
         .unwrap();
     let planning = round_two.planning.as_ref().unwrap();
-    if matches!(cut, Cut::InvalidUsage) {
+    if silent_second || exhausted || matches!(cut, Cut::InvalidUsage) {
         // Even a full-estimate fallback must fit, so ContextOverflow cannot
         // disguise a missing write-ahead usage validation on recovery.
         assert!(planning.input.raw_estimate_tokens < round_two.input_budget_tokens);
@@ -249,7 +287,17 @@ async fn run_cut(cut: Cut) {
     }
     assert!(round_two.context_estimate.as_ref().unwrap().tokens < round_two.input_budget_tokens);
     assert_eq!(planning.anchor.as_ref().unwrap().observed_input_tokens, 300);
-    assert_eq!(first_model.requests.lock().unwrap().len(), 2);
+    assert_eq!(
+        first_model.requests.lock().unwrap().len(),
+        crash_round as usize
+    );
+    if silent_second {
+        let requests = first_model.requests.lock().unwrap();
+        assert!(!requests[2].tools.is_empty());
+        assert!(serde_json::to_string(&requests[2].messages)
+            .unwrap()
+            .contains("before producing an answer or action"));
+    }
     let committed_count = if matches!(cut, Cut::ToolExchange) {
         2
     } else {
@@ -271,8 +319,9 @@ async fn run_cut(cut: Cut) {
     pausing.allow_recovery_writes();
     ack_lost.unavailable.store(false, Ordering::SeqCst);
     let model = Arc::new(PrefixModel {
-        rounds: AtomicUsize::new(2),
+        rounds: AtomicUsize::new(crash_round as usize),
         requests: Mutex::new(Vec::new()),
+        silent_second,
         invalid_usage: matches!(cut, Cut::InvalidUsage),
     });
     let tool = Arc::new(EchoTool {
@@ -320,7 +369,31 @@ async fn run_cut(cut: Cut) {
     .await
     .unwrap()
     .unwrap();
-    if matches!(cut, Cut::Started) {
+    if exhausted {
+        let expected = if matches!(cut, Cut::LastStep) {
+            RunLimitKind::ModelSteps
+        } else {
+            RunLimitKind::OutputTokens
+        };
+        assert_eq!(tool.calls.load(Ordering::SeqCst), 0);
+        assert!(model.requests.lock().unwrap().is_empty());
+        assert_eq!(view.state.status(), AgentRunStatus::Incomplete);
+        assert!(recovered.events(&run_id, 0).await.unwrap().iter().any(
+            |record| matches!(&record.event.payload, AgentEvent::RunIncomplete {
+                reason: IncompleteReason::LimitReached { limit }, ..
+            } if *limit == expected)
+        ));
+        checkpoints
+            .load_run(&run_id)
+            .unwrap()
+            .unwrap()
+            .validate()
+            .unwrap();
+        assert_eq!(
+            session_before,
+            sessions.load_session(&session_id).await.unwrap()
+        );
+    } else if matches!(cut, Cut::Started) {
         assert_eq!(view.state.status(), AgentRunStatus::Incomplete);
         assert!(model.requests.lock().unwrap().is_empty());
         assert_eq!(tool.calls.load(Ordering::SeqCst), 0);
@@ -333,7 +406,7 @@ async fn run_cut(cut: Cut) {
         assert_eq!(model.requests.lock().unwrap().len(), 1);
         assert_eq!(
             tool.calls.load(Ordering::SeqCst),
-            usize::from(matches!(cut, Cut::Observed | Cut::InvalidUsage))
+            usize::from(!paused_before_ack)
         );
         let final_wal = checkpoints.load_run(&run_id).unwrap().unwrap();
         final_wal.validate().unwrap();
@@ -347,18 +420,20 @@ async fn run_cut(cut: Cut) {
                 _ => None,
             })
             .unwrap();
-        assert_eq!(
-            round_three
-                .planning
-                .as_ref()
-                .unwrap()
-                .anchor
-                .as_ref()
-                .unwrap()
-                .observed_input_tokens,
-            400
-        );
-        assert_eq!(round_three.context_estimate.as_ref().unwrap().tokens, 600);
+        let anchor = round_three.planning.as_ref().unwrap().anchor.as_ref();
+        if silent_second {
+            // Without trailing system support the temporary instruction
+            // changes the leading prefix. Reusing the old estimate is unsafe.
+            assert!(anchor.is_none());
+            let requests = model.requests.lock().unwrap();
+            let messages = serde_json::to_string(&requests[0].messages).unwrap();
+            assert!(!messages.contains("before producing an answer or action"));
+            assert!(messages.contains("record-1") && messages.contains("record-3"));
+        } else {
+            assert_eq!(anchor.unwrap().observed_input_tokens, 400);
+            assert_eq!(round_three.context_estimate.as_ref().unwrap().tokens, 600);
+        }
+        let anchored_round = if silent_second { 2 } else { 3 };
         let mut forged = final_wal.clone();
         let record = forged
             .records
@@ -366,7 +441,7 @@ async fn run_cut(cut: Cut) {
             .find(|record| {
                 matches!(
                     record.payload,
-                    GenericCheckpointEvent::ModelAttemptStarted { round: 3, .. }
+                    GenericCheckpointEvent::ModelAttemptStarted { round, .. } if round == anchored_round
                 )
             })
             .unwrap();

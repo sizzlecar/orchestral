@@ -21,13 +21,17 @@ use orchestral_core::agent_protocol::{
     wire::{AgentEvent, AgentJournalRecord, AgentSessionId, Digest, PendingRequestPayload, RunId},
 };
 use orchestral_core::agent_session::{
-    validate_session_trace, AgentSessionAppend, AgentSessionError, AgentSessionEventDraft,
-    AgentSessionJournalStore, AgentSessionRecord,
+    AgentSessionAppend, AgentSessionError, AgentSessionEventDraft, AgentSessionJournalStore,
+    AgentSessionRecord, ValidatedSessionTrace,
 };
 use orchestral_core::tool_effect::{
-    replay_tool_effect, ToolEffectAppend, ToolEffectError, ToolEffectEventDraft,
-    ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey,
+    replay_tool_effect, PreparedToolEffect, ToolAuthorizationEvidence, ToolEffectAppend,
+    ToolEffectAttemptId, ToolEffectError, ToolEffectEvent, ToolEffectEventDraft, ToolEffectEventId,
+    ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey, ToolObservationStatus,
+    ToolPolicyStart,
 };
+use orchestral_core::tool_protocol::ToolOutcome;
+use orchestral_runtime::generic_agent_checkpoint::GenericCheckpointValidationCache;
 use orchestral_runtime::{
     AppendGenericCheckpointOutcome, CreateGenericRunOutcome, GenericAgentCheckpointStore,
     GenericAgentRunRegistration, GenericCheckpointDraft, GenericCheckpointError,
@@ -37,6 +41,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const AGENT_RUN_FILE_SCHEMA_VERSION: u32 = 1;
+const MAX_CACHED_CHECKPOINT_BYTES: usize = 1024 * 1024;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,6 +54,7 @@ struct PersistedAgentRun {
 pub struct FileAgentJournalStore {
     root: Arc<PathBuf>,
     writer_gate: Arc<Mutex<()>>,
+    checkpoint_validation: Arc<Mutex<GenericCheckpointValidationCache>>,
     read_only: bool,
     writer_lease: Option<Arc<File>>,
     // Only the process holding the exclusive lease sees every atomic rename.
@@ -110,6 +116,7 @@ impl FileAgentJournalStore {
         Ok(Self {
             root: Arc::new(root),
             writer_gate: Arc::new(Mutex::new(())),
+            checkpoint_validation: Arc::default(),
             read_only: access == JournalAccess::ReadOnly,
             writer_lease,
             catalog: Arc::default(),
@@ -280,27 +287,27 @@ impl FileAgentJournalStore {
     fn load_session_sync(
         &self,
         session_id: &AgentSessionId,
-    ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
         let path = self.session_path(session_id);
         let bytes = match fs::read(&path) {
             Ok(bytes) => bytes,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return ValidatedSessionTrace::new(session_id, Vec::new())
+            }
             Err(error) => return Err(session_unavailable(error)),
         };
         let records =
             serde_json::from_slice::<Vec<AgentSessionRecord>>(&bytes).map_err(|error| {
                 AgentSessionError::Corrupt(format!("could not decode {}: {error}", path.display()))
             })?;
-        validate_session_trace(session_id, &records)?;
-        Ok(records)
+        ValidatedSessionTrace::new(session_id, records)
     }
 
-    fn write_session_sync(
+    fn persist_validated_session_sync(
         &self,
         session_id: &AgentSessionId,
         records: &[AgentSessionRecord],
     ) -> Result<(), AgentSessionError> {
-        validate_session_trace(session_id, records)?;
         let destination = self.session_path(session_id);
         let temporary = self.root.join(format!(
             ".session-journal-{}-{}.tmp",
@@ -329,7 +336,9 @@ impl FileAgentJournalStore {
         Ok(())
     }
 
-    fn load_effect_sync(
+    // Decoding alone is not a read barrier. Replay before returning any
+    // records, or replay the entire extended trace in write_effect_sync.
+    fn decode_effect_sync(
         &self,
         key: &ToolEffectKey,
     ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
@@ -339,12 +348,9 @@ impl FileAgentJournalStore {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(error) => return Err(effect_unavailable(error)),
         };
-        let records =
-            serde_json::from_slice::<Vec<ToolEffectJournalRecord>>(&bytes).map_err(|error| {
-                ToolEffectError::Corrupt(format!("could not decode {}: {error}", path.display()))
-            })?;
-        replay_tool_effect(key, &records)?;
-        Ok(records)
+        serde_json::from_slice(&bytes).map_err(|error| {
+            ToolEffectError::Corrupt(format!("could not decode {}: {error}", path.display()))
+        })
     }
 
     fn write_effect_sync(
@@ -385,6 +391,19 @@ impl FileAgentJournalStore {
         &self,
         run_id: &RunId,
     ) -> Result<Option<StoredGenericAgentRun>, GenericCheckpointError> {
+        let run = self.decode_generic_checkpoint_sync(run_id)?;
+        if let Some(run) = &run {
+            run.validate()?;
+        }
+        Ok(run)
+    }
+
+    // Append validates the decoded prefix together with its new record
+    // before publication. Other readers must use load_generic_checkpoint_sync.
+    fn decode_generic_checkpoint_sync(
+        &self,
+        run_id: &RunId,
+    ) -> Result<Option<StoredGenericAgentRun>, GenericCheckpointError> {
         let path = self.generic_checkpoint_path(run_id);
         let bytes = match fs::read(&path) {
             Ok(bytes) => bytes,
@@ -397,7 +416,6 @@ impl FileAgentJournalStore {
                 path.display()
             ))
         })?;
-        run.validate()?;
         if run.registration.run_id() != run_id {
             return Err(GenericCheckpointError::InvalidData(format!(
                 "Generic checkpoint filename identity does not match stored run_id: {}",
@@ -411,7 +429,6 @@ impl FileAgentJournalStore {
         &self,
         run: &StoredGenericAgentRun,
     ) -> Result<(), GenericCheckpointError> {
-        run.validate()?;
         let run_id = run.registration.run_id();
         let destination = self.generic_checkpoint_path(run_id);
         let temporary = self.root.join(format!(
@@ -424,6 +441,23 @@ impl FileAgentJournalStore {
                 "could not encode Generic Agent checkpoint: {error}"
             ))
         })?;
+        {
+            // The writer always reads the actual file. Only a matching prefix
+            // can reuse record checks. Reads and recovery still verify from zero.
+            let mut cache = self
+                .checkpoint_validation
+                .lock()
+                .map_err(|_| checkpoint_unavailable("checkpoint validation lock poisoned"))?;
+            if bytes.len() > MAX_CACHED_CHECKPOINT_BYTES {
+                *cache = GenericCheckpointValidationCache::default();
+                run.validate()?;
+            } else if matches!(
+                cache.validate(run)?.phase,
+                orchestral_runtime::GenericCheckpointPhase::Terminal
+            ) {
+                *cache = GenericCheckpointValidationCache::default();
+            }
+        }
         let write_result = (|| {
             let mut file = OpenOptions::new()
                 .create_new(true)
@@ -787,6 +821,15 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
         &self,
         session_id: &AgentSessionId,
     ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+        self.load_session_trace(session_id)
+            .await?
+            .into_records(session_id)
+    }
+
+    async fn load_session_trace(
+        &self,
+        session_id: &AgentSessionId,
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
         let session_id = session_id.clone();
         self.session_blocking(move |store| store.load_session_sync(&session_id))
             .await
@@ -805,7 +848,11 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
             let _guard = store.writer_gate.lock().map_err(|_| {
                 AgentSessionError::StoreUnavailable("writer lock poisoned".to_owned())
             })?;
-            let mut records = store.load_session_sync(&draft.session_id)?;
+            // Validate the entire persisted prefix once under the writer lock,
+            // including on retries. Only the newly sealed record can be added.
+            let mut records = store
+                .load_session_sync(&draft.session_id)?
+                .into_records(&draft.session_id)?;
             if let Some(existing) = records
                 .iter()
                 .find(|record| record.event_id == draft.event_id)
@@ -822,7 +869,7 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
             let session_id = draft.session_id.clone();
             let record = AgentSessionRecord::seal(draft, records.len() as u64 + 1)?;
             records.push(record.clone());
-            store.write_session_sync(&session_id, &records)?;
+            store.persist_validated_session_sync(&session_id, &records)?;
             Ok(AgentSessionAppend {
                 record,
                 exact_duplicate: false,
@@ -839,8 +886,12 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
         key: &ToolEffectKey,
     ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
         let key = key.clone();
-        self.effect_blocking(move |store| store.load_effect_sync(&key))
-            .await
+        self.effect_blocking(move |store| {
+            let records = store.decode_effect_sync(&key)?;
+            replay_tool_effect(&key, &records)?;
+            Ok(records)
+        })
+        .await
     }
 
     async fn append(
@@ -853,16 +904,16 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
                 .require_writer()
                 .map_err(ToolEffectError::StoreUnavailable)?;
             draft.validate()?;
-            let draft_digest = draft.digest()?;
             let _guard = store.writer_gate.lock().map_err(|_| {
                 ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
             })?;
-            let mut records = store.load_effect_sync(&draft.key)?;
+            let mut records = store.decode_effect_sync(&draft.key)?;
             if let Some(existing) = records
                 .iter()
                 .find(|record| record.event_id == draft.event_id)
             {
-                return if existing.draft_digest == draft_digest {
+                replay_tool_effect(&draft.key, &records)?;
+                return if existing.draft_digest == draft.digest()? {
                     Ok(ToolEffectAppend {
                         record: existing.clone(),
                         exact_duplicate: true,
@@ -873,6 +924,7 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             }
             let actual_previous = records.len() as u64;
             if actual_previous != expected_previous {
+                replay_tool_effect(&draft.key, &records)?;
                 return Err(ToolEffectError::SequenceConflict {
                     key: draft.key,
                     expected_previous,
@@ -881,15 +933,117 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             }
             let key = draft.key.clone();
             let record = ToolEffectJournalRecord::seal(draft, actual_previous + 1)?;
-            let mut candidate = records.clone();
-            candidate.push(record.clone());
-            replay_tool_effect(&key, &candidate)?;
             records.push(record.clone());
             store.write_effect_sync(&key, &records)?;
             Ok(ToolEffectAppend {
                 record,
                 exact_duplicate: false,
             })
+        })
+        .await
+    }
+
+    async fn try_start_policy(
+        &self,
+        effect: &PreparedToolEffect,
+        prepared_id: ToolEffectEventId,
+        invoked_id: ToolEffectEventId,
+        attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        let effect = effect.clone();
+        self.effect_blocking(move |store| {
+            store
+                .require_writer()
+                .map_err(ToolEffectError::StoreUnavailable)?;
+            let _guard = store.writer_gate.lock().map_err(|_| {
+                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
+            })?;
+            let key = effect.key();
+            let mut records = store.decode_effect_sync(&key)?;
+            if !records.is_empty() {
+                replay_tool_effect(&key, &records)?;
+                return Err(ToolEffectError::SequenceConflict {
+                    key,
+                    expected_previous: 0,
+                    actual_previous: records.len() as u64,
+                });
+            }
+            for (event_id, payload) in [
+                (prepared_id, ToolEffectEvent::Prepared { effect }),
+                (
+                    invoked_id,
+                    ToolEffectEvent::Invoked {
+                        attempt_id,
+                        authorization: ToolAuthorizationEvidence::Policy,
+                    },
+                ),
+            ] {
+                records.push(ToolEffectJournalRecord::seal(
+                    ToolEffectEventDraft {
+                        event_id,
+                        key: key.clone(),
+                        payload,
+                    },
+                    records.len() as u64 + 1,
+                )?);
+            }
+            store.write_effect_sync(&key, &records)?;
+            Ok(ToolPolicyStart::Invoked)
+        })
+        .await
+    }
+
+    async fn append_observation(
+        &self,
+        expected_previous: u64,
+        key: &ToolEffectKey,
+        observed_id: ToolEffectEventId,
+        committed_id: ToolEffectEventId,
+        outcome: ToolOutcome,
+    ) -> Result<ToolObservationStatus, ToolEffectError> {
+        let key = key.clone();
+        self.effect_blocking(move |store| {
+            store
+                .require_writer()
+                .map_err(ToolEffectError::StoreUnavailable)?;
+            if matches!(outcome, ToolOutcome::UnknownEffect { .. }) {
+                return Err(ToolEffectError::InvalidEvent(
+                    "unknown effect cannot be committed as an observation".to_owned(),
+                ));
+            }
+            let outcome_digest = outcome
+                .digest()
+                .map_err(|error| ToolEffectError::InvalidEvent(error.message))?;
+            let _guard = store.writer_gate.lock().map_err(|_| {
+                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
+            })?;
+            let mut records = store.decode_effect_sync(&key)?;
+            let actual_previous = records.len() as u64;
+            if actual_previous != expected_previous {
+                replay_tool_effect(&key, &records)?;
+                return Err(ToolEffectError::SequenceConflict {
+                    key,
+                    expected_previous,
+                    actual_previous,
+                });
+            }
+            // Neither record is visible until the complete trace (including
+            // both event identities and the outcome digest) passes replay.
+            for (event_id, payload) in [
+                (observed_id, ToolEffectEvent::Observed { outcome }),
+                (committed_id, ToolEffectEvent::Committed { outcome_digest }),
+            ] {
+                records.push(ToolEffectJournalRecord::seal(
+                    ToolEffectEventDraft {
+                        event_id,
+                        key: key.clone(),
+                        payload,
+                    },
+                    records.len() as u64 + 1,
+                )?);
+            }
+            store.write_effect_sync(&key, &records)?;
+            Ok(ToolObservationStatus::Committed)
         })
         .await
     }
@@ -941,27 +1095,29 @@ impl GenericAgentCheckpointStore for FileAgentJournalStore {
                 "checkpoint append crossed a Run boundary".to_owned(),
             ));
         }
-        let draft_digest = draft.digest()?;
         let _guard = self
             .writer_gate
             .lock()
             .map_err(|_| checkpoint_unavailable("writer lock poisoned"))?;
         let mut run = self
-            .load_generic_checkpoint_sync(run_id)?
+            .decode_generic_checkpoint_sync(run_id)?
             .ok_or_else(|| GenericCheckpointError::RunNotFound(run_id.clone()))?;
         if let Some(existing) = run
             .records
             .iter()
             .find(|record| record.event_id == draft.event_id)
         {
-            return if existing.draft_digest == draft_digest {
+            run.validate()?;
+            return if existing.draft_digest == draft.digest()? {
                 Ok(AppendGenericCheckpointOutcome::ExactDuplicate)
             } else {
                 Err(GenericCheckpointError::EventConflict(draft.event_id))
             };
         }
-        let actual_previous = run.last_checkpoint_seq();
+        // The last record's sequence is untrusted until full replay.
+        let actual_previous = run.records.len() as u64;
         if actual_previous != expected_previous {
+            run.validate()?;
             return Err(GenericCheckpointError::SequenceConflict {
                 run_id: run_id.clone(),
                 expected_previous,
@@ -969,9 +1125,6 @@ impl GenericAgentCheckpointStore for FileAgentJournalStore {
             });
         }
         let record = GenericCheckpointRecord::seal(draft, actual_previous + 1)?;
-        let mut candidate = run.clone();
-        candidate.records.push(record.clone());
-        candidate.validate()?;
         run.records.push(record);
         self.write_generic_checkpoint_sync(&run)?;
         Ok(AppendGenericCheckpointOutcome::Appended)

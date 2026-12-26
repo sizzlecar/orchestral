@@ -556,8 +556,7 @@ impl ModelBackend for GeminiModelBackend {
         request: ModelRequest,
         cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
-        request.validate()?;
-        self.descriptor().validate()?;
+        request.validate_for(&self.descriptor())?;
         let body = self.build_request_body(&request)?;
         // Serialize once so diagnostics measure exactly the bytes sent.
         let encoded = Bytes::from(

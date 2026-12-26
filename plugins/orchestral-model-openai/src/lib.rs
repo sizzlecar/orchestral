@@ -163,6 +163,12 @@ impl OpenAiCompatibleBackend {
         if self.api == OpenAiApi::Responses {
             return responses::request_body(self, request);
         }
+        if request.tool_calls_suppressed() {
+            return Err(ModelError::new(
+                ModelErrorCode::Unsupported,
+                "tool suppression is not advertised by this backend",
+            ));
+        }
         let mut body = Map::new();
         body.insert("model".to_owned(), Value::String(self.config.model.clone()));
         body.insert(
@@ -273,6 +279,20 @@ impl OpenAiCompatibleBackend {
 const CONTEXT_ESTIMATE_BYTES_PER_TOKEN: u64 = 3;
 
 impl ModelTokenMeter for OpenAiCompatibleBackend {
+    fn historical_transport_overhead(
+        &self,
+        _: &[ModelMessage],
+        _: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        if self.api != OpenAiApi::Responses {
+            return 0;
+        }
+        outputs.iter().fold(0u64, |sum, (message, tokens)| {
+            sum.saturating_add(responses::transport_overhead(message, *tokens))
+        })
+    }
+
     fn supports_observed_prefix_estimation(&self) -> bool {
         true
     }
@@ -318,6 +338,11 @@ impl ModelTokenMeter for OpenAiCompatibleBackend {
             vision::PLANNING_IDENTITY,
         ))
         .expect("tool schema encoding identity is serializable");
+        let config = match self.api {
+            OpenAiApi::Responses => serde_json::to_vec(&("responses-history-transport/v1", config))
+                .expect("Responses history planning identity is serializable"),
+            OpenAiApi::ChatCompletions => config,
+        };
         // Preserve existing recovery identities when no control was selected.
         // Explicit controls affect both wire size and the model's continuation.
         let config = match &self.reasoning {
@@ -443,7 +468,7 @@ impl ModelBackend for OpenAiCompatibleBackend {
                 json!(control),
             );
         }
-        ModelDescriptor {
+        let descriptor = ModelDescriptor {
             backend_id: self.config.backend_id.clone(),
             capabilities: ModelCapabilities {
                 streaming: true,
@@ -454,6 +479,11 @@ impl ModelBackend for OpenAiCompatibleBackend {
                 max_output_tokens: None,
             },
             extensions,
+        };
+        if self.api == OpenAiApi::Responses {
+            descriptor.with_tool_suppression()
+        } else {
+            descriptor
         }
     }
 
@@ -462,8 +492,7 @@ impl ModelBackend for OpenAiCompatibleBackend {
         request: ModelRequest,
         cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
-        request.validate()?;
-        self.descriptor().validate()?;
+        request.validate_for(&self.descriptor())?;
         let body = self.build_request_body(&request)?;
         let endpoint = OpenAiEndpoint::parse(&self.config.endpoint)?;
         let url = match self.api {

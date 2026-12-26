@@ -5,6 +5,34 @@ use std::task::{Context, Poll};
 use tokio::io::ReadBuf;
 use tokio::sync::oneshot;
 
+#[test]
+fn live_polls_preserve_utf8_crossing_the_read_boundary() {
+    let stream = SharedOutput::new(64);
+    let bytes = "错😀".as_bytes();
+    stream.push(&bytes[..2]);
+    assert!(!stream.snapshot().unwrap().2);
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+    stream.push(&bytes[2..4]);
+    assert_eq!(stream.drain().unwrap(), ("错".into(), 0));
+    stream.push(&bytes[4..]);
+    stream.close();
+    assert_eq!(stream.drain().unwrap(), ("😀".into(), 0));
+}
+
+#[test]
+fn incomplete_utf8_is_flushed_at_eof_and_counts_towards_the_buffer_limit() {
+    let stream = SharedOutput::new(3);
+    stream.push(&[0xf0, 0x9f, 0x98]);
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+    stream.push(b"end");
+    assert_eq!(stream.drain().unwrap(), ("end".into(), 3));
+    stream.push(&[0xf0, 0x9f]);
+    stream.close();
+    assert!(stream.snapshot().unwrap().2);
+    assert_eq!(stream.drain().unwrap(), ("�".into(), 0));
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+}
+
 /// Bytes already owned by a pipe reader whose scheduling is deliberately held
 /// until after the process-exit observation. No wall-clock race is needed.
 struct GatedReader {
@@ -66,6 +94,107 @@ fn completion_options(duration: Duration) -> ExecWaitOptions {
         duration,
         mode: ExecWaitMode::Completion,
         yield_requested: CancellationToken::new(),
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn pipe_waits_only_wake_for_relevant_changes() {
+    for (mode, progress) in [
+        (ExecWaitMode::Completion, false),
+        (ExecWaitMode::Output, false),
+        (ExecWaitMode::Completion, true),
+    ] {
+        let stdout = SharedOutput::new(128);
+        let stderr = SharedOutput::new(128);
+        let lifecycle = SessionLifecycle::running();
+        let options = ExecWaitOptions {
+            mode,
+            ..completion_options(Duration::from_secs(60))
+        };
+        let cancellation = CancellationToken::new();
+        let wait = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &cancellation,
+        );
+        tokio::pin!(wait);
+        let mut polls = 0;
+        let observed = std::future::poll_fn(|cx| {
+            polls += 1;
+            wait.as_mut().poll(cx)
+        });
+        let stdout = stdout.clone();
+        let stderr = stderr.clone();
+        let lifecycle = lifecycle.clone();
+        let finish = tokio::spawn(async move {
+            for _ in 0..10 {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                if progress {
+                    stdout.push(b".");
+                }
+            }
+            stderr.push(b"last line");
+            stderr.close();
+            stdout.close();
+            lifecycle
+                .transition(ExecSessionStatus::Exited { exit_code: 12 })
+                .unwrap();
+        });
+        let result = observed.await.unwrap();
+        finish.await.unwrap();
+        assert_eq!(result.stdout, if progress { ".........." } else { "" });
+        assert_eq!(result.stderr, "last line");
+        assert_eq!(result.exit_code, Some(12));
+        assert_eq!(
+            polls, 2,
+            "only the initial poll and final wakeup are needed"
+        );
+    }
+}
+
+#[tokio::test]
+async fn output_pause_after_exit_waits_for_the_last_pipe_reader() {
+    for delay_stderr in [true, false] {
+        let stop = CancellationToken::new();
+        let (tail, release) = gated_output(b"tail", &stop);
+        let ready = SharedOutput::new(1024);
+        ready.push(b"ready");
+        ready.close();
+        let (stdout, stderr) = if delay_stderr {
+            (ready, tail)
+        } else {
+            (tail, ready)
+        };
+        let lifecycle = exited_lifecycle();
+        let options = ExecWaitOptions {
+            mode: ExecWaitMode::Output,
+            ..completion_options(Duration::from_secs(2))
+        };
+        let result = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &stop,
+        );
+        tokio::pin!(result);
+        // Hold one reader beyond the interactive quiet interval. The process
+        // has already exited, so partial output cannot be a prompt for input.
+        assert!(
+            tokio::time::timeout(Duration::from_millis(125), &mut result)
+                .await
+                .is_err()
+        );
+        release.send(()).unwrap();
+        let result = result.await.unwrap();
+        assert_eq!(result.exit_code, Some(7));
+        assert!(!result.alive);
+        assert_eq!(result.stdout, if delay_stderr { "ready" } else { "tail" });
+        assert_eq!(result.stderr, if delay_stderr { "tail" } else { "ready" });
     }
 }
 

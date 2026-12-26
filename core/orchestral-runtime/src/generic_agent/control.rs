@@ -315,10 +315,7 @@ pub(super) fn recovered_approval_exchange_messages(
                     "denied approval unexpectedly has a durable Tool outcome",
                 ));
             }
-            Some(ToolOutcome::Rejected {
-                code: "approval_denied".to_owned(),
-                message: "Host denied this Tool invocation".to_owned(),
-            })
+            Some(denied_outcome())
         }
         _ => {
             return Err(AgentProtocolError::new(

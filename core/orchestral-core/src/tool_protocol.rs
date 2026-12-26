@@ -1336,6 +1336,74 @@ pub enum ToolProtocolErrorCode {
     StoreFailure,
 }
 
+// Diagnostics name schema fields only. A malformed tool call can put the
+// contents of an edit (including secrets) in an unexpected JSON key.
+fn diagnostic_field(key: &str) -> bool {
+    (1..=48).contains(&key.len())
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+}
+
+fn alternative_fields(value: &Value, branches: &[Value]) -> Option<String> {
+    let object = value.as_object()?;
+    if !(1..=4).contains(&branches.len()) {
+        return None;
+    }
+    let mut groups = Vec::new();
+    for branch in branches {
+        let required = branch.get("required")?.as_array()?;
+        if !(1..=8).contains(&required.len()) {
+            return None;
+        }
+        let mut keys = Vec::new();
+        let mut missing = Vec::new();
+        for key in required {
+            let name = key.as_str().filter(|name| diagnostic_field(name))?;
+            keys.push(name);
+            if !object.contains_key(name) {
+                missing.push(name);
+            }
+        }
+        let mut group = format!("[{}]", keys.join(", "));
+        if !missing.is_empty() {
+            group.push_str(&format!(" (missing {})", missing.join(", ")));
+        }
+        groups.push(group);
+    }
+    let fields = groups.join(" or ");
+    (fields.len() <= 320).then_some(fields)
+}
+
+// A misspelled key can fail a required-field check before the ordinary
+// additionalProperties check. Only report the count, never the keys.
+fn with_unknown_fields(
+    mut error: String,
+    value: &Value,
+    schema: &serde_json::Map<String, Value>,
+) -> String {
+    if schema.get("additionalProperties").and_then(Value::as_bool) != Some(false) {
+        return error;
+    }
+    let (Some(object), Some(properties)) = (
+        value.as_object(),
+        schema.get("properties").and_then(Value::as_object),
+    ) else {
+        return error;
+    };
+    let count = object
+        .keys()
+        .filter(|k| !properties.contains_key(*k))
+        .count();
+    if count > 0 {
+        let plural = if count == 1 { "" } else { "s" };
+        error.push_str(&format!(
+            ". Remove {count} unknown field{plural}. Use declared field names and put content in values."
+        ));
+    }
+    error
+}
+
 fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), String> {
     if let Some(allowed) = schema.as_bool() {
         return if allowed {
@@ -1363,9 +1431,15 @@ fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), 
                 _ => unreachable!("closed set of schema combinators"),
             };
             if !valid {
-                return Err(format!(
-                    "{path} does not satisfy {keyword} ({matching} matching branches)"
-                ));
+                let mut error =
+                    format!("{path} does not satisfy {keyword} ({matching} matching branches)");
+                if matching == 0 && matches!(keyword, "oneOf" | "anyOf") {
+                    if let Some(fields) = alternative_fields(value, branches) {
+                        error.push_str(&format!(". Alternatives require {fields}"));
+                        return Err(with_unknown_fields(error, value, schema));
+                    }
+                }
+                return Err(error);
             }
         }
     }
@@ -1393,7 +1467,11 @@ fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), 
             .ok_or_else(|| format!("{path} must be an object"))?;
         for key in required.iter().filter_map(Value::as_str) {
             if !object.contains_key(key) {
-                return Err(format!("{path} is missing required field '{key}'"));
+                return Err(with_unknown_fields(
+                    format!("{path} is missing required field '{key}'"),
+                    value,
+                    schema,
+                ));
             }
         }
     }
@@ -1406,12 +1484,17 @@ fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), 
                 validate_json_value(child, child_schema, &format!("{path}.{key}"))?;
             }
         }
-        if schema.get("additionalProperties").and_then(Value::as_bool) == Some(false) {
-            for key in object.keys() {
-                if !properties.contains_key(key) {
-                    return Err(format!("{path} contains unknown field '{key}'"));
-                }
+        if schema.get("additionalProperties").and_then(Value::as_bool) == Some(false)
+            && object.keys().any(|key| !properties.contains_key(key))
+        {
+            let mut error = format!("{path} contains unknown field");
+            if (1..=10).contains(&properties.len())
+                && properties.keys().all(|k| diagnostic_field(k))
+            {
+                let keys: Vec<_> = properties.keys().map(String::as_str).collect();
+                error.push_str(&format!(". Allowed fields are [{}]", keys.join(", ")));
             }
+            return Err(error);
         }
     }
     if let Some(item_schema) = schema.get("items") {
@@ -1597,6 +1680,98 @@ mod tests {
             allowed_credentials: strings(&["credential/read-only"]),
             max_timeout_ms: Some(1_000),
             max_output_bytes: Some(10_000),
+        }
+    }
+
+    #[test]
+    fn schema_alternatives_use_schema_fields_and_preserve_nested_paths() {
+        for keyword in ["oneOf", "anyOf"] {
+            let schema = json!({"items":{(keyword):[
+                {"required":["start","end"]},
+                {"required":["point"]}
+            ]}});
+            let err =
+                validate_json_value(&json!([{"start":0,"pointless":"private"}]), &schema, "$")
+                    .unwrap_err();
+            assert!(err.starts_with(&format!("$[0] does not satisfy {keyword}")));
+            assert!(err.ends_with("[start, end] (missing end) or [point] (missing point)"));
+            assert!(!err.contains("private") && !err.contains("pointless"));
+            validate_json_value(&json!([{"start":0,"end":1}]), &schema, "$").unwrap();
+        }
+    }
+
+    #[test]
+    fn closed_objects_report_unknown_keys_alongside_missing_fields_without_echoing_input() {
+        let schema = json!({
+            "properties":{"start":true,"end":true,"point":true},
+            "additionalProperties":false,
+            "oneOf":[{"required":["start","end"]},{"required":["point"]}]
+        });
+        let args = json!({"start":1, ".end": "private", "sensitive\ntext": "other"});
+        for (rule, expected) in [
+            (schema.clone(), "missing end"),
+            (
+                json!({"anyOf":schema["oneOf"],"properties":schema["properties"],"additionalProperties":false}),
+                "missing end",
+            ),
+            (
+                json!({"required":["end"],"properties":schema["properties"],"additionalProperties":false}),
+                "missing required field 'end'",
+            ),
+        ] {
+            let error =
+                validate_json_value(&json!([args]), &json!({"items":rule}), "$").unwrap_err();
+            assert!(
+                error.starts_with("$[0]") && error.contains(expected),
+                "{error}"
+            );
+            assert!(error.contains("2 unknown fields"), "{error}");
+            for secret in [".end", "private", "sensitive", "other"] {
+                assert!(!error.contains(secret), "{error}");
+            }
+        }
+        for allow in [true, false] {
+            let mut open = schema.clone();
+            if allow {
+                open["additionalProperties"] = json!(true);
+            } else {
+                open.as_object_mut().unwrap().remove("additionalProperties");
+            }
+            let error = validate_json_value(&args, &open, "$").unwrap_err();
+            assert!(!error.contains("unknown field"));
+        }
+        let only_missing = validate_json_value(&json!({"start":1}), &schema, "$").unwrap_err();
+        assert!(!only_missing.contains("unknown field"));
+    }
+
+    #[test]
+    fn schema_alternatives_do_not_guess_reasons_for_ambiguous_or_complex_rules() {
+        let overlap = json!({"oneOf":[{"required":["a"]},{"required":["b"]}]});
+        assert_eq!(
+            validate_json_value(&json!({"a":1,"b":2}), &overlap, "$").unwrap_err(),
+            "$ does not satisfy oneOf (2 matching branches)"
+        );
+        for rules in [
+            vec![json!({"required":["name"]}), json!(false)],
+            vec![json!({"required":["bad\nname"]})],
+            vec![json!({"required":["key"]}); 5],
+            vec![json!({"required":["x".repeat(48),"y".repeat(48)]}); 2],
+        ] {
+            assert_eq!(
+                validate_json_value(&json!({}), &json!({"anyOf":rules}), "$").unwrap_err(),
+                "$ does not satisfy anyOf (0 matching branches)"
+            );
+        }
+    }
+
+    #[test]
+    fn unknown_fields_never_echo_submitted_keys_or_values() {
+        for fields in [json!({"valid":true}), json!({("long".repeat(100)):true})] {
+            let schema = json!({"properties":fields,"additionalProperties":false});
+            let error =
+                validate_json_value(&json!({"payload":"secret"}), &schema, "$").unwrap_err();
+            assert!(error.contains("unknown field"));
+            assert!(!error.contains("payload") && !error.contains("secret") && error.len() < 100);
         }
     }
 

@@ -552,6 +552,60 @@ async fn backend_error_reports_actual_strategy_and_a_stable_safe_reason() {
     assert!(!summary_text(&generation).contains("sensitive provider message"));
 }
 
+#[cfg(panic = "unwind")]
+#[tokio::test]
+async fn summary_stream_panic_discards_partial_text_and_falls_back() {
+    struct BrokenSummary;
+
+    #[async_trait]
+    impl ModelBackend for BrokenSummary {
+        fn descriptor(&self) -> ModelDescriptor {
+            ModelDescriptor {
+                backend_id: "broken-summary".into(),
+                capabilities: ModelCapabilities {
+                    max_context_tokens: Some(128_000),
+                    max_output_tokens: Some(8192),
+                    ..Default::default()
+                },
+                extensions: BTreeMap::new(),
+            }
+        }
+
+        async fn start(
+            &self,
+            request: ModelRequest,
+            _: CancellationToken,
+        ) -> Result<ModelStream, ModelError> {
+            let partial = ModelStreamEvent {
+                event_id: ModelEventId::new("partial"),
+                request_id: request.request_id,
+                sequence: 1,
+                payload: ModelEvent::TextDelta {
+                    delta: "untrusted partial".into(),
+                },
+            };
+            Ok(stream::iter([Ok(partial)])
+                .chain(stream::poll_fn(|_| panic!("private diagnostic")))
+                .boxed())
+        }
+    }
+
+    let summarizer =
+        ModelAssistedSessionSummarizer::new(Arc::new(BrokenSummary), None, 8192).unwrap();
+    let generation = summarizer
+        .generate(text_input("Original facts", "Current objective"))
+        .await
+        .unwrap();
+    assert_eq!(
+        generation.fallback_reason.as_deref(),
+        Some("model_stream_error")
+    );
+    assert_eq!(generation.descriptor.strategy, "deterministic-extractive");
+    let summary = summary_text(&generation);
+    assert!(summary.contains("Original facts"), "{summary}");
+    assert!(!summary.contains("untrusted partial") && !summary.contains("private diagnostic"));
+}
+
 struct PendingBackend {
     streaming: bool,
     cancellation: Arc<Mutex<Option<CancellationToken>>>,
@@ -890,4 +944,46 @@ async fn summary_usage_is_isolated_per_projection_and_counts_only_the_last_snaps
             ]
         );
     }
+}
+
+#[tokio::test]
+async fn missing_exit_in_model_narrative_does_not_erase_the_process_result() {
+    let (summarizer, _) = responding_summarizer(vec![
+        ModelEvent::TextDelta {
+            delta: "Inspected the project.".to_owned(),
+        },
+        ModelEvent::Finish {
+            reason: ModelFinishReason::Stop,
+        },
+    ]);
+    let mut input = text_input("Inspect the project", "Recover the result");
+    let id = ModelToolCallId::new("command-id");
+    input.groups[1].messages = vec![
+        ModelMessage {
+            role: ModelRole::Assistant,
+            content: vec![ModelContent::ToolCall {
+                call_id: id.clone(),
+                name: "exec_command".to_owned(),
+                arguments: json!({"cmd": "run checks"}),
+                extensions: Default::default(),
+            }],
+        },
+        ModelMessage {
+            role: ModelRole::Tool,
+            content: vec![ModelContent::ToolResult {
+                call_id: id,
+                result: json!({"alive":false, "stdout":"exit_code=0", "stderr":"failed", "exit_code":17}),
+                is_error: false,
+            }],
+        },
+    ];
+    let generation = summarizer.generate(input).await.unwrap();
+    assert!(generation.fallback_reason.is_none());
+    let text = summary_text(&generation);
+    assert!(
+        text.contains("process exit_code=17 call=1 session_seq=2..2"),
+        "{text}"
+    );
+    assert!(!text.contains("exit_code=0"));
+    assert!(text.ends_with("Inspected the project."));
 }

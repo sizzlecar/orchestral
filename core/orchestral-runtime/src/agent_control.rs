@@ -25,7 +25,8 @@ use orchestral_core::agent_protocol::{
         AgentEventId, AgentExecutionRef, AgentJournalRecord, AgentProtocolError,
         AgentProtocolErrorCode, AgentProviderStreamItem, AgentRunEnvelope, AgentRunState,
         AgentRunView, AgentStartRequest, AgentTelemetryEnvelope, CommandAck, CommandId, Content,
-        Digest, ProviderBindingRef, ReconciliationProof, ReconciliationProofRef, RunId,
+        ContextUsageReport, Digest, ProviderBindingRef, ReconciliationProof,
+        ReconciliationProofRef, RunId,
     },
 };
 use thiserror::Error;
@@ -73,11 +74,23 @@ struct RunSlot {
     entry: Mutex<RunEntry>,
     recovery_gate: Mutex<()>,
     events: broadcast::Sender<AgentControlEvent>,
+    // A durable read can overtake the broadcast receiver. Retain only the
+    // latest context observation for this Run, never the telemetry stream.
+    latest_context: std::sync::Mutex<Option<ContextUsageReport>>,
     changed: Notify,
 }
 
 impl RunSlot {
     fn publish(&self, event: AgentControlEvent) {
+        if let AgentControlEvent::Telemetry(envelope) = &event {
+            if let Some(report) = ContextUsageReport::from_telemetry(&envelope.payload) {
+                let mut latest = self
+                    .latest_context
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                *latest = Some(report);
+            }
+        }
         let _ = self.events.send(event);
         self.changed.notify_waiters();
     }
@@ -282,6 +295,7 @@ impl AgentController {
             }),
             recovery_gate: Mutex::new(()),
             events,
+            latest_context: std::sync::Mutex::new(None),
             changed: Notify::new(),
         });
         self.runs.write().await.insert(run_id.clone(), slot.clone());
@@ -411,6 +425,16 @@ impl AgentController {
         self.flush_continuity_loss(&slot, &mut *slot.entry.lock().await)
             .await?;
         Ok(self.journal_store.records(run_id, after_run_seq).await?)
+    }
+
+    pub(crate) async fn latest_context_usage(&self, run_id: &RunId) -> Option<ContextUsageReport> {
+        // Telemetry is not journaled. Do not load or recover a Run on a cache miss.
+        let slot = self.runs.read().await.get(run_id).cloned()?;
+        let latest = slot
+            .latest_context
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        latest.clone()
     }
 
     /// Subscribes to events published after subscription. Call `events` first
@@ -898,6 +922,7 @@ impl AgentController {
             }),
             recovery_gate: Mutex::new(()),
             events,
+            latest_context: std::sync::Mutex::new(None),
             changed: Notify::new(),
         }))
     }

@@ -8,6 +8,29 @@ pub(super) use decode::Decoder;
 
 pub(super) const NAMESPACE: &str = "openai-compatible/responses-output/v1";
 
+/// The normal byte estimate treats opaque continuation state as text.
+/// Allow the entire observed response token count for these fields alone,
+/// once per response. Visible text, arguments and framing remain fully counted.
+pub(super) fn transport_overhead(message: &ModelMessage, output_tokens: u64) -> u64 {
+    if message.role != ModelRole::Assistant || output_tokens == 0 {
+        return 0;
+    }
+    let items = message.content.iter().find_map(|part| match part {
+        ModelContent::Continuation { namespace, value } if namespace == NAMESPACE => {
+            value.as_array()
+        }
+        _ => None,
+    });
+    let bytes = items
+        .into_iter()
+        .flatten()
+        .filter(|item| item["type"] == "reasoning")
+        .filter_map(|item| item["encrypted_content"].as_str())
+        .map(|s| s.len() as u64)
+        .sum::<u64>();
+    (bytes / CONTEXT_ESTIMATE_BYTES_PER_TOKEN).saturating_sub(output_tokens)
+}
+
 pub(super) fn validate_reasoning(
     control: Option<&OpenAiReasoningControl>,
 ) -> Result<(), ModelError> {
@@ -73,7 +96,13 @@ pub(super) fn request_body(
                 })
                 .collect::<Result<Vec<_>, ModelError>>()?,
         );
-        body["tool_choice"] = json!("auto");
+        // Both choices have identical wire length. The input meter counts the
+        // definitions in full for both, independent of upstream cache billing.
+        body["tool_choice"] = json!(if request.tool_calls_suppressed() {
+            "none"
+        } else {
+            "auto"
+        });
     }
     if let Some(schema) = &request.output_schema {
         if !backend.config.structured_output {

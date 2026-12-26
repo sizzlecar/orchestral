@@ -5,6 +5,7 @@ import hashlib
 import json
 import shlex
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 from typing import ClassVar
 from uuid import uuid4
@@ -16,6 +17,23 @@ from harbor.models.agent.context import AgentContext
 from harbor.models.environment_type import EnvironmentType
 
 from .process import ContainerProcess
+
+
+def _journal_files(journal: Path, pattern: str) -> Iterator[Path]:
+    """Read flat journals and one level of CLI session shards without following links."""
+    if journal.is_symlink() or not journal.is_dir():
+        return
+    roots = [journal]
+    shards = journal / "sessions"
+    if not shards.is_symlink() and shards.is_dir():
+        roots.extend(
+            path for path in sorted(shards.iterdir())
+            if not path.is_symlink() and path.is_dir()
+        )
+    for root in roots:
+        for path in sorted(root.glob(pattern)):
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 
 class Orchestral(BaseInstalledAgent):
@@ -257,20 +275,22 @@ class Orchestral(BaseInstalledAgent):
             raise
 
     def populate_context_post_run(self, context: AgentContext) -> None:
-        """Count committed requests and recorded retry usage without duplicates."""
+        """Count recorded requests and retries even when verification prevents delivery."""
+        journal = self.logs_dir / "journal"
         observations = {}
-        for path in sorted((self.logs_dir / "journal").glob("session-*.json")):
+        for path in _journal_files(journal, "session-*.json"):
             for record in json.loads(path.read_text()):
                 payload = record.get("payload", {})
                 if payload.get("type") not in (
                     "tool_exchange_committed",
                     "run_output_committed",
+                    "run_output_unverified",
                 ):
                     continue
                 key = (record["session_id"], record["run_id"], payload["request_id"])
                 observations.setdefault(key, payload.get("usage") or {})
         retries = {}
-        for path in sorted((self.logs_dir / "journal").glob("generic-checkpoint-*.json")):
+        for path in _journal_files(journal, "generic-checkpoint-*.json"):
             for record in json.loads(path.read_text()).get("records", []):
                 payload = record.get("payload", {})
                 if payload.get("type") != "model_retry_scheduled":

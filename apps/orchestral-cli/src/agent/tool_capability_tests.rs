@@ -1,5 +1,6 @@
 use super::*;
 use orchestral_core::tool_protocol::{ToolCallId, ToolInvocation, ToolOutcome, ToolOutput};
+use orchestral_runtime::tools::guarded_apply_patch_descriptor;
 use orchestral_runtime::GuardedToolResult;
 use serde_json::json;
 
@@ -127,6 +128,29 @@ async fn cli_file_schema_projection_preserves_primary_and_additional_root_operat
                 CancellationToken::new(),
             )
         };
+        let mut patch = json!({"patch":"*** Begin Patch\n*** Add File: nested/unit/note.txt\n+ok\n*** End Patch"});
+        let selected = if additional.is_empty() {
+            &primary
+        } else {
+            patch["workspace"] = json!(std::fs::canonicalize(&shared).unwrap());
+            &shared
+        };
+        let result = invoke("create", "apply_patch", patch).await;
+        assert!(
+            matches!(
+                result,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Completed { .. },
+                    ..
+                }
+            ),
+            "{result:?}"
+        );
+        assert_eq!(
+            std::fs::read_to_string(selected.join("nested/unit/note.txt")).unwrap(),
+            "ok\n"
+        );
+        std::fs::remove_dir_all(selected.join("nested")).unwrap();
         let result = invoke("primary", "file_read", json!({"path":"same.txt"})).await;
         let GuardedToolResult::Outcome {
             outcome:
@@ -322,8 +346,50 @@ async fn permission_presets_control_read_only_auto_and_full_access_execution() {
         GuardedToolResult::ApprovalRequired { .. }
     ));
 
+    // Auto must review the entire script before even its first command runs.
+    let auto = compose(PermissionPreset::Auto);
+    let shell_description = |composition: &CliToolComposition| {
+        composition
+            .runtime
+            .model_tool_schemas()
+            .unwrap()
+            .into_iter()
+            .find(|schema| schema.name == "exec_command")
+            .unwrap()
+            .description
+    };
+    let auto_shell = shell_description(&auto);
+    assert!(auto_shell.contains("$TMPDIR"));
+    assert!(auto_shell.contains("approval for the entire script"));
+    assert!(auto_shell.contains("rest of this Run read-only"));
+    assert!(!shell_description(&read_only).contains("approval for the entire script"));
+    let script = auto
+        .runtime
+        .invoke(
+            ToolInvocation {
+                run_id: RunId::new("preset-auto"),
+                call_id: ToolCallId::new("auto-script"),
+                tool_id: auto
+                    .runtime
+                    .resolve_tool_id("exec_command")
+                    .unwrap()
+                    .unwrap(),
+                arguments: json!({"cmd": "printf started > started.txt\nrmdir missing-directory"}),
+            },
+            auto.run_grant.clone(),
+            None,
+            CancellationToken::new(),
+        )
+        .await;
+    assert!(
+        matches!(script, GuardedToolResult::ApprovalRequired { .. }),
+        "{script:?}"
+    );
+    assert!(!primary.join("started.txt").exists());
+
     // 2. FullAccess: external workdir, destructive commands, and patch deletions run without approval.
     let full = compose(PermissionPreset::FullAccess);
+    assert!(!shell_description(&full).contains("approval for the entire script"));
     let exec_outside = full
         .runtime
         .invoke(

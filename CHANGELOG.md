@@ -1,5 +1,132 @@
 # Changelog
 
+## [0.6.0]
+
+### Generic Agent
+
+- Ask the model to overlap independent slow checks when safe, collect each
+  exit and keep dependent commands sequential. The default instructions have
+  changed. Resume interrupted runs with their original configuration.
+- Guard against repeating interrupted commands when a retry explicitly names
+  the default directory with `.`.
+
+- Check complete test reports up to 1 MiB across both streams and all polls,
+  matching the default CLI output budget. This also changes command previews.
+  Resume interrupted runs with their original binary before upgrading.
+
+- Record a rejected verification draft and its Host verdict together. Follow-up
+  turns and summary inputs use the verdict. Keep the original answer available
+  for inspection. Back up sessions before upgrading because older versions
+  cannot read the new `run_output_unverified` record.
+
+- Preserve command exits separately from tool dispatch in compacted sessions.
+  Model-assisted handoffs retain recent process observations with source
+  ranges even when the generated text omits them, within the available budget.
+  This changes both summary contracts. Complete interrupted Runs using the
+  original binary and configuration before upgrading.
+
+- Resolve defaults and model overrides in memory. Concurrent clients can use
+  different endpoints with one read-only configuration file. Existing generated
+  configuration files are left untouched.
+
+- Disable automatic Python bytecode writes and isolate explicit compilation
+  by default in sandboxed commands. Separate imports inside one build script
+  now see equal-size source updates with unchanged timestamps.
+  Direct Python launches in Unix sandboxes can reuse the installed cache for
+  top-level standard library modules when the library is outside workspaces
+  and already readable as a runtime dependency. This uses a temporary link,
+  grants no additional access and leaves workspace imports isolated.
+  Complete pending Runs with the previous version before upgrading because
+  the command planning contract changed.
+
+- Surface conventional documentation names from the primary workspace so the
+  Agent can inspect relevant contracts before changing behavior. This check
+  reads file metadata only. Disable automatic instruction discovery or select
+  explicit project references to skip it.
+
+- Return explicitly sized first file reads and artifact pages inline up to
+  64 KiB on large model windows, including JSON escaping and metadata.
+  Ordinary command output, implicit page sizes and configured limits retain
+  their existing budgets. This changes the recovery contract for affected
+  sessions. Finish pending runs with the previous binary before switching.
+
+- Preserve supported Cargo development and test debug settings and the incremental build switch in local Agent commands.
+- Set `agent.project_references` in a project-specific configuration to include
+  selected workspace documents as reference data on each request. This is
+  off by default. The Host takes a bounded snapshot at startup.
+- Require a specific verification command with `--verify`. A check must finish
+  successfully in the primary workspace after the last potentially mutating
+  action. Missing, stale and failed checks leave a partial answer and a nonzero
+  exit in one-shot mode. Complete standard Rust test reports with
+  only empty or entirely ignored suites also leave the Run incomplete (`verification_empty`).
+  Complete, flat Node.js spec and TAP 13 reports with zero tests or only
+  skips and passing TODO entries also withhold verification when individual
+  results and totals agree.
+  Standard pytest reports with only skips and expected failures also
+  withhold delivery when progress and counts match. For quiet or mixed
+  output, the optional bundled `examples/verify_pytest.py` checks actual
+  test events in a single invocation. Finish pending runs on the previous
+  binary before switching, even without `--verify`.
+  Python `unittest` reports with zero tests or only skips and expected
+  failures also withhold delivery when progress agrees with the summary.
+  This includes verbose method descriptions and quiet reports in which
+  every test is an expected failure. Verbose reports can include both named
+  setup skips and skipped methods. Python 3.9 can display a mix of passed
+  and skipped subtests as one skipped method.
+  For a specific test, use a command that fails when the test is missing or skipped.
+  The optional bundled example `examples/verify_unittest.py` checks passing
+  test and subtest events directly.
+- Track earlier stderr in command polls and account for Python reports
+  before warning about empty Rust tests. Finish interrupted Runs with
+  their original version before upgrading, including those without `--verify`.
+- Close standard input for ordinary commands. Explicit input pipes and
+  interactive terminals remain available. Running commands now return guidance
+  for waiting until exit. Failed commands surface recurring diagnostics alongside
+  the output tails. If a running command's earlier output is stored, search
+  that snapshot with `artifact_read`. Polling returns only new output.
+- Reuse a directory result as a search root. Keep line context for matches at
+  page boundaries and distinguish file metadata revisions from content digests.
+- Reject a batch containing a truncated edit before applying its other changes.
+  After a denied approval, limit the rest of that Run to dedicated read-only
+  tools. Keep an unconfirmed MCP write pending for reconciliation if its reply
+  is lost or invalid.
+- Keep completed turns together when the previous checkpoint confirms the
+  exact model input, configuration and tool definitions and the recorded usage
+  fits the history allowance. A session without that checkpoint still uses
+  ordinary selection. Hard token and cost limits are unchanged.
+- Preserve the latest user instruction when fitting history to the model's
+  context. Reuse previously read lines only while the exact text from the same
+  revision is visible. Partial reads identify where to continue.
+- Allow one budgeted, text-only follow-up when output is cut off after collecting
+  tool evidence, including when the model produced no visible answer. Protect
+  completed checkpoints from late control commands.
+
+### CLI and sessions
+
+- Use `orchestral doctor` to inspect profiles and `--profile` or `/model` to
+  select one. Custom `--base-url` endpoints default to unauthenticated access.
+  Use `--api-key-env` to provide a key explicitly. Remove `--no-auth` from scripts.
+- Use `--input-mode none` for unattended tasks. The default accepts replies only
+  from a terminal. For a trusted pipe, pass the initial prompt as an argument
+  and choose `--input-mode interactive`.
+- On phones, switch between the current conversation and the previous or pinned
+  session below the composer. Browse all three agent types together and keep
+  drafts separate. Improve history pagination and scroll position during
+  streaming. Wide screens retain the split view.
+
+### SDK and recovery
+
+- Back up local session data before upgrading. The official 0.5.0 CLI
+  rejects new session origin fields after a built-in Agent conversation is
+  written by 0.6.0. Use 0.6.0 to reopen these sessions after a rollback.
+
+- Update Rust struct literals for `GenericAgentConfig` with `verification`
+  and for `SessionOrigin` with `backend`, `model_profile`, `reasoning` and
+  `permissions`. Set optional fields to `None` when unused.
+- Finish pending Runs with their original build before upgrading. Changes to
+  tool schemas and context projection can prevent resuming unfinished work.
+  Preserve the session journal when reconciling an uncertain action.
+
 ## [0.5.0]
 
 ### Sessions and interaction

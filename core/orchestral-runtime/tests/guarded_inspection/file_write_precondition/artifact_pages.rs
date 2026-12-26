@@ -79,6 +79,73 @@ async fn model_budget_uses_visible_source_without_spilling_hidden_journal_metada
 }
 
 #[tokio::test]
+async fn only_explicit_session_pages_use_the_larger_allowance_within_policy() {
+    let scope = TestSessionScope::new().await;
+    let mut fixture = Fixture::new(ApprovalPolicy::NotRequired, 64 * 1024);
+    fixture
+        .policy
+        .allowed_effects
+        .insert(EffectScope::ArtifactRead);
+    let artifacts = ToolArtifactStore::new(Arc::new(InMemoryBlobStore::default()), 128 * 1024, 80)
+        .unwrap()
+        .with_inline_output_limit(NonZeroU64::new(1024).unwrap())
+        .with_tool_inline_output_limit(
+            orchestral_runtime::tools::GuardedArtifactReadExecutor::session_tool_id(),
+            NonZeroU64::new(8192).unwrap(),
+        );
+    let runtime = page_runtime(&fixture, artifacts.clone(), Some(&scope));
+    fs::write(fixture.file(), "读🦀".repeat(400)).unwrap();
+    let read = call(
+        "run",
+        "read",
+        "orchestral/file_read/v3",
+        json!({"path":"source.rs"}),
+    );
+    let GuardedToolResult::Outcome {
+        outcome:
+            ToolOutcome::Completed {
+                output: ToolOutput::Artifact(artifact),
+            },
+        ..
+    } = runtime
+        .invoke(read, fixture.grant(), None, CancellationToken::new())
+        .await
+    else {
+        panic!("ordinary file reads must still spill")
+    };
+    scope.commit("session", "run", "read", &artifact).await;
+    let canonical = artifacts.resolve(&artifact).await.unwrap();
+    for (id, explicit, policy, limit, complete) in [
+        ("implicit", false, 65536, 1024, false),
+        ("bounded", true, 1536, 1536, false),
+        ("large", true, 65536, 8192, true),
+    ] {
+        let mut args = json!({"artifact_ref":artifact.artifact.artifact_ref});
+        if explicit {
+            args["max_bytes"] = json!(8192);
+        }
+        let mut grant = fixture.grant();
+        grant.bounds.max_output_bytes = Some(policy);
+        let page = completed(
+            runtime
+                .invoke(
+                    call("run", id, "orchestral/artifact_read/v2", args),
+                    grant,
+                    None,
+                    CancellationToken::new(),
+                )
+                .await,
+        );
+        assert!(serde_jcs::to_vec(&page).unwrap().len() <= limit);
+        let content = page["content"].as_str().unwrap().as_bytes();
+        assert!(!content.is_empty());
+        assert!(canonical.starts_with(content));
+        assert_eq!(canonical.len() == content.len(), complete);
+        assert_eq!(page["complete"], complete);
+    }
+}
+
+#[tokio::test]
 async fn complete_artifact_pages_preserve_observed_write_evidence_across_restart() {
     complete_pages(None).await;
 }
@@ -119,6 +186,9 @@ async fn complete_pages(scope: Option<TestSessionScope>) {
     else {
         panic!("expected stored read: {result:?}")
     };
+    assert!(artifact.summary.starts_with("Stored file snapshot"));
+    assert!(artifact.summary.contains("120 lines"));
+    assert!(artifact.summary.chars().count() <= 80);
     if let Some(scope) = &scope {
         scope.commit("session", "run", "read", &artifact).await;
     }

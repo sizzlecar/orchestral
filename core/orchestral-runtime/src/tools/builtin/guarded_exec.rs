@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::wire::ToolActivityEvidence;
@@ -19,10 +19,13 @@ use crate::exec_process::{
     ExecPollResult, ExecProcessError, ExecSessionId, ExecSessionStatus, ExecSpawnSpec,
     ExecWaitMode, ExecWaitOptions, ProcessSupervisor,
 };
-use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor};
+use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor, ToolArtifactStore};
 use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSandboxPolicy};
 
 use super::support::canonical_roots;
+
+#[cfg(unix)]
+mod python_cache;
 
 pub(crate) const EXEC_COMMAND_ID: &str = "orchestral/exec_command/v2";
 pub(crate) const WRITE_STDIN_ID: &str = "orchestral/write_stdin/v2";
@@ -68,9 +71,39 @@ impl CommandEnvironmentSnapshot {
     }
 }
 
+// Keep Python imports and py_compile from leaving bytecode alongside user files.
+// Never make host-approved processes load bytecode from sandbox-writable storage.
+fn default_python_cache(
+    environment: &mut BTreeMap<String, String>,
+    runtime_temp: &Path,
+    host_execution: bool,
+) {
+    const PREFIX: &str = "PYTHONPYCACHEPREFIX";
+    const NO_WRITE: &str = "PYTHONDONTWRITEBYTECODE";
+    let configured = |key: &str| {
+        environment
+            .keys()
+            .any(|name| name == key || (cfg!(windows) && name.eq_ignore_ascii_case(key)))
+    };
+    if host_execution || configured(PREFIX) {
+        return;
+    }
+    // A single build script can regenerate a module between two imports in
+    // separate processes. Suppress automatic writes even within that launch.
+    if !configured(NO_WRITE) {
+        environment.insert(NO_WRITE.to_owned(), "1".to_owned());
+    }
+    // Explicit compilation still writes bytecode. Isolate it from later
+    // launches and from existing timestamp caches in the workspace.
+    let cache = runtime_temp.join(format!("pycache-{}", uuid::Uuid::new_v4().simple()));
+    environment.insert(PREFIX.to_owned(), cache.to_string_lossy().into_owned());
+}
+
 #[derive(Clone)]
 pub struct GuardedExecCommandExecutor {
     manager: Arc<ProcessSupervisor>,
+    output_budget: ProcessOutputBudget,
+    primary_workspace: Option<PathBuf>,
     shell: PathBuf,
     pipeline_exit_status: ShellPipelineExitStatus,
     runtime_readable_roots: Vec<PathBuf>,
@@ -83,6 +116,66 @@ pub struct GuardedExecCommandExecutor {
 #[derive(Clone)]
 pub struct GuardedWriteStdinExecutor {
     manager: Arc<ProcessSupervisor>,
+    output_budget: ProcessOutputBudget,
+}
+
+/// Keep model-requested paging separate from the Host's capture ceiling.
+/// Direct SDK executors without a configured store retain bounded head/tail.
+#[derive(Clone, Copy, Default)]
+struct ProcessOutputBudget {
+    archive_capacity: u64,
+}
+
+impl ProcessOutputBudget {
+    fn with_store(store: &ToolArtifactStore) -> Self {
+        // A JSON escape can require six bytes per source byte. Reserve room
+        // for both streams' metadata before relying on a stored page.
+        let archive_capacity = if store.inline_output_limit().is_some() {
+            store.max_artifact_bytes().saturating_sub(1024) / 6
+        } else {
+            0
+        };
+        Self { archive_capacity }
+    }
+
+    fn requested_bytes(self, invocation: &ToolInvocation) -> Option<u64> {
+        let bytes = invocation.arguments["max_output_tokens"]
+            .as_u64()?
+            .saturating_mul(4);
+        (bytes < self.archive_capacity).then_some(bytes)
+    }
+
+    // Smaller previews cannot reliably fit an artifact reference plus process status.
+    const MIN_PAGE_BYTES: u64 = 1024;
+
+    fn inline_limit(self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.requested_bytes(invocation)
+            .filter(|bytes| *bytes >= Self::MIN_PAGE_BYTES)
+            .and_then(std::num::NonZeroU64::new)
+    }
+
+    fn capture(self, invocation: &ToolInvocation, maximum: Option<u64>) -> usize {
+        let Some(request) = self.requested_bytes(invocation) else {
+            return output_byte_limit(&invocation.arguments, maximum);
+        };
+        // Verification reads the Host record even when the model asked for a tiny preview.
+        let host_limit = maximum.unwrap_or_else(|| request.max(64 * 1024));
+        usize::try_from(host_limit.min(self.archive_capacity).max(1)).unwrap_or(usize::MAX)
+    }
+
+    fn preview_limit(self, invocation: &ToolInvocation) -> Option<usize> {
+        self.requested_bytes(invocation)
+            .filter(|bytes| *bytes < Self::MIN_PAGE_BYTES)
+            .map(|bytes| bytes as usize)
+    }
+
+    fn contract(self) -> Value {
+        let mut contract = super::model_output::contract("exec");
+        if self.archive_capacity != 0 {
+            contract["paged_capture_bytes"] = json!(self.archive_capacity);
+        }
+        contract
+    }
 }
 
 impl GuardedExecCommandExecutor {
@@ -113,6 +206,8 @@ impl GuardedExecCommandExecutor {
             .collect::<BTreeSet<_>>();
         Ok(Self {
             manager,
+            output_budget: ProcessOutputBudget::default(),
+            primary_workspace: None,
             shell,
             pipeline_exit_status: ShellPipelineExitStatus::default(),
             runtime_readable_roots: roots.into_iter().collect(),
@@ -121,6 +216,21 @@ impl GuardedExecCommandExecutor {
             sandboxed_execution_enabled: true,
             full_access: false,
         })
+    }
+
+    /// Enable paged command output. Use the same store as the registering
+    /// runtime and expose its session-scoped artifact reader to the model.
+    pub fn with_output_artifacts(mut self, store: &ToolArtifactStore) -> Self {
+        self.output_budget = ProcessOutputBudget::with_store(store);
+        self
+    }
+
+    /// Bind omitted and relative workdirs to the Host's canonical primary
+    /// workspace. This grants no access. Without a binding, multiple writable
+    /// roots require an explicit absolute workdir.
+    pub fn with_primary_workspace(mut self, primary: PathBuf) -> Self {
+        self.primary_workspace = Some(primary);
+        self
     }
 
     /// Restrict this executor to explicit, approved Host execution when false.
@@ -193,18 +303,61 @@ impl GuardedExecCommandExecutor {
 
 impl GuardedWriteStdinExecutor {
     pub fn new(manager: Arc<ProcessSupervisor>) -> Self {
-        Self { manager }
+        Self {
+            manager,
+            output_budget: ProcessOutputBudget::default(),
+        }
+    }
+
+    /// Enable paged observations using the registering runtime's artifact store.
+    pub fn with_output_artifacts(mut self, store: &ToolArtifactStore) -> Self {
+        self.output_budget = ProcessOutputBudget::with_store(store);
+        self
     }
 }
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
-    fn model_output_contract(&self) -> Value {
-        super::model_output::contract("exec")
+    fn isolated_workspace_inspection(
+        &self,
+        invocation: &ToolInvocation,
+        plan: &ToolOperationPlan,
+    ) -> bool {
+        // Routine here means the planner and executor both require the
+        // workspace read-only sandbox. Never overlap interactive sessions,
+        // early returns, explicit escalation, or Host execution.
+        let args = &invocation.arguments;
+        self.sandboxed_execution_enabled
+            && !self.full_access
+            && plan.risk == ToolOperationRisk::Routine
+            && !plan
+                .required_capabilities
+                .requires(EffectScope::HostExecution)
+            && !plan.required_capabilities.requires(EffectScope::Network)
+            && args.get("session").is_none()
+            && DIRECT_LAUNCH_CONTROLS
+                .iter()
+                .all(|key| args.get(key).is_none())
     }
 
-    fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec(output)
+    fn hidden_model_arguments(&self) -> &'static [&'static str] {
+        DIRECT_LAUNCH_CONTROLS
+    }
+
+    fn model_output_contract(&self) -> Value {
+        self.output_budget.contract()
+    }
+
+    fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.output_budget.inline_limit(invocation)
+    }
+
+    fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
+        super::model_output::exec_for_command(
+            output,
+            invocation.arguments["cmd"].as_str(),
+            self.output_budget.preview_limit(invocation),
+        )
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
@@ -213,7 +366,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v8",
+            "contract": "orchestral.exec-command-operation-planner/v16",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -223,6 +376,9 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             "environment_names": self.environment.names(),
             "runtime_temp_root": self.manager.runtime_temp_root(),
         });
+        if let Some(primary) = &self.primary_workspace {
+            contract["primary_workspace"] = json!(primary.as_os_str().as_encoded_bytes());
+        }
         if self.full_access {
             contract["full_access"] = json!(true);
         }
@@ -287,7 +443,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             } else {
                 match resolve_workdir(
                     invocation.arguments.get("workdir"),
-                    &readable_roots,
+                    self.primary_workspace.as_deref(),
                     &writable_roots,
                 ) {
                     Ok(cwd) => (false, Some(cwd), None),
@@ -310,14 +466,21 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 .allowed_effects
                 .contains(&EffectScope::HostExecution)
         {
-            return Err(rejected(
-                "exec_host_execution_denied",
-                "Host configuration does not permit execution outside the default sandbox",
-            ));
+            // A bad directory can require Host execution even without an
+            // escalation request. Explain the argument without disclosing the
+            // resolved target of a link outside the workspace.
+            let message = if implicit_escalation_reason.is_some() {
+                let hint = workdir_hint(self.primary_workspace.as_deref(), &writable_roots);
+                format!("Requested workdir resolves outside the permitted workspace roots. Host execution is disabled.{hint}")
+            } else {
+                "Host configuration does not permit execution outside the default sandbox"
+                    .to_owned()
+            };
+            return Err(rejected("exec_host_execution_denied", message));
         };
         let classification = classify_command(cmd);
-        let interactive =
-            invocation.arguments["tty"] == true || invocation.arguments["stdin_open"] == true;
+        let launch = CommandLaunch::parse(&invocation.arguments)?;
+        let interactive = launch.tty || launch.stdin_open;
         let strictly_read_only = classification.read_only && !interactive;
         let mut required_capabilities = CapabilityRequest::from_effects(BTreeSet::from([
             EffectScope::Process,
@@ -560,15 +723,15 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Err(message) => return rejected("exec_write_root_invalid", message),
         };
         let cwd = match if host_execution {
-            resolve_host_workdir(
+            resolve_command_directory(
                 execution.invocation.arguments.get("workdir"),
-                &readable_roots,
+                self.primary_workspace.as_deref(),
                 &writable_roots,
             )
         } else {
             resolve_workdir(
                 execution.invocation.arguments.get("workdir"),
-                &readable_roots,
+                self.primary_workspace.as_deref(),
                 &writable_roots,
             )
             .map_err(WorkdirResolutionError::into_message)
@@ -583,17 +746,16 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Ok(path) => path,
             Err(error) => return exec_error(error),
         };
-        let tty = execution
-            .invocation
-            .arguments
-            .get("tty")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-        let stdin_open = execution.invocation.arguments["stdin_open"] == true;
-        let mode = match wait_mode(&execution.invocation.arguments, tty, stdin_open) {
-            Ok(mode) => mode,
+        let launch = match CommandLaunch::parse(&execution.invocation.arguments) {
+            Ok(launch) => launch,
             Err(outcome) => return outcome,
         };
+        let CommandLaunch {
+            tty,
+            stdin_open,
+            mode,
+            ..
+        } = launch;
         let classification = classify_command(cmd);
         let strictly_read_only = classification.read_only && !tty && !stdin_open;
         let expected_risk = if classification.destructive {
@@ -611,6 +773,29 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 "planned command risk no longer matches the executable sandbox profile",
             );
         }
+        let mut environment = if execution
+            .lease
+            .granted()
+            .requires(EffectScope::EnvironmentRead)
+        {
+            self.environment
+                .filtered(&bounds.environment.allowed_variables)
+        } else {
+            BTreeMap::new()
+        };
+        #[cfg(unix)]
+        let stdlib = if host_execution {
+            None
+        } else {
+            python_cache::library(
+                cmd,
+                &environment,
+                &self.runtime_readable_roots,
+                &readable_roots,
+                &writable_roots,
+                self.manager.runtime_temp_root(),
+            )
+        };
         let (program, args, sandbox_environment, backend_starts_new_session, backend) =
             if host_execution {
                 (
@@ -662,25 +847,23 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     sandboxed.backend.to_owned(),
                 )
             };
-        let mut environment = if execution
-            .lease
-            .granted()
-            .requires(EffectScope::EnvironmentRead)
-        {
-            self.environment
-                .filtered(&bounds.environment.allowed_variables)
-        } else {
-            BTreeMap::new()
-        };
         environment.extend(sandbox_environment);
+        #[cfg(unix)]
+        let stdlib = stdlib.filter(|_| python_cache::use_defaults(&environment));
+        default_python_cache(&mut environment, &runtime_temp, host_execution);
+        #[cfg(unix)]
+        if let Some(stdlib) = stdlib {
+            python_cache::reuse_stdlib(&stdlib, &environment, &runtime_temp);
+        }
         let runtime_temp = runtime_temp.to_string_lossy().into_owned();
         for name in ["TMPDIR", "TMP", "TEMP"] {
             environment.insert(name.to_owned(), runtime_temp.clone());
         }
         environment.insert("TMPPREFIX".to_owned(), format!("{runtime_temp}/zsh"));
-        let wait = command_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
-        let max_output_bytes =
-            output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let wait = launch.wait(&execution.invocation.arguments, bounds.max_timeout_ms);
+        let max_output_bytes = self
+            .output_budget
+            .capture(&execution.invocation, bounds.max_output_bytes);
         let stdin = if stdin_open {
             std::process::Stdio::piped()
         } else {
@@ -717,6 +900,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             }
         });
 
+        let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         let result = match self
             .manager
             .write_and_poll_with_options(
@@ -743,7 +927,14 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Err(error) => return exec_error(error),
         };
         ToolOutcome::Completed {
-            output: render_result(result, session_id, max_output_bytes, &backend).into(),
+            output: render_result(
+                result,
+                session_id,
+                max_output_bytes,
+                &backend,
+                output_wait.map(|start| start.elapsed()),
+            )
+            .into(),
         }
     }
 }
@@ -751,11 +942,19 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 #[async_trait]
 impl GuardedToolExecutor for GuardedWriteStdinExecutor {
     fn model_output_contract(&self) -> Value {
-        super::model_output::contract("exec")
+        self.output_budget.contract()
     }
 
-    fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec(output)
+    fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.output_budget.inline_limit(invocation)
+    }
+
+    fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
+        super::model_output::exec_for_command(
+            output,
+            None,
+            self.output_budget.preview_limit(invocation),
+        )
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
@@ -895,11 +1094,13 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             Err(outcome) => return outcome,
         };
         let wait = poll_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
-        let max_output_bytes =
-            output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let max_output_bytes = self
+            .output_budget
+            .capture(&execution.invocation, bounds.max_output_bytes);
+        let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         match self
             .manager
-            .write_and_poll_with_options(
+            .poll_with_stream_position(
                 &execution.invocation.run_id,
                 session_id,
                 input,
@@ -912,10 +1113,30 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             )
             .await
         {
-            Ok(result) => ToolOutcome::Completed {
-                output: render_result(result, session_id, max_output_bytes, "existing_session")
-                    .into(),
-            },
+            Ok((result, continued)) => {
+                let mut output = render_result(
+                    result,
+                    session_id,
+                    max_output_bytes,
+                    "existing_session",
+                    output_wait.map(|start| start.elapsed()),
+                );
+                if continued.stdout {
+                    output["stdout_continued"] = Value::Bool(true);
+                }
+                if continued.stderr {
+                    output["stderr_continued"] = Value::Bool(true);
+                    if continued.stderr_fragment_only
+                        && output["exit_code"] == 0
+                        && output["stderr"] == ""
+                    {
+                        output["prior_stderr_fragment_only"] = Value::Bool(true);
+                    }
+                }
+                ToolOutcome::Completed {
+                    output: output.into(),
+                }
+            }
             Err(error) => exec_error(error),
         }
     }
@@ -955,11 +1176,24 @@ fn build_exec_command_descriptor(
         "properties": {
             "cmd": { "type": "string", "minLength": 1 },
             "workdir": { "type": "string", "minLength": 1 },
+            "session": {
+                "type":"object",
+                "description":"Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
+                "required":["kind"],
+                "properties":{
+                    "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."},
+                    "return_after_ms":{"type":"integer","minimum":1,"description":"Return a live session after this delay if still running."}
+                },
+                "additionalProperties":false
+            },
             "tty": { "type": "boolean" },
             "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
-            "yield_time_ms": { "type": "integer", "minimum": 1 },
-            "max_output_tokens": { "type": "integer", "minimum": 1 },
+            "yield_time_ms": yield_time_schema(),
+            "max_output_tokens": {
+                "type": "integer", "minimum": 1,
+                "description": "Output budget for this launch, including interactive sessions."
+            },
             "sandbox_permissions": {
                 "type": "string",
                 "enum": if sandboxed_execution_enabled { vec!["use_default", "require_escalated"] } else { vec!["require_escalated"] }
@@ -1001,9 +1235,8 @@ fn build_exec_command_descriptor(
                     ""
                 },
                 concat!(
-                    "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
-                    "Keep the default wait for validation commands. ",
-                    "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
+                    "Wait for exit (up to 60s). Omit session for foreground work. ",
+                    "Use write_stdin for a returned session_id. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
             ),
@@ -1038,9 +1271,8 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send chars to tty/stdin_open or omit for a poll. Returns new output and final status on exit. ",
-                "Non-TTY polls wait for completion (60s), TTY/input for output. ",
-                "Use long polls for slow commands. Input may be undelivered if already exited."
+                "Poll a live session or send chars to tty/pipe. Returns new output and exit status. ",
+                "Input may be undelivered if already exited."
             )
             .to_owned(),
             input_schema: json!({
@@ -1050,8 +1282,11 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
                     "session_id": { "type": "integer", "minimum": 1 },
                     "chars": { "type": "string" },
                     "wait_mode": wait_mode_schema(),
-                    "yield_time_ms": { "type": "integer", "minimum": 1 },
-                    "max_output_tokens": { "type": "integer", "minimum": 1 }
+                    "yield_time_ms": yield_time_schema(),
+                    "max_output_tokens": {
+                        "type": "integer", "minimum": 1,
+                        "description": "Only new output from this call."
+                    }
                 },
                 "additionalProperties": false
             }),
@@ -1211,25 +1446,25 @@ struct CommandClassification {
 /// are treated as workspace-mutating, while destructive commands always need
 /// explicit review under the interactive workspace policy.
 fn classify_command(command: &str) -> CommandClassification {
-    let tokens = shell_words::split(command).unwrap_or_else(|_| {
-        command
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect::<Vec<_>>()
-    });
-    let segments = command_segments(&tokens);
-    let destructive = segments
-        .iter()
-        .any(|segment| segment_is_destructive(segment));
-    let network = segments.iter().any(|segment| segment_uses_network(segment));
-    let normalized = tokens
-        .iter()
-        .map(|token| normalize_command_token(token))
-        .collect::<Vec<_>>();
-    let read_only = !destructive
-        && !network
-        && command_is_simple(command)
-        && known_read_only_command(&normalized);
+    let mut destructive = false;
+    let mut network = false;
+    let mut read_only = false;
+    for segment in command_segments(command) {
+        let words = shell_words::split(segment)
+            .unwrap_or_else(|_| segment.split_whitespace().map(str::to_owned).collect());
+        destructive |= segment_is_destructive(&words);
+        network |= segment_uses_network(&words);
+        // A separator outside quotes always makes this a compound script,
+        // even if only one side contains a non-empty command.
+        if segment.len() == command.len() && command_is_simple(command) && !destructive && !network
+        {
+            let normalized = words
+                .iter()
+                .map(|s| normalize_command_token(s))
+                .collect::<Vec<_>>();
+            read_only = known_read_only_command(&normalized);
+        }
+    }
     CommandClassification {
         read_only,
         destructive,
@@ -1245,22 +1480,47 @@ fn normalize_command_token(token: &str) -> String {
         .to_ascii_lowercase()
 }
 
-fn command_segments(tokens: &[String]) -> Vec<Vec<String>> {
-    let mut segments = Vec::new();
-    let mut current = Vec::new();
-    for token in tokens {
-        if matches!(token.as_str(), ";" | "&&" | "||" | "|" | "&" | "\n") {
-            if !current.is_empty() {
-                segments.push(std::mem::take(&mut current));
+/// Inspect command boundaries before word splitting removes newlines, quotes
+/// and escapes. Never modify the script supplied to the shell or reviewer.
+fn command_segments(command: &str) -> impl Iterator<Item = &str> {
+    let mut quote = None;
+    let mut escaped = false;
+    let mut comment = false;
+    let mut word_start = true;
+    command
+        .split(move |c: char| {
+            if comment {
+                if c != '\n' {
+                    return false;
+                }
+                comment = false;
+            } else if escaped {
+                escaped = false;
+                if c != '\n' {
+                    word_start = false;
+                }
+                return false;
+            } else if c == '\\' && quote != Some('\'') {
+                escaped = true;
+                return false;
+            } else if let Some(open) = quote {
+                if c == open {
+                    quote = None;
+                }
+                return false;
+            } else if matches!(c, '\'' | '"') {
+                quote = Some(c);
+                word_start = false;
+                return false;
+            } else if c == '#' && word_start {
+                comment = true;
+                return false;
             }
-        } else {
-            current.push(token.clone());
-        }
-    }
-    if !current.is_empty() {
-        segments.push(current);
-    }
-    segments
+            let separator = matches!(c, '\n' | ';' | '|' | '&' | '(' | ')');
+            word_start = separator || matches!(c, ' ' | '\t');
+            separator
+        })
+        .filter(|segment| !segment.trim().is_empty())
 }
 
 fn strip_command_wrappers(segment: &[String]) -> &[String] {
@@ -1486,10 +1746,26 @@ fn exec_output_schema() -> Value {
         "properties": {
             "stdout": { "type": "string" },
             "stderr": { "type": "string" },
+            "stdout_continued": {
+                "type": "boolean",
+                "description": "An earlier poll returned stdout or reported a capture gap."
+            },
+            "stderr_continued": {
+                "type": "boolean",
+                "description": "An earlier poll returned stderr or reported a capture gap."
+            },
+            "prior_stderr_fragment_only": {
+                "type": "boolean",
+                "description": "Prior stderr contained no line break, ASCII digit or capture gap."
+            },
             "alive": { "type": "boolean" },
             "exit_code": { "type": "integer" },
             "session_id": { "type": "integer" },
             "wall_time_seconds": { "type": "number" },
+            "output_wait_ms": {
+                "type": "integer", "minimum": 0,
+                "description": "Elapsed milliseconds in this output-mode poll when no exit was observed."
+            },
             "truncated": { "type": "boolean" },
             "dropped_bytes": {
                 "type": "integer",
@@ -1532,74 +1808,70 @@ impl WorkdirResolutionError {
 
 fn resolve_workdir(
     value: Option<&Value>,
-    readable_roots: &[PathBuf],
+    primary: Option<&Path>,
     writable_roots: &[PathBuf],
 ) -> Result<PathBuf, WorkdirResolutionError> {
-    let base = writable_roots
-        .first()
-        .or_else(|| readable_roots.first())
-        .ok_or_else(|| {
-            WorkdirResolutionError::Invalid("no workspace root is available".to_owned())
-        })?;
-    let requested = match value {
-        Some(Value::String(path)) if !path.trim().is_empty() => {
-            let path = Path::new(path);
-            if path.is_absolute() {
-                path.to_path_buf()
-            } else {
-                base.join(path)
-            }
-        }
-        Some(_) => {
-            return Err(WorkdirResolutionError::Invalid(
-                "workdir must be a non-empty string".to_owned(),
-            ));
-        }
-        None => base.clone(),
-    };
-    let cwd = std::fs::canonicalize(&requested).map_err(|error| {
-        WorkdirResolutionError::Invalid(format!(
-            "resolve workdir '{}': {error}",
-            requested.display()
-        ))
-    })?;
-    if !cwd.is_dir() {
-        return Err(WorkdirResolutionError::Invalid(format!(
-            "workdir is not a directory: {}",
-            cwd.display()
-        )));
-    }
+    let cwd = resolve_command_directory(value, primary, writable_roots)
+        .map_err(WorkdirResolutionError::Invalid)?;
     if !writable_roots.iter().any(|root| cwd.starts_with(root)) {
         return Err(WorkdirResolutionError::Outside(cwd));
     }
     Ok(cwd)
 }
 
-fn resolve_host_workdir(
+fn default_command_directory<'a>(
+    primary: Option<&'a Path>,
+    writable_roots: &'a [PathBuf],
+) -> Result<&'a Path, &'static str> {
+    // Policy roots describe authority, not preference. Never change the
+    // implicit target when a grant is narrowed or a root is added.
+    match (primary, writable_roots) {
+        (Some(path), roots) if roots.iter().any(|root| root == path) => Ok(path),
+        (Some(_), _) => Err("primary workspace is unavailable under the current policy"),
+        (None, [only]) => Ok(only.as_path()),
+        (None, []) => Err("no workspace root is available"),
+        (None, _) => Err("multiple workspace roots without a primary: specify an absolute workdir"),
+    }
+}
+
+fn workdir_hint(primary: Option<&Path>, writable_roots: &[PathBuf]) -> &'static str {
+    if default_command_directory(primary, writable_roots).is_ok() {
+        " Omit workdir only for the default workspace. Relative paths start there on each call. For another workspace use its exact path."
+    } else {
+        " Specify an absolute workdir in a permitted workspace."
+    }
+}
+
+fn resolve_command_directory(
     value: Option<&Value>,
-    readable_roots: &[PathBuf],
+    primary: Option<&Path>,
     writable_roots: &[PathBuf],
 ) -> Result<PathBuf, String> {
-    let base = writable_roots
-        .first()
-        .or_else(|| readable_roots.first())
-        .ok_or_else(|| "no workspace root is available".to_owned())?;
+    let base = || default_command_directory(primary, writable_roots);
     let requested = match value {
         Some(Value::String(path)) if !path.trim().is_empty() => {
             let path = Path::new(path);
             if path.is_absolute() {
                 path.to_path_buf()
             } else {
-                base.join(path)
+                base()?.join(path)
             }
         }
         Some(_) => return Err("workdir must be a non-empty string".to_owned()),
-        None => base.clone(),
+        None => base()?.to_owned(),
+    };
+    let hint = if value.is_some() {
+        workdir_hint(primary, writable_roots)
+    } else {
+        ""
     };
     let cwd = std::fs::canonicalize(&requested)
-        .map_err(|error| format!("resolve workdir '{}': {error}", requested.display()))?;
+        .map_err(|error| format!("resolve workdir '{}': {error}.{hint}", requested.display()))?;
     if !cwd.is_dir() {
-        return Err(format!("workdir is not a directory: {}", cwd.display()));
+        return Err(format!(
+            "workdir is not a directory: {}.{hint}",
+            cwd.display()
+        ));
     }
     Ok(cwd)
 }
@@ -1661,11 +1933,87 @@ fn shell_arguments(shell: &Path, cmd: &str, policy: ShellPipelineExitStatus) -> 
     }
 }
 
+fn yield_time_schema() -> Value {
+    json!({
+        "type": "integer",
+        "minimum": 1,
+        "description": "Optional early return. Does not stop the process."
+    })
+}
+
+const DIRECT_LAUNCH_CONTROLS: &[&str] = &["tty", "stdin_open", "wait_mode", "yield_time_ms"];
+
+/// The planner, executor and recovery guard must agree about input authority.
+pub(crate) struct CommandLaunch {
+    pub(crate) tty: bool,
+    pub(crate) stdin_open: bool,
+    mode: ExecWaitMode,
+    session_wait_ms: Option<u64>,
+}
+
+impl CommandLaunch {
+    pub(crate) fn parse(args: &Value) -> Result<Self, ToolOutcome> {
+        let Some(session) = args.get("session") else {
+            let tty = args["tty"] == true;
+            let stdin_open = args["stdin_open"] == true;
+            return Ok(Self {
+                tty,
+                stdin_open,
+                mode: wait_mode(args, tty, stdin_open)?,
+                session_wait_ms: None,
+            });
+        };
+        if DIRECT_LAUNCH_CONTROLS
+            .iter()
+            .any(|key| args.get(key).is_some())
+        {
+            return Err(rejected(
+                "exec_session_conflict",
+                "Use session alone for background or interactive work",
+            ));
+        }
+        let (tty, stdin_open) = match session["kind"].as_str() {
+            Some("background") => (false, false),
+            Some("tty") => (true, false),
+            Some("pipe") => (false, true),
+            _ => {
+                return Err(rejected(
+                    "exec_session_invalid",
+                    "Select background, tty or pipe",
+                ))
+            }
+        };
+        let ms = match session.get("return_after_ms") {
+            Some(v) => v.as_u64().filter(|ms| *ms > 0).ok_or_else(|| {
+                rejected(
+                    "exec_session_invalid",
+                    "return_after_ms must be a positive integer",
+                )
+            })?,
+            None if tty || stdin_open => 10_000,
+            None => 1_000,
+        };
+        Ok(Self {
+            tty,
+            stdin_open,
+            mode: ExecWaitMode::for_interaction(tty, stdin_open),
+            session_wait_ms: Some(ms),
+        })
+    }
+
+    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> Duration {
+        match self.session_wait_ms {
+            Some(ms) => Duration::from_millis(ms.min(maximum_ms.unwrap_or(ms))),
+            None => command_wait(args, maximum_ms, self.mode),
+        }
+    }
+}
+
 fn wait_mode_schema() -> Value {
     json!({
         "type": "string",
         "enum": ["output", "completion"],
-        "description": "Wait for output pause or exit. Deadlines and Host input can yield without stopping the process."
+        "description": "completion waits for exit (default for non-TTY polls). output waits for a pause (default for TTY or input)."
     })
 }
 
@@ -1735,23 +2083,35 @@ fn output_byte_limit(arguments: &Value, maximum_bytes: Option<u64>) -> usize {
     usize::try_from(bytes.max(1)).unwrap_or(usize::MAX)
 }
 
+pub(super) fn bounded_streams(
+    stdout: &str,
+    stderr: &str,
+    max_output_bytes: usize,
+) -> (String, String, u64) {
+    // Reserve space for both streams. A short or absent stream gives its unused
+    // share to the other; verbose stdout must not hide stderr diagnostics.
+    let stdout_budget = stdout.len().min(max_output_bytes / 2);
+    let stderr_budget = stderr.len().min(max_output_bytes - stdout_budget);
+    let stdout_budget = stdout.len().min(max_output_bytes - stderr_budget);
+    let (stdout, stdout_omitted) = shorten_exec_output(stdout, stdout_budget);
+    let (stderr, stderr_omitted) = shorten_exec_output(stderr, stderr_budget);
+    (
+        stdout,
+        stderr,
+        stdout_omitted.saturating_add(stderr_omitted),
+    )
+}
+
 fn render_result(
     result: ExecPollResult,
     session_id: ExecSessionId,
     max_output_bytes: usize,
     sandbox_backend: &str,
+    output_wait: Option<Duration>,
 ) -> Value {
-    // Reserve space for both streams. A short or absent stream gives its unused
-    // share to the other; verbose stdout must not hide stderr diagnostics.
-    let stdout_budget = result.stdout.len().min(max_output_bytes / 2);
-    let stderr_budget = result.stderr.len().min(max_output_bytes - stdout_budget);
-    let stdout_budget = result.stdout.len().min(max_output_bytes - stderr_budget);
-    let (stdout, stdout_omitted) = shorten_exec_output(&result.stdout, stdout_budget);
-    let (stderr, stderr_omitted) = shorten_exec_output(&result.stderr, stderr_budget);
-    let dropped_bytes = result
-        .dropped_bytes
-        .saturating_add(stdout_omitted)
-        .saturating_add(stderr_omitted);
+    let (stdout, stderr, omitted) =
+        bounded_streams(&result.stdout, &result.stderr, max_output_bytes);
+    let dropped_bytes = result.dropped_bytes.saturating_add(omitted);
     let mut value = Map::from_iter([
         ("stdout".to_owned(), json!(stdout)),
         ("stderr".to_owned(), json!(stderr)),
@@ -1766,6 +2126,9 @@ fn render_result(
     ]);
     if result.alive {
         value.insert("session_id".to_owned(), json!(session_id.get()));
+        if let Some(wait) = output_wait {
+            value.insert("output_wait_ms".to_owned(), json!(wait.as_millis()));
+        }
     }
     if let Some(exit_code) = result.exit_code {
         value.insert("exit_code".to_owned(), json!(exit_code));
@@ -1841,6 +2204,112 @@ mod tests {
     };
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
+    use std::time::Duration;
+
+    #[test]
+    fn paged_capture_respects_host_and_store_bounds_and_legacy_fallbacks() {
+        use orchestral_core::agent_protocol::wire::RunId;
+        use orchestral_core::tool_protocol::{ToolCallId, ToolId, ToolInvocation};
+        let paged = super::ProcessOutputBudget {
+            archive_capacity: 8192,
+        };
+        let legacy = super::ProcessOutputBudget::default();
+        let mut call = ToolInvocation {
+            run_id: RunId::new("run"),
+            call_id: ToolCallId::new("command"),
+            tool_id: ToolId::new("exec_command"),
+            arguments: json!({}),
+        };
+        assert_eq!(paged.capture(&call, None), 65536);
+        for tokens in [1, 255] {
+            call.arguments["max_output_tokens"] = json!(tokens);
+            assert!(paged.inline_limit(&call).is_none());
+            assert_eq!(paged.preview_limit(&call), Some(tokens * 4));
+            assert_eq!(paged.capture(&call, Some(16384)), 8192);
+            assert_eq!(paged.capture(&call, Some(512)), 512);
+            assert_eq!(legacy.capture(&call, None), tokens * 4);
+            assert!(legacy.preview_limit(&call).is_none());
+        }
+        for tokens in [2048, u64::MAX] {
+            call.arguments["max_output_tokens"] = json!(tokens);
+            assert!(paged.inline_limit(&call).is_none());
+            assert_eq!(
+                paged.capture(&call, Some(16384)),
+                legacy.capture(&call, Some(16384))
+            );
+        }
+        call.arguments["max_output_tokens"] = json!(256);
+        assert_eq!(paged.inline_limit(&call).unwrap().get(), 1024);
+        assert!(paged.preview_limit(&call).is_none());
+        assert_eq!(paged.capture(&call, Some(512)), 512);
+        assert_eq!(paged.capture(&call, Some(16384)), 8192);
+        assert_eq!(paged.capture(&call, None), 8192);
+        assert!(legacy.inline_limit(&call).is_none());
+        assert_eq!(legacy.capture(&call, Some(16384)), 1024);
+    }
+
+    #[test]
+    fn command_directory_does_not_retarget_when_the_primary_is_removed() {
+        use super::{resolve_command_directory, resolve_workdir, WorkdirResolutionError};
+
+        let primary = std::env::current_dir().unwrap().canonicalize().unwrap();
+        let other = primary.parent().unwrap().to_owned();
+        let roots = [other.clone(), primary.clone()];
+        for (base, allowed) in [(None, &roots[..]), (Some(primary.as_path()), &roots[..1])] {
+            let hint = super::workdir_hint(base, allowed);
+            assert!(!hint.contains("Omit workdir"));
+            assert!(hint.contains("absolute workdir"));
+        }
+        for value in [None, Some(&json!("."))] {
+            assert_eq!(
+                resolve_command_directory(value, Some(&primary), &roots).unwrap(),
+                primary
+            );
+            assert!(resolve_command_directory(value, None, &roots).is_err());
+            assert!(matches!(
+                resolve_workdir(value, Some(&primary), &roots[..1]),
+                Err(WorkdirResolutionError::Invalid(_))
+            ));
+            assert_eq!(resolve_workdir(value, None, &roots[1..]).unwrap(), primary);
+        }
+        let explicit = json!(other);
+        assert_eq!(
+            resolve_workdir(Some(&explicit), None, &roots).unwrap(),
+            other
+        );
+        assert!(matches!(
+            resolve_workdir(Some(&explicit), Some(&primary), &roots[1..]),
+            Err(WorkdirResolutionError::Outside(path)) if path == other
+        ));
+    }
+
+    #[test]
+    fn sandbox_cache_default_respects_host_execution_and_explicit_configuration() {
+        let temp = std::path::Path::new("run-temp");
+        let mut env = std::collections::BTreeMap::new();
+        super::default_python_cache(&mut env, temp, true);
+        assert!(env.is_empty());
+        super::default_python_cache(&mut env, temp, false);
+        assert_eq!(env["PYTHONDONTWRITEBYTECODE"], "1");
+        let cache = std::path::Path::new(&env["PYTHONPYCACHEPREFIX"]);
+        assert_eq!(cache.parent(), Some(temp));
+        assert!(!cache.exists());
+        let mut next = std::collections::BTreeMap::new();
+        super::default_python_cache(&mut next, temp, false);
+        assert_ne!(env["PYTHONPYCACHEPREFIX"], next["PYTHONPYCACHEPREFIX"]);
+        for value in ["configured", ""] {
+            env.clear();
+            env.insert("PYTHONPYCACHEPREFIX".to_owned(), value.to_owned());
+            super::default_python_cache(&mut env, temp, false);
+            assert_eq!(env["PYTHONPYCACHEPREFIX"], value);
+            assert_eq!(env.len(), 1);
+            env.clear();
+            env.insert("PYTHONDONTWRITEBYTECODE".to_owned(), value.to_owned());
+            super::default_python_cache(&mut env, temp, false);
+            assert_eq!(env["PYTHONDONTWRITEBYTECODE"], value);
+            assert!(env.contains_key("PYTHONPYCACHEPREFIX"));
+        }
+    }
 
     #[cfg(unix)]
     #[test]
@@ -1969,6 +2438,84 @@ mod tests {
                     ShellPipelineExitStatus::Native
                 ),
             );
+        }
+    }
+
+    #[test]
+    fn launch_sessions_require_explicit_intent_and_preserve_wait_limits() {
+        use super::{CommandLaunch, ExecWaitMode};
+        for (args, tty, pipe, ms) in [
+            (json!({"cmd":"echo"}), false, false, 60_000),
+            (
+                json!({"session":{"kind":"background"}}),
+                false,
+                false,
+                1_000,
+            ),
+            (
+                json!({"session":{"kind":"background","return_after_ms":235}}),
+                false,
+                false,
+                235,
+            ),
+            (json!({"session":{"kind":"tty"}}), true, false, 10_000),
+            (
+                json!({"session":{"kind":"pipe","return_after_ms":450}}),
+                false,
+                true,
+                450,
+            ),
+        ] {
+            let launch = CommandLaunch::parse(&args).unwrap();
+            assert_eq!((launch.tty, launch.stdin_open), (tty, pipe));
+            assert_eq!(launch.mode, ExecWaitMode::for_interaction(tty, pipe));
+            assert_eq!(launch.wait(&args, None).as_millis(), ms);
+            assert_eq!(launch.wait(&args, Some(123)).as_millis(), 123);
+        }
+        for args in [
+            json!({"session":{"kind":"pipe"},"tty":true}),
+            json!({"session":{"kind":"background"},"stdin_open":true}),
+            json!({"session":{"kind":"tty"},"wait_mode":"completion"}),
+            json!({"session":{"kind":"pipe"},"yield_time_ms":50}),
+            json!({"session":{"kind":"background","return_after_ms":0}}),
+            json!({"session":{"kind":"unknown"}}),
+            json!({"session":{}}),
+        ] {
+            assert!(CommandLaunch::parse(&args).is_err(), "{args}");
+        }
+    }
+
+    #[test]
+    fn process_schemas_distinguish_launch_output_from_follow_up_and_wait_mode() {
+        let restriction = ToolRestriction {
+            bounds: ToolPolicyBounds::default(),
+        };
+        let launch = workspace_exec_command_descriptor(restriction.clone()).model_schema;
+        let follow = workspace_write_stdin_descriptor(restriction).model_schema;
+        for (schema, phase) in [(&launch, "launch"), (&follow, "new output")] {
+            let budget = &schema.input_schema["properties"]["max_output_tokens"];
+            assert!(
+                budget["description"]
+                    .as_str()
+                    .is_some_and(|s| s.contains(phase)),
+                "{budget}"
+            );
+        }
+        // With TTY or input, omitting the duration alone selects an output
+        // pause, not completion. Only the mode selects what to wait for.
+        assert!(!follow
+            .description
+            .contains("Omit yield_time_ms to wait for exit"));
+        let modes = follow.input_schema["properties"]["wait_mode"]["description"]
+            .as_str()
+            .unwrap();
+        assert!(modes.contains("completion") && modes.contains("output"));
+        for tty in [false, true] {
+            for input in [false, true] {
+                let wait =
+                    super::wait_mode(&json!({"wait_mode":"completion"}), tty, input).unwrap();
+                assert_eq!(super::poll_wait(&json!({}), None, wait).as_secs(), 60);
+            }
         }
     }
 
@@ -2117,6 +2664,7 @@ mod tests {
                 ExecSessionId::new(1).unwrap(),
                 1024,
                 "test-sandbox",
+                Some(Duration::from_millis(40)),
             );
             assert_eq!(
                 output,
@@ -2160,8 +2708,10 @@ mod tests {
                 ExecSessionId::new(42).unwrap(),
                 budget,
                 "existing_session",
+                Some(Duration::from_millis(53)),
             );
             descriptor.validate_output(&output).unwrap();
+            assert_eq!(output["output_wait_ms"], 53);
             assert_eq!(output["stdout"], "ab");
             assert_eq!(output["stderr"], stderr);
             assert_eq!(output["session_id"], 42);
@@ -2192,6 +2742,7 @@ mod tests {
             ExecSessionId::new(1).unwrap(),
             256,
             "test-sandbox",
+            None,
         );
         let visible_stdout = output["stdout"].as_str().unwrap();
         let visible_stderr = output["stderr"].as_str().unwrap();
@@ -2237,7 +2788,9 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn bounded_exec_output_reports_capture_and_render_loss_once_across_polls() {
-        use crate::exec_process::{ExecSpawnSpec, ProcessSupervisor};
+        use crate::exec_process::{
+            ExecSpawnSpec, ExecWaitMode, ExecWaitOptions, ProcessSupervisor,
+        };
         use orchestral_core::agent_protocol::wire::RunId;
         use orchestral_core::tool_protocol::{
             CapabilityRequest, EffectScope, ToolOperationPlan, ToolOperationRisk,
@@ -2299,7 +2852,8 @@ mod tests {
             captured.dropped_bytes as usize,
             stdout.len() + stderr.len() - 2 * capacity
         );
-        let output = render_result(captured, session, capacity, "test");
+        let output = render_result(captured, session, capacity, "test", None);
+        assert!(output.get("output_wait_ms").is_none());
         let kept_stdout = output["stdout"].as_str().unwrap();
         let kept_stderr = output["stderr"].as_str().unwrap();
         assert!(kept_stdout.ends_with(":stdout-end"));
@@ -2321,7 +2875,7 @@ mod tests {
             )
             .await
             .unwrap();
-        let empty = render_result(empty, session, capacity, "test");
+        let empty = render_result(empty, session, capacity, "test", None);
         assert_eq!(empty["alive"], true);
         assert_eq!(empty["session_id"], session.get());
         assert_eq!(empty["stdout"], "");
@@ -2329,17 +2883,29 @@ mod tests {
         assert_eq!(empty["dropped_bytes"], 0);
         assert_eq!(empty["truncated"], false);
 
-        let final_output = manager
-            .write_and_poll(
+        let (final_output, continued) = manager
+            .poll_with_stream_position(
                 &run_id,
                 session,
                 Some("finish\n"),
-                Duration::from_secs(1),
+                ExecWaitOptions {
+                    duration: Duration::from_secs(1),
+                    mode: ExecWaitMode::Completion,
+                    yield_requested: CancellationToken::new(),
+                },
                 &cancellation,
             )
             .await
             .unwrap();
-        let final_output = render_result(final_output, session, capacity, "test");
+        assert!(
+            continued.stdout && continued.stderr,
+            "an empty poll must not reset stream history"
+        );
+        assert!(
+            !continued.stderr_fragment_only,
+            "a capture gap must remain ambiguous"
+        );
+        let final_output = render_result(final_output, session, capacity, "test", None);
         assert_eq!(final_output["stdout"], "done");
         assert_eq!(final_output["stderr"], "fatal");
         assert_eq!(final_output["exit_code"], 7);
@@ -2378,6 +2944,44 @@ mod tests {
             assert!(!classified.network, "{non_destructive}: {classified:?}");
         }
         assert!(classify_command("rg ssh src/").read_only);
+    }
+
+    #[test]
+    fn command_review_preserves_shell_boundaries_before_splitting_words() {
+        for script in [
+            "set -eu\nfolder=cache\nrm -rf \"$folder\"",
+            "printf done;rm old",
+            "printf done&&rmdir empty",
+            "true||git reset --hard",
+            "echo x|rm old",
+            "true & rm old",
+            "echo ready # don't omit the next line\nrm old",
+            "sh -c 'echo ready\nrm old'",
+            "true && (rm old)",
+        ] {
+            let operation = classify_command(script);
+            assert!(operation.destructive && !operation.read_only, "{script}");
+        }
+        for script in ["pwd\ncurl https://example.com", "true&&ssh host"] {
+            let operation = classify_command(script);
+            assert!(operation.network && !operation.read_only, "{script}");
+        }
+        for script in [
+            "printf 'example\nrm old'",
+            "echo \"a;rm old\"",
+            "echo \\; rm old",
+            "printf '%s' ';' rm old",
+            "echo ready # nothing; rm old",
+            "echo \\\nrm old",
+        ] {
+            assert!(!classify_command(script).destructive, "{script}");
+        }
+        for script in ["pwd&printf x", "pwd&", "(pwd)"] {
+            assert!(!classify_command(script).read_only, "{script}");
+        }
+        for script in ["rg -F 'foo()' src", r"rg -F foo\(\) src", "rg -F 'a&b' src"] {
+            assert!(classify_command(script).read_only, "{script}");
+        }
     }
 
     #[test]
@@ -2557,9 +3161,13 @@ mod tests {
             &descriptor.restriction,
         )
         .unwrap();
-        for arguments in [
-            json!({"cmd":"echo denied", "sandbox_permissions":"require_escalated", "justification":"requested operation"}),
-            json!({"cmd":"echo denied", "workdir":outside.path()}),
+        for (arguments, wrong_directory) in [
+            (
+                json!({"cmd":"echo denied", "sandbox_permissions":"require_escalated", "justification":"requested operation"}),
+                false,
+            ),
+            (json!({"cmd":"echo denied", "workdir":outside.path()}), true),
+            (json!({"cmd":"echo denied", "workdir":".."}), true),
         ] {
             // Deliberately use the broader schema and invoke the planner directly:
             // hiding model fields must not become the authorization boundary.
@@ -2577,10 +3185,18 @@ mod tests {
                 &descriptor,
                 &policy,
             );
-            assert!(
-                matches!(result, Err(ToolOutcome::Rejected { ref code, .. }) if code == "exec_host_execution_denied"),
-                "{result:?}"
+            let Err(ToolOutcome::Rejected { code, message, .. }) = result else {
+                panic!("expected denial, got {result:?}");
+            };
+            assert_eq!(code, "exec_host_execution_denied");
+            assert_eq!(message.contains("workdir"), wrong_directory, "{message}");
+            assert_eq!(
+                message.contains("Omit workdir"),
+                wrong_directory,
+                "{message}"
             );
+            assert!(!message.contains(outside.path().to_str().unwrap()));
+            assert!(!message.contains(workspace.parent().unwrap().to_str().unwrap()));
         }
     }
 

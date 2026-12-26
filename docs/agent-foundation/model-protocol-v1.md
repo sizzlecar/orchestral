@@ -22,6 +22,14 @@ ModelDescriptor
 - `ModelTokenMeter`：Provider-exact tokenizer 或保守的 Provider wire 上界。
 - `ModelUsage`：跨模型族归一化的 input/output token 统计。
 
+## 保留工具定义的纯文本请求
+
+适配器只有在能同时处理末尾系统指令和禁用工具调用时，才能用 `ModelDescriptor::with_tool_suppression` 声明可选扩展 `orchestral/suppress-tool-calls/v1`。声明和逐次请求中该字段均只接受 `true`。调用端用 `ModelRequest::suppress_tool_calls` 标记这一次请求，保留原始定义并全额计量。适配器须在网络派发前调用 `ModelRequest::validate_for` 核验能力。未声明该能力的后端对这种请求返回 `Unsupported`，不允许退回自动工具选择。
+
+Generic Agent 在使用工具后，若最终答复被长度上限截断，可在原有预算内重答一次。续聊时若本轮没有调用工具，实际模型输入中仍有工具结果且截断前已生成可见文字，也可触发同一机制。补答与工具截断纠错共用一次机会。费用、输入和输出预算仍按实际请求计算。
+
+支持该扩展的后端接收独立的末尾补答指令。指令参与上下文选择、压力评估和请求摘要，不写入会话。有累计输入或费用硬上限时省略工具定义，其余情况下可保留定义并显式禁用调用。未声明该能力的后端使用空工具列表，将补答要求合入开头的系统指令。所有路径都会拒绝补答产生的工具调用，保持审批与恢复边界。缓存命中不能用作预先抵扣预算的依据。
+
 ## 不变量
 
 1. core contract 不出现厂商 SDK 类型、endpoint 参数或私有 stream chunk。
@@ -88,6 +96,14 @@ function_call 顺序及加密内容，不重复编码同一条 canonical 文本�
 
 Continuation 仅用于适配器续接。TUI 恢复历史只显示 canonical 可读内容，不把原生 output
 数组再次渲染为回答；Session 回查也不开放其私有字段。完整续接仍保留在 journal 中。
+
+Responses 的 `responses-history-transport/v1` 只用于判断历史记录是否适合分配给旧对话的
+空间。对每条原始 Assistant，累计原生 reasoning 项的 `encrypted_content` 字节数。
+按 3 字节估计一个 token，向下取整，再减去这次回复实际报告的全部输出 token。
+差值为正才从历史占用估算中扣除。多项 reasoning 只计算一次输出用量，正文、调用参数、
+工具结果和协议开销仍完整计入。零用量或缺少用量时不扣除。这是软估算，不解读续接字段，
+不改变发送的消息、模型总容量检查、用量或费用。Chat Completions 沿用原计量身份。
+Responses 的计量配置摘要随算法变化，旧计量下未完成的 Run 无法直接按新配置恢复。
 
 两种 OpenAI API 的软上下文规划都将图片 Base64 视为传输数据，按解码后的图片尺寸估算
 图像开销（32×32 patches，每 patch 3 个规划 token），而不把编码字符串当正文。该估算不

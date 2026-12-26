@@ -215,12 +215,11 @@ use orchestral_runtime::{
     GenericModelContextTrace,
 };
 
-#[test]
-fn generic_private_wal_rehydrates_from_a_new_store_instance() {
-    let root = std::env::temp_dir().join(format!(
-        "orchestral-generic-checkpoint-test-{}",
-        uuid::Uuid::new_v4()
-    ));
+fn checkpoint_fixture() -> (
+    GenericAgentRunRegistration,
+    GenericCheckpointDraft,
+    GenericCheckpointDraft,
+) {
     let descriptor = AgentDescriptorEnvelope::seal(AgentDescriptor {
         provider_id: AgentProviderId::new("test/generic"),
         agent_id: AgentId::new("generic-v1"),
@@ -287,6 +286,79 @@ fn generic_private_wal_rehydrates_from_a_new_store_instance() {
         },
     };
 
+    (registration, boundary, attempt)
+}
+
+#[test]
+fn checkpoint_append_rejects_corrupt_prefix_even_on_retry_or_stale_sequence() {
+    use orchestral_runtime::GenericCheckpointError;
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let (registration, boundary, attempt) = checkpoint_fixture();
+    let run_id = registration.run_id().clone();
+    GenericAgentCheckpointStore::create_run(&store, registration).unwrap();
+    GenericAgentCheckpointStore::append(&store, &run_id, 0, boundary.clone()).unwrap();
+    let path = root.join(format!(
+        "generic-checkpoint-{}.json",
+        Digest::sha256(run_id.as_str()).as_str()
+    ));
+    let mut data: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    data["records"][0]["checkpoint_seq"] = u64::MAX.into();
+    let corrupt = serde_json::to_vec(&data).unwrap();
+    std::fs::write(&path, &corrupt).unwrap();
+    for (expected, draft) in [(1, attempt.clone()), (u64::MAX, attempt), (0, boundary)] {
+        assert!(matches!(
+            GenericAgentCheckpointStore::append(&store, &run_id, expected, draft),
+            Err(GenericCheckpointError::InvalidData(_))
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), corrupt);
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn checkpoint_writer_rechecks_same_length_payload_changes_and_accepts_restored_bytes() {
+    use orchestral_runtime::GenericCheckpointError;
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let (registration, boundary, attempt) = checkpoint_fixture();
+    let run_id = registration.run_id().clone();
+    GenericAgentCheckpointStore::create_run(&store, registration).unwrap();
+    GenericAgentCheckpointStore::append(&store, &run_id, 0, boundary).unwrap();
+    let path = root.join(format!(
+        "generic-checkpoint-{}.json",
+        Digest::sha256(run_id.as_str()).as_str()
+    ));
+    let original = std::fs::read_to_string(&path).unwrap();
+    let altered = original.replacen(r#""tool_call_count":0"#, r#""tool_call_count":1"#, 1);
+    assert_ne!(original, altered);
+    assert_eq!(original.len(), altered.len());
+    std::fs::write(&path, &altered).unwrap();
+    assert!(matches!(
+        GenericAgentCheckpointStore::append(&store.clone(), &run_id, 1, attempt.clone()),
+        Err(GenericCheckpointError::InvalidData(_))
+    ));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), altered);
+    std::fs::write(path, original).unwrap();
+    GenericAgentCheckpointStore::append(&store, &run_id, 1, attempt).unwrap();
+    drop(store);
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let run = GenericAgentCheckpointStore::load_run(&reader, &run_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(run.validate().unwrap().last_checkpoint_seq, 2);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn generic_private_wal_rehydrates_from_a_new_store_instance() {
+    let root = std::env::temp_dir().join(format!(
+        "orchestral-generic-checkpoint-test-{}",
+        uuid::Uuid::new_v4()
+    ));
+    let (registration, boundary, attempt) = checkpoint_fixture();
+    let run_id = registration.run_id().clone();
     let first = FileAgentJournalStore::open(&root).expect("journal opens");
     assert_eq!(
         GenericAgentCheckpointStore::create_run(&first, registration)
@@ -446,19 +518,14 @@ async fn session_context_rehydrates_from_a_new_store_instance() {
     std::fs::remove_dir_all(root).expect("temporary journal cleans up");
 }
 
-#[tokio::test]
-async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() {
-    let root = std::env::temp_dir().join(format!(
-        "orchestral-effect-journal-test-{}",
-        uuid::Uuid::new_v4()
-    ));
+fn effect_fixture() -> PreparedToolEffect {
     let invocation = ToolInvocation {
         run_id: RunId::new("effect-run"),
         call_id: ToolCallId::new("effect-call"),
         tool_id: ToolId::new("test/write"),
         arguments: serde_json::json!({ "value": "hello" }),
     };
-    let prepared = PreparedToolEffect {
+    PreparedToolEffect {
         argument_resolution: None,
         args_digest: invocation.args_digest().unwrap(),
         invocation,
@@ -468,9 +535,64 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
         descriptor_digest: Digest::sha256("descriptor"),
         idempotency: ToolIdempotency::NonIdempotent,
         effect_scopes: std::collections::BTreeSet::from([EffectScope::ExternalSideEffect]),
+    }
+}
+
+#[tokio::test]
+async fn effect_append_rejects_corrupt_prefix_even_on_retry_or_stale_sequence() {
+    use orchestral_core::tool_effect::ToolEffectError;
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let effect = effect_fixture();
+    let key = effect.key();
+    let prepare = ToolEffectEventDraft {
+        event_id: ToolEffectEventId::new("prepared"),
+        key: key.clone(),
+        payload: ToolEffectEvent::Prepared { effect },
     };
+    let invoke = ToolEffectEventDraft {
+        event_id: ToolEffectEventId::new("invoked"),
+        key: key.clone(),
+        payload: ToolEffectEvent::Invoked {
+            attempt_id: ToolEffectAttemptId::new("attempt"),
+            authorization: ToolAuthorizationEvidence::Policy,
+        },
+    };
+    ToolEffectJournalStore::append(&store, 0, prepare.clone())
+        .await
+        .unwrap();
+    let digest = Digest::sha256(format!("{}\0{}", key.run_id.as_str(), key.call_id.as_str()));
+    let path = root.join(format!("effect-{}.json", digest.as_str()));
+    let mut records = store.load_effect(&key).await.unwrap();
+    records[0].event_digest = Digest::sha256("corrupted");
+    let corrupt = serde_json::to_vec(&records).unwrap();
+    std::fs::write(&path, &corrupt).unwrap();
+    assert!(store.load_effect(&key).await.is_err());
+    assert!(matches!(
+        store
+            .try_start_policy(
+                &effect_fixture(),
+                ToolEffectEventId::new("prepared"),
+                ToolEffectEventId::new("invoked"),
+                ToolEffectAttemptId::new("attempt"),
+            )
+            .await,
+        Err(ToolEffectError::Corrupt(_))
+    ));
+    for (expected, draft) in [(1, invoke.clone()), (0, invoke), (0, prepare)] {
+        assert!(matches!(
+            ToolEffectJournalStore::append(&store, expected, draft).await,
+            Err(ToolEffectError::Corrupt(_))
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), corrupt);
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+async fn persist_invocation(root: &std::path::Path) -> orchestral_core::tool_effect::ToolEffectKey {
+    let prepared = effect_fixture();
     let key = prepared.key();
-    let first = FileAgentJournalStore::open(&root).expect("journal opens");
+    let first = FileAgentJournalStore::open(root).expect("journal opens");
     ToolEffectJournalStore::append(
         &first,
         0,
@@ -496,7 +618,16 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
     )
     .await
     .expect("invocation persists");
-    drop(first);
+    key
+}
+
+#[tokio::test]
+async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() {
+    let root = std::env::temp_dir().join(format!(
+        "orchestral-effect-journal-test-{}",
+        uuid::Uuid::new_v4()
+    ));
+    let key = persist_invocation(&root).await;
 
     let second = FileAgentJournalStore::open(&root).expect("journal reopens");
     let records = second
@@ -509,4 +640,109 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
     assert!(matches!(projection.phase, ToolEffectPhase::Invoked { .. }));
 
     std::fs::remove_dir_all(root).expect("temporary journal cleans up");
+}
+
+#[tokio::test]
+async fn only_one_atomic_policy_start_can_dispatch_and_both_records_survive_restart() {
+    use orchestral_core::tool_effect::{ToolEffectError, ToolPolicyStart};
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let effect = effect_fixture();
+    let key = effect.key();
+    let start = |id: &'static str| {
+        store.try_start_policy(
+            &effect,
+            ToolEffectEventId::new("prepared"),
+            ToolEffectEventId::new(id),
+            ToolEffectAttemptId::new("attempt"),
+        )
+    };
+    // Invalid second record must leave no intent behind.
+    assert!(start("prepared").await.is_err());
+    assert!(store.load_effect(&key).await.unwrap().is_empty());
+    let (a, b) = tokio::join!(start("invoked"), start("invoked"));
+    let loser = match (a, b) {
+        (Ok(ToolPolicyStart::Invoked), Err(error)) | (Err(error), Ok(ToolPolicyStart::Invoked)) => {
+            error
+        }
+        other => panic!("expected one unique start, got {other:?}"),
+    };
+    assert!(
+        matches!(loser, ToolEffectError::SequenceConflict {key: existing, expected_previous: 0, actual_previous: 2} if existing == key)
+    );
+    drop(store);
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let records = reopened.load_effect(&key).await.unwrap();
+    assert_eq!(records.len(), 2);
+    let projection = replay_tool_effect(&key, &records).unwrap().unwrap();
+    assert_eq!(projection.prepared, effect);
+    assert_eq!(
+        projection.phase,
+        ToolEffectPhase::Invoked {
+            attempt_id: ToolEffectAttemptId::new("attempt"),
+            authorization: ToolAuthorizationEvidence::Policy,
+        }
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn atomic_observation_publishes_only_one_complete_known_outcome() {
+    use orchestral_core::tool_effect::{ToolEffectError, ToolObservationStatus};
+    use orchestral_core::tool_protocol::ToolOutcome;
+
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let key = persist_invocation(&root).await;
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let before = store.load_effect(&key).await.unwrap();
+    let observe = |id: &'static str, outcome| {
+        store.append_observation(
+            2,
+            &key,
+            ToolEffectEventId::new("observed"),
+            ToolEffectEventId::new(id),
+            outcome,
+        )
+    };
+    // A conflicting commit identity must not publish an orphan observation.
+    assert!(observe("invoked", ToolOutcome::Cancelled).await.is_err());
+    assert!(observe(
+        "committed",
+        ToolOutcome::UnknownEffect {
+            message: "lost executor".into()
+        }
+    )
+    .await
+    .is_err());
+    assert_eq!(store.load_effect(&key).await.unwrap(), before);
+    let completed = ToolOutcome::Completed {
+        output: serde_json::json!({"result":42}).into(),
+    };
+    let (left, right) = tokio::join!(
+        observe("committed", completed.clone()),
+        observe("committed", ToolOutcome::Cancelled),
+    );
+    let winner = match (left, right) {
+        (
+            Ok(ToolObservationStatus::Committed),
+            Err(ToolEffectError::SequenceConflict {
+                actual_previous: 4, ..
+            }),
+        ) => completed,
+        (
+            Err(ToolEffectError::SequenceConflict {
+                actual_previous: 4, ..
+            }),
+            Ok(ToolObservationStatus::Committed),
+        ) => ToolOutcome::Cancelled,
+        other => panic!("expected one winner, got {other:?}"),
+    };
+    drop(store);
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let records = reopened.load_effect(&key).await.unwrap();
+    assert_eq!(records.len(), 4);
+    assert_eq!(records[..2], before);
+    let projection = replay_tool_effect(&key, &records).unwrap().unwrap();
+    assert!(matches!(projection.phase, ToolEffectPhase::Committed {outcome,..} if outcome==winner));
+    std::fs::remove_dir_all(root).unwrap();
 }

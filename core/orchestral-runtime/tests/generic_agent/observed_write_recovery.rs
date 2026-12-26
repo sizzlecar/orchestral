@@ -330,7 +330,7 @@ impl ModelBackend for ReadThenApprovedWriteModel {
                             block, ModelContent::ToolResult {call_id, result, is_error:false}
                                 if call_id.as_str() == "read" && result["content"] == SOURCE
                                     && result["path"] == "source.rs"
-                                    && result["revision"].as_str().is_some_and(|revision| Digest::new(revision).is_sha256())
+                                    && result["revision"].as_str().is_some_and(|revision| revision.starts_with("metadata:"))
                                     && result["start_line"] == 1 && result["end_line"] == 1
                                     && result["next_offset"] == 2 && result["eof"] == true
                                     && result.get("content_digest").is_none()

@@ -4,10 +4,10 @@ use std::sync::Arc;
 
 use orchestral_core::agent_protocol::wire::RunId;
 use orchestral_core::tool_protocol::{
-    ApprovalPolicy, EffectScope, EnvironmentPolicy, FilesystemPolicy, HostApprovalIssuer,
-    HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore, NetworkPolicy,
-    ProcessPolicy, RunToolGrant, SandboxPolicy, ToolCallId, ToolId, ToolInvocation, ToolOutcome,
-    ToolOutput, ToolPolicyBounds, ToolRestriction,
+    ApprovalPolicy, CapabilitySelector, EffectScope, EnvironmentPolicy, FilesystemPolicy,
+    HostApprovalIssuer, HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore,
+    NetworkPolicy, ProcessPolicy, RunToolGrant, SandboxPolicy, ToolCallId, ToolId, ToolInvocation,
+    ToolOutcome, ToolOutput, ToolPolicyBounds, ToolRestriction,
 };
 use orchestral_runtime::{
     tools::{
@@ -81,6 +81,21 @@ fn patch_runtime(
     GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
     ToolPolicyBounds,
 ) {
+    patch_runtime_with_executor(
+        workspace,
+        approval,
+        GuardedApplyPatchExecutor::new(&workspace.root).unwrap(),
+    )
+}
+
+fn patch_runtime_with_executor(
+    workspace: &TestWorkspace,
+    approval: ApprovalPolicy,
+    executor: GuardedApplyPatchExecutor,
+) -> (
+    GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
+    ToolPolicyBounds,
+) {
     let bounds = patch_bounds(&workspace.root, approval);
     let verifier =
         HostApprovalVerifier::new(SIGNING_KEY, InMemoryApprovalCapabilityStore::default()).unwrap();
@@ -93,10 +108,10 @@ fn patch_runtime(
     .unwrap();
     runtime
         .register(
-            guarded_apply_patch_descriptor(ToolRestriction {
+            executor.descriptor(ToolRestriction {
                 bounds: bounds.clone(),
             }),
-            Arc::new(GuardedApplyPatchExecutor::new(&workspace.root).unwrap()),
+            Arc::new(executor),
         )
         .unwrap();
     (runtime, bounds)
@@ -257,6 +272,7 @@ async fn file_write_creates_and_conditionally_replaces_complete_text() {
     let output = completed(&created);
     assert_eq!(output["changed_files"], 1);
     assert_eq!(output["changes"][0]["operation"], "add");
+    assert!(output["changes"][0].get("final_newline").is_none());
     let original = std::fs::read(workspace.path("src.rs")).unwrap();
     let expected_digest = orchestral_core::agent_protocol::wire::Digest::sha256(&original);
 
@@ -275,6 +291,10 @@ async fn file_write_creates_and_conditionally_replaces_complete_text() {
     let output = completed(&replaced);
     assert_eq!(output["changed_files"], 1);
     assert_eq!(output["changes"][0]["operation"], "update");
+    assert_eq!(
+        output["changes"][0]["final_newline"],
+        json!({"before":"lf","after":"lf"})
+    );
     assert_eq!(
         std::fs::read_to_string(workspace.path("src.rs")).unwrap(),
         "pub fn value() -> u32 { 2 }\n"
@@ -444,10 +464,19 @@ async fn file_write_preconditions_prevent_accidental_overwrite_and_escape() {
     assert!(matches!(
         stale,
         GuardedToolResult::Outcome {
-            outcome: ToolOutcome::Rejected { ref code, .. },
+            outcome: ToolOutcome::Rejected { ref code, ref message, .. },
             ..
         } if code == "file_write_conflict"
+            && message.contains("expected_digest")
+            && message.contains("stable.txt")
+            && message.contains("Preserve")
+            && !message.contains("changed since file_read")
+            && !message.contains(orchestral_core::agent_protocol::wire::Digest::sha256("stable\n").as_str())
     ));
+    assert_eq!(
+        std::fs::read(workspace.path("stable.txt")).unwrap(),
+        b"stable\n"
+    );
 
     let escape = invoke_file_write(
         &runtime,
@@ -565,6 +594,12 @@ async fn one_patch_tool_adds_updates_and_deletes_without_shell() {
     assert_eq!(output["changes"][0]["operation"], json!("add"));
     assert_eq!(output["changes"][1]["operation"], json!("update"));
     assert_eq!(output["changes"][2]["operation"], json!("delete"));
+    assert!(output["changes"][0].get("final_newline").is_none());
+    assert_eq!(
+        output["changes"][1]["final_newline"],
+        json!({"before":"lf","after":"lf"})
+    );
+    assert!(output["changes"][2].get("final_newline").is_none());
     assert_eq!(
         std::fs::read_to_string(workspace.path("src/new.rs")).unwrap(),
         "pub fn added() -> bool { true }\n"
@@ -574,6 +609,463 @@ async fn one_patch_tool_adds_updates_and_deletes_without_shell() {
         "pub fn value() -> u32 {\n    2\n}\n"
     );
     assert!(!workspace.path("obsolete.txt").exists());
+}
+
+#[tokio::test]
+async fn nested_add_preflights_the_whole_batch_and_replays_without_more_writes() {
+    let workspace = TestWorkspace::new("nested-add");
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+    for (i, other) in [
+        "*** Update File: absent.txt\n@@\n-old\n+new",
+        "*** Add File: module\n+file",
+        "*** Delete File: module/src/absent.txt",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let patch =
+            format!("*** Begin Patch\n*** Add File: module/src/a.txt\n+a\n{other}\n*** End Patch");
+        let result = invoke(&runtime, &bounds, format!("conflict-{i}"), patch).await;
+        assert!(matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { .. },
+                ..
+            }
+        ));
+        assert!(!workspace.path("module").exists());
+    }
+    let patch = "*** Begin Patch\n*** Add File: module/src/a.txt\n+a\n*** Add File: module/src/b.txt\n+b\n*** Add File: module/notes/intro.md\n+info\n*** End Patch";
+    let result = invoke(&runtime, &bounds, "nested", patch).await;
+    assert_eq!(completed(&result)["changed_files"], 3);
+    assert_eq!(
+        completed(&result)["created_directories"],
+        json!(["module", "module/notes", "module/src"])
+    );
+    assert_eq!(completed(&result)["changes"][0]["path"], "module/src/a.txt");
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("module/src/b.txt")).unwrap(),
+        "b\n"
+    );
+    std::fs::write(workspace.path("module/src/a.txt"), "user\n").unwrap();
+    let again = invoke(&runtime, &bounds, "nested", patch).await;
+    assert!(matches!(
+        again,
+        GuardedToolResult::Outcome { cached: true, .. }
+    ));
+    assert_eq!(completed(&again), completed(&result));
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("module/src/a.txt")).unwrap(),
+        "user\n"
+    );
+}
+
+#[tokio::test]
+async fn directory_plan_requires_approval_for_exact_parents_and_file() {
+    let workspace = TestWorkspace::new("parent-approval");
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::Required, executor);
+    let patch = "*** Begin Patch\n*** Add File: source/parts/item\n+ok\n*** End Patch";
+    let first = invoke(&runtime, &bounds, "approve", patch).await;
+    let GuardedToolResult::ApprovalRequired { binding, summary } = first else {
+        panic!("expected approval")
+    };
+    assert!(summary.contains("missing parent directories"));
+    assert!(!workspace.path("source").exists());
+    let expected: BTreeSet<_> = ["source", "source/parts", "source/parts/item"]
+        .map(|p| CapabilitySelector::Exact(workspace.path(p).to_string_lossy().into_owned()))
+        .into_iter()
+        .collect();
+    assert_eq!(
+        binding
+            .requested_capabilities
+            .resources_for(EffectScope::FilesystemWrite)
+            .cloned()
+            .collect::<BTreeSet<_>>(),
+        expected
+    );
+    let capability = HostApprovalIssuer::new(SIGNING_KEY)
+        .unwrap()
+        .issue(binding, i64::MAX)
+        .unwrap();
+    let result = runtime
+        .invoke(
+            invocation("approve", patch),
+            RunToolGrant { bounds },
+            Some(capability),
+            CancellationToken::new(),
+        )
+        .await;
+    completed(&result);
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("source/parts/item")).unwrap(),
+        "ok\n"
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn nested_add_refuses_symlink_ancestors_and_limits_new_directories() {
+    let workspace = TestWorkspace::new("parent-denied");
+    let other = TestWorkspace::new("separate-root");
+    std::os::unix::fs::symlink(&other.root, workspace.path("linked")).unwrap();
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+    for (i, prefix) in ["linked/new/".to_owned(), "d/".repeat(65)]
+        .iter()
+        .enumerate()
+    {
+        let patch = format!("*** Begin Patch\n*** Add File: safe/not-created\n+ok\n*** Add File: {prefix}file\n+bad\n*** End Patch");
+        let result = invoke(&runtime, &bounds, format!("deny-{i}"), patch).await;
+        assert!(matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { .. },
+                ..
+            }
+        ));
+        assert!(!workspace.path("safe").exists());
+        assert!(!workspace.path("d").exists());
+        assert!(!other.path("new").exists());
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires a local file of independently decoded Add File batches"]
+async fn replay_captured_add_batches_in_fresh_workspaces() {
+    let source = std::env::var_os("ORCH_ADD_BATCHES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(source).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    for batch in batches {
+        let patch = batch["patch"].as_str().unwrap();
+        let files = batch["files"].as_object().unwrap();
+        assert!(!files.is_empty());
+        for enabled in [false, true] {
+            for _ in 0..5 {
+                let workspace = TestWorkspace::new("captured-add");
+                let mut executor = GuardedApplyPatchExecutor::new(&workspace.root).unwrap();
+                if enabled {
+                    executor = executor.with_parent_creation();
+                }
+                let (runtime, bounds) =
+                    patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+                let result = invoke(&runtime, &bounds, "replay", patch).await;
+                if enabled {
+                    let output = completed(&result);
+                    assert_eq!(output["changed_files"], files.len());
+                    for change in output["changes"].as_array().unwrap() {
+                        let name = change["path"].as_str().unwrap();
+                        assert_eq!(change["operation"], "add");
+                        assert_eq!(
+                            std::fs::read_to_string(workspace.path(name)).unwrap(),
+                            files[name].as_str().unwrap()
+                        );
+                    }
+                } else {
+                    assert!(
+                        matches!(result,GuardedToolResult::Outcome { outcome: ToolOutcome::Rejected {ref code,..},..} if code=="patch_parent_missing")
+                    );
+                    assert_eq!(std::fs::read_dir(&workspace.root).unwrap().count(), 0);
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn edits_on_both_sides_locate_the_only_in_order_change() {
+    for end in ["", "\n"] {
+        let workspace = TestWorkspace::new("bracketed-update");
+        let path = workspace.path("guide");
+        let source = format!("copy\nfirst\n标题\nkeep\ncopy\nnext\nend\ncopy{end}");
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = concat!(
+            "*** Begin Patch\n*** Update File: guide\n",
+            "@@\n first\n-标题\n+标题二\n+extra line\n",
+            "@@\n-copy\n+changed\n",
+            "@@\n next\n-end\n+done\n*** End Patch",
+        );
+        let result = invoke(&runtime, &bounds, "bounded", patch).await;
+        assert_eq!(completed(&result)["changed_files"], 1);
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("copy\nfirst\n标题二\nextra line\nkeep\nchanged\nnext\ndone\ncopy{end}")
+        );
+    }
+}
+
+#[tokio::test]
+async fn uncertain_placement_between_edits_keeps_the_whole_batch_untouched() {
+    for (source, first, last) in [
+        ("start\nx\nx\nend", "other", "tail"),
+        ("start\nend\nx\nx", "other", "tail"),
+        ("start\nx\nend\nx\nend", "other", "tail"),
+        ("start\nx\nend\nx", "x", "tail"),
+        ("start\nx\nend\nx", "other", "end"),
+        ("start\nx\nend\nx", "start", "tail"),
+        ("start\nx\nx", "other", "tail"),
+    ] {
+        let workspace = TestWorkspace::new("bracketed-invalid");
+        let path = workspace.path("guide");
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+more\n*** Update File: guide\n@@\n-start\n+{first}\n@@\n-x\n+updated\n@@\n-end\n+{last}\n*** End Patch"
+        );
+        let result = invoke(&runtime, &bounds, "bounded", &patch).await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { code, .. }, ..
+            } if code == "patch_conflict"),
+            "{result:?}"
+        );
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), source);
+        assert!(!workspace.path("extra").exists());
+    }
+}
+
+#[tokio::test]
+async fn context_only_hunks_bound_one_ordered_update_and_preserve_other_text() {
+    for end in ["", "\n"] {
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-update");
+            let path = workspace.path("guide");
+            let before = format!("copy\n标题\nkeep\ncopy\nnext\npoint\nkeep2\nend\ncopy{end}");
+            std::fs::write(&path, before).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let patch = concat!(
+                "*** Begin Patch\n*** Update File: guide\n",
+                "@@\n 标题\n@@\n-copy\n+changed\n+line\n",
+                "@@\n next\n@@\n-point\n+item\n@@\n end\n*** End Patch",
+            );
+            let result = invoke(&runtime, &bounds, "ordered", patch).await;
+            assert_eq!(completed(&result)["changed_files"], 1);
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                format!("copy\n标题\nkeep\nchanged\nline\nnext\nitem\nkeep2\nend\ncopy{end}")
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn missing_hunk_rejects_the_entire_batch_without_exposing_staged_or_original_text() {
+    for (leading, hunk) in [
+        ("", 1),
+        ("@@\n-start\n+staged\n+staged again\n", 2),
+        ("@@\n start\n", 2),
+    ] {
+        let workspace = TestWorkspace::new("missing-hunk");
+        let path = workspace.path("target");
+        let source = "start\nprivate\n\tlet mode = \"active\";\n    preserve_status();\nprivate\n";
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: target\n{leading}@@\n\
+             -let mode = \"idle\";\n+let mode = \"done\";\n preserve_status();\n*** End Patch"
+        );
+        let result = invoke(&runtime, &bounds, "missing", &patch).await;
+        let GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message },
+            ..
+        } = result
+        else {
+            panic!("{result:?}")
+        };
+        assert_eq!(code, "patch_conflict");
+        assert_eq!(std::fs::read_to_string(path).unwrap(), source);
+        assert!(!workspace.path("extra").exists());
+        assert!(message.contains(&format!("hunk {hunk}")), "{message}");
+        for text in ["private", "staged", "active"] {
+            assert!(!message.contains(text), "{message}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn ambiguity_reports_only_viable_lines_and_distinguishes_uncommitted_edits() {
+    for (partial, expected) in [
+        ("@@\n-x\n+y\n", "lines 1 and 3 in the original file"),
+        (
+            "@@\n private\n@@\n-x\n+y\n@@\n end\n",
+            "lines 3 and 5 in the original file",
+        ),
+        (
+            "@@\n-private\n+z\n+z\n@@\n-z\n+w\n",
+            "lines 2 and 3 after earlier hunks",
+        ),
+    ] {
+        let workspace = TestWorkspace::new("ambiguous");
+        let path = workspace.path("stable");
+        let source = "x\nprivate\nx\nx\nx\nend\nx\n";
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: stable\n{partial}*** End Patch"
+        );
+        let result = invoke(&runtime, &bounds, "ambiguous", &patch).await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message }, ..
+        } if code == "patch_conflict" && message.contains(expected)
+            && !message.contains("private")),
+            "{result:?}"
+        );
+        assert_eq!(std::fs::read_to_string(path).unwrap(), source);
+        assert!(!workspace.path("extra").exists());
+    }
+}
+
+#[tokio::test]
+async fn invalid_context_only_hunks_never_commit_another_file() {
+    for (input, partial, code) in [
+        ("ab", "@@\n a\n", "patch_invalid"),
+        ("ab", "@@\n@@\n-b\n+c\n", "patch_invalid"),
+        ("ab", "@@\n \n@@\n-b\n+c\n", "patch_invalid"),
+        ("ab", "@@\n z\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n-b\n+c\n@@\n a\n", "patch_conflict"),
+        ("abb", "@@\n a\n@@\n-b\n+c\n", "patch_conflict"),
+        ("aab", "@@\n a\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n b\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n@@\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n@@\n-b\n+b\n", "patch_conflict"),
+    ] {
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-invalid");
+            let path = workspace.path("stable");
+            let original = input.chars().map(|c| format!("{c}\n")).collect::<String>();
+            std::fs::write(&path, &original).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let patch = format!(
+                "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: stable\n{partial}*** End Patch"
+            );
+            let result = invoke(&runtime, &bounds, "ordered-invalid", &patch).await;
+            assert!(
+                matches!(&result, GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Rejected { code: actual, .. }, ..
+                } if actual == code),
+                "unexpected outcome: {result:?}"
+            );
+            assert_eq!(std::fs::read_to_string(path).unwrap(), original);
+            assert!(!workspace.path("extra").exists());
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires a local file of independently checked single-file updates"]
+async fn replay_ordered_updates_in_fresh_workspaces() {
+    let source = std::env::var_os("ORCH_UPDATE_BATCHES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(source).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    for batch in batches {
+        let patch = batch["patch"].as_str().unwrap();
+        let input = batch["input"].as_str().unwrap();
+        let expected = batch["expected"].as_str();
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-replay");
+            let path = workspace.path("subject");
+            std::fs::write(&path, input).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let result = invoke(&runtime, &bounds, "update", patch).await;
+            if let Some(target) = expected {
+                assert_eq!(completed(&result)["changed_files"], 1);
+                assert_eq!(std::fs::read_to_string(&path).unwrap(), target);
+            } else {
+                assert!(matches!(
+                    result,
+                    GuardedToolResult::Outcome {
+                        outcome: ToolOutcome::Rejected { .. },
+                        ..
+                    }
+                ));
+                assert_eq!(std::fs::read_to_string(path).unwrap(), input);
+            }
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires independently reconstructed patch batches and reference outputs"]
+async fn replay_complete_update_batches_in_fresh_workspaces() {
+    let path = std::env::var_os("ORCH_COMPLETE_UPDATES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    let mut applied = 0;
+    let mut refused = 0;
+    for (index, batch) in batches.iter().enumerate() {
+        let input = batch["input"].as_object().unwrap();
+        assert!(!input.is_empty());
+        let expected = match &batch["expected"] {
+            serde_json::Value::Null => None,
+            other => Some(other.as_object().unwrap()),
+        };
+        if let Some(outputs) = expected {
+            assert_eq!(outputs.len(), input.len());
+            assert!(input.keys().all(|key| outputs.contains_key(key)));
+        }
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("batch-replay");
+            for (key, text) in input {
+                assert!(Path::new(key)
+                    .components()
+                    .all(|c| matches!(c, std::path::Component::Normal(_))));
+                let file = workspace.path(key);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, text.as_str().unwrap()).unwrap();
+            }
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let result = invoke(
+                &runtime,
+                &bounds,
+                "update",
+                batch["patch"].as_str().unwrap(),
+            )
+            .await;
+            if expected.is_some() {
+                assert_eq!(
+                    completed(&result)["changed_files"],
+                    input.len(),
+                    "batch {index}"
+                );
+                applied += 1;
+            } else {
+                assert!(
+                    matches!(
+                        result,
+                        GuardedToolResult::Outcome {
+                            outcome: ToolOutcome::Rejected { .. },
+                            ..
+                        }
+                    ),
+                    "batch {index}"
+                );
+                refused += 1;
+            }
+            for (key, text) in expected.unwrap_or(input) {
+                let data = std::fs::read(workspace.path(key)).unwrap();
+                assert!(
+                    data == text.as_str().unwrap().as_bytes(),
+                    "batch {index} content differs"
+                );
+            }
+        }
+    }
+    println!("applied {applied}, refused {refused}");
 }
 
 #[tokio::test]

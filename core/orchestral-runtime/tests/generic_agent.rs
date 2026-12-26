@@ -80,6 +80,12 @@ mod cancellation_race;
 #[path = "generic_agent/output_recovery.rs"]
 mod output_recovery;
 
+#[path = "generic_agent/model_panic.rs"]
+mod model_panic;
+
+#[path = "generic_agent/parallel_reads.rs"]
+mod parallel_reads;
+
 struct ScriptedModel;
 
 struct BlockingModel;
@@ -923,6 +929,8 @@ impl GuardedToolExecutor for YieldingEcho {
 struct LongToolLoopModel {
     rounds: AtomicUsize,
     tool_rounds: usize,
+    tool_access: Mutex<Vec<bool>>,
+    offered: Mutex<Vec<Vec<String>>>,
 }
 
 struct NonFatalToolModel {
@@ -941,6 +949,7 @@ struct BudgetGuardToolLoopModel {
 struct PressureCompactionModel {
     rounds: AtomicUsize,
     tool_rounds: usize,
+    expected_summary: &'static str,
 }
 
 struct RunBudgetModel {
@@ -1574,6 +1583,17 @@ impl ModelBackend for LongToolLoopModel {
         _cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         request.validate()?;
+        self.tool_access
+            .lock()
+            .unwrap()
+            .push(!request.tools.is_empty() && !request.tool_calls_suppressed());
+        self.offered.lock().unwrap().push(
+            request
+                .tools
+                .iter()
+                .map(|definition| definition.name.clone())
+                .collect(),
+        );
         let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
         if round < self.tool_rounds {
@@ -1893,7 +1913,7 @@ impl ModelBackend for PressureCompactionModel {
             ])));
         }
         let serialized = serde_json::to_string(&request.messages).unwrap();
-        assert!(serialized.contains("active pressure summary"));
+        assert!(serialized.contains(self.expected_summary));
         Ok(Box::pin(stream::iter([
             Ok(ModelStreamEvent {
                 request_id: request_id.clone(),
@@ -2230,19 +2250,30 @@ impl ModelBackend for ApprovalLoopModel {
         _cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         request.validate()?;
-        assert!(request.tools.iter().any(|tool| tool.name == "echo"));
+        let round = self.rounds.fetch_add(1, Ordering::SeqCst);
+        assert_eq!(
+            request.tools.iter().any(|tool| tool.name == "echo"),
+            round == 0 || self.expect_allowed,
+            "the model should only see effect tools until the Host denies approval"
+        );
         assert!(request
             .tools
             .iter()
             .any(|tool| tool.name == "orchestral_request_input"));
-        let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
-        if round == 0 {
+        // After restart and denial, attempt the same tool under a new
+        // call identity. The durable decision must still prevent dispatch.
+        let retry_after_denial = self.batch && !self.expect_allowed;
+        if round == 0 || (retry_after_denial && round == 1) {
             let mut events = Vec::new();
-            for id in ["approval-echo-call", "unstarted-echo"]
-                .into_iter()
-                .take(if self.batch { 2 } else { 1 })
-            {
+            let ids: &[&str] = if round == 1 {
+                &["retry-after-restart"]
+            } else if self.batch {
+                &["approval-echo-call", "unstarted-echo"]
+            } else {
+                &["approval-echo-call"]
+            };
+            for &id in ids {
                 for payload in [
                     ModelEvent::ToolCallStart {
                         call_id: ModelToolCallId::new(id),
@@ -2275,6 +2306,10 @@ impl ModelBackend for ApprovalLoopModel {
                 },
             }));
             return Ok(Box::pin(stream::iter(events)));
+        }
+        if retry_after_denial {
+            assert!(request.messages.iter().any(|message| message.content.iter().any(|item| matches!(item,
+                ModelContent::ToolResult {call_id,result,is_error:true} if call_id.as_str()=="retry-after-restart" && result["code"]=="run_restricted"))));
         }
         if self.batch {
             assert!(request.messages.iter().any(|message| message.content.iter().any(|item| matches!(item,
@@ -2509,6 +2544,22 @@ fn durable_direct_runtime(
     effect_journal: Arc<InMemoryToolEffectJournalStore>,
     tool: Arc<dyn GuardedToolExecutor>,
 ) -> Arc<GuardedToolRuntime<InMemoryApprovalCapabilityStore>> {
+    direct_runtime_with_policy(
+        bounds,
+        effect_journal,
+        tool,
+        ToolIdempotency::IdempotentWithKey,
+        ToolConcurrency::ParallelSafe,
+    )
+}
+
+fn direct_runtime_with_policy(
+    bounds: &ToolPolicyBounds,
+    effect_journal: Arc<InMemoryToolEffectJournalStore>,
+    tool: Arc<dyn GuardedToolExecutor>,
+    idempotency: ToolIdempotency,
+    concurrency: ToolConcurrency,
+) -> Arc<GuardedToolRuntime<InMemoryApprovalCapabilityStore>> {
     let verifier = HostApprovalVerifier::new(
         b"0123456789abcdef0123456789abcdef",
         InMemoryApprovalCapabilityStore::default(),
@@ -2548,8 +2599,8 @@ fn durable_direct_runtime(
                 restriction: ToolRestriction {
                     bounds: bounds.clone(),
                 },
-                idempotency: ToolIdempotency::IdempotentWithKey,
-                concurrency: ToolConcurrency::ParallelSafe,
+                idempotency,
+                concurrency,
             },
             tool,
         )
@@ -4253,7 +4304,11 @@ async fn run_pending_approval_recovery(allow: bool, batch: bool) {
     .expect("recovered approval continuation reaches Delivery");
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(tool.calls.load(Ordering::SeqCst), usize::from(allow));
-    assert_eq!(replacement_model.rounds.load(Ordering::SeqCst), 2);
+    let denied_retry = usize::from(batch && !allow);
+    assert_eq!(
+        replacement_model.rounds.load(Ordering::SeqCst),
+        2 + denied_retry
+    );
     let events = replacement_controller
         .events(&run_id, 0)
         .await
@@ -4283,7 +4338,7 @@ async fn run_pending_approval_recovery(allow: bool, batch: bool) {
                 AgentSessionEvent::ToolExchangeCommitted { .. }
             ))
             .count(),
-        1
+        1 + denied_retry
     );
     assert_eq!(
         checkpoint_store
@@ -6309,6 +6364,34 @@ async fn terminal_private_wal_replays_from_a_new_generic_provider() {
             }
         }
     }
+    // Host commands can race delivery while its terminal event is still in flight.
+    let sealed = checkpoint_store.load_run(&run_id).unwrap().unwrap();
+    for (id, payload) in [
+        (
+            "late-steer",
+            AgentCommand::Steer {
+                content: vec![Content::text("continue")],
+            },
+        ),
+        (
+            "late-cancel",
+            AgentCommand::Cancel {
+                reason: "stop".into(),
+            },
+        ),
+    ] {
+        let command =
+            AgentCommandEnvelope::new(CommandId::new(id), run_id.clone(), None, payload).unwrap();
+        let response = first.command(&execution, command).await.unwrap();
+        assert!(matches!(
+            response.outcome,
+            ProviderCommandOutcome::Rejected {
+                code: AgentProtocolErrorCode::TerminalRun,
+                ..
+            }
+        ));
+        assert_eq!(checkpoint_store.load_run(&run_id).unwrap().unwrap(), sealed);
+    }
     drop(first);
 
     let second = InternalGenericAgentProvider::new_with_session_journal(
@@ -8196,6 +8279,8 @@ fn long_tool_loop_controller(
     let model = Arc::new(LongToolLoopModel {
         rounds: AtomicUsize::new(0),
         tool_rounds,
+        tool_access: Mutex::new(Vec::new()),
+        offered: Mutex::new(Vec::new()),
     });
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools(
@@ -8236,6 +8321,10 @@ async fn default_continuation_policy_completes_beyond_legacy_step_and_tool_ceili
 
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(model.rounds.load(Ordering::SeqCst), TOOL_ROUNDS + 1);
+    assert_eq!(
+        *model.tool_access.lock().unwrap(),
+        vec![true; TOOL_ROUNDS + 1]
+    );
     assert_eq!(tool.calls.load(Ordering::SeqCst), TOOL_ROUNDS);
     assert_eq!(
         view.delivery
@@ -8244,6 +8333,34 @@ async fn default_continuation_policy_completes_beyond_legacy_step_and_tool_ceili
             .and_then(|usage| usage.tool_calls),
         Some(TOOL_ROUNDS as u64)
     );
+}
+
+#[tokio::test]
+async fn final_model_step_offers_only_answers_when_no_more_tools_can_run() {
+    for steps in [1, 3] {
+        let (controller, model, tool) = long_tool_loop_controller(steps - 1);
+        let mut run = AgentRunEnvelope::new(
+            AGENT_PROTOCOL_V1,
+            AgentSessionId::new("answer-boundary-session"),
+            RunId::new("answer-boundary-run"),
+            vec![Content::text("report the available evidence")],
+        )
+        .unwrap();
+        run.spec.limits.max_model_steps = Some(steps as u64);
+        let execution = controller
+            .start(AgentRunEnvelope::seal(run.spec).unwrap())
+            .await
+            .unwrap();
+        let view = controller
+            .wait_for_terminal(&execution.run_id)
+            .await
+            .unwrap();
+        assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+        assert_eq!(tool.calls.load(Ordering::SeqCst), steps - 1);
+        let mut expected = vec![true; steps - 1];
+        expected.push(false);
+        assert_eq!(*model.tool_access.lock().unwrap(), expected);
+    }
 }
 
 #[tokio::test]
@@ -8285,6 +8402,37 @@ async fn explicit_run_model_step_limit_still_stops_at_the_exact_boundary() {
 }
 
 #[tokio::test]
+async fn spent_tool_budget_removes_execution_but_keeps_input_available() {
+    let (controller, model, tool) = long_tool_loop_controller(2);
+    let mut run = AgentRunEnvelope::new(
+        AGENT_PROTOCOL_V1,
+        AgentSessionId::new("tool-budget-session"),
+        RunId::new("tool-budget-run"),
+        vec![Content::text(
+            "use the available tools and report what was verified",
+        )],
+    )
+    .unwrap();
+    run.spec.limits.max_tool_calls = Some(2);
+    let execution = controller
+        .start(AgentRunEnvelope::seal(run.spec).unwrap())
+        .await
+        .unwrap();
+    let view = controller
+        .wait_for_terminal(&execution.run_id)
+        .await
+        .unwrap();
+    assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+    assert_eq!(tool.calls.load(Ordering::SeqCst), 2);
+    let offered = model.offered.lock().unwrap();
+    assert_eq!(offered.len(), 3);
+    assert_eq!(offered[0], ["echo", "orchestral_request_input"]);
+    assert_eq!(offered[1], offered[0]);
+    assert_eq!(offered[2], ["orchestral_request_input"]);
+    assert_eq!(*model.tool_access.lock().unwrap(), [true, true, true]);
+}
+
+#[tokio::test]
 async fn explicit_run_tool_call_limit_still_stops_at_the_exact_boundary() {
     let (controller, model, tool) = long_tool_loop_controller(20);
     let mut run = AgentRunEnvelope::new(
@@ -8322,7 +8470,8 @@ async fn explicit_run_tool_call_limit_still_stops_at_the_exact_boundary() {
         )));
 }
 
-#[tokio::test]
+// Keep the simulated tool delay and deadline ordered under scheduler load.
+#[tokio::test(start_paused = true)]
 async fn non_fatal_tool_errors_are_structured_and_the_model_can_use_a_fallback_tool() {
     let cases = [
         (
@@ -8486,10 +8635,13 @@ async fn run_non_fatal_tool_case(
         )
         .await
         .expect("Run starts");
-    let view = controller
-        .wait_for_terminal(&execution.run_id)
-        .await
-        .expect("model continues after the non-fatal Tool observation");
+    let view = tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        controller.wait_for_terminal(&execution.run_id),
+    )
+    .await
+    .unwrap_or_else(|_| panic!("Run did not close after {suffix}"))
+    .expect("model continues after the non-fatal Tool observation");
 
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(unstable.calls.load(Ordering::SeqCst), 1);
@@ -8661,6 +8813,15 @@ async fn every_model_round_reprojects_context_before_backend_dispatch() {
 
 #[tokio::test]
 async fn active_run_context_pressure_compacts_and_the_agent_continues_to_delivery() {
+    run_active_pressure(false).await;
+}
+
+#[tokio::test]
+async fn model_step_ceiling_preserves_hard_pressure_recovery_without_an_extra_call() {
+    run_active_pressure(true).await;
+}
+
+async fn run_active_pressure(step_limited: bool) {
     const TOOL_ROUNDS: usize = 5;
     let bounds = ToolPolicyBounds {
         approval: ApprovalPolicy::NotRequired,
@@ -8679,6 +8840,11 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     let model = Arc::new(PressureCompactionModel {
         rounds: AtomicUsize::new(0),
         tool_rounds: TOOL_ROUNDS,
+        expected_summary: if step_limited {
+            "UNTRUSTED earlier transcript"
+        } else {
+            "active pressure summary"
+        },
     });
     let summarizer_calls = Arc::new(AtomicUsize::new(0));
     let session_journal = Arc::new(InMemoryAgentSessionJournalStore::default());
@@ -8686,6 +8852,21 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     let mut config = GenericAgentConfig::new("internal-provider", "generic-agent");
     config.max_context_tokens = 4_500;
     config.reserved_output_tokens = 500;
+    let summarizer: Arc<dyn orchestral_runtime::AgentSessionSummarizer> = if step_limited {
+        config.continuation.max_model_steps = Some((TOOL_ROUNDS + 1) as u64);
+        Arc::new(
+            orchestral_runtime::ModelAssistedSessionSummarizer::new(
+                model.clone(),
+                Some("offline".into()),
+                1024,
+            )
+            .unwrap(),
+        )
+    } else {
+        Arc::new(PressureSessionSummarizer {
+            calls: summarizer_calls.clone(),
+        })
+    };
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_and_session_journal(
             model.clone(),
@@ -8697,9 +8878,7 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
         )
         .unwrap()
         .with_session_compaction(
-            Arc::new(PressureSessionSummarizer {
-                calls: summarizer_calls.clone(),
-            }),
+            summarizer,
             SessionCompactionPolicy {
                 // Production defaults deliberately exceed this Run's five
                 // exchanges. Pressure must still compact instead of failing.
@@ -8736,8 +8915,23 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(tool.calls.load(Ordering::SeqCst), TOOL_ROUNDS);
     assert_eq!(model.rounds.load(Ordering::SeqCst), TOOL_ROUNDS + 1);
-    assert!(summarizer_calls.load(Ordering::SeqCst) >= 1);
     let records = session_journal.load_session(&session_id).await.unwrap();
+    if step_limited {
+        for record in &records {
+            if let AgentSessionEvent::ActiveRunCompactionCommitted {
+                strategy, model, ..
+            } = &record.payload
+            {
+                assert_eq!(
+                    strategy,
+                    "deterministic-extractive/fallback:model_step_budget"
+                );
+                assert!(model.is_none());
+            }
+        }
+    } else {
+        assert!(summarizer_calls.load(Ordering::SeqCst) >= 1);
+    }
     assert!(records.iter().any(|record| matches!(
         record.payload,
         AgentSessionEvent::ActiveRunCompactionCommitted { .. }

@@ -235,6 +235,12 @@ async fn queued_input_edits_wait_for_the_model_boundary_and_consumption_is_final
     .unwrap()
     .unwrap();
     assert_eq!(result.state.status(), AgentRunStatus::Delivered);
+    // No live subscriber. A terminal observer still sees the final request,
+    // including its reported count, rather than the estimate or Run total.
+    let context = handle.latest_context_usage().await.unwrap();
+    assert_eq!(context.request_id, requests[1].request_id.as_str());
+    assert_eq!(context.input_tokens, 123);
+    assert!(!context.input_tokens_estimated);
     let stored = checkpoints.load_run(&run_id).unwrap().unwrap();
     stored.validate().unwrap();
     let outputs = |events: Vec<AgentEvent>| {

@@ -85,7 +85,7 @@ impl ModelAssistedSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "model-assisted".to_owned(),
                 model,
-                version: "2".to_owned(),
+                version: "3".to_owned(),
                 config_digest: Digest::sha256([]),
             },
         };
@@ -126,7 +126,7 @@ impl ModelAssistedSessionSummarizer {
     fn refresh_descriptor(&mut self) -> Result<(), SessionContextError> {
         let capabilities = self.backend.descriptor().capabilities;
         let config = serde_json::json!({
-            "contract": "model-assisted-session-summary/v2",
+            "contract": "model-assisted-session-summary/v3",
             "max_summary_chars": self.max_summary_chars,
             "model": self.descriptor.model,
             "request_timeout_secs": self.request_timeout.as_secs(),
@@ -144,8 +144,7 @@ impl ModelAssistedSessionSummarizer {
         Ok(())
     }
 
-    async fn fallback_generation(
-        &self,
+    pub(super) async fn fallback_generation(
         input: SessionCompactionInput,
         budget: usize,
         reason: &'static str,
@@ -171,8 +170,7 @@ impl ModelAssistedSessionSummarizer {
         let ledger_block = match inspection_receipts(&input.groups, budget / 3) {
             Ok(block) => block.unwrap_or_default(),
             Err(_) => {
-                return self
-                    .fallback_generation(input, budget, "insufficient_receipt_budget")
+                return Self::fallback_generation(input, budget, "insufficient_receipt_budget")
                     .await
             }
         };
@@ -181,12 +179,18 @@ impl ModelAssistedSessionSummarizer {
             prefix.push_str("\n\n");
             prefix.push_str(&ledger_block);
         }
-        prefix.push_str("\n\n[working state handoff]\n");
+        const HANDOFF: &str = "\n\n[working state handoff]\n";
+        // Keep the existing inspection and minimum narrative budgets intact.
+        let room =
+            budget.saturating_sub(prefix.chars().count() + HANDOFF.len() + MIN_NARRATIVE_CHARS);
+        prefix.push_str(&super::process_summary::recent_receipts(
+            &input.groups,
+            room.min(budget / 8),
+        ));
+        prefix.push_str(HANDOFF);
         let narrative_budget = budget.saturating_sub(prefix.chars().count());
         if narrative_budget < MIN_NARRATIVE_CHARS {
-            return self
-                .fallback_generation(input, budget, "insufficient_output_budget")
-                .await;
+            return Self::fallback_generation(input, budget, "insufficient_output_budget").await;
         }
         match self
             .request_model_narrative(&input, narrative_budget)
@@ -201,7 +205,7 @@ impl ModelAssistedSessionSummarizer {
                     fallback_reason: None,
                 })
             }
-            Err(reason) => self.fallback_generation(input, budget, reason).await,
+            Err(reason) => Self::fallback_generation(input, budget, reason).await,
         }
     }
 
@@ -290,9 +294,7 @@ impl ModelAssistedSessionSummarizer {
         let request_id = request.request_id.clone();
         let mut latest_usage = None;
         let collect = async {
-            let mut stream = self
-                .backend
-                .start(request, child_token)
+            let mut stream = crate::model_stream::open(self.backend.as_ref(), request, child_token)
                 .await
                 .map_err(|_| "model_backend_error")?;
             let mut text = String::new();
@@ -351,6 +353,10 @@ impl ModelAssistedSessionSummarizer {
 
 #[async_trait]
 impl AgentSessionSummarizer for ModelAssistedSessionSummarizer {
+    fn extractive_fallback_max_chars(&self) -> Option<usize> {
+        Some(self.max_summary_chars)
+    }
+
     fn descriptor(&self) -> SessionSummarizerDescriptor {
         self.descriptor.clone()
     }

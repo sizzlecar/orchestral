@@ -1,5 +1,12 @@
 use super::*;
 
+#[derive(Clone, Copy)]
+enum Pressure {
+    WorkingSet,
+    Hard,
+    ExtractiveOnly(usize),
+}
+
 impl AgentSessionCompactor {
     /// Compact against the same full-input meter and policy used by context
     /// projection. Candidate summaries are measured before they become durable
@@ -10,7 +17,21 @@ impl AgentSessionCompactor {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        self.compact_measured(engine, request, policy, false).await
+        self.compact_measured(engine, request, policy, Pressure::Hard)
+            .await
+    }
+
+    pub(crate) async fn compact_without_model(
+        &self,
+        engine: &AgentSessionContextEngine,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+    ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
+        let Some(limit) = self.summarizer.extractive_fallback_max_chars() else {
+            return Ok(None);
+        };
+        self.compact_measured(engine, request, policy, Pressure::ExtractiveOnly(limit))
+            .await
     }
 
     /// Maintain a preferred working set without sacrificing the recent raw
@@ -21,7 +42,10 @@ impl AgentSessionCompactor {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        match self.compact_measured(engine, request, policy, true).await {
+        match self
+            .compact_measured(engine, request, policy, Pressure::WorkingSet)
+            .await
+        {
             Err(SessionContextError::Compaction(reason)) => {
                 tracing::warn!(%reason,
                     "soft active compaction unavailable; original context retained");
@@ -36,16 +60,19 @@ impl AgentSessionCompactor {
         engine: &AgentSessionContextEngine,
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
-        preserve_recent: bool,
+        pressure: Pressure,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
+        let preserve_recent = matches!(pressure, Pressure::WorkingSet);
         validate_context_request(&request)?;
         if request.through_session_seq.is_some() {
             return Err(SessionContextError::InvalidRequest(
                 "cannot compact a historical Context cursor".to_owned(),
             ));
         }
-        let records = self.journal.load_session(&request.session_id).await?;
-        validate_session_trace(&request.session_id, &records)?;
+        let records = self
+            .journal
+            .load_checked_session(&request.session_id)
+            .await?;
         let groups = replay_groups(
             &records,
             &request.current_run_id,
@@ -58,7 +85,7 @@ impl AgentSessionCompactor {
                 .map(|group| group.key)
                 .collect();
             engine.context_input_tokens(
-                &assemble_messages(&request.system_message, groups, &selected),
+                &engine.assemble(&records, &request, groups, &selected),
                 &request.tools,
                 policy,
             )
@@ -103,6 +130,22 @@ impl AgentSessionCompactor {
             retain /= 2;
         }
         if !preserve_recent {
+            // The preferred range can be a prior summary plus the only new
+            // exchange. Try tightening the summary alone before the model
+            // loses the unread result. Keep the full range as a fallback.
+            if let Some(first) = sources.first() {
+                let range = (first.first_session_seq - 1) as usize..first.last_session_seq as usize;
+                if let [AgentSessionRecord {
+                    payload: AgentSessionEvent::ActiveRunCompactionCommitted { .. },
+                    ..
+                }, AgentSessionRecord {
+                    payload: AgentSessionEvent::ToolExchangeCommitted { .. },
+                    ..
+                }] = &records[range]
+                {
+                    sources.insert(0, single_range(first.first_session_seq));
+                }
+            }
             // Keeping recent exchanges is a quality preference. If the preferred
             // source cannot fit, consider each entire live segment, including its
             // newest exchange or a summary whose budget has since become smaller.
@@ -186,12 +229,21 @@ impl AgentSessionCompactor {
                     groups: originals.clone(),
                     focus_messages: focus_messages.clone(),
                 };
-                let generation = if preserve_recent {
-                    self.summarizer.generate(input).await
-                } else {
-                    self.summarizer
-                        .generate_with_char_budget(input, max_chars)
+                let generation = match pressure {
+                    Pressure::WorkingSet => self.summarizer.generate(input).await,
+                    Pressure::Hard => {
+                        self.summarizer
+                            .generate_with_char_budget(input, max_chars)
+                            .await
+                    }
+                    Pressure::ExtractiveOnly(limit) => {
+                        ModelAssistedSessionSummarizer::fallback_generation(
+                            input,
+                            max_chars.min(limit),
+                            "model_step_budget",
+                        )
                         .await
+                    }
                 };
                 let generation = match generation {
                     Ok(generation) => generation,
@@ -235,8 +287,19 @@ impl AgentSessionCompactor {
                 if preserve_recent || max_chars == 256 {
                     break;
                 }
+                // A summarizer may cap the output well below our hint. Shrink
+                // from what it returned so a repeated cap doesn't prematurely
+                // send the newest exchange into the next compaction range.
+                let rendered_chars = summary
+                    .content
+                    .iter()
+                    .map(|item| match item {
+                        ModelContent::Text { text } => text.chars().count(),
+                        _ => 0,
+                    })
+                    .sum();
+                max_chars = (max_chars.min(rendered_chars) / 2).max(256);
                 previous_summary = Some(summary.clone());
-                max_chars = (max_chars / 2).max(256);
             }
         }
         let Some((source, summary)) = best else {

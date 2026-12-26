@@ -7,22 +7,25 @@ pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
 mod placement;
 mod pressure;
+mod process_summary;
 mod repeated_reads;
-pub(crate) use repeated_reads::ends_with_exchange;
+pub(crate) use repeated_reads::ends_with_run_exchange;
 mod soft_attempts;
 mod summary_continuation;
+mod test_output;
 
 pub use self::model_assisted::ModelAssistedSessionSummarizer;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::wire::{AgentSessionId, Digest, RunId};
+#[cfg(test)]
+use orchestral_core::agent_session::validate_session_trace;
 use orchestral_core::agent_session::{
-    session_range_digest, validate_session_trace, AgentSessionError, AgentSessionEvent,
-    AgentSessionEventDraft, AgentSessionEventId, AgentSessionJournalStore, AgentSessionRecord,
-    SessionSourceRange,
+    session_range_digest, AgentSessionError, AgentSessionEvent, AgentSessionEventDraft,
+    AgentSessionEventId, AgentSessionJournalStore, AgentSessionRecord, SessionSourceRange,
 };
 use orchestral_core::model_protocol::{
     ModelContent, ModelContextEstimate, ModelError, ModelMessage, ModelRole, ModelTokenAccounting,
@@ -137,9 +140,32 @@ pub enum ContextTokenPolicy {
     Planning,
 }
 
+// Keep a measurement only for the exact candidate that produced it. A soft
+// estimate can guide history selection but cannot supply the dispatch bound.
+struct MeasuredCandidate {
+    messages: Vec<ModelMessage>,
+    cost: SelectionCost,
+}
+
+enum SelectionCost {
+    Bound(u64),
+    Plan(ModelContextEstimate),
+}
+
+impl SelectionCost {
+    fn tokens(&self) -> u64 {
+        match self {
+            Self::Bound(tokens) => *tokens,
+            Self::Plan(estimate) => estimate.tokens,
+        }
+    }
+}
+
 pub struct AgentSessionContextEngine {
     journal: Arc<dyn AgentSessionJournalStore>,
     token_meter: Arc<dyn ModelTokenMeter>,
+    project_references: Option<ModelMessage>,
+    trailing_system: Option<ModelMessage>,
 }
 
 impl AgentSessionContextEngine {
@@ -150,7 +176,49 @@ impl AgentSessionContextEngine {
         Self {
             journal,
             token_meter,
+            project_references: None,
+            trailing_system: None,
         }
+    }
+
+    /// Keep reference data separate from system instructions and journal events.
+    pub(crate) fn with_project_references(
+        mut self,
+        documents: &[orchestral_core::project_instructions::ProjectReference],
+    ) -> Self {
+        self.project_references = (!documents.is_empty()).then(|| {
+            ModelMessage::text(
+                ModelRole::User,
+                serde_json::json!({"project_references":documents}).to_string(),
+            )
+        });
+        self
+    }
+
+    /// A transient final system instruction participates in every candidate
+    /// count, including pressure planning. It never enters the Session journal.
+    pub(crate) fn with_trailing_system(mut self, text: Option<String>) -> Self {
+        self.trailing_system = text.map(|text| ModelMessage::text(ModelRole::System, text));
+        self
+    }
+
+    fn assemble(
+        &self,
+        records: &[AgentSessionRecord],
+        request: &SessionContextRequest,
+        groups: &BTreeMap<u64, MessageGroup>,
+        selected: &BTreeSet<u64>,
+    ) -> Vec<ModelMessage> {
+        let mut messages = assemble_messages(records, &request.system_message, groups, selected);
+        if let Some(references) = &self.project_references {
+            let first = messages
+                .iter()
+                .take_while(|m| m.role == ModelRole::System)
+                .count();
+            messages.insert(first, references.clone());
+        }
+        messages.extend(self.trailing_system.clone());
+        messages
     }
 
     pub async fn project(
@@ -166,9 +234,21 @@ impl AgentSessionContextEngine {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<SessionContextProjection, SessionContextError> {
+        self.project_with_history(request, policy, observed_prefix::HistorySource::Ordinary)
+            .await
+    }
+
+    pub(crate) async fn project_with_history(
+        &self,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+        history: observed_prefix::HistorySource<'_>,
+    ) -> Result<SessionContextProjection, SessionContextError> {
         validate_context_request(&request)?;
-        let records = self.journal.load_session(&request.session_id).await?;
-        validate_session_trace(&request.session_id, &records)?;
+        let records = self
+            .journal
+            .load_checked_session(&request.session_id)
+            .await?;
         let records = match request.through_session_seq {
             Some(through) if through > records.len() as u64 => {
                 return Err(SessionContextError::InvalidRequest(format!(
@@ -193,8 +273,13 @@ impl AgentSessionContextEngine {
             .filter(|group| group.pinned)
             .map(|group| group.key)
             .collect::<BTreeSet<_>>();
-        let pinned_messages = assemble_messages(&request.system_message, &groups, &selected);
-        let pinned_tokens = self.context_input_tokens(&pinned_messages, &request.tools, policy)?;
+        let candidate = |groups: &BTreeMap<u64, MessageGroup>, selected: &BTreeSet<u64>| {
+            let messages = self.assemble(records, &request, groups, selected);
+            let cost = self.selection_cost(&messages, &request.tools, policy)?;
+            Ok::<_, SessionContextError>(MeasuredCandidate { messages, cost })
+        };
+        let mut accepted = candidate(&groups, &selected)?;
+        let pinned_tokens = accepted.cost.tokens();
         if pinned_tokens > input_budget {
             return Err(SessionContextError::ContextOverflow {
                 used: pinned_tokens,
@@ -218,99 +303,139 @@ impl AgentSessionContextEngine {
         // it. Never promote historical text to system authority or exceed the
         // configured history/token budget. Large originals remain recallable.
         let mut retained_anchor = None;
-        if request.history_limit > 0 {
-            if let Some(record) = records
-                .iter()
-                .rev()
-                .find(|record| {
-                    record.run_id != request.current_run_id
-                        && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
-                })
-                .filter(|record| !groups.contains_key(&record.session_seq))
-            {
-                let AgentSessionEvent::RunInputCommitted { message } = &record.payload else {
-                    unreachable!()
-                };
-                let sanitized_anchor = sanitize_historical_user_message(message);
-                let mut candidate_groups = groups.clone();
-                candidate_groups
-                    .entry(record.session_seq)
-                    .or_insert_with(|| MessageGroup {
-                        key: record.session_seq,
-                        producer_seq: record.session_seq,
-                        source_ranges: vec![single_range(record.session_seq)],
-                        logical_source: single_range(record.session_seq),
-                        messages: vec![sanitized_anchor],
-                        pinned: false,
-                        active_compactable: false,
-                    });
-                let mut candidate = selected.clone();
-                candidate.insert(record.session_seq);
-                if self.context_input_tokens(
-                    &assemble_messages(&request.system_message, &candidate_groups, &candidate),
-                    &request.tools,
-                    policy,
-                )? <= historical_budget
-                {
-                    groups = candidate_groups;
-                    selected = candidate;
-                    retained_anchor = Some(record.session_seq);
+        if let Some(record) = records.iter().rev().find(|record| {
+            record.run_id != request.current_run_id
+                && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
+        }) {
+            let AgentSessionEvent::RunInputCommitted { message } = &record.payload else {
+                unreachable!()
+            };
+            // An uncompacted request is already sanitized by replay_groups.
+            // Reserve it before newer tool results, just like a restored one.
+            let key = record.session_seq;
+            let restored = !groups.contains_key(&key);
+            groups.entry(key).or_insert_with(|| MessageGroup {
+                key,
+                producer_seq: key,
+                source_ranges: vec![single_range(key)],
+                logical_source: single_range(key),
+                messages: vec![sanitize_historical_user_message(message)],
+                pinned: false,
+                active_compactable: false,
+            });
+            selected.insert(key);
+            let next = candidate(&groups, &selected)?;
+            if next.cost.tokens() <= historical_budget {
+                retained_anchor = Some(key);
+                accepted = next;
+            } else {
+                selected.remove(&key);
+                if restored {
+                    groups.remove(&key);
                 }
             }
         }
 
-        let mut summary_budget_exhausted = false;
-        for group in groups
-            .values()
-            .rev()
-            .filter(|group| !group.pinned && Some(group.key) != retained_anchor)
-            .take(
-                request
-                    .history_limit
-                    .saturating_sub(usize::from(retained_anchor.is_some())),
-            )
-        {
-            let is_summary = group
-                .messages
-                .first()
-                .is_some_and(placement::is_summary_context);
-            if is_summary && summary_budget_exhausted {
-                continue;
+        // Reuse a verified full history before cloning and metering every
+        // intermediate subset. A cache miss must not introduce checkpoint I/O
+        // for a conversation that fits under the ordinary history allowance.
+        let eligible = selected.len() < groups.len()
+            && policy == ContextTokenPolicy::Planning
+            && self.token_meter.supports_observed_prefix_estimation()
+            && groups.values().filter(|group| !group.pinned).count() <= request.history_limit;
+        let ready = eligible && history.ready(&request, records);
+        let full_history = || {
+            let mut all = BTreeSet::new();
+            let messages =
+                history.accepts(&request, records, historical_token_allowance, || {
+                    all.extend(groups.keys().copied());
+                    self.assemble(records, &request, &groups, &all)
+                })?;
+            let cost = self
+                .selection_cost(&messages, &request.tools, policy)
+                .ok()?;
+            match &cost {
+                SelectionCost::Plan(estimate)
+                    if estimate.accounting == ModelTokenAccounting::Estimated
+                        && estimate.tokens <= input_budget =>
+                {
+                    Some((all, MeasuredCandidate { messages, cost }))
+                }
+                _ => None,
             }
-            let mut candidate = selected.clone();
-            candidate.insert(group.key);
-            let messages = assemble_messages(&request.system_message, &groups, &candidate);
-            if self.context_input_tokens(&messages, &request.tools, policy)? <= historical_budget {
-                selected = candidate;
-            } else if is_summary {
-                // Stop selecting older summaries once a recent summary no longer fits,
-                // rather than skipping recent summaries to pull in ancient ones.
-                summary_budget_exhausted = true;
+        };
+        if let Some(full) = ready.then(full_history).flatten() {
+            (selected, accepted) = full;
+        } else {
+            let mut summary_budget_exhausted = false;
+            let mut outputs = Vec::new();
+            // First reserve what fits without the historical transport correction.
+            // Then remeasure only groups that could fit with it. A large recent
+            // exchange must not displace a previously affordable request or result.
+            let mut supplemental = VecDeque::new();
+            let mut ordinary = groups
+                .values()
+                .rev()
+                .filter(|group| !group.pinned && Some(group.key) != retained_anchor)
+                .take(
+                    request
+                        .history_limit
+                        .saturating_sub(usize::from(retained_anchor.is_some())),
+                );
+            while let Some((group, retry)) = ordinary
+                .next()
+                .map(|g| (g, false))
+                .or_else(|| supplemental.pop_front().map(|g| (g, true)))
+            {
+                let is_summary = group
+                    .messages
+                    .first()
+                    .is_some_and(placement::is_summary_context);
+                if is_summary && summary_budget_exhausted && !retry {
+                    continue;
+                }
+                selected.insert(group.key);
+                let next = candidate(&groups, &selected)?;
+                let previous_len = outputs.len();
+                let mut fits = next.cost.tokens() <= historical_budget;
+                if let SelectionCost::Plan(estimate) = &next.cost {
+                    outputs.extend(group.observed_output(records));
+                    // Only the historical share uses the correction. Full capacity
+                    // and pressure planning still see the entire request.
+                    let transport_fit = !fits
+                        && estimate.tokens <= input_budget
+                        && estimate.accounting == ModelTokenAccounting::Estimated
+                        && !outputs.is_empty()
+                        && estimate.tokens - historical_budget
+                            <= self.token_meter.historical_transport_overhead(
+                                &next.messages,
+                                &request.tools,
+                                &outputs,
+                            );
+                    if transport_fit && !retry {
+                        supplemental.push_back(group);
+                    }
+                    fits |= retry && transport_fit;
+                }
+                if fits {
+                    accepted = next;
+                } else {
+                    outputs.truncate(previous_len);
+                    selected.remove(&group.key);
+                    // Never skip a recent summary to admit an older one.
+                    summary_budget_exhausted |= is_summary;
+                }
+            }
+
+            if eligible && !ready && selected.len() < groups.len() {
+                if let Some(full) = full_history() {
+                    (selected, accepted) = full;
+                }
             }
         }
-        let messages = assemble_messages(&request.system_message, &groups, &selected);
-        let used_input_tokens = self.count_request_input(&messages, &request.tools)?;
-        let context_estimate = if policy == ContextTokenPolicy::Planning {
-            let estimate = self
-                .token_meter
-                .estimate_context_input(&messages, &request.tools)
-                .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
-            if estimate.tokens > input_budget
-                || estimate.tokens > used_input_tokens
-                || (estimate.accounting != ModelTokenAccounting::Estimated
-                    && estimate.tokens != used_input_tokens)
-            {
-                return Err(SessionContextError::InvalidRequest(
-                    "context estimate is inconsistent with the input bound or selected budget"
-                        .to_owned(),
-                ));
-            }
-            // Preserve the durable trace of adapters that retain certified
-            // accounting, including checkpoints written before estimates existed.
-            (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate)
-        } else {
-            None
-        };
+        let MeasuredCandidate { messages, cost } = accepted;
+        let (used_input_tokens, context_estimate) =
+            self.finalize_cost(&messages, &request.tools, cost, input_budget)?;
         let mut included_ranges = Vec::new();
         let mut deferred_ranges = Vec::new();
         for group in groups.values() {
@@ -356,18 +481,112 @@ impl AgentSessionContextEngine {
         })
     }
 
+    fn measure_selected(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        policy: ContextTokenPolicy,
+        input_budget: u64,
+    ) -> Result<(u64, Option<ModelContextEstimate>), SessionContextError> {
+        let cost = self.selection_cost(messages, tools, policy)?;
+        self.finalize_cost(messages, tools, cost, input_budget)
+    }
+
+    fn finalize_cost(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        cost: SelectionCost,
+        input_budget: u64,
+    ) -> Result<(u64, Option<ModelContextEstimate>), SessionContextError> {
+        match cost {
+            SelectionCost::Bound(tokens) => Ok((tokens, None)),
+            SelectionCost::Plan(estimate) => {
+                let used_input_tokens = self.count_request_input(messages, tools)?;
+                if estimate.tokens > input_budget
+                    || estimate.tokens > used_input_tokens
+                    || (estimate.accounting != ModelTokenAccounting::Estimated
+                        && estimate.tokens != used_input_tokens)
+                {
+                    return Err(SessionContextError::InvalidRequest(
+                        "context estimate is inconsistent with the input bound or selected budget"
+                            .to_owned(),
+                    ));
+                }
+                // Preserve the durable trace of adapters that retain certified
+                // accounting, including checkpoints written before estimates existed.
+                let context_estimate =
+                    (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate);
+                Ok((used_input_tokens, context_estimate))
+            }
+        }
+    }
+
+    /// Optional guidance must never evict history or trigger compaction. Try
+    /// it only after selection and meter the complete request again. An
+    /// observed prefix may cease to match when the system message is added.
+    pub(crate) fn try_append_notice(
+        &self,
+        projection: &mut SessionContextProjection,
+        tools: &[ModelToolDefinition],
+        watermark: u64,
+        notice: &str,
+    ) {
+        let prior = projection
+            .context_estimate
+            .as_ref()
+            .map_or(projection.used_input_tokens, |estimate| estimate.tokens);
+        let limit = watermark.min(projection.input_budget_tokens);
+        if prior >= limit {
+            return;
+        }
+        projection
+            .messages
+            .push(ModelMessage::text(ModelRole::System, notice));
+        match self.measure_selected(
+            &projection.messages,
+            tools,
+            ContextTokenPolicy::Planning,
+            limit,
+        ) {
+            // Losing an observed prefix must not make a larger request
+            // appear cheaper than the selected context.
+            Ok((bound, estimate))
+                if bound >= projection.used_input_tokens
+                    && estimate.as_ref().map_or(bound, |value| value.tokens) >= prior =>
+            {
+                projection.used_input_tokens = bound;
+                projection.context_estimate = estimate;
+            }
+            _ => {
+                projection.messages.pop();
+            }
+        }
+    }
+
     fn context_input_tokens(
         &self,
         messages: &[ModelMessage],
         tools: &[ModelToolDefinition],
         policy: ContextTokenPolicy,
     ) -> Result<u64, SessionContextError> {
+        Ok(self.selection_cost(messages, tools, policy)?.tokens())
+    }
+
+    fn selection_cost(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        policy: ContextTokenPolicy,
+    ) -> Result<SelectionCost, SessionContextError> {
         if policy == ContextTokenPolicy::UpperBound {
-            return self.count_request_input(messages, tools);
+            return self
+                .count_request_input(messages, tools)
+                .map(SelectionCost::Bound);
         }
         self.token_meter
             .estimate_context_input(messages, tools)
-            .map(|estimate| estimate.tokens)
+            .map(SelectionCost::Plan)
             .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
     }
 
@@ -384,6 +603,15 @@ impl AgentSessionContextEngine {
                 ))
             })
     }
+}
+
+/// The raw draft and its opaque provider continuation belong to the journal.
+/// Ordinary history, queued input and compaction see the same Host observation.
+pub(crate) fn unverified_output(issue: &str) -> ModelMessage {
+    ModelMessage::text(
+        ModelRole::Assistant,
+        format!("[Host verification at this turn: {issue}. The unverified draft was withheld.]"),
+    )
 }
 
 #[derive(Clone)]
@@ -406,6 +634,30 @@ struct MessageGroup {
     /// The group is a complete Tool exchange (or an existing summary of such
     /// exchanges) and may participate in active-Run pressure compaction.
     active_compactable: bool,
+}
+
+impl MessageGroup {
+    fn producer<'a>(&self, records: &'a [AgentSessionRecord]) -> Option<&'a AgentSessionRecord> {
+        records.get(usize::try_from(self.producer_seq.checked_sub(1)?).ok()?)
+    }
+
+    fn observed_output<'a>(
+        &'a self,
+        records: &[AgentSessionRecord],
+    ) -> Option<(&'a ModelMessage, u64)> {
+        let record = self.producer(records)?;
+        let (original, usage) = match &record.payload {
+            AgentSessionEvent::ToolExchangeCommitted {
+                assistant, usage, ..
+            } => (assistant, usage),
+            AgentSessionEvent::RunOutputCommitted { message, usage, .. } => (message, usage),
+            _ => return None,
+        };
+        let tokens = usage.as_ref()?.output_tokens?;
+        let assistant = self.messages.first()?;
+        (tokens > 0 && assistant.role == ModelRole::Assistant && assistant == original)
+            .then_some((assistant, tokens))
+    }
 }
 
 fn replay_groups(
@@ -489,7 +741,14 @@ fn replay_groups(
                     },
                 );
             }
-            AgentSessionEvent::RunOutputCommitted { message, .. } => {
+            AgentSessionEvent::RunOutputCommitted { message, .. }
+            | AgentSessionEvent::RunOutputUnverified { message, .. } => {
+                let projected = match &record.payload {
+                    AgentSessionEvent::RunOutputUnverified { issue, .. } => {
+                        unverified_output(issue)
+                    }
+                    _ => message.clone(),
+                };
                 groups.insert(
                     record.session_seq,
                     MessageGroup {
@@ -497,7 +756,7 @@ fn replay_groups(
                         producer_seq: record.session_seq,
                         source_ranges: vec![single_range(record.session_seq)],
                         logical_source: single_range(record.session_seq),
-                        messages: vec![message.clone()],
+                        messages: vec![projected],
                         pinned: record.run_id == *current_run_id,
                         active_compactable: false,
                     },
@@ -716,6 +975,7 @@ fn effect_uncertainty_message(
 }
 
 fn assemble_messages(
+    records: &[AgentSessionRecord],
     system_message: &Option<ModelMessage>,
     groups: &BTreeMap<u64, MessageGroup>,
     selected: &BTreeSet<u64>,
@@ -724,26 +984,35 @@ fn assemble_messages(
     if let Some(system) = system_message {
         messages.push(system.clone());
     }
-    for group in groups.values() {
-        if selected.contains(&group.key)
-            && group
-                .messages
-                .iter()
-                .all(|message| message.role == ModelRole::System)
+    // History selection meters many candidates. Only visit the selected
+    // groups, preserving journal order for system messages and stable logical
+    // source order for summaries and conversation.
+    let mut conversation = Vec::with_capacity(selected.len());
+    for key in selected {
+        let group = &groups[key];
+        if group
+            .messages
+            .iter()
+            .all(|message| message.role == ModelRole::System)
         {
-            messages.extend(group.messages.clone());
+            messages.extend_from_slice(&group.messages);
+        } else {
+            conversation.push(group);
         }
     }
-    let mut conversation = groups.values().collect::<Vec<_>>();
     conversation.sort_by_key(|group| (group.logical_source.first_session_seq, group.producer_seq));
+    // History is optional. Rebuild its references using only exchanges actually
+    // selected for this candidate, leaving the raw groups for the next attempt.
+    let mut history = repeated_reads::HistoricalReads::default();
     for group in conversation {
-        if selected.contains(&group.key)
-            && !group
-                .messages
-                .iter()
-                .all(|message| message.role == ModelRole::System)
-        {
-            messages.extend(group.messages.clone());
+        let start = messages.len();
+        messages.extend_from_slice(&group.messages);
+        if !group.pinned && group.active_compactable {
+            if let (Some(record), [assistant, tool]) =
+                (group.producer(records), &mut messages[start..])
+            {
+                history.observe(&record.run_id, assistant, tool);
+            }
         }
     }
     messages
@@ -834,6 +1103,7 @@ const COMPACTION_SOURCE_VOLUME_BYTES: usize = 64 * 1024;
 
 fn record_payload_bytes(record: &AgentSessionRecord) -> usize {
     match &record.payload {
+        AgentSessionEvent::RunOutputUnverified { issue, .. } => issue.len(),
         AgentSessionEvent::RunInputCommitted { message }
         | AgentSessionEvent::RunOutputCommitted { message, .. }
         | AgentSessionEvent::CompactionCommitted {
@@ -1288,7 +1558,7 @@ impl DeterministicExtractiveSessionSummarizer {
             ));
         }
         let config = serde_json::json!({
-            "contract": "deterministic-extractive-session-summary/v8",
+            "contract": "deterministic-extractive-session-summary/v10",
             "max_summary_chars": max_summary_chars,
         });
         let bytes = serde_jcs::to_vec(&config).map_err(|error| {
@@ -1301,7 +1571,7 @@ impl DeterministicExtractiveSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "deterministic-extractive".to_owned(),
                 model: None,
-                version: "8".to_owned(),
+                version: "10".to_owned(),
                 config_digest: Digest::sha256(bytes),
             },
         })
@@ -1398,14 +1668,15 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
             .iter()
             .enumerate()
             .map(|(index, group)| {
-                let rendered = render_compaction_group(group)?;
+                let processes = process_summary::Processes::collect(group);
+                let rendered = render_group_with_processes(group, &processes)?;
                 Ok(ExtractiveCandidate {
                     index,
                     terms: extract_summary_terms(&rendered),
                     rendered: excerpt_summary_chars(&rendered, excerpt_limit),
                     score: 0,
                     latest_tool_exchange: Some(index) == latest_tool_exchange,
-                    tool_observation: compact_tool_observation(group)?,
+                    tool_observation: compact_tool_observation(group, &processes)?,
                     continuation_observation: summary_continuation::artifact_page_observation(
                         group,
                     ),
@@ -1418,13 +1689,14 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
                                 )
                             })
                     }),
-                    failed: group
-                        .messages
-                        .iter()
-                        .flat_map(|message| &message.content)
-                        .any(|content| {
-                            matches!(content, ModelContent::ToolResult { is_error: true, .. })
-                        }),
+                    failed: processes.failed()
+                        || group
+                            .messages
+                            .iter()
+                            .flat_map(|message| &message.content)
+                            .any(|content| {
+                                matches!(content, ModelContent::ToolResult { is_error: true, .. })
+                            }),
                 })
             })
             .collect::<Result<Vec<_>, SessionContextError>>()?;
@@ -1642,6 +1914,7 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
 
 fn compact_tool_observation(
     group: &SessionCompactionGroup,
+    processes: &process_summary::Processes,
 ) -> Result<Option<(String, String)>, SessionContextError> {
     let mut calls = Vec::new();
     let mut results = Vec::new();
@@ -1652,8 +1925,10 @@ fn compact_tool_observation(
                     name, arguments, ..
                 } => calls.push((name, canonical_summary_json(arguments)?)),
                 ModelContent::ToolResult {
-                    result, is_error, ..
-                } => results.push((result, is_error)),
+                    call_id,
+                    result,
+                    is_error,
+                } => results.push((call_id, result, is_error)),
                 _ => {}
             }
         }
@@ -1670,16 +1945,17 @@ fn compact_tool_observation(
         "[recent tool observation session_seq={}..{}; latest identical call]",
         group.source.first_session_seq, group.source.last_session_seq
     );
+    processes.append_to(&mut observation);
     for (name, arguments) in calls {
         observation.push_str(&format!(
             "\n{name} {}",
             excerpt_summary_chars(&arguments, 128)
         ));
     }
-    for (result, is_error) in results {
+    for (call_id, result, is_error) in results {
         observation.push_str(&format!(
             "\nrecorded_tool_outcome status={}",
-            if *is_error { "failed" } else { "succeeded" }
+            processes.status(call_id.as_str(), *is_error)
         ));
         if let Some(fields) = result.as_object() {
             let scalars = fields
@@ -1713,10 +1989,18 @@ fn compact_tool_observation(
 }
 
 fn render_compaction_group(group: &SessionCompactionGroup) -> Result<String, SessionContextError> {
+    render_group_with_processes(group, &process_summary::Processes::collect(group))
+}
+
+fn render_group_with_processes(
+    group: &SessionCompactionGroup,
+    processes: &process_summary::Processes,
+) -> Result<String, SessionContextError> {
     let mut rendered = format!(
         "[historical group session_seq={}..{}]",
         group.source.first_session_seq, group.source.last_session_seq
     );
+    processes.append_to(&mut rendered);
     // Put typed outcomes ahead of potentially huge arguments and results so
     // a bounded excerpt cannot make a failed call look like completed work.
     for message in &group.messages {
@@ -1728,9 +2012,9 @@ fn render_compaction_group(group: &SessionCompactionGroup) -> Result<String, Ses
             } = content
             {
                 rendered.push_str(&format!(
-                    "\nrecorded_tool_outcome call_id={} status={}",
-                    call_id,
-                    if *is_error { "failed" } else { "succeeded" }
+                    "\nrecorded_tool_outcome status={} call_id={}",
+                    processes.status(call_id.as_str(), *is_error),
+                    call_id
                 ));
                 // Keep typed scalar result fields (including numeric exit
                 // status) ahead of large payloads. String fields are rendered
@@ -2072,6 +2356,14 @@ pub trait AgentSessionSummarizer: Send + Sync {
         true
     }
 
+    /// Opt into local extractive fallback at hard context pressure when
+    /// a model-step ceiling rules out an auxiliary model request. The
+    /// returned character limit may be tightened by the context planner.
+    /// External strategies keep their own policy unless explicitly opted in.
+    fn extractive_fallback_max_chars(&self) -> Option<usize> {
+        None
+    }
+
     async fn summarize(
         &self,
         input: SessionCompactionInput,
@@ -2148,6 +2440,7 @@ fn original_compaction_groups(
             }
             AgentSessionEvent::RunInputCommitted { message }
             | AgentSessionEvent::RunOutputCommitted { message, .. } => vec![message.clone()],
+            AgentSessionEvent::RunOutputUnverified { issue, .. } => vec![unverified_output(issue)],
             AgentSessionEvent::ToolExchangeCommitted {
                 assistant, tool, ..
             } => vec![assistant.clone(), tool.clone()],
@@ -2211,8 +2504,7 @@ impl AgentSessionCompactor {
         session_id: &AgentSessionId,
         current_run_id: &RunId,
     ) -> Result<bool, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         Ok(select_compaction_source(&records, current_run_id, &self.policy).is_some())
     }
 
@@ -2248,8 +2540,7 @@ impl AgentSessionCompactor {
         current_run_id: &RunId,
         allow_fallback: bool,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         let Some(source) = select_compaction_source(&records, current_run_id, &self.policy) else {
             return Ok(None);
         };
@@ -2324,8 +2615,7 @@ impl AgentSessionCompactor {
         session_id: &AgentSessionId,
         current_run_id: &RunId,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         let Some(source) =
             select_active_run_compaction_source(&records, current_run_id, &self.policy)
         else {
@@ -2458,6 +2748,119 @@ mod tests {
     use orchestral_core::tool_protocol::ToolCallId;
     use serde_json::json;
 
+    #[tokio::test]
+    async fn project_references_are_metered_user_data_outside_history() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(&store, 1, "current", "task".into()).await;
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        let request = |limit| SessionContextRequest {
+            session_id: AgentSessionId::new("session-1"),
+            current_run_id: RunId::new("current"),
+            through_session_seq: None,
+            system_message: Some(ModelMessage::text(ModelRole::System, "policy")),
+            tools: Vec::new(),
+            history_limit: 1,
+            max_context_tokens: limit,
+            reserved_output_tokens: 1,
+            config_digest: Digest::sha256("cfg"),
+            allowed_skill_digests: BTreeMap::new(),
+        };
+        let plain = engine.project(request(1_000)).await.unwrap();
+        let engine = engine.with_project_references(&[
+            orchestral_core::project_instructions::ProjectReference {
+                source: "guide/units.txt".into(),
+                content: "Measurements use inches.".into(),
+            },
+        ]);
+        let full = engine.project(request(1_000)).await.unwrap();
+        assert_eq!(full.messages.len(), plain.messages.len() + 1);
+        assert_eq!(full.messages[0], plain.messages[0]);
+        assert_eq!(full.messages[1].role, ModelRole::User);
+        assert!(serde_json::to_string(&full.messages[1])
+            .unwrap()
+            .contains("Measurements use inches."));
+        assert_eq!(full.messages.last(), plain.messages.last());
+        assert!(full.used_input_tokens > plain.used_input_tokens);
+        assert_eq!(
+            full.used_input_tokens,
+            meter.count_request_input(&full.messages, &[]).unwrap()
+        );
+        assert!(engine
+            .project(request(full.used_input_tokens))
+            .await
+            .is_err());
+        let plain_again = AgentSessionContextEngine::new(store, meter)
+            .project(request(1_000))
+            .await
+            .unwrap();
+        assert_eq!(plain.messages, plain_again.messages);
+    }
+
+    #[tokio::test]
+    async fn trailing_system_is_pinned_metered_and_never_persisted() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(&store, 1, "current", "task".into()).await;
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        let request = |limit| SessionContextRequest {
+            session_id: AgentSessionId::new("session-1"),
+            current_run_id: RunId::new("current"),
+            through_session_seq: None,
+            system_message: Some(ModelMessage::text(ModelRole::System, "policy")),
+            tools: Vec::new(),
+            history_limit: 1,
+            max_context_tokens: limit,
+            reserved_output_tokens: 1,
+            config_digest: Digest::sha256("cfg"),
+            allowed_skill_digests: BTreeMap::new(),
+        };
+        let plain = engine.project(request(1_000)).await.unwrap();
+        let engine = engine.with_trailing_system(Some("finish".into()));
+        let full = engine.project(request(1_000)).await.unwrap();
+        assert_eq!(
+            &full.messages[..plain.messages.len()],
+            plain.messages.as_slice()
+        );
+        assert_eq!(
+            full.messages.last().unwrap(),
+            &ModelMessage::text(ModelRole::System, "finish")
+        );
+        assert!(full.used_input_tokens > plain.used_input_tokens);
+        assert_eq!(
+            full.used_input_tokens,
+            meter.count_request_input(&full.messages, &[]).unwrap()
+        );
+        assert!(matches!(
+            engine.project(request(full.used_input_tokens)).await,
+            Err(SessionContextError::ContextOverflow { .. })
+        ));
+        // The same text as optional guidance must yield to selected evidence,
+        // both at the hard context boundary and at a smaller working set.
+        let plain_engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        for (capacity, watermark, fits) in [
+            (full.used_input_tokens - 1, 1_000, false),
+            (1_000, full.used_input_tokens - 1, false),
+            (full.used_input_tokens, full.used_input_tokens, true),
+        ] {
+            let mut selected = plain_engine.project(request(capacity + 1)).await.unwrap();
+            plain_engine.try_append_notice(&mut selected, &[], watermark, "finish");
+            let expected = if fits { &full } else { &plain };
+            assert_eq!(selected.messages, expected.messages);
+            assert_eq!(selected.used_input_tokens, expected.used_input_tokens);
+            assert_eq!(selected.included_ranges, plain.included_ranges);
+            assert_eq!(selected.deferred_ranges, plain.deferred_ranges);
+        }
+        assert_eq!(
+            store
+                .load_session(&request(1_000).session_id)
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
     struct FixedSummarizer;
 
     #[async_trait]
@@ -2587,6 +2990,70 @@ mod tests {
             )
             .unwrap(),
         );
+    }
+
+    #[tokio::test]
+    async fn unverified_output_keeps_the_verdict_through_replay_and_compaction() {
+        let session = AgentSessionId::new("session");
+        let run = RunId::new("original");
+        let issue = "verification_failed: verification command exited with code 7";
+        let mut records = Vec::new();
+        push_session_record(
+            &mut records,
+            &session,
+            &run,
+            1,
+            AgentSessionEvent::RunInputCommitted {
+                message: ModelMessage::text(ModelRole::User, "Check this change."),
+            },
+        );
+        let draft = ModelMessage {
+            role: ModelRole::Assistant,
+            content: vec![
+                ModelContent::Text {
+                    text: "false-success".into(),
+                },
+                ModelContent::Continuation {
+                    namespace: "example/v1".into(),
+                    value: json!({"output": "opaque-draft"}),
+                },
+            ],
+        };
+        let output = |issue: &str| AgentSessionEvent::RunOutputUnverified {
+            request_id: ModelRequestId::new("answer"),
+            message: draft.clone(),
+            usage: None,
+            issue: issue.into(),
+        };
+        assert!(output(" ").validate().is_err());
+        push_session_record(&mut records, &session, &run, 2, output(issue));
+        let bytes = serde_json::to_vec(&records).unwrap();
+        let reloaded: Vec<AgentSessionRecord> = serde_json::from_slice(&bytes).unwrap();
+        validate_session_trace(&session, &reloaded).unwrap();
+        assert_eq!(reloaded[1].payload, output(issue));
+        for current in [&run, &RunId::new("follow-up")] {
+            let projected = replay_groups(&reloaded, current, &BTreeMap::new()).unwrap();
+            assert_eq!(projected[&2].messages, [unverified_output(issue)]);
+        }
+        let source = SessionSourceRange {
+            first_session_seq: 1,
+            last_session_seq: 2,
+        };
+        let groups = original_compaction_groups(&reloaded, &source).unwrap();
+        assert_eq!(groups[1].messages, [unverified_output(issue)]);
+        let summary = DeterministicExtractiveSessionSummarizer::new(2048)
+            .unwrap()
+            .summarize(SessionCompactionInput {
+                session_id: session,
+                source,
+                groups,
+                focus_messages: vec![],
+            })
+            .await
+            .unwrap();
+        let text = serde_json::to_string(&summary).unwrap();
+        assert!(text.contains(issue), "{text}");
+        assert!(!text.contains("false-success") && !text.contains("opaque-draft"));
     }
 
     #[tokio::test]
@@ -2942,7 +3409,7 @@ mod tests {
         let groups = replay_groups(&records, &RunId::new("current"), &BTreeMap::new()).unwrap();
         let selected = groups.keys().copied().collect::<BTreeSet<_>>();
         let rendered =
-            serde_json::to_string(&assemble_messages(&None, &groups, &selected)).unwrap();
+            serde_json::to_string(&assemble_messages(&records, &None, &groups, &selected)).unwrap();
         // The second summary sees six original exchanges, including those
         // omitted by the first summary, rather than a summary plus three calls.
         assert!(rendered.contains("summary of 12 messages"));
@@ -3331,6 +3798,46 @@ mod tests {
                 2.0 * retained as f64 / (REFERENCED_PER_QUERY + retained) as f64
             };
             assert!(negative_f1 < 0.98);
+        }
+    }
+
+    #[tokio::test]
+    async fn followup_keeps_uncompacted_user_constraints_ahead_of_tool_noise() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(
+            &store,
+            1,
+            "old",
+            format!("Keep the public interface. {}", "x".repeat(480)),
+        )
+        .await;
+        append_tool_exchange(&store, 2, "old", 410).await;
+        append_input(&store, 3, "current", "Proceed".into()).await;
+        let engine =
+            AgentSessionContextEngine::new(store, Arc::new(JsonSizeTokenMeter::new(1).unwrap()));
+        for (history_limit, budget) in [(1, 8192), (16, 1150), (16, 360)] {
+            let request = SessionContextRequest {
+                session_id: AgentSessionId::new("session-1"),
+                current_run_id: RunId::new("current"),
+                through_session_seq: Some(3),
+                system_message: None,
+                tools: Vec::new(),
+                history_limit,
+                max_context_tokens: budget,
+                reserved_output_tokens: 64,
+                config_digest: Digest::sha256("uncompacted"),
+                allowed_skill_digests: BTreeMap::new(),
+            };
+            let projected = engine.project(request).await.unwrap();
+            let expected = budget >= 1150;
+            let text = serde_json::to_string(&projected.messages).unwrap();
+            assert!(text.contains("Proceed"));
+            assert_eq!(text.contains("Keep the public interface."), expected);
+            assert_eq!(
+                projected.deferred_ranges.iter().any(|r| r.contains(1)),
+                !expected
+            );
+            assert!(projected.used_input_tokens <= projected.input_budget_tokens);
         }
     }
 
@@ -3901,7 +4408,7 @@ mod tests {
             validate_session_trace(&session_id, &persisted).unwrap();
             let groups = replay_groups(&persisted, &current_run_id, &BTreeMap::new()).unwrap();
             let selected = groups.keys().copied().collect::<BTreeSet<_>>();
-            let replayed = assemble_messages(&None, &groups, &selected);
+            let replayed = assemble_messages(&persisted, &None, &groups, &selected);
 
             let mut online = if compacted {
                 vec![summary, old_tail, current_input]
@@ -4358,16 +4865,28 @@ mod tests {
                 .collect::<BTreeSet<_>>();
             let pinned_tokens = meter
                 .count_request_input(
-                    &assemble_messages(&Some(system.clone()), &groups, &pinned),
+                    &assemble_messages(&records, &Some(system.clone()), &groups, &pinned),
                     &tools,
                 )
                 .unwrap();
-            let old_keys = groups
+            let mut old_keys = groups
                 .values()
                 .rev()
                 .filter(|group| !group.pinned)
                 .map(|group| group.key)
                 .collect::<Vec<_>>();
+            // The history window starts with the last user instruction and
+            // then takes the newest remaining complete exchanges. Determine
+            // the expected instruction independently from the raw journal.
+            let latest_input = records
+                .iter()
+                .rev()
+                .find(|r| {
+                    r.run_id == old_run_id
+                        && matches!(r.payload, AgentSessionEvent::RunInputCommitted { .. })
+                })
+                .unwrap();
+            old_keys.sort_by_key(|seq| *seq != latest_input.session_seq);
             let mut recent = pinned.clone();
             let mut recent_prefixes = Vec::new();
             for key in &old_keys {
@@ -4376,7 +4895,7 @@ mod tests {
                     recent.clone(),
                     meter
                         .count_request_input(
-                            &assemble_messages(&Some(system.clone()), &groups, &recent),
+                            &assemble_messages(&records, &Some(system.clone()), &groups, &recent),
                             &tools,
                         )
                         .unwrap(),
@@ -4436,6 +4955,7 @@ mod tests {
                     })
                     .collect::<BTreeSet<_>>();
                 assert!(pinned.is_subset(&selected));
+                assert!(selected.len() <= pinned.len() + history_limit);
                 let rendered = serde_json::to_string(&projection.messages).unwrap();
                 assert!(rendered.contains("stable system policy"));
                 assert!(rendered.contains(&format!("current-task-{history_index}")));

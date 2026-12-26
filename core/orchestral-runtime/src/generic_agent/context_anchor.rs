@@ -35,6 +35,29 @@ pub(super) fn observed_prefix_for_run(
         .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
 }
 
+/// Use the Tool count at the replayed boundary. Later actions and prior
+/// sessions must not change which instructions and tools were offered.
+pub(super) fn pending_output_recovery(
+    stored: &StoredGenericAgentRun,
+    round: u64,
+    tool_call_count: u64,
+) -> Option<OutputRecovery> {
+    stored
+        .records
+        .iter()
+        .rev()
+        .find_map(|record| match &record.payload {
+            GenericCheckpointEvent::ModelAttemptObserved {
+                round: prior,
+                observation,
+                ..
+            } if *prior < round => Some(observation),
+            _ => None,
+        })
+        .filter(|o| o.finish_reason == ModelFinishReason::Length && o.tool_calls.is_empty())
+        .map(|o| OutputRecovery::after(&o.response, tool_call_count))
+}
+
 /// Reproduce one Started boundary directly, without recursively projecting
 /// prior requests or publishing a new summary. Its anchor is the old input to
 /// planning; the observation of this request is only for its successor.
@@ -44,26 +67,31 @@ pub(super) async fn replay_started_context(
     tools: &[ModelToolDefinition],
     skills: Option<&SkillRuntime>,
     round: u64,
-) -> Result<Vec<ModelMessage>, SessionContextError> {
+) -> Result<ModelRequest, SessionContextError> {
     let stored = context_checkpoint(inner, request)?.ok_or_else(|| {
         SessionContextError::InvalidRequest("missing context checkpoint".to_owned())
     })?;
     let checkpoint = stored
         .validate()
         .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
-    let (request_id, request_digest, max_output_tokens, trace) = stored
+    let (started, request_id, request_digest, max_output_tokens, trace) = stored
         .records
         .iter()
-        .find_map(|record| match &record.payload {
+        .enumerate()
+        .find_map(|(index, record)| match &record.payload {
             GenericCheckpointEvent::ModelAttemptStarted {
                 round: recorded,
                 request_id,
                 request_digest,
                 max_output_tokens,
                 context,
-            } if *recorded == round => {
-                Some((request_id, request_digest, *max_output_tokens, context))
-            }
+            } if *recorded == round => Some((
+                index,
+                request_id,
+                request_digest,
+                *max_output_tokens,
+                context,
+            )),
             _ => None,
         })
         .ok_or_else(|| {
@@ -98,14 +126,40 @@ pub(super) async fn replay_started_context(
         }
         _ => {}
     }
+    // Context retries advance the model round without another committed
+    // boundary. They inherit the last Tool count before this attempt.
+    let tool_call_count = stored
+        .records
+        .iter()
+        .rev()
+        .find_map(|record| match &record.payload {
+            GenericCheckpointEvent::LoopBoundaryCommitted {
+                next_model_round,
+                tool_call_count,
+                ..
+            } if *next_model_round <= round => Some(*tool_call_count),
+            _ => None,
+        })
+        .ok_or_else(|| {
+            SessionContextError::InvalidRequest("missing Tool budget boundary".to_owned())
+        })?;
+    // A denial while handling this very attempt must not change its digest.
+    let restricted = stored.records[..started].iter().any(|record| {
+        matches!(&record.payload, GenericCheckpointEvent::ProviderEventsCommitted { events } if approval_denied(events))
+    });
+    let available = available_tools(inner, tools, restricted);
+    let recovery = pending_output_recovery(&stored, round, tool_call_count);
+    let tools = RoundTools::new(inner, request, &available, round, tool_call_count, recovery);
     let projection = project_model_context(
         inner,
         request,
-        tools,
+        &tools.definitions,
         skills,
         None,
         Some(trace.through_session_seq),
         ModelContextBudget {
+            final_instruction: tools.final_instruction.as_deref(),
+            step_notice: tools.step_notice,
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,
@@ -117,6 +171,7 @@ pub(super) async fn replay_started_context(
                     .saturating_sub(trace.input_budget_tokens)
                     .min(inner.config.reserved_output_tokens),
             ),
+            replay_all_history: Some(trace.deferred_ranges.is_empty()),
             observed_prefix: trace
                 .planning
                 .as_ref()
@@ -124,13 +179,7 @@ pub(super) async fn replay_started_context(
         },
     )
     .await?;
-    let rebuilt = model_request_for_round(
-        request,
-        round,
-        &projection.messages,
-        tools,
-        max_output_tokens,
-    );
+    let rebuilt = tools.request(request, round, &projection.messages, max_output_tokens);
     if model_context_trace(&projection, inner.config.history_limit) != *trace
         || rebuilt.request_id != *request_id
         || model_request_digest(&rebuilt)
@@ -141,5 +190,62 @@ pub(super) async fn replay_started_context(
             "recovered Started context or request digest differs from its durable trace".to_owned(),
         ));
     }
-    Ok(projection.messages)
+    Ok(rebuilt)
+}
+
+/// Only an exact, terminal checkpoint can justify retaining more history.
+/// Missing checkpoints (including session-only imports) use normal selection.
+/// Cache a single verified binding, never a second copy of the conversation.
+pub(super) fn prior_input(
+    inner: &GenericInner,
+    record: &orchestral_core::agent_session::AgentSessionRecord,
+) -> Option<ObservedPrefixAnchor> {
+    let state = || {
+        inner
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
+    if let Some((key, anchor)) = &state().previous_input {
+        if key == &record.event_digest {
+            return Some(anchor.clone());
+        }
+    }
+    let AgentSessionEvent::RunOutputCommitted {
+        request_id,
+        message,
+        usage,
+    } = &record.payload
+    else {
+        return None;
+    };
+    let stored = inner.checkpoint_store.load_run(&record.run_id).ok()??;
+    if stored.registration.config_digest != inner.config_digest
+        || stored.registration.request.run.spec.session_id != record.session_id
+        || stored.registration.run_id() != &record.run_id
+    {
+        return None;
+    }
+    let projection = stored.validate().ok()?;
+    if !matches!(projection.phase, GenericCheckpointPhase::Terminal) {
+        return None;
+    }
+    let anchor = projection.observed_prefix?;
+    let observation = stored.records.iter().rev().find_map(|r| match &r.payload {
+        GenericCheckpointEvent::ModelAttemptObserved {
+            request_id: id,
+            observation,
+            ..
+        } if id == request_id => Some(observation),
+        _ => None,
+    })?;
+    if observation.finish_reason != ModelFinishReason::Stop
+        || !observation.tool_calls.is_empty()
+        || observation.usage != *usage
+        || observation.assistant_content() != message.content
+    {
+        return None;
+    }
+    state().previous_input = Some((record.event_digest.clone(), anchor.clone()));
+    Some(anchor)
 }

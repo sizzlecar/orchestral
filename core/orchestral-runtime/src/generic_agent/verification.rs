@@ -1,14 +1,15 @@
 //! Opt-in completion requirement. Only a guarded, committed process outcome
 //! can satisfy it. Never dispatch a command or parse model-visible output here.
+use super::process_status::ProcessStatus;
 use super::*;
-use crate::tool_runtime::ProcessObservation;
+use crate::tool_runtime::VerificationCapture;
 use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 use orchestral_core::tool_protocol::EffectScope;
 use serde_json::Value;
 
 /// Host-selected command required for delivery in each Run on this provider.
-/// The command and directory are disclosed to the model. Do not embed secrets.
+/// The model sees the command and, when required, its directory. Do not embed secrets.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct CommandVerification {
     /// Exact command string passed to exec_command.
@@ -42,11 +43,14 @@ impl CommandVerification {
     }
 
     pub(super) fn instruction(&self) -> String {
-        let args = serde_json::json!({"cmd": self.command, "workdir": self.workdir});
+        let mut args = serde_json::json!({ "cmd": self.command });
+        if !self.allow_default_workdir {
+            args["workdir"] = serde_json::json!(self.workdir);
+        }
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \
-             Wait for exit code 0. If still running, poll its session with write_stdin and empty chars. \
+             Wait for exit code 0. Empty or entirely ignored test suites do not verify a change. If still running, poll its session with write_stdin and empty chars. \
              Investigate failures, fix and rerun within budget. If blocked, explain the blocker. \
              All Host permissions and approvals still apply."
         )
@@ -54,7 +58,9 @@ impl CommandVerification {
 
     fn matches(&self, args: &Value) -> bool {
         args["cmd"] == self.command
+            && args.get("session").is_none()
             && args["tty"] != true
+            && args["stdin_open"] != true
             && match args.get("workdir") {
                 None => self.allow_default_workdir,
                 Some(path) => path == &self.workdir || (self.allow_default_workdir && path == "."),
@@ -69,20 +75,12 @@ enum Evidence {
     Pending(u64),
     Passed,
     Failed(i64),
+    EmptyTests,
     Stale,
     Unavailable,
 }
 
 impl Evidence {
-    fn observe(result: &ProcessObservation) -> Self {
-        match (result.alive, result.exit_code, result.session_id) {
-            (false, Some(0), None) => Self::Passed,
-            (false, Some(code), None) => Self::Failed(code),
-            (true, None, Some(id)) => Self::Pending(id),
-            _ => Self::Unavailable,
-        }
-    }
-
     fn invalidate(&mut self) {
         if matches!(self, Self::Passed | Self::Pending(_)) {
             *self = Self::Stale;
@@ -93,15 +91,18 @@ impl Evidence {
         Some(match self {
             Self::Passed => return None,
             Self::Missing => {
-                "verification_missing: run the exact verification command in the primary workspace"
+                "verification_missing: run the exact verification command in the primary workspace in the foreground without a session"
                     .into()
+            }
+            Self::EmptyTests => {
+                "verification_empty: command exited 0 without a confirmed passing test. Check filters, skips, TODOs, expected failures and subtest results".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")
             }
-            Self::Pending(_) => {
-                "verification_pending: the command has no final exit status yet".into()
-            }
+            Self::Pending(session) => format!(
+                "verification_pending: the required command has no recorded exit status for session_id={session}"
+            ),
             Self::Stale => {
                 "verification_stale: rerun verification after the last potentially mutating tool"
                     .into()
@@ -119,12 +120,17 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
         return Evidence::Unavailable.issue();
     };
     let spec = &request.run.spec;
-    let Ok(records) = inner.session_journal.load_session(&spec.session_id).await else {
+    let Ok(records) = inner
+        .session_journal
+        .load_checked_session(&spec.session_id)
+        .await
+    else {
         return Evidence::Unavailable.issue();
     };
     // Session exchanges give dispatch order across batches and recovery. Each
     // exchange already validates the pairing of call IDs and tool results.
     let mut evidence = Evidence::Missing;
+    let mut capture = VerificationCapture::default();
     let mut seen = BTreeSet::new();
     let mut live = BTreeSet::new();
     for record in records.iter().filter(|r| r.run_id == spec.run_id) {
@@ -210,42 +216,57 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             if !matches!(id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
                 continue;
             }
-            let result = match outcome {
-                ToolOutcome::Completed {
-                    output: ToolOutput::Inline(value),
-                } => ProcessObservation::deserialize(&value).ok(),
-                ToolOutcome::Completed {
-                    output: ToolOutput::Artifact(artifact),
-                } => tools.runtime.inspect_process_artifact(&artifact).await,
-                _ => {
-                    if verification {
-                        evidence = Evidence::Unavailable;
-                    }
-                    continue;
+            let ToolOutcome::Completed { output } = outcome else {
+                if verification {
+                    evidence = Evidence::Unavailable;
                 }
+                continue;
             };
-            let Some(result) = result else {
-                return Evidence::Unavailable.issue();
-            };
-            let observed = Evidence::observe(&result);
-            if let Evidence::Pending(session) = observed {
-                if poll && arguments["session_id"] != session {
-                    return Evidence::Unavailable.issue();
-                }
-                live.insert(session);
-            } else if id == WRITE_STDIN_ID && !result.alive {
-                if let Some(session) = arguments["session_id"].as_u64() {
-                    live.remove(&session);
-                }
+            if verification && !poll {
+                capture = VerificationCapture::default();
             }
+            let observed = match ProcessStatus::observe(
+                tools.runtime.as_ref(),
+                &output,
+                verification.then_some(&mut capture),
+            )
+            .await
+            {
+                Some(ProcessStatus::Running(session)) => {
+                    if poll && arguments["session_id"] != session {
+                        return Evidence::Unavailable.issue();
+                    }
+                    live.insert(session);
+                    Evidence::Pending(session)
+                }
+                Some(ProcessStatus::Exited(code)) => {
+                    if id == WRITE_STDIN_ID {
+                        if let Some(session) = arguments["session_id"].as_u64() {
+                            live.remove(&session);
+                        }
+                    }
+                    match code {
+                        0 if verification && capture.empty_tests_for(&requirement.command) => {
+                            Evidence::EmptyTests
+                        }
+                        0 => Evidence::Passed,
+                        code => Evidence::Failed(code),
+                    }
+                }
+                None => return Evidence::Unavailable.issue(),
+            };
             if verification {
                 evidence = observed;
             }
         }
     }
     // Other still-running commands could keep changing the workspace.
-    if evidence == Evidence::Passed && !live.is_empty() {
-        evidence = Evidence::Stale;
+    if matches!(evidence, Evidence::Passed | Evidence::Stale) {
+        if let Some(session) = live.first() {
+            return Some(format!(
+                "verification_stale: no exit recorded for session_id={session}. Wait for outstanding commands to finish before running verification"
+            ));
+        }
     }
     evidence.issue()
 }

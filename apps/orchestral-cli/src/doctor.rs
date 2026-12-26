@@ -4,7 +4,7 @@ use orchestral_model_openai::{discover_models, OpenAiEndpoint};
 use serde_json::json;
 
 use crate::agent::CliWorkspaceSet;
-use crate::runtime::client::inspect_runtime_config;
+use crate::runtime::client::resolve_runtime_config;
 
 #[derive(Debug, Args)]
 pub(crate) struct DoctorCommand {
@@ -24,7 +24,7 @@ impl DoctorCommand {
         model_overrides: &crate::runtime::ModelOverrides,
         credential_file: Option<&std::path::Path>,
     ) -> anyhow::Result<()> {
-        let (config, source) = inspect_runtime_config(
+        let (config, source) = resolve_runtime_config(
             config,
             &workspaces.primary,
             model_overrides,

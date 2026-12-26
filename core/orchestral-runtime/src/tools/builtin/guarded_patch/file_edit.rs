@@ -144,7 +144,7 @@ impl GuardedToolExecutor for GuardedFileEditExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-edit-planner/v1" })
+        json!({ "contract": "orchestral.file-edit-planner/v1", "workspaces": self.workspaces.contract() })
     }
 
     fn activity_evidence(
@@ -308,10 +308,22 @@ fn unique_match(original: &str, old_text: &str) -> Result<usize, MutationError> 
             .next()
             .expect("validated non-empty old_text")
             .len_utf8();
-    if original[next..].contains(old_text) {
+    if let Some(offset) = original[next..].find(old_text) {
+        let position = |byte: usize| {
+            let prefix = &original[..byte];
+            let line = prefix.bytes().filter(|b| *b == b'\n').count() + 1;
+            let last_line = prefix.rsplit_once('\n').map_or(prefix, |(_, tail)| tail);
+            let column = last_line.chars().count() + 1;
+            format!("{line}:{column}")
+        };
         return Err(MutationError::rejected(
             "file_edit_ambiguous",
-            "old_text occurs more than once; include more unchanged context",
+            format!(
+                "old_text occurs more than once, first at {} and {} (original line:column, \
+                 1-based Unicode characters). No files changed. Include more unchanged context.",
+                position(start),
+                position(next + offset)
+            ),
         ));
     }
     Ok(start)
@@ -513,10 +525,10 @@ pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "file_edit".to_owned(),
             description: concat!(
-                "Atomic UTF-8 replacements at a workspace-relative path. Use one edits array ",
-                "or one top-level old_text/new_text pair. Match each old_text exactly once ",
-                "in the original, including whitespace. No overlaps or patch markers. ",
-                "Empty new_text deletes."
+                "Atomic UTF-8 replacements at a workspace-relative path. Batch independent ",
+                "changes to one file in one edits array, or use top-level old_text/new_text ",
+                "for one change. Match each old_text exactly once in the original, including ",
+                "whitespace. No overlaps or patch markers. Empty new_text deletes."
             )
             .to_owned(),
             input_schema: json!({

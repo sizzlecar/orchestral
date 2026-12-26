@@ -1,12 +1,140 @@
-//! Shrink a repeated full read only while its original body is still present
+//! Shrink a repeated read only while its original body is still present
 //! in this request. Rebuild the references from scratch after compaction.
 use super::*;
 use serde_json::Value;
 
+struct Page {
+    first: usize,
+    last: usize,
+    eof: bool,
+    content: String,
+}
+
+impl Page {
+    fn complete_lines(result: &Value) -> Option<Self> {
+        let start = result["start_line"].as_u64()?;
+        // During recovery earlier messages are already projected. Only the
+        // literal tail remains available as a source, never its prefix.
+        let (first, content) = if let Some(body) = result["content"].as_str() {
+            (start, body)
+        } else {
+            let first = result["remaining_from_line"].as_u64()?;
+            let prefix = &result["prefix_in_prior_read"];
+            if start == 0
+                || first <= start
+                || prefix["start_line"] != start
+                || prefix["end_line"] != first - 1
+            {
+                return None;
+            }
+            (first, result["remaining_content"].as_str()?)
+        };
+        let first = usize::try_from(first).ok()?;
+        let last = usize::try_from(result["end_line"].as_u64()?).ok()?;
+        let eof = result["eof"].as_bool()?;
+        let reasons = result["truncation_reasons"].as_array()?;
+        if content.len() < 256
+            || first == 0
+            || last < first
+            || result["next_offset"].as_u64()? != last.checked_add(1)? as u64
+            || result["truncated"].as_bool()? == eof
+            || !result["truncated_line_numbers"].as_array()?.is_empty()
+            || reasons.is_empty() != eof
+            || reasons.iter().any(|r| r != "line_limit" && r != "byte_limit")
+            // A byte cap can clip the first line without listing its number.
+            || (!eof && !content.ends_with('\n'))
+            || content.split_inclusive('\n').count() != last - first + 1
+        {
+            return None;
+        }
+        Some(Self {
+            first,
+            last,
+            eof,
+            content: content.to_owned(),
+        })
+    }
+
+    // Compare the entire intersection, including any retained boundary
+    // lines. Neither a matching revision nor matching line numbers suffice.
+    fn agrees(&self, other: &Self) -> bool {
+        let first = self.first.max(other.first);
+        let consistent_eof = match self.last.cmp(&other.last) {
+            std::cmp::Ordering::Less => !self.eof,
+            std::cmp::Ordering::Equal => self.eof == other.eof,
+            std::cmp::Ordering::Greater => !other.eof,
+        };
+        consistent_eof
+            && first <= self.last.min(other.last)
+            && self
+                .content
+                .split_inclusive('\n')
+                .skip(first - self.first)
+                .zip(
+                    other
+                        .content
+                        .split_inclusive('\n')
+                        .skip(first - other.first),
+                )
+                .all(|(left, right)| left == right)
+    }
+
+    fn covers(&self, other: &Self) -> bool {
+        self.first <= other.first && self.last >= other.last && self.agrees(other)
+    }
+
+    fn project_overlap(&self, pages: &[Page], result: &mut Value) -> bool {
+        let Some(left) = pages
+            .iter()
+            .filter(|p| p.first <= self.first && p.last < self.last && p.agrees(self))
+            .max_by_key(|p| p.last)
+        else {
+            return false;
+        };
+        let fields = result.as_object_mut().unwrap();
+        if pages.iter().any(|right| {
+            right.first <= left.last + 1 && right.last >= self.last && right.agrees(self)
+        }) {
+            fields.remove("content");
+            fields.insert(
+                "content_in_prior_reads".into(),
+                serde_json::json!([
+                    {"start_line":self.first, "end_line":left.last},
+                    {"start_line":left.last+1, "end_line":self.last}
+                ]),
+            );
+            return true;
+        }
+
+        // Keep the last three shared lines next to the newly read source.
+        let omit = (left.last - self.first + 1).saturating_sub(3);
+        let bytes: usize = self
+            .content
+            .split_inclusive('\n')
+            .take(omit)
+            .map(str::len)
+            .sum();
+        if bytes < 1024 {
+            return false;
+        }
+        let start = self.first + omit;
+        fields.remove("content");
+        fields.insert(
+            "prefix_in_prior_read".into(),
+            serde_json::json!({
+                "start_line": self.first, "end_line": start - 1
+            }),
+        );
+        fields.insert("remaining_from_line".into(), start.into());
+        fields.insert("remaining_content".into(), self.content[bytes..].into());
+        true
+    }
+}
+
 #[derive(Default)]
 struct VisibleReads {
-    // (workspace, path) -> (revision, content)
-    files: BTreeMap<(String, String), (String, String)>,
+    // Only pages whose bodies remain in this model request may be referenced.
+    files: BTreeMap<(String, String), (String, Vec<Page>)>,
 }
 
 impl VisibleReads {
@@ -24,38 +152,71 @@ impl VisibleReads {
                 ModelContent::ToolCall {call_id:id, name, ..} if id == call_id && name == "file_read")) {
                 continue;
             }
-            let (Some(workspace), Some(path), Some(revision), Some(content)) = (
+            let (Some(workspace), Some(path), Some(revision)) = (
                 result["workspace"].as_str(),
                 result["path"].as_str(),
                 result["revision"].as_str(),
-                result["content"].as_str(),
             ) else {
                 continue;
             };
-            let key = (workspace.to_owned(), path.to_owned());
-            if result["start_line"] != 1
-                || result["eof"] != true
-                || result["truncated"] != false
-                || content.len() < 256
-            {
-                self.files.remove(&key);
+            if workspace.is_empty() || path.is_empty() || revision.is_empty() {
                 continue;
             }
-            if let Some((prior_revision, body)) = self.files.get(&key) {
-                if prior_revision == revision && body == content {
-                    if let Value::Object(fields) = result {
-                        fields.remove("content");
-                        fields.insert(
-                            "content_unchanged_since_full_read".into(),
-                            Value::Bool(true),
-                        );
-                    }
-                    continue;
+            let key = (workspace.to_owned(), path.to_owned());
+            let (version, pages) = self.files.entry(key).or_default();
+            if version != revision {
+                revision.clone_into(version);
+                pages.clear();
+            }
+            let Some(page) = Page::complete_lines(result) else {
+                continue;
+            };
+            if result.get("content").is_none() {
+                pages.push(page);
+                continue;
+            }
+            let Some(prior) = pages.iter().rev().find(|prior| prior.covers(&page)) else {
+                if !page.project_overlap(pages, result) {
+                    pages.push(page);
+                } else if let Some(tail) = Page::complete_lines(result) {
+                    pages.push(tail);
+                }
+                continue;
+            };
+            if let Value::Object(fields) = result {
+                fields.remove("content");
+                if page.first == 1 && page.eof {
+                    fields.insert(
+                        "content_unchanged_since_full_read".into(),
+                        Value::Bool(true),
+                    );
+                } else {
+                    fields.insert(
+                        "content_in_prior_read".into(),
+                        serde_json::json!({
+                            "start_line": prior.first, "end_line": prior.last
+                        }),
+                    );
                 }
             }
-            self.files
-                .insert(key, (revision.to_owned(), content.to_owned()));
         }
+        super::test_output::project(assistant, tool);
+    }
+}
+
+// A new Run starts with an empty read index. Historical reads may refer only
+// to visible bytes from their own Run, including after a partial selection.
+#[derive(Default)]
+pub(super) struct HistoricalReads<'a>(BTreeMap<&'a RunId, VisibleReads>);
+
+impl<'a> HistoricalReads<'a> {
+    pub(super) fn observe(
+        &mut self,
+        run: &'a RunId,
+        assistant: &ModelMessage,
+        tool: &mut ModelMessage,
+    ) {
+        self.0.entry(run).or_default().observe(assistant, tool);
     }
 }
 
@@ -71,29 +232,62 @@ pub(super) fn compact(groups: &mut BTreeMap<u64, MessageGroup>) {
     }
 }
 
-/// Recovery still checks the full durable exchange against the effect journal.
-/// Only the final model view may contain a reference to an earlier body.
-pub(crate) fn ends_with_exchange(
+/// The effect journal authenticates the raw exchange. If the model saw a
+/// projection, replay only this Run's still-visible sources. A steer may add
+/// another user message inside a Run, so role boundaries cannot establish scope.
+pub(crate) async fn ends_with_run_exchange(
+    journal: &dyn AgentSessionJournalStore,
+    session: &AgentSessionId,
+    run: &RunId,
     messages: &[ModelMessage],
     assistant: &ModelMessage,
     tool: &ModelMessage,
-) -> bool {
-    let [prefix @ .., actual_assistant, actual_tool] = messages else {
-        return false;
+) -> Result<bool, SessionContextError> {
+    let [prefix @ .., last, actual] = messages else {
+        return Ok(false);
     };
-    if actual_assistant != assistant {
-        return false;
+    if last != assistant {
+        return Ok(false);
     }
-    if actual_tool == tool {
-        return true;
+    if actual == tool {
+        return Ok(true);
     }
+    let records = journal.load_checked_session(session).await?;
+    let groups = replay_groups(&records, run, &BTreeMap::new())?;
+    let mut active = groups
+        .values()
+        .filter_map(|group| match group.messages.as_slice() {
+            [a, t] if group.pinned && group.active_compactable => Some((a, t)),
+            _ => None,
+        });
+    if active.next_back() != Some((assistant, tool)) {
+        return Ok(false);
+    }
+    Ok(matches_projected_exchange(
+        prefix, active, assistant, tool, actual,
+    ))
+}
+
+fn matches_projected_exchange<'a>(
+    prefix: &[ModelMessage],
+    active: impl Iterator<Item = (&'a ModelMessage, &'a ModelMessage)>,
+    assistant: &ModelMessage,
+    tool: &ModelMessage,
+    actual: &ModelMessage,
+) -> bool {
     let mut visible = VisibleReads::default();
-    for pair in prefix.windows(2) {
-        if pair[1].role == ModelRole::Tool {
-            visible.observe(&pair[0], &mut pair[1].clone());
+    let mut shown = prefix.windows(2);
+    for (call, raw) in active {
+        let mut projected = raw.clone();
+        visible.observe(call, &mut projected);
+        if !shown.any(|pair| &pair[0] == call && pair[1] == projected) {
+            return false;
         }
     }
     let mut projected = tool.clone();
     visible.observe(assistant, &mut projected);
-    actual_tool == &projected
+    actual == &projected
 }
+
+#[cfg(test)]
+mod tests;

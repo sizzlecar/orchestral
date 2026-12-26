@@ -1,6 +1,46 @@
 use super::*;
 
 #[test]
+fn unattended_headless_run_never_treats_piped_text_as_approval() {
+    let _guard = local_e2e_guard();
+    for mode in ["none", "auto"] {
+        let workspace = TestWorkspace::new("unattended-approval");
+        fs::write(workspace.path("keep.txt"), "user data").unwrap();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                let command = if cfg!(windows) {
+                    json!({"cmd":"Remove-Item keep.txt", "sandbox_permissions":"require_escalated", "justification":"Remove an old file"})
+                } else {
+                    json!({"cmd":"rm keep.txt"})
+                };
+                openai_tool_response("cleanup", "exec_command", command)
+            }),
+            Box::new(|_| openai_text_response("Finished inspection.")),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let mut command = local_default_agent_command(
+            &workspace,
+            "unattended-approval",
+            "Inspect the workspace",
+            true,
+            true,
+        );
+        command.args(["--input-mode", mode, "--permissions", "auto"]);
+        let output = run_with_piped_input(command, b"yes\n", LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(server.join().unwrap().len(), 2);
+        assert_eq!(run_payload_count(&workspace, "request_opened"), 1);
+        assert_eq!(run_payload_count(&workspace, "request_resolved"), 1);
+        assert_eq!(
+            fs::read_to_string(workspace.path("keep.txt")).unwrap(),
+            "user data"
+        );
+        assert!(!output.stderr_text().contains("Approval required:"));
+        assert!(output.stderr_text().contains("Approval denied"));
+    }
+}
+
+#[test]
 fn local_input_auto_with_closed_stdin_delivers_without_advertising_input() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("input-auto");
@@ -151,4 +191,97 @@ fn local_input_interactive_eof_cancels_instead_of_delivering() {
     assert_eq!(server.join().unwrap().len(), 1);
     assert_eq!(run_payload_count(&workspace, "run_cancelled"), 1);
     assert_eq!(run_payload_count(&workspace, "delivery_committed"), 0);
+}
+
+#[test]
+fn denial_limits_subsequent_calls_to_observations_in_this_run_only() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("denial-scope");
+    fs::write(workspace.path("keep.txt"), "preserved data").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            session_history::batch_response(&[
+                (
+                    "cleanup",
+                    "exec_command",
+                    json!({
+                        "cmd":"echo review", "sandbox_permissions":"require_escalated",
+                        "justification":"Run outside the workspace sandbox"
+                    }),
+                ),
+                (
+                    "queued",
+                    "file_write",
+                    json!({"path":"queued.txt","content":"unexpected","mode":"create"}),
+                ),
+            ])
+        }),
+        Box::new(|_| {
+            // A stale model may still submit a hidden command with a valid read.
+            session_history::batch_response(&[
+                (
+                    "other-command",
+                    "exec_command",
+                    json!({"cmd":"echo changed > command.txt"}),
+                ),
+                ("mixed-read", "file_read", json!({"path":"keep.txt"})),
+            ])
+        }),
+        Box::new(|_| {
+            openai_tool_response(
+                "other-writer",
+                "file_write",
+                json!({"path":"other.txt","content":"changed","mode":"create"}),
+            )
+        }),
+        Box::new(|_| openai_tool_response("read-only", "file_read", json!({"path":"keep.txt"}))),
+        Box::new(|_| openai_text_response("Reported the denied operation.")),
+        Box::new(|_| {
+            openai_tool_response(
+                "new-task",
+                "file_write",
+                json!({"path":"new.txt","content":"new task","mode":"create"}),
+            )
+        }),
+        Box::new(|_| openai_text_response("Finished the new task.")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for prompt in ["Inspect the workspace", "Create new.txt"] {
+        let mut command =
+            local_default_agent_command(&workspace, "denial-scope", prompt, true, true);
+        command.args(["--input-mode", "none", "--permissions", "auto"]);
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 7);
+    for (index, request) in requests.iter().enumerate() {
+        let unrestricted = index == 0 || index >= 5;
+        for name in ["exec_command", "file_write", "file_edit", "apply_patch"] {
+            assert_eq!(
+                model_request_has_tool(&request.body, name),
+                unrestricted,
+                "request {index} tool {name}"
+            );
+        }
+        for name in ["file_read", "file_search"] {
+            assert!(
+                model_request_has_tool(&request.body, name),
+                "request {index} tool {name}"
+            );
+        }
+    }
+    assert!(model_tool_results_json(&requests[1].body).contains("approval_denied"));
+    assert!(model_tool_results_json(&requests[1].body).contains("batch_interrupted"));
+    assert!(!workspace.path("queued.txt").exists());
+    assert!(!workspace.path("command.txt").exists());
+    assert!(!workspace.path("other.txt").exists());
+    assert!(model_tool_results_json(&requests[2].body).contains("run_restricted"));
+    assert!(!model_request_text(&requests[2].body).contains("preserved data"));
+    assert!(model_tool_results_json(&requests[3].body).contains("run_restricted"));
+    assert!(model_request_text(&requests[4].body).contains("preserved data"));
+    assert_eq!(
+        fs::read_to_string(workspace.path("new.txt")).unwrap(),
+        "new task"
+    );
 }

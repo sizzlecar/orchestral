@@ -424,6 +424,72 @@ async fn process_supervisor_publishes_one_terminal_transition_when_close_races_e
 
 #[cfg(unix)]
 #[tokio::test]
+async fn polling_split_utf8_preserves_the_final_text_and_exit_status() {
+    use orchestral_runtime::{ExecWaitMode, ExecWaitOptions};
+
+    let manager = ProcessSupervisor::new(4096).unwrap();
+    let run = RunId::new("split-stream");
+    for tty in [false, true] {
+        let session = manager
+            .spawn(ExecSpawnSpec {
+                run_id: run.clone(),
+                program: std::fs::canonicalize("/bin/sh")
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned(),
+                args: vec![
+                    "-c".into(),
+                    concat!(
+                        "if test -t 0; then stty -echo || exit 2; fi; ",
+                        r"printf 'ready:\351\224'; read reply || exit 3; printf '\231'; exit 7",
+                    )
+                    .into(),
+                ],
+                cwd: std::fs::canonicalize(".").unwrap(),
+                environment: BTreeMap::from([("PATH".into(), "/usr/bin:/bin".into())]),
+                tty,
+                backend_starts_new_session: false,
+                operation: test_operation("read one character across observations"),
+            })
+            .await
+            .unwrap();
+        let options = |mode| ExecWaitOptions {
+            mode,
+            duration: Duration::from_secs(5),
+            yield_requested: CancellationToken::new(),
+        };
+        let cancellation = CancellationToken::new();
+        let first = manager
+            .write_and_poll_with_options(
+                &run,
+                session,
+                None,
+                options(ExecWaitMode::Output),
+                &cancellation,
+            )
+            .await
+            .unwrap();
+        assert!(first.alive && first.exit_code.is_none(), "{first:?}");
+        assert_eq!(first.stdout, "ready:");
+        let last = manager
+            .write_and_poll_with_options(
+                &run,
+                session,
+                Some("finish\n"),
+                options(ExecWaitMode::Completion),
+                &cancellation,
+            )
+            .await
+            .unwrap();
+        assert_eq!(last.stdout, "错");
+        assert_eq!(last.exit_code, Some(7));
+        assert!(!last.alive);
+        assert_eq!(first.dropped_bytes + last.dropped_bytes, 0);
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
 async fn process_supervisor_observes_pty_exit_without_a_write_stdin_poll() {
     let manager = ProcessSupervisor::new(16 * 1024).unwrap();
     let mut events = manager.subscribe();
@@ -539,6 +605,17 @@ async fn closing_a_run_reaps_pipe_and_pty_sessions() {
 #[cfg(target_os = "macos")]
 #[tokio::test]
 async fn guarded_unified_surface_executes_children_and_continues_one_tty_session() {
+    check_guarded_interaction(false).await;
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn redundant_stdin_open_keeps_the_tty_connected_and_approval_bound() {
+    check_guarded_interaction(true).await;
+}
+
+#[cfg(target_os = "macos")]
+async fn check_guarded_interaction(explicit_stdin: bool) {
     let parent =
         std::env::temp_dir().join(format!("orchestral-unified-exec-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&parent).unwrap();
@@ -670,7 +747,7 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
         json!("captured-at-composition|unset|unset")
     );
 
-    let interactive = invocation(
+    let mut interactive = invocation(
         "unified-run",
         "interactive",
         "orchestral/exec_command/v2",
@@ -680,6 +757,17 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
             "yield_time_ms": 100
         }),
     );
+    if explicit_stdin {
+        interactive.arguments["stdin_open"] = json!(true);
+    } else {
+        let args = interactive.arguments.as_object_mut().unwrap();
+        args.remove("tty");
+        args.remove("yield_time_ms");
+        args.insert(
+            "session".into(),
+            json!({"kind":"tty","return_after_ms":100}),
+        );
+    }
     let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
         .invoke(
             interactive.clone(),
@@ -896,6 +984,15 @@ async fn workspace_auto_run_confines_reads_and_mutations_to_the_real_sandbox() {
         )
         .unwrap();
 
+    let schemas = runtime.model_tool_schemas().unwrap();
+    let props = &schemas[0].input_schema["properties"];
+    for name in ["yield_time_ms", "wait_mode", "tty", "stdin_open"] {
+        assert!(
+            props.get(name).is_none(),
+            "unexpected launch control: {name}"
+        );
+    }
+    assert_eq!(props["session"]["required"], json!(["kind"]));
     let result = runtime
         .invoke(
             invocation(
@@ -1132,4 +1229,96 @@ async fn host_execution_requires_an_exact_approval_and_can_use_an_external_workd
     assert_eq!(output["sandbox_backend"], json!("host-approved"));
 
     std::fs::remove_dir_all(parent).unwrap();
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_approvals() {
+    use orchestral_core::tool_effect::ToolEffectKey;
+    use orchestral_runtime::AgentToolRuntime;
+
+    let root = std::env::temp_dir().join(format!("orch-inspection-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&root).unwrap();
+    let root = root.canonicalize().unwrap();
+    let shell = std::fs::canonicalize("/bin/sh").unwrap();
+    let manager = Arc::new(ProcessSupervisor::new(16 * 1024).unwrap());
+    let bounds = bounds(&root, &shell, &manager);
+    let runtime =
+        runtime(bounds.clone()).with_permission_policy(Arc::new(WorkspacePermissionPolicy));
+    runtime
+        .register(
+            workspace_exec_command_descriptor(ToolRestriction {
+                bounds: bounds.clone(),
+            }),
+            Arc::new(
+                GuardedExecCommandExecutor::new(
+                    manager.clone(),
+                    shell,
+                    [PathBuf::from("/bin"), PathBuf::from("/usr/bin")],
+                    [],
+                    CommandEnvironmentSnapshot::default(),
+                )
+                .unwrap()
+                .with_primary_workspace(root.clone()),
+            ),
+        )
+        .unwrap();
+    for (args, approval, eligible) in [
+        (json!({"cmd":"pwd"}), ApprovalPolicy::NotRequired, true),
+        (json!({"cmd":"pwd"}), ApprovalPolicy::Required, false),
+        (json!({"cmd":"pwd"}), ApprovalPolicy::Deny, false),
+        (
+            json!({"cmd":"echo unsafe > file"}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","session":{"kind":"background"}}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","tty":true}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","yield_time_ms":1}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","sandbox_permissions":"require_escalated","justification":"inspect"}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+    ] {
+        let call = invocation(
+            "inspection",
+            "probe",
+            "orchestral/exec_command/v2",
+            args.clone(),
+        );
+        let key = ToolEffectKey::new(call.run_id.clone(), call.call_id.clone());
+        let grant = RunToolGrant {
+            bounds: ToolPolicyBounds {
+                approval,
+                ..bounds.clone()
+            },
+        };
+        let pending = runtime
+            .prepare_parallel_read(
+                call,
+                &grant,
+                CancellationToken::new(),
+                CancellationToken::new(),
+            )
+            .await;
+        assert_eq!(pending.is_some(), eligible, "{args:?} {approval:?}");
+        drop(pending);
+        assert!(runtime.inspect_effect(&key).await.unwrap().is_none());
+        assert!(manager.list(&key.run_id).unwrap().is_empty());
+    }
+    assert!(!root.join("file").exists());
+    std::fs::remove_dir(root).unwrap();
 }

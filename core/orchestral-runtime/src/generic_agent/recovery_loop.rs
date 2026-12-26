@@ -7,25 +7,12 @@ pub(super) struct RecoveryActivation {
     pub(super) user_message: ModelMessage,
     pub(super) run_skills: Option<Arc<SkillRuntime>>,
     pub(super) model_definitions: Vec<ModelToolDefinition>,
-    pub(super) model_output_budgets: BTreeMap<u64, Option<u64>>,
     pub(super) recovered_attempt_input_budget: Option<u64>,
     pub(super) run: GenericRun,
     pub(super) seed: GenericExecutionSeed,
     pub(super) cancellation: CancellationToken,
     pub(super) steer_updates: watch::Receiver<u64>,
     pub(super) continuation: GenericRecoveryContinuation,
-}
-
-pub(super) fn recovered_model_output_tokens(
-    budgets: &BTreeMap<u64, Option<u64>>,
-    round: u64,
-) -> Result<Option<u64>, AgentProtocolError> {
-    budgets.get(&round).copied().ok_or_else(|| {
-        AgentProtocolError::new(
-            AgentProtocolErrorCode::InvalidDigest,
-            "recovered model attempt has no durable output-budget reservation",
-        )
-    })
 }
 
 /// Closes a Run whose process disappeared after the model request was
@@ -42,7 +29,7 @@ pub(super) fn stage_interrupted_model_recovery(
     round: u64,
     request_id: ModelRequestId,
     recovery_events: Vec<AgentEventDraft>,
-    batch: Option<GenericModelObservation>,
+    batch: Option<(GenericModelObservation, Option<AgentFailure>)>,
 ) -> Result<AgentRecovery, AgentProtocolError> {
     let reason = if batch.is_some() {
         "Host restarted during a Tool batch. Inspect recorded results before continuing."
@@ -93,13 +80,14 @@ pub(super) fn stage_interrupted_model_recovery(
     let confirmation_run_id = run_id.clone();
     let confirmation_event = terminal.clone();
     let confirmation = async move {
-        if let Some(observation) = batch {
+        if let Some((observation, rejection)) = batch {
             recovery_batch::reconcile(
                 &inner,
                 &stored.registration,
                 round,
                 &request_id,
                 observation,
+                rejection,
             )
             .await?;
         }
@@ -148,18 +136,6 @@ pub(super) fn stage_loop_recovery(
     recovery_events: Vec<AgentEventDraft>,
     mut continuation: GenericRecoveryContinuation,
 ) -> Result<AgentRecovery, AgentProtocolError> {
-    let model_output_budgets = stored
-        .records
-        .iter()
-        .filter_map(|record| match &record.payload {
-            GenericCheckpointEvent::ModelAttemptStarted {
-                round,
-                max_output_tokens,
-                ..
-            } => Some((*round, *max_output_tokens)),
-            _ => None,
-        })
-        .collect::<BTreeMap<_, _>>();
     let checkpoint_seq = stored.last_checkpoint_seq();
     let registration = stored.registration;
     let request = registration.request.clone();
@@ -192,7 +168,8 @@ pub(super) fn stage_loop_recovery(
                 "command_id": pending.command_id,
             })));
         }
-        GenericRecoveryContinuation::Skill { .. }
+        GenericRecoveryContinuation::LimitReached { .. }
+        | GenericRecoveryContinuation::Skill { .. }
         | GenericRecoveryContinuation::Workflow { .. }
         | GenericRecoveryContinuation::WorkflowOutput { .. }
         | GenericRecoveryContinuation::Tool { .. }
@@ -305,6 +282,7 @@ pub(super) fn stage_loop_recovery(
             }
         }
         GenericRecoveryContinuation::ModelLoop { .. }
+        | GenericRecoveryContinuation::LimitReached { .. }
         | GenericRecoveryContinuation::Skill { .. }
         | GenericRecoveryContinuation::Workflow { .. }
         | GenericRecoveryContinuation::WorkflowOutput { .. }
@@ -383,7 +361,6 @@ pub(super) fn stage_loop_recovery(
         user_message,
         run_skills,
         model_definitions,
-        model_output_budgets,
         recovered_attempt_input_budget,
         run,
         seed,

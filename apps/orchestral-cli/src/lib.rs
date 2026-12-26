@@ -7,6 +7,7 @@ mod doctor;
 mod envfile;
 mod google_auth;
 mod local_sessions;
+mod local_state;
 mod mcp_command;
 mod mcp_config;
 mod model_controls;

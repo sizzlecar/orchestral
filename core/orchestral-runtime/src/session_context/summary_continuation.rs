@@ -52,7 +52,14 @@ pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Optio
                     } if candidate == call_id => Some(name),
                     _ => None,
                 })?;
-            let continuation = serde_json::json!({"artifact_ref":artifact_ref,"next_offset":next,"complete":complete});
+            let mut continuation = serde_json::json!({"artifact_ref":artifact_ref,"next_offset":next,"complete":complete});
+            if let Some(matched) = result.get("match_found") {
+                if matched.as_bool()? != (bytes > 0) {
+                    return None;
+                }
+                continuation["match_found"] = matched.clone();
+                continuation["offset"] = offset.into();
+            }
             receipts.push(format!(
                 "session_seq={}..{} {name} status=succeeded {}",
                 group.source.first_session_seq,

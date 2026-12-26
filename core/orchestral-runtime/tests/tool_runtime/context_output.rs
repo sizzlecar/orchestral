@@ -225,10 +225,21 @@ async fn artifact_reference_and_unicode_summary_fit_the_inline_budget_without_lo
 
 #[test]
 fn inline_budget_is_part_of_the_runtime_recovery_contract() {
-    let make = |limit| {
-        let artifacts = ToolArtifactStore::new(Arc::new(InMemoryBlobStore::default()), 8192, 80)
-            .unwrap()
-            .with_inline_output_limit(NonZeroU64::new(limit).unwrap());
+    let make = |limit, page: Option<u64>| {
+        let mut artifacts =
+            ToolArtifactStore::new(Arc::new(InMemoryBlobStore::default()), 8192, 80)
+                .unwrap()
+                .with_inline_output_limit(NonZeroU64::new(limit).unwrap());
+        if let Some(page) = page {
+            let tool = GuardedArtifactReadExecutor::session_tool_id();
+            artifacts = artifacts
+                .with_tool_inline_output_limit(tool.clone(), NonZeroU64::new(page).unwrap());
+            assert_eq!(artifacts.inline_output_limit_for(&tool), Some(page));
+            assert_eq!(
+                artifacts.inline_output_limit_for(&ToolId::new("other")),
+                Some(limit)
+            );
+        }
         runtime_with_artifacts(
             policy(ApprovalPolicy::NotRequired),
             Arc::new(InMemoryToolEffectJournalStore::default()),
@@ -237,6 +248,9 @@ fn inline_budget_is_part_of_the_runtime_recovery_contract() {
         .execution_contract_digest()
         .unwrap()
     };
-    assert_ne!(make(512), make(1024));
-    assert_eq!(make(512), make(512));
+    assert_ne!(make(512, None), make(1024, None));
+    assert_eq!(make(512, None), make(512, None));
+    assert_ne!(make(512, None), make(512, Some(1024)));
+    assert_ne!(make(512, Some(2048)), make(512, Some(1024)));
+    assert_eq!(make(512, Some(1024)), make(512, Some(1024)));
 }

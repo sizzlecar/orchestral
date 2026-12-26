@@ -96,6 +96,9 @@ pub struct AgentConfig {
     pub input_requests_enabled: bool,
     #[serde(default)]
     pub project_instructions: crate::project_instructions::ProjectInstructionsConfig,
+    /// Explicit text references relative to the primary workspace. Empty by default.
+    #[serde(default)]
+    pub project_references: Vec<String>,
     #[serde(default)]
     pub model_retry: crate::model_retry::ModelRetryPolicy,
     #[serde(default)]
@@ -144,6 +147,7 @@ impl Default for AgentConfig {
         Self {
             input_requests_enabled: true,
             project_instructions: Default::default(),
+            project_references: Vec::new(),
             model_retry: Default::default(),
             context_recovery: Default::default(),
             backend: None,

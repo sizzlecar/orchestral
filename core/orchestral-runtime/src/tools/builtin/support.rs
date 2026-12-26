@@ -122,7 +122,24 @@ impl GuardedWorkspace {
     }
 }
 
+// Policy roots describe access. The executor's selector map also determines
+// which file an omitted selector targets. Bind both for checkpoint recovery.
+// Include the underlying path bytes even when a selector is lossy.
+pub(super) fn workspace_contract<'a>(
+    primary: &str,
+    roots: impl Iterator<Item = &'a PathBuf>,
+) -> serde_json::Value {
+    serde_json::json!({
+        "primary": primary,
+        "roots": roots.map(|p| p.as_os_str().as_encoded_bytes()).collect::<Vec<_>>(),
+    })
+}
+
 impl GuardedWorkspaceSet {
+    pub(super) fn contract(&self) -> serde_json::Value {
+        workspace_contract(&self.primary, self.by_selector.values().map(|w| &w.root))
+    }
+
     pub(super) fn new<I, P>(primary: impl AsRef<Path>, additional: I) -> io::Result<Self>
     where
         I: IntoIterator<Item = P>,

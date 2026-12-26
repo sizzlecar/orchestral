@@ -151,8 +151,8 @@ fn is_directory(path: &Path) -> std::io::Result<bool> {
     }
 }
 
-/// Count reported usage once per committed model request. Multiple tools from
-/// one request may repeat usage; Run delivery totals must not be added again.
+/// Count reported usage once per recorded model request, even when verification
+/// prevents delivery. Multiple tools from one request may repeat usage.
 fn usage(files: &[PathBuf]) -> Option<Value> {
     let mut input = 0_u64;
     let mut output = 0_u64;
@@ -166,7 +166,7 @@ fn usage(files: &[PathBuf]) -> Option<Value> {
             let payload = record.get("payload")?;
             if !matches!(
                 payload["type"].as_str(),
-                Some("tool_exchange_committed" | "run_output_committed")
+                Some("tool_exchange_committed" | "run_output_committed" | "run_output_unverified")
             ) {
                 continue;
             }
@@ -255,6 +255,31 @@ mod tests {
         );
         assert!(!archive.join("sessions/link").exists());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn model_usage_counts_unverified_output_once() {
+        let path = std::env::temp_dir().join(format!("usage-{}.json", uuid::Uuid::new_v4()));
+        let mut record = json!({
+            "session_id": "s", "run_id": "r", "payload": {
+                "type": "run_output_unverified", "request_id": "final",
+                "issue": "verification_failed",
+                "usage": {"input_tokens": 7, "output_tokens": 3}
+            }
+        });
+        fs::write(&path, json!([record, record]).to_string()).unwrap();
+        let files = std::slice::from_ref(&path);
+        assert_eq!(
+            usage(files).unwrap(),
+            json!({"observations": 1, "input_tokens": 7, "output_tokens": 3})
+        );
+        record["payload"]["usage"] = json!({"input_tokens": 7});
+        fs::write(&path, json!([record]).to_string()).unwrap();
+        assert_eq!(
+            usage(files).unwrap(),
+            json!({"observations": 1, "input_tokens": 7, "output_tokens": null})
+        );
+        fs::remove_file(path).unwrap();
     }
 
     #[test]

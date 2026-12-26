@@ -3,6 +3,23 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+/// Optional Run metadata. These are names relative to the primary workspace,
+/// never document bodies, instructions, read evidence or permission grants.
+pub const PROJECT_DOCUMENTATION_EXTENSION: &str = "orchestral/project-documentation/v1";
+
+/// Conventional public documentation names. Keep the vocabulary closed so
+/// arbitrary directory entries cannot introduce text into model instructions.
+pub const PROJECT_DOCUMENTATION_NAMES: &[&str] = &[
+    "README.md",
+    "README.rst",
+    "README.adoc",
+    "README",
+    "API.md",
+    "ARCHITECTURE.md",
+    "CONTRIBUTING.md",
+    "DEVELOPMENT.md",
+];
+
 /// One immutable instruction document. Scope is the directory governed by the
 /// document; documents in more specific directories refine ancestor guidance.
 /// Instructions never grant tool permissions.
@@ -77,4 +94,14 @@ pub trait ProjectInstructionSource: Send + Sync {
         &self,
         workspaces: &[String],
     ) -> Result<Vec<ProjectInstruction>, ProjectInstructionError>;
+}
+
+/// Host-selected reference material. Unlike project instructions, this is
+/// untrusted evidence presented with user data, never a system instruction.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProjectReference {
+    /// Workspace-relative source for citations.
+    pub source: String,
+    /// Complete UTF-8 text at Host startup.
+    pub content: String,
 }

@@ -71,6 +71,8 @@ enum ArtifactFact {
         next_offset: u64,
         total_bytes: u64,
         complete: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        match_found: Option<bool>,
     },
 }
 
@@ -78,6 +80,7 @@ enum ArtifactFact {
 enum ArtifactKey {
     Retained(String, String),
     Page(String, Option<String>),
+    Lookup(String, Option<String>),
 }
 
 fn artifact_receipt(result: &Value, source: Range) -> Option<(ArtifactKey, ArtifactReceipt)> {
@@ -116,8 +119,23 @@ fn artifact_receipt(result: &Value, source: Range) -> Option<(ArtifactKey, Artif
                 Some(value) => Some(value.as_str()?.to_owned()),
                 None => None,
             };
+            // Seeking ahead or missing at EOF must not replace a sequential
+            // page cursor for the same immutable artifact.
+            let (key, match_found) = match result.get("match_found") {
+                None => (ArtifactKey::Page(reference.clone(), digest.clone()), None),
+                Some(value) => {
+                    let found = value.as_bool()?;
+                    if found != (bytes > 0) {
+                        return None;
+                    }
+                    (
+                        ArtifactKey::Lookup(reference.clone(), digest.clone()),
+                        Some(found),
+                    )
+                }
+            };
             (
-                ArtifactKey::Page(reference.clone(), digest.clone()),
+                key,
                 reference,
                 ArtifactFact::Page {
                     digest,
@@ -125,6 +143,7 @@ fn artifact_receipt(result: &Value, source: Range) -> Option<(ArtifactKey, Artif
                     next_offset,
                     total_bytes,
                     complete,
+                    match_found,
                 },
             )
         };

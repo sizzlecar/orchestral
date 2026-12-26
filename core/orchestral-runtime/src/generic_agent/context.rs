@@ -1,8 +1,166 @@
 use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
+use std::borrow::Cow;
+
+/// One fresh decision after a silent limit during active work, or a
+/// text-only final answer. Never carry the draft or opaque state forward.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum OutputRecovery {
+    Resume,
+    Redraft { target_chars: usize },
+}
+
+impl OutputRecovery {
+    pub(super) fn after(text: &str, tool_call_count: u64) -> Self {
+        // Earlier sessions can provide evidence for a follow-up answer.
+        // They cannot by themselves reopen actions for this Run.
+        if text.is_empty() && tool_call_count > 0 {
+            return Self::Resume;
+        }
+        // Leave headroom for non-visible usage without changing the budget.
+        Self::Redraft {
+            target_chars: (text.chars().count() / 2).max(160),
+        }
+    }
+
+    pub(super) fn text_only(self) -> bool {
+        matches!(self, Self::Redraft { .. })
+    }
+}
+
+fn affordable_tools(
+    tools: &[ModelToolDefinition],
+    remaining: Option<u64>,
+) -> Cow<'_, [ModelToolDefinition]> {
+    let Some(left @ 0..=1) = remaining else {
+        return Cow::Borrowed(tools);
+    };
+    // A Workflow needs room for its first action after the outer call.
+    // Input and bound Skill reads do not consume the execution budget.
+    let fits = |tool: &ModelToolDefinition| {
+        !consumes_tool_call(&tool.name) || (left == 1 && tool.name != WORKFLOW_TOOL_NAME)
+    };
+    if tools.iter().all(fits) {
+        Cow::Borrowed(tools)
+    } else {
+        Cow::Owned(tools.iter().filter(|tool| fits(tool)).cloned().collect())
+    }
+}
+
+/// Use the identical definition set for selection, accounting, dispatch
+/// and WAL replay. A constrained Run must not spend its remaining hard
+/// input or cost allowance on optional tool definitions.
+pub(super) struct RoundTools<'a> {
+    pub(super) definitions: Cow<'a, [ModelToolDefinition]>,
+    pub(super) final_instruction: Option<String>,
+    pub(super) step_notice: Option<&'static str>,
+    suppressed: bool,
+}
+
+impl<'a> RoundTools<'a> {
+    pub(super) fn new(
+        inner: &GenericInner,
+        request: &AgentStartRequest,
+        tools: &'a [ModelToolDefinition],
+        round: u64,
+        tool_call_count: u64,
+        recovery: Option<OutputRecovery>,
+    ) -> Self {
+        let limits = &request.run.spec.limits;
+        // continuation_limit rejects a batch before dispatch on the last
+        // model step. Don't offer actions the Host can no longer perform.
+        let steps_after_this = inner
+            .config
+            .continuation
+            .effective_model_steps(limits.max_model_steps)
+            .and_then(|cap| cap.checked_sub(round));
+        let final_instruction = if let Some(OutputRecovery::Redraft { target_chars }) = recovery {
+            Some(format!(
+                "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {target_chars} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools."
+            ))
+        } else if steps_after_this == Some(0) && !tools.is_empty() {
+            Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
+        } else {
+            None
+        };
+        if final_instruction.is_none() {
+            let remaining = inner
+                .config
+                .continuation
+                .effective_tool_calls(limits.max_tool_calls)
+                .map(|cap| cap.saturating_sub(tool_call_count));
+            let definitions = affordable_tools(tools, remaining);
+            let final_instruction = if !tools.is_empty() && definitions.is_empty() {
+                Some("No more tools can run within the tool call budget. Answer from the available evidence and identify unfinished work, failed checks and anything unverified.".to_owned())
+            } else if let Some(OutputRecovery::Resume) = recovery {
+                Some("The previous request hit the output limit before producing an answer or action. Use recorded results without repeating completed actions. Take the next necessary step or answer concisely.".to_owned())
+            } else {
+                None
+            };
+            // The last step is answer-only. Describe opportunities to request
+            // tools, not the number of calls or a guarantee of dispatch.
+            let step_notice = match steps_after_this {
+                Some(3) if remaining.is_none_or(|left| left >= 3) => Some(concat!(
+                    "At most three more responses can request tools, including this one. ",
+                    "Group independent observations now when safe. ",
+                    "Allow separate rounds for changes and verification if needed."
+                )),
+                Some(2) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
+                Some(1) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
+                _ => None,
+            }
+            .filter(|_| {
+                final_instruction.is_none()
+                    && !definitions.is_empty()
+                    && remaining != Some(0)
+                    && limits.max_input_tokens.is_none()
+                    && limits.max_cost.is_none()
+                    && inner.backend.descriptor().supports_tool_suppression()
+            });
+            return Self {
+                final_instruction,
+                step_notice,
+                definitions,
+                suppressed: false,
+            };
+        }
+        let suppressed = !tools.is_empty()
+            && limits.max_input_tokens.is_none()
+            && limits.max_cost.is_none()
+            && inner.backend.descriptor().supports_tool_suppression();
+        Self {
+            definitions: Cow::Borrowed(if suppressed { tools } else { &[] }),
+            final_instruction,
+            step_notice: None,
+            suppressed,
+        }
+    }
+
+    pub(super) fn request(
+        &self,
+        request: &AgentStartRequest,
+        round: u64,
+        messages: &[ModelMessage],
+        max_output_tokens: Option<u64>,
+    ) -> ModelRequest {
+        let mut model = model_request_for_round(
+            request,
+            round,
+            messages,
+            &self.definitions,
+            max_output_tokens,
+        );
+        if self.suppressed {
+            model.suppress_tool_calls();
+        }
+        model
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
+    pub(super) final_instruction: Option<&'a str>,
+    pub(super) step_notice: Option<&'static str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.
@@ -11,6 +169,7 @@ pub(super) struct ModelContextBudget<'a> {
     /// input_capacity_tokens and the cumulative Run budget.
     pub(super) input_compaction_target_tokens: Option<u64>,
     pub(super) reserved_output_tokens: Option<u64>,
+    pub(super) replay_all_history: Option<bool>,
     pub(super) observed_prefix: Option<&'a ObservedPrefixAnchor>,
 }
 
@@ -91,7 +250,24 @@ pub(super) async fn project_model_context(
         .min();
     let mut recovery_ceiling_fallback =
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
-    let system_message = system_message_for_run(&inner.config, run_skills);
+    let mut system_message =
+        system_message_for_run(&inner.config, run_skills, &request.run.spec.extensions);
+    let mut trailing_system = None;
+    if let Some(instruction) = budget.final_instruction {
+        // Include this instruction before estimating and admitting input.
+        let instruction = instruction.to_owned();
+        if inner.backend.descriptor().supports_tool_suppression() {
+            // The backend can take a final system instruction independently
+            // of whether the Run can afford to retain the tool definitions.
+            trailing_system = Some(instruction);
+        } else if let Some(system) = &mut system_message {
+            system
+                .content
+                .push(ModelContent::Text { text: instruction });
+        } else {
+            system_message = Some(ModelMessage::text(ModelRole::System, instruction));
+        }
+    }
     let allowed_skill_digests: std::collections::BTreeMap<_, _> = run_skills
         .map(|skills| {
             skills
@@ -120,11 +296,14 @@ pub(super) async fn project_model_context(
         config_digest: inner.config_digest.clone(),
         allowed_skill_digests: allowed_skill_digests.clone(),
     };
-    let context_engine = inner.context_engine.with_observed_prefix(
-        &request.run.spec.run_id,
-        &inner.config_digest,
-        budget.observed_prefix,
-    );
+    let context_engine = inner
+        .context_engine
+        .with_observed_prefix(
+            &request.run.spec.run_id,
+            &inner.config_digest,
+            budget.observed_prefix,
+        )
+        .with_trailing_system(trailing_system);
 
     // Summarizer model usage does not yet participate in the Run reservation
     // ledger. Never issue an unaccounted model request under a cumulative cap;
@@ -136,6 +315,15 @@ pub(super) async fn project_model_context(
         .session_compactor
         .as_ref()
         .filter(|compactor| !usage_limited || !compactor.may_call_model());
+    // A summary request consumes a backend call without advancing the decision
+    // round. Under a step ceiling reserve those calls for the Agent, including
+    // its final answer. Hard pressure can still use a local fallback.
+    let offline_only = inner
+        .config
+        .continuation
+        .effective_model_steps(request.run.spec.limits.max_model_steps)
+        .is_some()
+        && session_compactor.is_some_and(|c| c.may_call_model());
 
     let mut previous_overflow = None;
     let mut previous_watermark = None;
@@ -149,10 +337,32 @@ pub(super) async fn project_model_context(
         } else {
             crate::session_context::ContextTokenPolicy::Planning
         };
+        use crate::session_context::observed_prefix::HistorySource;
+        let previous = |record: &orchestral_core::agent_session::AgentSessionRecord| {
+            super::context_anchor::prior_input(inner, record)
+        };
+        let cached = |record: &orchestral_core::agent_session::AgentSessionRecord| {
+            inner
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .previous_input
+                .as_ref()
+                .is_some_and(|(key, _)| key == &record.event_digest)
+        };
+        let history = match budget.replay_all_history {
+            Some(true) => HistorySource::RecordedFull,
+            Some(false) => HistorySource::Ordinary,
+            None => HistorySource::Previous {
+                lookup: &previous,
+                cached: &cached,
+            },
+        };
         match context_engine
-            .project_with_policy(
+            .project_with_history(
                 make_request(reserved_output_tokens, active_input_limit),
                 policy,
+                history,
             )
             .await
         {
@@ -171,6 +381,7 @@ pub(super) async fn project_model_context(
                 // In particular, resuming a long Session must not synchronously
                 // summarize those records before serving its first user turn.
                 if through_session_seq.is_none()
+                    && !offline_only
                     && history_compactions < 8
                     && planned_tokens > high_watermark
                 {
@@ -215,6 +426,7 @@ pub(super) async fn project_model_context(
                     }
                 }
                 if through_session_seq.is_none()
+                    && !offline_only
                     && planned_tokens > high_watermark
                     && previous_watermark.is_none_or(|previous| planned_tokens < previous)
                 {
@@ -251,6 +463,14 @@ pub(super) async fn project_model_context(
                     }
                 }
                 if policy == crate::session_context::ContextTokenPolicy::Planning {
+                    if let Some(notice) = budget.step_notice {
+                        context_engine.try_append_notice(
+                            &mut projection,
+                            model_definitions,
+                            high_watermark,
+                            notice,
+                        );
+                    }
                     projection.planning = inner.context_engine.planning_trace(
                         &projection.messages,
                         model_definitions,
@@ -319,13 +539,16 @@ pub(super) async fn project_model_context(
                         },
                     },
                 );
-                let compacted = compactor
-                    .compact_active_run_for_context(
-                        &context_engine,
-                        make_request(reserved_output_tokens, active_input_limit),
-                        policy,
-                    )
-                    .await?;
+                let pressure_request = make_request(reserved_output_tokens, active_input_limit);
+                let compacted = if offline_only {
+                    compactor
+                        .compact_without_model(&context_engine, pressure_request, policy)
+                        .await?
+                } else {
+                    compactor
+                        .compact_active_run_for_context(&context_engine, pressure_request, policy)
+                        .await?
+                };
                 if compacted.is_none() {
                     // Required facts may exceed the preferred half-budget.
                     // Try compaction once within the smaller durable ceiling;
@@ -397,6 +620,8 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
+            final_instruction: None,
+            step_notice: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery
                 .as_ref()
@@ -407,6 +632,7 @@ pub(super) async fn project_model_messages(
             reserved_output_tokens: recovery
                 .as_ref()
                 .and_then(|recovery| recovery.output_budget_tokens),
+            replay_all_history: None,
             observed_prefix: anchor.as_ref(),
         },
     )

@@ -310,7 +310,7 @@ pub(crate) enum UiMsg {
         message: String,
     },
     Incomplete {
-        message: String,
+        message: Option<String>,
     },
     Cancelled {
         reason: String,
@@ -367,6 +367,8 @@ pub(crate) struct UiState {
     composer_origin: ComposerOrigin,
     stream_outputs: BTreeMap<String, BTreeMap<u64, String>>,
     committed_output_ids: BTreeSet<String>,
+    /// Durable event and transcript row of the latest output in this Run.
+    pub(super) last_output_event: Option<(String, String)>,
     seen_delta_ids: BTreeSet<String>,
     seen_summary_delta_ids: BTreeSet<String>,
     activity_reducer: ActivityReducer,
@@ -426,6 +428,7 @@ impl UiState {
             composer_origin: ComposerOrigin::Edited,
             stream_outputs: BTreeMap::new(),
             committed_output_ids: BTreeSet::new(),
+            last_output_event: None,
             seen_delta_ids: BTreeSet::new(),
             seen_summary_delta_ids: BTreeSet::new(),
             activity_reducer: ActivityReducer::default(),
@@ -1021,6 +1024,7 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             if state.run_id.as_deref() != Some(run_id.as_str()) {
                 state.clear_stream();
                 state.committed_output_ids.clear();
+                state.last_output_event = None;
                 state.seen_summary_delta_ids.clear();
                 state.context_input_tokens = None;
                 state.working_detail = None;
@@ -1296,9 +1300,11 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.request_submission = None;
             state.restore_question_draft();
             state.settle_tools(ToolActivityState::Failed);
-            state.transcript.push(TranscriptEntry::system(format!(
-                "Run incomplete: {message}"
-            )));
+            if let Some(message) = message {
+                state.transcript.push(TranscriptEntry::system(format!(
+                    "Run incomplete: {message}"
+                )));
+            }
             state.clear_stream();
             state.pending = None;
             state.working_detail = None;
@@ -1361,6 +1367,7 @@ fn begin_run(state: &mut UiState, input: String) {
     state.resolved_requests.clear();
     state.clear_stream();
     state.committed_output_ids.clear();
+    state.last_output_event = None;
     state.pending = None;
     state.working_detail = None;
     state.working_elapsed = Duration::ZERO;

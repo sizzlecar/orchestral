@@ -123,7 +123,8 @@ impl PtyOutputBuffer {
     }
 
     fn drain(&mut self) -> (Vec<u8>, u64) {
-        let bytes = self.bytes.drain(..).collect();
+        let ready = crate::process_output::readable_len(&self.bytes, self.closed);
+        let bytes = self.bytes.drain(..ready).collect();
         let dropped = std::mem::take(&mut self.dropped_bytes);
         (bytes, dropped)
     }
@@ -471,7 +472,7 @@ impl PtyProcessManager {
         let mut observed_generation = 0_u64;
         let (buffer, changed) = &*output;
         let mut buffer = buffer.lock().map_err(|_| PtyProcessError::Unavailable)?;
-        loop {
+        let exit_code = loop {
             if cancellation.is_cancelled() {
                 return Err(PtyProcessError::Cancelled);
             }
@@ -479,26 +480,36 @@ impl PtyProcessManager {
                 observed_generation = buffer.generation;
                 last_change = Instant::now();
             }
-            if buffer.closed {
+            if buffer.closed || cfg!(windows) {
                 // PTY EOF can precede an observable child exit. Do not hold the
                 // output lock while inspecting the process: termination takes
                 // the process lock before closing its output buffer.
                 drop(buffer);
-                let exited = process
-                    .lock()
-                    .map_err(|_| PtyProcessError::Unavailable)?
-                    .status()?
-                    .is_some();
+                let status = {
+                    let mut process = process.lock().map_err(|_| PtyProcessError::Unavailable)?;
+                    let status = process.status()?;
+                    // ConPTY owns the write end of the output pipe until the
+                    // master closes. Keep the reader alive to collect its tail.
+                    #[cfg(windows)]
+                    if status.is_some() {
+                        process.writer.take();
+                        process.master.take();
+                    }
+                    status
+                };
                 buffer = output.0.lock().map_err(|_| PtyProcessError::Unavailable)?;
-                if exited {
-                    break;
+                if buffer.closed && status.is_some() {
+                    break status;
                 }
             }
-            if (!buffer.bytes.is_empty() && last_change.elapsed() >= settle)
+            if (crate::process_output::readable_len(&buffer.bytes, buffer.closed) > 0
+                && last_change.elapsed() >= settle)
                 || yield_requested.is_cancelled()
                 || started.elapsed() >= timeout
             {
-                break;
+                // Reporting an exit here would let the supervisor remove the
+                // session before the reader delivered the last output bytes.
+                break None;
             }
             let remaining = timeout.saturating_sub(started.elapsed());
             let wait = remaining.min(Duration::from_millis(50));
@@ -506,13 +517,9 @@ impl PtyProcessManager {
                 .wait_timeout(buffer, wait)
                 .map_err(|_| PtyProcessError::Unavailable)?;
             buffer = next;
-        }
+        };
         let (raw, dropped_bytes) = buffer.drain();
         drop(buffer);
-        let exit_code = process
-            .lock()
-            .map_err(|_| PtyProcessError::Unavailable)?
-            .status()?;
         let output = strip_ansi_escapes::strip(&raw);
         Ok(PtyReadResult {
             output: String::from_utf8_lossy(&output).replace('\r', ""),
@@ -634,6 +641,73 @@ mod tests {
             manager.send(&RunId::new("another-run"), &process_id, "hello"),
             Err(PtyProcessError::NotFound(_))
         ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn child_exit_does_not_discard_a_pending_terminal_read() {
+        let manager = PtyProcessManager::new(1024, Duration::from_secs(60)).unwrap();
+        let run_id = RunId::new("pending-output");
+        let process_id = PtyProcessId::new("pending-terminal").unwrap();
+        manager
+            .create(PtySpawnSpec {
+                run_id: run_id.clone(),
+                process_id: process_id.clone(),
+                program: std::fs::canonicalize("/bin/sh")
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned(),
+                args: vec!["-c".into(), "printf 'ready'; exit 7".into()],
+                cwd: std::fs::canonicalize(".").unwrap(),
+                environment: BTreeMap::new(),
+                rows: 24,
+                cols: 80,
+            })
+            .unwrap();
+        let process = manager.process(&run_id, &process_id).unwrap();
+        // Hold back the last reader notification without racing the OS.
+        let output = {
+            let mut child = process.lock().unwrap();
+            assert_eq!(child.child.wait().unwrap().exit_code(), 7);
+            child.reader_thread.take().unwrap().join().unwrap();
+            child.output.clone()
+        };
+        output.0.lock().unwrap().closed = false;
+        let yield_requested = CancellationToken::new();
+        yield_requested.cancel();
+        let first = manager
+            .read_with_options(
+                &run_id,
+                &process_id,
+                PtyReadOptions {
+                    timeout: Duration::from_secs(5),
+                    settle: Duration::from_secs(5),
+                    yield_requested,
+                },
+                &CancellationToken::new(),
+            )
+            .unwrap();
+        assert_eq!(first.output, "ready");
+        assert_eq!(first.exit_code, None);
+        assert!(first.alive);
+        {
+            let mut buffer = output.0.lock().unwrap();
+            buffer.push_bounded(b" trailing", 1024);
+            buffer.closed = true;
+        }
+        let last = manager
+            .read(
+                &run_id,
+                &process_id,
+                Duration::from_secs(1),
+                Duration::from_secs(1),
+                &CancellationToken::new(),
+            )
+            .unwrap();
+        assert_eq!(last.output, " trailing");
+        assert_eq!(last.exit_code, Some(7));
+        assert!(!last.alive);
+        manager.close(&run_id, &process_id).unwrap();
     }
 
     #[cfg(unix)]

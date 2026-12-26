@@ -32,6 +32,7 @@ grep-regex = { workspace = true }
 grep-searcher = { workspace = true }
 ignore = { workspace = true }
 cap-std = "4.0.2"
+cap-primitives = "4.0.3"
 portable-pty = "0.9"
 strip-ansi-escapes = "0.2"
 tempfile = "3.27"

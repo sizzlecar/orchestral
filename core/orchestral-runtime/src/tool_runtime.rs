@@ -5,12 +5,14 @@
 
 mod artifact_observation;
 mod read_precondition;
+mod verification_capture;
 pub(crate) use artifact_observation::artifact_model_output;
 pub use artifact_observation::ArtifactReadObservation;
 use read_precondition::execution_invocation;
 pub use read_precondition::{
     CompleteFileRead, FrozenToolObservations, ModelToolObservations, ObservedFileRead,
 };
+pub use verification_capture::VerificationCapture;
 
 use std::collections::BTreeMap;
 use std::panic::AssertUnwindSafe;
@@ -30,7 +32,7 @@ use orchestral_core::tool_effect::{
     replay_tool_effect, InMemoryToolEffectJournalStore, PreparedToolEffect, ToolArgumentResolution,
     ToolAuthorizationEvidence, ToolEffectAttemptId, ToolEffectError, ToolEffectEvent,
     ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalStore, ToolEffectKey,
-    ToolEffectPhase, ToolEffectProjection,
+    ToolEffectPhase, ToolEffectProjection, ToolObservationStatus, ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::{
     ApprovalBinding, ApprovalCapability, ApprovalCapabilityStore, ApprovalPolicy,
@@ -154,6 +156,23 @@ pub struct GuardedToolExecution {
 /// Explicit opt-in SPI for implementations that enforce Host Tool policy.
 #[async_trait]
 pub trait GuardedToolExecutor: Send + Sync {
+    /// Whether this executor enforces workspace read-only isolation for this
+    /// specific foreground process. At most one such process can accompany
+    /// independent reads. This is not authority to bypass a concurrency gate.
+    fn isolated_workspace_inspection(
+        &self,
+        _invocation: &ToolInvocation,
+        _plan: &ToolOperationPlan,
+    ) -> bool {
+        false
+    }
+
+    /// Optional input aliases accepted for direct calls and replay but omitted
+    /// from the model's tool list. The original descriptor validates every call.
+    fn hidden_model_arguments(&self) -> &'static [&'static str] {
+        &[]
+    }
+
     /// Deterministic model view of this producer's own successful output.
     /// The canonical output remains in the Effect Journal. A complete file
     /// read must retain its original content bytes in this view.
@@ -169,6 +188,13 @@ pub trait GuardedToolExecutor: Send + Sync {
     /// as an artifact. This is model guidance only, never verification evidence.
     /// Version changes together with the producer's model output contract.
     fn artifact_summary(&self, _output: &serde_json::Value, _max_chars: usize) -> Option<String> {
+        None
+    }
+
+    /// Optional tighter inline byte budget when the Host supports paged
+    /// artifacts. This cannot raise the Host limit or bypass schema validation.
+    /// Version changes with the producer's model output contract.
+    fn inline_output_budget(&self, _invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
         None
     }
 
@@ -299,6 +325,13 @@ pub enum ToolPermissionDecision {
 pub trait ToolPermissionPolicy: Send + Sync {
     fn contract_digest(&self) -> Digest;
 
+    /// Whether a read may be checked before its siblings, then checked again
+    /// if the batch must fall back to serial dispatch. Keep stateful decisions
+    /// (e.g. one-shot grants or counters) on the serial path.
+    fn allows_read_preflight(&self) -> bool {
+        false
+    }
+
     /// Whether this Host policy explicitly authorizes leaving the default OS
     /// sandbox without an interactive user prompt (for example Full Access).
     fn allows_unapproved_host_execution(&self) -> bool {
@@ -319,6 +352,10 @@ pub trait ToolPermissionPolicy: Send + Sync {
 pub struct DescriptorPermissionPolicy;
 
 impl ToolPermissionPolicy for DescriptorPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/descriptor/v1")
     }
@@ -376,6 +413,10 @@ impl WorkspacePermissionPolicy {
 pub struct ReadOnlyPermissionPolicy;
 
 impl ToolPermissionPolicy for ReadOnlyPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/read-only/v1")
     }
@@ -429,6 +470,10 @@ impl ToolPermissionPolicy for ReadOnlyPermissionPolicy {
 pub struct FullAccessPermissionPolicy;
 
 impl ToolPermissionPolicy for FullAccessPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/full-access/v1")
     }
@@ -459,6 +504,10 @@ impl ToolPermissionPolicy for FullAccessPermissionPolicy {
 }
 
 impl ToolPermissionPolicy for WorkspacePermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/workspace/v2")
     }
@@ -600,6 +649,26 @@ pub struct ProcessObservation {
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// Plan an independent read without dispatching it. Dropping an unpolled
+    /// future must have no effect. Only automatically authorized reads qualify.
+    /// Implementations that cannot guarantee this stay serial.
+    async fn prepare_parallel_read<'a>(
+        &'a self,
+        _invocation: ToolInvocation,
+        _grant: &RunToolGrant,
+        _cancellation: CancellationToken,
+        _yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
+        None
+    }
+
+    /// True only for Host-attested observation tools that cannot launch a
+    /// process, access a network or credentials, or mutate external state.
+    /// After an approval denial, unknown implementations fail closed.
+    fn observation_only(&self, _model_name: &str) -> bool {
+        false
+    }
+
     /// Read only process metadata from an integrity-checked spilled result.
     /// Runtimes without an artifact store cannot attest to such a result.
     async fn inspect_process_artifact(
@@ -607,6 +676,17 @@ pub trait AgentToolRuntime: Send + Sync {
         _artifact: &ToolArtifact,
     ) -> Option<ProcessObservation> {
         None
+    }
+
+    /// Observe the required command from its committed artifact. A custom
+    /// runtime providing only status cannot attest to a complete test report.
+    async fn inspect_verification_artifact(
+        &self,
+        artifact: &ToolArtifact,
+        capture: &mut VerificationCapture,
+    ) -> Option<ProcessObservation> {
+        capture.unavailable();
+        self.inspect_process_artifact(artifact).await
     }
 
     fn project_model_output(
@@ -769,6 +849,7 @@ pub struct ToolArtifactStore {
     max_artifact_bytes: u64,
     summary_max_chars: usize,
     inline_output_limit: Option<std::num::NonZeroU64>,
+    tool_inline_limits: BTreeMap<ToolId, std::num::NonZeroU64>,
     hooks: Option<Arc<HookRegistry>>,
 }
 
@@ -788,6 +869,7 @@ impl ToolArtifactStore {
             max_artifact_bytes,
             summary_max_chars,
             inline_output_limit: None,
+            tool_inline_limits: BTreeMap::new(),
             hooks: None,
         })
     }
@@ -799,9 +881,29 @@ impl ToolArtifactStore {
         self
     }
 
-    /// Maximum serialized inline result size, when configured by the Host.
+    /// Override the default model-inline allowance for one registered tool.
+    /// The effective policy and the executor's tighter budget still apply.
+    pub fn with_tool_inline_output_limit(
+        mut self,
+        tool: ToolId,
+        max_bytes: std::num::NonZeroU64,
+    ) -> Self {
+        self.tool_inline_limits.insert(tool, max_bytes);
+        self
+    }
+
+    /// Default serialized inline result size, when configured by the Host.
     pub fn inline_output_limit(&self) -> Option<u64> {
         self.inline_output_limit.map(std::num::NonZeroU64::get)
+    }
+
+    /// Host allowance for the registered identity, before policy restrictions.
+    pub fn inline_output_limit_for(&self, tool: &ToolId) -> Option<u64> {
+        self.tool_inline_limits
+            .get(tool)
+            .copied()
+            .or(self.inline_output_limit)
+            .map(std::num::NonZeroU64::get)
     }
 
     /// Attaches the Host runtime hook registry to artifact lifecycle events.
@@ -907,7 +1009,7 @@ impl ToolArtifactStore {
                 .await
         };
         let result = result.and_then(|mut artifact| {
-            if self.inline_output_limit.is_some() {
+            if self.inline_output_limit_for(&invocation.tool_id).is_some() {
                 artifact_observation::fit_artifact_summary(&mut artifact, inline_max_bytes)?;
             }
             Ok(artifact)
@@ -1070,8 +1172,32 @@ pub enum ToolArtifactError {
 
 struct RegisteredTool {
     descriptor: ToolDescriptor,
+    hidden_arguments: &'static [&'static str],
     executor: Arc<dyn GuardedToolExecutor>,
     global_gate: Arc<AsyncMutex<()>>,
+}
+
+impl RegisteredTool {
+    fn advertised_schema(&self) -> ModelToolSchema {
+        let mut schema = self.descriptor.model_schema().clone();
+        for &name in self.hidden_arguments {
+            let required = schema
+                .input_schema
+                .get("required")
+                .and_then(|v| v.as_array());
+            if required.is_some_and(|fields| fields.iter().any(|field| field == name)) {
+                continue;
+            }
+            if let Some(properties) = schema
+                .input_schema
+                .get_mut("properties")
+                .and_then(|v| v.as_object_mut())
+            {
+                properties.remove(name);
+            }
+        }
+        schema
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1100,6 +1226,14 @@ enum InvocationState {
 enum DurableInvocationStart {
     Execute { lease: Box<CapabilityLease> },
     Replay { outcome: ToolOutcome },
+}
+
+struct DispatchPlan {
+    registered: Arc<RegisteredTool>,
+    invocation: ToolInvocation,
+    resolved_invocation: ToolInvocation,
+    identity: InvocationIdentity,
+    planned: PlannedInvocation,
 }
 
 struct PlannedInvocation {
@@ -1202,6 +1336,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         descriptor
             .validate()
             .map_err(ToolRuntimeError::InvalidDescriptor)?;
+        let hidden_arguments = executor.hidden_model_arguments();
         let mut registry = self
             .registry
             .write()
@@ -1222,6 +1357,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             descriptor.tool_id.clone(),
             Arc::new(RegisteredTool {
                 descriptor,
+                hidden_arguments,
                 executor,
                 global_gate: Arc::new(AsyncMutex::new(())),
             }),
@@ -1240,11 +1376,16 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         let registrations = registry
             .values()
             .map(|registered| {
-                serde_json::json!({
+                let mut contract = serde_json::json!({
                     "descriptor": &registered.descriptor,
                     "planning_contract": registered.executor.planning_contract(),
                     "model_output_contract": registered.executor.model_output_contract(),
-                })
+                });
+                if !registered.hidden_arguments.is_empty() {
+                    contract["hidden_model_arguments"] =
+                        serde_json::json!(registered.hidden_arguments);
+                }
+                contract
             })
             .collect::<Vec<_>>();
         let artifact_contract = self.artifact_store.as_ref().map(|store| {
@@ -1255,6 +1396,9 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             });
             if let Some(limit) = store.inline_output_limit() {
                 contract["inline_output_limit"] = serde_json::json!(limit);
+            }
+            if !store.tool_inline_limits.is_empty() {
+                contract["tool_inline_limits"] = serde_json::json!(&store.tool_inline_limits);
             }
             contract
         });
@@ -1290,7 +1434,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             .map_err(|_| ToolRuntimeError::StateUnavailable)?;
         Ok(registry
             .values()
-            .map(|registered| registered.descriptor.model_schema().clone())
+            .map(|registered| registered.advertised_schema())
             .collect())
     }
 
@@ -1585,34 +1729,51 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         yield_requested: CancellationToken,
         observations: &FrozenToolObservations,
     ) -> GuardedToolResult {
+        let plan = match self
+            .plan_dispatch(invocation, &run_grant, observations)
+            .await
+        {
+            Ok(plan) => plan,
+            Err(result) => return result,
+        };
+        self.dispatch(plan, approval, run_cancellation, yield_requested)
+            .await
+    }
+
+    async fn plan_dispatch(
+        &self,
+        invocation: ToolInvocation,
+        run_grant: &RunToolGrant,
+        observations: &FrozenToolObservations,
+    ) -> Result<DispatchPlan, GuardedToolResult> {
         if let Err(error) = invocation.validate() {
-            return rejected("invalid_invocation", error.message);
+            return Err(rejected("invalid_invocation", error.message));
         }
         let registered = match self.registered_tool(&invocation.tool_id) {
             Ok(Some(registered)) => registered,
             Ok(None) => {
-                return rejected(
+                return Err(rejected(
                     "tool_not_found",
                     format!("tool is not registered: {}", invocation.tool_id),
-                )
+                ))
             }
-            Err(error) => return rejected("runtime_unavailable", error.to_string()),
+            Err(error) => return Err(rejected("runtime_unavailable", error.to_string())),
         };
         if let Err(error) = registered
             .descriptor
             .model_schema
             .validate_arguments(&invocation.arguments)
         {
-            return rejected("input_schema_violation", error.message);
+            return Err(rejected("input_schema_violation", error.message));
         }
 
         let effective_policy = match EffectiveToolPolicy::resolve(
             &self.host_ceiling,
-            &run_grant,
+            run_grant,
             &registered.descriptor.restriction,
         ) {
             Ok(policy) => policy,
-            Err(error) => return rejected("invalid_effective_policy", error.message),
+            Err(error) => return Err(rejected("invalid_effective_policy", error.message)),
         };
         let argument_resolution = match self
             .resolve_invocation_arguments(&invocation, &registered, observations)
@@ -1620,10 +1781,10 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         {
             Ok(resolution) => resolution,
             Err(outcome) => {
-                return GuardedToolResult::Outcome {
+                return Err(GuardedToolResult::Outcome {
                     outcome,
                     cached: false,
-                }
+                })
             }
         };
         let resolved_invocation = execution_invocation(&invocation, argument_resolution.as_ref());
@@ -1634,20 +1795,20 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         ) {
             Ok(operation) => operation,
             Err(outcome) => {
-                return GuardedToolResult::Outcome {
+                return Err(GuardedToolResult::Outcome {
                     outcome,
                     cached: false,
-                }
+                })
             }
         };
         if let Err(error) = operation.validate_envelope(&registered.descriptor.effect_scopes) {
-            return rejected("invalid_operation_plan", error.message);
+            return Err(rejected("invalid_operation_plan", error.message));
         }
         if !effective_policy.authorizes_request(&operation.required_capabilities) {
-            return rejected(
+            return Err(rejected(
                 "policy_denied",
                 "tool effects are outside the effective Host policy",
-            );
+            ));
         }
         let permission = constrain_permission_decision(
             self.permission_policy.as_ref(),
@@ -1657,12 +1818,12 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 .decide(&registered.descriptor, &operation, &effective_policy),
         );
         if let ToolPermissionDecision::Deny { code, message } = &permission {
-            return rejected(code.clone(), message.clone());
+            return Err(rejected(code.clone(), message.clone()));
         }
         let permission_digest =
             match tool_permission_decision_digest(self.permission_policy.as_ref(), &permission) {
                 Ok(digest) => digest,
-                Err(error) => return rejected("invalid_permission_decision", error.message),
+                Err(error) => return Err(rejected("invalid_permission_decision", error.message)),
             };
         let approval_binding = match ApprovalBinding::for_operation(
             &resolved_invocation,
@@ -1671,7 +1832,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             permission_digest.clone(),
         ) {
             Ok(binding) => binding,
-            Err(error) => return rejected("policy_denied", error.message),
+            Err(error) => return Err(rejected("policy_denied", error.message)),
         };
         let identity = match invocation_identity(
             &invocation,
@@ -1682,7 +1843,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             argument_resolution.as_ref(),
         ) {
             Ok(identity) => identity,
-            Err(error) => return rejected("invalid_invocation", error.message),
+            Err(error) => return Err(rejected("invalid_invocation", error.message)),
         };
         let planned = PlannedInvocation {
             operation,
@@ -1692,6 +1853,29 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             approval_binding,
             argument_resolution,
         };
+        Ok(DispatchPlan {
+            registered,
+            invocation,
+            resolved_invocation,
+            identity,
+            planned,
+        })
+    }
+
+    async fn dispatch(
+        &self,
+        plan: DispatchPlan,
+        approval: Option<ApprovalCapability>,
+        run_cancellation: CancellationToken,
+        yield_requested: CancellationToken,
+    ) -> GuardedToolResult {
+        let DispatchPlan {
+            registered,
+            invocation,
+            resolved_invocation,
+            identity,
+            planned,
+        } = plan;
         let effect_key = ToolEffectKey::new(invocation.run_id.clone(), invocation.call_id.clone());
         let entry = match self.invocation_entry(&invocation, identity) {
             Ok(entry) => entry,
@@ -1754,6 +1938,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             .concurrency_gate(&registered, &invocation, &execution_cancellation)
             .await
         {
+            Ok(_) if execution_cancellation.is_cancelled() => ToolOutcome::Cancelled,
             Ok(gate_guard) => {
                 let _gate_guard = gate_guard;
                 let deadline = effective_policy
@@ -1843,7 +2028,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         };
         let key = prepared.key();
 
-        for _ in 0..4 {
+        for read_index in 0..4 {
             let records = self
                 .effect_journal
                 .load_effect(&key)
@@ -1851,6 +2036,31 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 .map_err(effect_journal_rejected)?;
             let projection = replay_tool_effect(&key, &records).map_err(effect_journal_rejected)?;
             let Some(projection) = projection else {
+                if matches!(permission, ToolPermissionDecision::Allow)
+                    && !run_cancellation.is_cancelled()
+                {
+                    let lease = CapabilityLease::policy(operation)
+                        .map_err(|error| rejected("invalid_capability_lease", error.message))?;
+                    match self
+                        .effect_journal
+                        .try_start_policy(
+                            &prepared,
+                            effect_event_id(&key, "prepared"),
+                            effect_event_id(&key, "invoked"),
+                            effect_attempt_id(&key),
+                        )
+                        .await
+                    {
+                        Ok(ToolPolicyStart::Invoked) => {
+                            return Ok(DurableInvocationStart::Execute {
+                                lease: Box::new(lease),
+                            })
+                        }
+                        Ok(ToolPolicyStart::Unsupported) => {}
+                        Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Err(error) => return Err(effect_journal_rejected(error)),
+                    }
+                }
                 match self
                     .effect_journal
                     .append(
@@ -1929,23 +2139,19 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                                 event_id: effect_event_id(&key, "invoked"),
                                 key: key.clone(),
                                 payload: ToolEffectEvent::Invoked {
-                                    attempt_id: ToolEffectAttemptId::new(format!(
-                                        "attempt:{}:{}",
-                                        key.run_id.as_str(),
-                                        key.call_id.as_str()
-                                    )),
+                                    attempt_id: effect_attempt_id(&key),
                                     authorization,
                                 },
                             },
                         )
                         .await;
                     match appended {
-                        Ok(_) => {
+                        Ok(receipt) if !receipt.exact_duplicate => {
                             return Ok(DurableInvocationStart::Execute {
                                 lease: Box::new(lease),
                             })
                         }
-                        Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Ok(_) | Err(ToolEffectError::SequenceConflict { .. }) => continue,
                         Err(error) => return Err(effect_journal_rejected(error)),
                     }
                 }
@@ -1972,6 +2178,15 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 }
                 ToolEffectPhase::Committed { outcome, .. } => {
                     return Ok(DurableInvocationStart::Replay { outcome })
+                }
+                // We saw intent or an empty journal before another dispatcher
+                // claimed the call. Leave its observation slot open and avoid
+                // caching an inconclusive result over a later commit.
+                ToolEffectPhase::Invoked { .. } if read_index > 0 => {
+                    return Err(GuardedToolResult::Outcome {
+                        outcome: unknown_effect("another dispatcher claimed this invocation and has no recorded outcome yet"),
+                        cached: false,
+                    });
                 }
                 ToolEffectPhase::Invoked { .. } => {
                     let reason = "durable invocation has no observation after runtime recovery";
@@ -2072,19 +2287,18 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 (ToolEffectPhase::Invoked { .. }, _) => {
                     match self
                         .effect_journal
-                        .append(
+                        .append_observation(
                             projection.last_effect_seq,
-                            ToolEffectEventDraft {
-                                event_id: effect_event_id(key, "observed"),
-                                key: key.clone(),
-                                payload: ToolEffectEvent::Observed {
-                                    outcome: outcome.clone(),
-                                },
-                            },
+                            key,
+                            effect_event_id(key, "observed"),
+                            effect_event_id(key, "committed"),
+                            outcome.clone(),
                         )
                         .await
                     {
-                        Ok(_) | Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Ok(ToolObservationStatus::Committed) => return outcome,
+                        Ok(ToolObservationStatus::Observed)
+                        | Err(ToolEffectError::SequenceConflict { .. }) => continue,
                         Err(error) => {
                             return unknown_effect(format!(
                                 "Tool effect outcome could not be observed durably: {error}"
@@ -2344,6 +2558,65 @@ where
         GuardedToolRuntime::project_model_output(self, invocation, output)
     }
 
+    async fn prepare_parallel_read<'a>(
+        &'a self,
+        invocation: ToolInvocation,
+        grant: &RunToolGrant,
+        cancellation: CancellationToken,
+        yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
+        if !self.permission_policy.allows_read_preflight() {
+            return None;
+        }
+        let tool = self.registered_tool(&invocation.tool_id).ok()??;
+        let descriptor = &tool.descriptor;
+        let read = descriptor.concurrency == ToolConcurrency::ParallelSafe
+            && self.observation_only(&descriptor.model_schema.name);
+        if (!read && !descriptor.effect_scopes.contains(&EffectScope::Process))
+            || tool.executor.requires_observed_arguments(&invocation)
+        {
+            return None;
+        }
+        let dispatch = self
+            .plan_dispatch(invocation, grant, &FrozenToolObservations::default())
+            .await
+            .ok()?;
+        let plan = &dispatch.planned;
+        if plan.permission != ToolPermissionDecision::Allow
+            || plan.operation.risk != ToolOperationRisk::Routine
+            || plan.argument_resolution.is_some()
+            || (!read
+                && !tool
+                    .executor
+                    .isolated_workspace_inspection(&dispatch.resolved_invocation, &plan.operation))
+        {
+            return None;
+        }
+        Some(
+            self.dispatch(dispatch, None, cancellation, yield_requested)
+                .boxed(),
+        )
+    }
+
+    fn observation_only(&self, model_name: &str) -> bool {
+        let Ok(Some(id)) = self.resolve_tool_id(model_name) else {
+            return false;
+        };
+        let Ok(Some(tool)) = self.registered_tool(&id) else {
+            return false;
+        };
+        let descriptor = &tool.descriptor;
+        matches!(descriptor.idempotency, ToolIdempotency::Pure)
+            && descriptor.effect_scopes.iter().all(|scope| {
+                matches!(
+                    scope,
+                    EffectScope::FilesystemRead
+                        | EffectScope::ArtifactRead
+                        | EffectScope::SessionRead
+                )
+            })
+    }
+
     fn requires_model_observations(&self, invocation: &ToolInvocation) -> bool {
         match self.registered_tool(&invocation.tool_id) {
             Ok(Some(tool)) => tool.executor.requires_observed_arguments(invocation),
@@ -2387,6 +2660,17 @@ where
     ) -> Option<ProcessObservation> {
         let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
         serde_json::from_slice(&bytes).ok()
+    }
+
+    async fn inspect_verification_artifact(
+        &self,
+        artifact: &ToolArtifact,
+        capture: &mut VerificationCapture,
+    ) -> Option<ProcessObservation> {
+        let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
+        let status = serde_json::from_slice(&bytes).ok()?;
+        capture.observe_artifact(&bytes);
+        Some(status)
     }
 
     async fn inspect_effect(
@@ -2483,6 +2767,14 @@ fn invocation_identity(
             })
             .transpose()?,
     })
+}
+
+fn effect_attempt_id(key: &ToolEffectKey) -> ToolEffectAttemptId {
+    ToolEffectAttemptId::new(format!(
+        "attempt:{}:{}",
+        key.run_id.as_str(),
+        key.call_id.as_str()
+    ))
 }
 
 fn effect_event_id(key: &ToolEffectKey, phase: &str) -> ToolEffectEventId {
@@ -2614,7 +2906,13 @@ async fn normalize_completed_outcome(
         }
     };
     let policy_max = effective_policy.bounds().max_output_bytes;
-    let model_max = artifact_store.and_then(ToolArtifactStore::inline_output_limit);
+    let model_max = artifact_store
+        .and_then(|store| store.inline_output_limit_for(&descriptor.tool_id))
+        .map(|host| {
+            executor
+                .inline_output_budget(invocation)
+                .map_or(host, |limit| host.min(limit.get()))
+        });
     let model_fits = match model_max {
         Some(maximum) => {
             match serde_jcs::to_vec(&executor.project_model_output(invocation, &output)) {

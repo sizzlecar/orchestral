@@ -90,6 +90,19 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             return;
         }
     };
+    let mut output_recovery = if next_model_round > 1 {
+        match context_checkpoint(&inner, &request) {
+            Ok(stored) => stored
+                .as_ref()
+                .and_then(|s| pending_output_recovery(s, next_model_round, tool_call_count)),
+            Err(error) => {
+                emit_failure(&inner, &request, &user_message, session_failure(error));
+                return;
+            }
+        }
+    } else {
+        None
+    };
     'model_rounds: for round in
         std::iter::successors(Some(next_model_round), |round| round.checked_add(1))
     {
@@ -154,14 +167,25 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
+        let available = available_tools(&inner, &model_tools, run_restricted(&inner, &run_id));
+        let round_tools = RoundTools::new(
+            &inner,
+            &request,
+            &available,
+            round,
+            tool_call_count,
+            output_recovery,
+        );
         let project_fut = project_model_context(
             &inner,
             &request,
-            &model_tools,
+            &round_tools.definitions,
             run_skills.as_deref(),
             None,
             None,
             ModelContextBudget {
+                final_instruction: round_tools.final_instruction.as_deref(),
+                step_notice: round_tools.step_notice,
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()
@@ -180,6 +204,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         inner.config.reserved_output_tokens
                     },
                 ),
+                replay_all_history: None,
                 observed_prefix: observed_prefix.as_ref(),
             },
         );
@@ -235,11 +260,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         };
         let context_trace = model_context_trace(&model_context, inner.config.history_limit);
         model_messages = model_context.messages;
-        let model_request = model_request_for_round(
+        let model_request = round_tools.request(
             &request,
             round,
             &model_messages,
-            &model_tools,
             dispatch_budget.max_output_tokens,
         );
         if let Err(failure) =
@@ -591,10 +615,37 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     if let Some(recovery) = &mut context_recovery {
                         recovery.generation_observed();
                     }
+                    if output_recovery.is_some_and(OutputRecovery::text_only)
+                        && !tool_calls.is_empty()
+                    {
+                        emit_failure(&inner, &request, &user_message, agent_failure(
+                            "unexpected_tool_call",
+                            "The final answer attempted a Tool call despite having no tools available",
+                            false,
+                        ));
+                        return;
+                    }
                     match reason {
                         ModelFinishReason::Stop
                             if tool_calls.is_empty() && !response.is_empty() =>
                         {
+                            // Bind the draft and the verification result in a single
+                            // Session record before either can enter a later request.
+                            let verification_issue = verification::issue(&inner, &request).await;
+                            let request_id = model_request.request_id.clone();
+                            let payload = match &verification_issue {
+                                Some(issue) => AgentSessionEvent::RunOutputUnverified {
+                                    request_id,
+                                    message: assistant_message.clone(),
+                                    usage: committed_usage,
+                                    issue: issue.clone(),
+                                },
+                                None => AgentSessionEvent::RunOutputCommitted {
+                                    request_id,
+                                    message: assistant_message.clone(),
+                                    usage: committed_usage,
+                                },
+                            };
                             if let Err(failure) = append_session_event(
                                 &inner,
                                 AgentSessionEventDraft {
@@ -604,11 +655,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     )),
                                     session_id: request.run.spec.session_id.clone(),
                                     run_id: run_id.clone(),
-                                    payload: AgentSessionEvent::RunOutputCommitted {
-                                        request_id: model_request.request_id.clone(),
-                                        message: assistant_message.clone(),
-                                        usage: committed_usage,
-                                    },
+                                    payload,
                                 },
                             )
                             .await
@@ -620,18 +667,22 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 &inner,
                                 &request,
                                 round,
-                                response.clone(),
+                                DeliveryCandidate {
+                                    response: response.clone(),
+                                    verification_issue: verification_issue.clone(),
+                                },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
                                 supporting_event_ids.clone(),
-                            )
-                            .await
-                            {
+                            ) {
                                 DeliveryCommit::Committed => {
                                     finish_session(&inner, &request);
                                     return;
                                 }
                                 DeliveryCommit::SteerPending => {
+                                    // The text-only replacement has finished. The next
+                                    // request now belongs to the queued user instruction.
+                                    output_recovery = None;
                                     if let Some(limit) = continuation_limit(
                                         &inner.config,
                                         &request,
@@ -651,7 +702,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         return;
                                     }
                                     last_response = response.clone();
-                                    model_messages.push(assistant_message);
+                                    model_messages.push(match &verification_issue {
+                                        Some(issue) => {
+                                            crate::session_context::unverified_output(issue)
+                                        }
+                                        None => assistant_message,
+                                    });
                                     if let Err(failure) =
                                         commit_queued_steers(&inner, &request, &mut model_messages)
                                             .await
@@ -693,6 +749,44 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::CheckpointFailed => return,
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
+                        }
+                        // Charge the silent or partial attempt. Allow one
+                        // recovery within the original Run limits.
+                        ModelFinishReason::Length
+                            if output_recovery.is_none()
+                                && tool_calls.is_empty()
+                                && (tool_call_count > 0
+                                    || model_messages
+                                        .iter()
+                                        .any(|message| message.role == ModelRole::Tool))
+                                && committed_usage
+                                    .as_ref()
+                                    .is_some_and(|u| u.output_tokens.is_some_and(|n| n > 0))
+                                && continuation_limit(
+                                    &inner.config,
+                                    &request,
+                                    &total_usage,
+                                    round,
+                                    model_step_limit,
+                                )
+                                .is_none()
+                                && batch_policy::first_truncation(&inner, &request, round) =>
+                        {
+                            if let Err(failure) = commit_loop_boundary(
+                                &inner,
+                                &run_id,
+                                round.saturating_add(1),
+                                &total_usage,
+                                tool_call_count,
+                                &last_response,
+                                &supporting_event_ids,
+                            ) {
+                                emit_failure(&inner, &request, &user_message, failure);
+                                return;
+                            }
+                            output_recovery =
+                                Some(OutputRecovery::after(&response, tool_call_count));
+                            continue 'model_rounds;
                         }
                         ModelFinishReason::Length
                             if tool_call_limit.is_none_or(|limit| tool_call_count < limit)
@@ -808,12 +902,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         // invalid name or exhausted budget must not hide a write.
                         let minimum = parsed_calls
                             .iter()
-                            .filter(|(call, _)| {
-                                !matches!(
-                                    call.name.as_str(),
-                                    REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME
-                                )
-                            })
+                            .filter(|(call, _)| consumes_tool_call(&call.name))
                             .count() as u64;
                         if let Err(limit) =
                             reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
@@ -843,6 +932,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         )
                         .await
                         {
+                            Err(failure) if failure.code == "run_restricted" => {
+                                batch_policy::rejected_batch(
+                                    &parsed_calls,
+                                    &failure,
+                                    tool_call_count,
+                                )
+                            }
                             Err(failure)
                                 if failure.code == "tool_not_found" && !corrected_unknown_tool =>
                             {
@@ -906,6 +1002,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     else {
                         return;
                     };
+                    output_recovery = None;
                     tool_call_count = observed_tool_call_count;
                     supporting_event_ids.extend(workflow_event_ids);
                     repeated_errors.observe(&assistant_message, &tool_results);
