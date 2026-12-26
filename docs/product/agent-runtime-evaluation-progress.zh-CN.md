@@ -31,6 +31,18 @@ Orch 第 7 次请求运行测试通过。原样例中单个文件就超过上限
 
 复核使用 `agents/audit_first_test_review.py`，依次传入原始单步记录目录、保留合格对照程序的目录、5293624f 解包程序、原 32 请求配置和目标报告路径。复核器核验登记、工具输入、程序和计量摘要，需保留本地原件。提交的报告不包含用户目录、原始响应或凭据。
 
+### 交付限制是否随上下文丢失
+
+从[首轮三方记录](../../testing/orchestral-coding-eval/reports/2026-12-26-workspace-audit.json)、[0c487eeb 单独复测](../../testing/orchestral-coding-eval/reports/2026-12-26-scratch-recovery.json)和[第二轮三方记录](../../testing/orchestral-coding-eval/reports/2026-12-26-workspace-audit-repeat.json)核验七份计量文件的 `trace.meter` 摘要。对每次请求，核对 `current_prompt`、`continuity` 均为真，且唯一的 `user_digests` 值等于 `practice.prompt(TASK, 1)` 的 SHA-256。OpenCode 使用计量器已有的 `quoted_argument` 表示。
+
+| 客户端 | 首轮 | 单独复测 | 第二轮 |
+|---|---:|---:|---:|
+| Orch | 17/17 | 11/11 | 15/15 |
+| Pi | 14/14 | 未运行 | 14/14 |
+| OpenCode | 20/20 | 未运行 | 18/18 |
+
+共 109/109 次发往模型的请求都保留了完整用户文字，包含禁止输出规则正文的限制。七次最终答复请求均在其中。可以排除本题中客户端漏传或删去该约束。计量无法说明模型怎样理解这条约束，也无法验证提供方内部处理。这里没有新增付费运行。
+
 ## 12 月 26 日 · a1fc4221 让失败摘要保留计数进度前的诊断
 
 **第 4 步，继续定向复测。** [本次试用包和对照记录](../../testing/orchestral-coding-eval/reports/2026-12-26-counter-package.json)只支持长日志这一项改进。三方对照使用上一版 5293624f，仍有交付问题。没有全组重测，不据此宣布正式验收通过。
