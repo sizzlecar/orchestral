@@ -2,6 +2,19 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 0.6.0 当前交付判断
+
+**可在独立工作区试用，尚未正式发布。** 当前 Apple Silicon 试用包为 915d8e8。产品分支 `perf/python-stdlib-imports` 的后续提交 [e914be1c](https://github.com/sizzlecar/orchestral/commit/e914be1c) 仅调整 Git 测试环境，Windows 上改用临时空配置文件。原 CI 已取消，[新 CI](https://github.com/sizzlecar/orchestral/actions/runs/51906623983) 单独核对。本机用修复后的启动检查测试原包，24 项通过。升级前先用原程序和原配置完成中断的任务，0.5.0 无法安全回读新版会话。
+
+| 关注点 | 已确认的结果 | 限制 |
+|---|---|---|
+| 任务正确性 | 下节 D06 中 Orch 交付的服务、监听地址与文档测试均通过 | 历史 [A 第二轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json) 99/100，[B 首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-b-progress.json) 99/119，Pi 分别为 100/100、104/119。旧成绩不转给新包 |
+| 验证与恢复 | [C01、C07 至 C10](../../testing/orchestral-coding-eval/reports/2026-12-26-package-controls.json) 共 8 项检查各 5 次，40/40 通过。搜索无轮询，最慢 809 毫秒。覆盖空测、验证顺序、失败处理和压缩恢复 | 只覆盖 5 组，使用解包 CLI 和同源测试程序 |
+| 长会话 | [额外 5 次跨进程续接](../../testing/orchestral-coding-eval/reports/2026-12-26-package-references.json) 均恢复早期内容并读取更新后的项目说明，原命令只执行一次，其他会话的内容不可见 | 固定回复，摘要容量 32,768，覆盖模型辅助和容量不足时的确定性回退 |
+| 效率 | [早期 9 道同题对照](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-a-charges.json) 纯轮询请求从 48 降至 2。当前包多进程 Python 测试命令中位耗时降低 38.5%，短命令增加 8 毫秒 | 未重跑全量，无法确认新版共同成功题耗时中位数、稳定性和每成功费用达标 |
+
+在 agents 目录运行 `python3 -B -m unittest test_release_replay test_stdlib_imports test_service_review` 可核对公开记录。重跑定向检查时，将源码归档解压至全新目录的 src 子目录，执行 `python3 -B packaged_controls.py "$package" ../reports/2026-12-26-stdlib-imports.json "$work" "$output" --run`。跨进程补测使用 `archive_continuity.exercise(cli, config, base, 32768, references=True)`，每次使用新的临时目录和解包版默认配置。
+
 ## 12 月 26 日 · D06 同模型交付 HTTP 服务
 
 [逐次记录和执行前约定](../../testing/orchestral-coding-eval/reports/2026-12-26-service.json)覆盖 GPT-6 Luna medium、131,072 上下文、每家 600 秒和 32 次请求，每次最多输出 4,096 token。按表中次序各一次，43 次请求均能对账，估算合计 0.019491 美元。Pi 执行期间本机另有约 28 秒 Rust 编译重叠，耗时只用于诊断，不作速度排名。

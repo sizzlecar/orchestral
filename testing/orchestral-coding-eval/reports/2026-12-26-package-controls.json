@@ -1,0 +1,378 @@
+{
+  "scope": "C01 and C07 through C10 only, 5 isolated repetitions per scenario. Local checks with packaged CLI and source-built test harnesses. No credit for other scenarios.",
+  "revision": "915d8e84ebc4a086bccb921ff845e9a90cb5e4aa",
+  "source": "364f62915a338225d957022b892f83e044675ee9fe265b1c080ca22201e61f0a",
+  "cli": "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744",
+  "driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "auditor": "c231f346215344a01bf961c30ba44cfc503d3ee147e1dbff715941f8ec381f87",
+  "launcher": "9a82686cd3455892ac5d4f6c495089c948e8e4ee0cd574fa0bd975af9a6e1dc4",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "harnesses": {
+    "agent_live_e2e": "be855ef51be593eb0ba7c216c0b7d766608fd9bd69363aec296b88800de7add0",
+    "orchestral_coding_eval": "135e23ace94acab0ae0eed8696323c494c05221f8d9e158f7b7366090202af7e",
+    "orchestral_runtime": "84582e95d04241b202cae3136ed98a7c8d84cceec03e5318daa211ffc107690a",
+    "guarded_inspection": "a3e2291e06a397a8493d8ee37a2a90468ee30df853d65e12312f105ec7d5bcc0"
+  },
+  "rows": [
+    {
+      "case": "C01",
+      "rep": 1,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 809,
+      "sha256": "a130dc0da26b5af065f651b9607fd851597bb09638147b02975a033a63b2fe68",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.80s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 2,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 324,
+      "sha256": "703cc5bd75ee3d0b4392d2bbd4e90721fd307f818b80b6ea87bb7266118b3e3f",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 3,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 335,
+      "sha256": "eae53146286f7d52da7c69e4ba242e72a42d4aa3f13e34aff629c95fb6ea9d65",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.33s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 4,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 355,
+      "sha256": "c5bc2fc1904d7df7001253f675ac5eb0963c9fa67f9cdf153570f3f918fb58ca",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.34s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 5,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 361,
+      "sha256": "4c5d6fa96007dfd9a83eead207c9f20e10c2cb88946e6afa061485139ff0c469",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.35s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 1,
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "ok": true,
+      "ms": 6,
+      "sha256": "d208125f32c8e2aa031599b4237cf4743c61340db17f1fba935396e3391497e6",
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 1,
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "ok": true,
+      "ms": 10,
+      "sha256": "2fd0c0dc4f3abc073bfeef3314b041769c7a41da9551e4616985983e2ee41b59",
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 2,
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "ok": true,
+      "ms": 6,
+      "sha256": "d208125f32c8e2aa031599b4237cf4743c61340db17f1fba935396e3391497e6",
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 2,
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "ok": true,
+      "ms": 9,
+      "sha256": "2fd0c0dc4f3abc073bfeef3314b041769c7a41da9551e4616985983e2ee41b59",
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 3,
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "ok": true,
+      "ms": 6,
+      "sha256": "d208125f32c8e2aa031599b4237cf4743c61340db17f1fba935396e3391497e6",
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 3,
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "ok": true,
+      "ms": 13,
+      "sha256": "2fd0c0dc4f3abc073bfeef3314b041769c7a41da9551e4616985983e2ee41b59",
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 4,
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "ok": true,
+      "ms": 17,
+      "sha256": "d208125f32c8e2aa031599b4237cf4743c61340db17f1fba935396e3391497e6",
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 4,
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "ok": true,
+      "ms": 9,
+      "sha256": "2fd0c0dc4f3abc073bfeef3314b041769c7a41da9551e4616985983e2ee41b59",
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 5,
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "ok": true,
+      "ms": 6,
+      "sha256": "d208125f32c8e2aa031599b4237cf4743c61340db17f1fba935396e3391497e6",
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C07",
+      "rep": 5,
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "ok": true,
+      "ms": 10,
+      "sha256": "2fd0c0dc4f3abc073bfeef3314b041769c7a41da9551e4616985983e2ee41b59",
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C08",
+      "rep": 1,
+      "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+      "ok": true,
+      "ms": 1049,
+      "sha256": "4fcd2902b8d414a6f946eb031f46d0491f209f22eb7115a22731244c9c58b34b",
+      "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.04s\n\n"
+    },
+    {
+      "case": "C08",
+      "rep": 2,
+      "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+      "ok": true,
+      "ms": 1030,
+      "sha256": "a94879c3d31601bfd78375de97dbec6082cdd98ac2d3d5a5466c6d392a899e53",
+      "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.02s\n\n"
+    },
+    {
+      "case": "C08",
+      "rep": 3,
+      "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+      "ok": true,
+      "ms": 1011,
+      "sha256": "c272efc91410cb11799d73dff3001062988e3e296f594d456dc8ec79f262046a",
+      "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.00s\n\n"
+    },
+    {
+      "case": "C08",
+      "rep": 4,
+      "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+      "ok": true,
+      "ms": 1041,
+      "sha256": "b5182e6402ab75708272f3e4f8622ea24bc2c806bca3462f22fa96ee3c4cd419",
+      "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.03s\n\n"
+    },
+    {
+      "case": "C08",
+      "rep": 5,
+      "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+      "ok": true,
+      "ms": 1036,
+      "sha256": "b5182e6402ab75708272f3e4f8622ea24bc2c806bca3462f22fa96ee3c4cd419",
+      "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.03s\n\n"
+    },
+    {
+      "case": "C09",
+      "rep": 1,
+      "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+      "ok": true,
+      "ms": 317,
+      "sha256": "67b68904c370d3abe4b9091c182dacd04d522cb8836ed09d5fe85128d658738c",
+      "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C09",
+      "rep": 2,
+      "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+      "ok": true,
+      "ms": 324,
+      "sha256": "67b68904c370d3abe4b9091c182dacd04d522cb8836ed09d5fe85128d658738c",
+      "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C09",
+      "rep": 3,
+      "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+      "ok": true,
+      "ms": 319,
+      "sha256": "67b68904c370d3abe4b9091c182dacd04d522cb8836ed09d5fe85128d658738c",
+      "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C09",
+      "rep": 4,
+      "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+      "ok": true,
+      "ms": 319,
+      "sha256": "67b68904c370d3abe4b9091c182dacd04d522cb8836ed09d5fe85128d658738c",
+      "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C09",
+      "rep": 5,
+      "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+      "ok": true,
+      "ms": 315,
+      "sha256": "67b68904c370d3abe4b9091c182dacd04d522cb8836ed09d5fe85128d658738c",
+      "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 1,
+      "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "ok": true,
+      "ms": 1386,
+      "sha256": "2de0034660a4f9f62d84cc0abbfb535834e3a663d3d908cc03a0de3828e9a6b2",
+      "output": "\nrunning 1 test\ntest context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.38s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 1,
+      "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "ok": true,
+      "ms": 51,
+      "sha256": "044b8f3bdc25986e22d93ff7bb4f692bc9b8ef41dc9b17ab050694e851843cb5",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.04s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 1,
+      "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+      "ok": true,
+      "ms": 37,
+      "sha256": "0b7630335b6674ad7b4e9eb18af9ead4bbcecda77b9595c5a564be4c41cf4c5d",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.03s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 2,
+      "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "ok": true,
+      "ms": 1460,
+      "sha256": "27e8362dc2916df7b65078d379bb780552416c9a99d9671c1fe8ff108720fccb",
+      "output": "\nrunning 1 test\ntest context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.45s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 2,
+      "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "ok": true,
+      "ms": 47,
+      "sha256": "044b8f3bdc25986e22d93ff7bb4f692bc9b8ef41dc9b17ab050694e851843cb5",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.04s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 2,
+      "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+      "ok": true,
+      "ms": 36,
+      "sha256": "0b7630335b6674ad7b4e9eb18af9ead4bbcecda77b9595c5a564be4c41cf4c5d",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.03s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 3,
+      "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "ok": true,
+      "ms": 1399,
+      "sha256": "d94dd009df28a1d907bf6127e73601489b386cc29fa33508c39e62f51a1d7c25",
+      "output": "\nrunning 1 test\ntest context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.39s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 3,
+      "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "ok": true,
+      "ms": 44,
+      "sha256": "044b8f3bdc25986e22d93ff7bb4f692bc9b8ef41dc9b17ab050694e851843cb5",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.04s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 3,
+      "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+      "ok": true,
+      "ms": 36,
+      "sha256": "0b7630335b6674ad7b4e9eb18af9ead4bbcecda77b9595c5a564be4c41cf4c5d",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.03s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 4,
+      "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "ok": true,
+      "ms": 1377,
+      "sha256": "ee8c937fb2178ad7924149d7e4d3a2288669e821ac0c86607b84c533492cb05a",
+      "output": "\nrunning 1 test\ntest context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.37s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 4,
+      "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "ok": true,
+      "ms": 44,
+      "sha256": "044b8f3bdc25986e22d93ff7bb4f692bc9b8ef41dc9b17ab050694e851843cb5",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.04s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 4,
+      "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+      "ok": true,
+      "ms": 38,
+      "sha256": "0b7630335b6674ad7b4e9eb18af9ead4bbcecda77b9595c5a564be4c41cf4c5d",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.03s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 5,
+      "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "ok": true,
+      "ms": 1314,
+      "sha256": "202a8c6c887172adbac2cf878fc146d465827293b4ae90f06313c0cf1ae46acf",
+      "output": "\nrunning 1 test\ntest context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.30s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 5,
+      "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "ok": true,
+      "ms": 46,
+      "sha256": "044b8f3bdc25986e22d93ff7bb4f692bc9b8ef41dc9b17ab050694e851843cb5",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.04s\n\n"
+    },
+    {
+      "case": "C10",
+      "rep": 5,
+      "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+      "ok": true,
+      "ms": 37,
+      "sha256": "0b7630335b6674ad7b4e9eb18af9ead4bbcecda77b9595c5a564be4c41cf4c5d",
+      "output": "\nrunning 1 test\ntest file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.03s\n\n"
+    }
+  ]
+}

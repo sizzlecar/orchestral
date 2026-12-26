@@ -71,10 +71,54 @@ class PublishedReleaseTest(unittest.TestCase):
         self.assertFalse(set(inventory(COMMANDS)) & set(inventory(GROUPS)))
         self.assertEqual(set(COMMANDS + GROUPS), {f"C{i:02}" for i in range(1, 13)})
 
-    def verify_report(self, groups, report):
+    def test_packaged_controls_and_limited_reference_continuity(self):
+        import packaged_controls
+        import release_replay
+        from release_replay import DRIVER, REPORTS, read, sha
+
+        delivery = read(REPORTS / "2026-12-26-stdlib-imports.json")
+        package = delivery["archive"]
+        controls = read(REPORTS / "2026-12-26-package-controls.json")
+        self.assertEqual(controls["source"], delivery["source"])
+        self.assertEqual(controls["driver"], sha(DRIVER))
+        self.assertEqual(controls["launcher"], sha(Path(packaged_controls.__file__)))
+        self.assertEqual(controls["auditor"], sha(Path(release_replay.__file__)))
+        self.assertEqual(len(controls["rows"]), 40)
+        self.verify_report(packaged_controls.GROUPS, controls, package)
+
+        data = read(REPORTS / "2026-12-26-package-references.json")
+        self.assertEqual(data["binary"], package["executable_sha256"])
+        self.assertEqual(
+            data["driver"], sha(Path(__file__).with_name("archive_continuity.py"))
+        )
+        self.assertTrue(data["references"])
+        self.assertEqual([r["repetition"] for r in data["rows"]], list(range(1, 6)))
+        for row in data["rows"]:
+            self.assertEqual(row["advertised_tokens"], 32768)
+            self.assertEqual(row["executions"], 1)
+            self.assertEqual(row["processes"], 4)
+            self.assertTrue(row["labels_and_hidden_line_restored"])
+            self.assertFalse(row["foreign_content_visible"])
+            self.assertEqual(row["denial"], "artifact_reference_invalid")
+            self.assertGreater(row["initial_snapshot_requests"], 0)
+            self.assertGreater(row["refreshed_snapshot_requests"], 0)
+            self.assertGreater(row["summary_requests_without_references"], 0)
+            self.assertEqual(
+                row["strategies"]["model-assisted"],
+                row["summary_requests_without_references"],
+            )
+            self.assertGreater(
+                row["strategies"][
+                    "deterministic-extractive/fallback:input_capacity_exceeded"
+                ],
+                0,
+            )
+
+    def verify_report(self, groups, report, package=None):
         from release_replay import DELIVERY, read, sha
 
-        package = read(DELIVERY)["package"]
+        if package is None:
+            package = read(DELIVERY)["package"]
         self.assertEqual(report["revision"], package["revision"])
         self.assertEqual(report["cli"], package["executable_sha256"])
         with tempfile.TemporaryDirectory() as directory:

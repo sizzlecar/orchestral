@@ -1,0 +1,94 @@
+{
+  "scope": "C10 offline supplement. Only limited summary capacity with refreshed references. No live-model or peer credit.",
+  "binary": "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "references": true,
+  "rows": [
+    {
+      "repetition": 1,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    }
+  ]
+}
