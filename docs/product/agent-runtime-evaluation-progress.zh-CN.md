@@ -2,6 +2,8 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+**最新交付**　[0.6.0 c5ea5a26 逐项进度与试用包](agent-runtime-0.6.0-status.zh-CN.md)。产品已冻结。四项公开命令对照均通过，仍缺新版全组验收证据。
+
 ## 12 月 26 日 · c85de3d0 保留验证失败原因，识别长报告的全跳过
 
 **第 4 步，已交付 macOS arm64 试用包。** [产品提交](https://github.com/sizzlecar/orchestral/commit/c85de3d0f5430ef303c8cb55b3c0b6442b917ffa)和[离线判定与新旧解包程序对照](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-followup.json)已记录。该版本没有重跑完整矩阵。下节三方 D04 使用上版 a1fc4221，不能作为本版得分。
