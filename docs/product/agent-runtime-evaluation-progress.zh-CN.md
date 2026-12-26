@@ -2,6 +2,24 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 从空目录交付任务队列 D05
+
+**[9016888 试用包与 Pi、OpenCode 的逐次证据](../../testing/orchestral-coding-eval/reports/2026-12-26-queue.json)**。首轮 D05 的 Orch 中位耗时比 Pi 多约 21 秒，五次中共出现 7 次无输入的进程续接。本次使用相同的公开题面、GPT-6 Luna medium 和本机隔离，三家按表中顺序各跑一次。登记 21aa2ec4，直连预检失败后统一走本地 CONNECT 并保留 TLS 证书校验。每次 600 秒、32 笔、单笔输出上限 4,096 token。总时限 2,250 秒、总额上限 0.20 美元，35 笔全部对账，估算 0.0139782 美元。
+
+| 客户端 | 端到端秒 | 上游秒 | 请求 | 未缓存输入 | 估算美元 | 按说明复跑测试 |
+|---|---:|---:|---:|---:|---:|---:|
+| Orch 9016888 | 54.622 | 47.357 | 7 | 7,241 | 0.003389 | 3/3 |
+| Pi 1.11.0 | 77.112 | 74.724 | 14 | 8,911 | 0.004675 | 4/4 |
+| OpenCode 1.19.6 | 92.315 | 89.021 | 14 | 13,727 | 0.005915 | 3/3 |
+
+三份都按时交付，保留用户修改并通过原验收，内容包括跨进程顺序、非法完成、Unicode、去重、并发领取。追加检查使用四进程并发领取空队列，再做三轮各两项的竞争，均未丢失或重复领取。追加项不改变原判分。Orch 一次补丁写入三份文件，修订测试后重跑，未发生空轮询或工具报错。Pi 手动试验首次返回 2，改到工作区后完成。OpenCode 首次测试有资源警告，修改后再次通过。单次样本不能估计稳定性或整体排名。
+
+**工作区影响。** 在空项目中，Orch 首次 Git 状态检查能看到自身生成的目录。另用干净仓库复现，只对话一次便出现四个可加入 Git 的会话状态文件。[1972872](https://github.com/sizzlecar/orchestral/commit/1972872e4c92f934f6f8c388bf505b88c2bae595) 在默认的日志与附件目录内为生成文件创建局部 Git 规则，保留已有规则。用 `node scripts/onboarding_smoke.cjs /path/to/orchestral` 检查实际文件清单和暂存预览。24 项通过，CLI 库 Clippy 和格式通过。已跟踪文件不受此规则影响。这次修复在 D05 试用包之后，不计入上表结果。
+
+**定位本地测试时间。** Orch 在实测中两次 unittest 各用约 2.54 秒。取同一份 Orch 交付物，隔离网络和用户目录，在独立副本中轮换四种设置，每种四次，均运行并通过 3 个测试。以下为 Python 3.14.5 完整测试进程耗时中位数，含启动。Python 默认 911.5 毫秒，仅禁止写入 927.5 毫秒，当前每条命令单独缓存目录且禁止写入 2,767.5 毫秒，单独目录内允许自动写入 1,165.5 毫秒。最后一种每次产生 88 份缓存文件，之前已在同一条命令内复现导入旧代码。保留正确性保护。不能用这些时间推算实际端到端节省量。
+
+**离线复核。** 在 agents 目录通过 `python3 -B -m unittest test_queue_review test_exercise_receipts test_workload_rotation`，14 项通过。用用户目录之外的同版本 Python 运行 `queue_review.py 原始目录 新检查目录` 复核三方记录。计时另用 `public_python.probe` 对原始目录下的 `live/D05-1-orch` 及 `practice.TASKS["D05"]` 指定 `checks/queue_timing` 运行，需本机 Homebrew Python。该项单独记录在报告的 timing 字段。
+
 ## 12 月 26 日 · 只剩预期失败时，显式验收仍能交付成功声明
 
 **[修复 9016888](https://github.com/sizzlecar/orchestral/commit/9016888aff0e3404ae69aadbf612aa64461cd16f) 已推送，Apple Silicon 试用包已重新构建。** [解包、实测和恢复记录](../../testing/orchestral-coding-eval/reports/2026-12-26-nonpassing-package.json)包含压缩包摘要 66a1668f、可执行文件摘要 62d3146b、22 项启动检查和以下结果。跨平台检查见 [CI](https://github.com/sizzlecar/orchestral/actions/runs/51902985189)。没有替换已安装程序、更新服务或发布标签。
