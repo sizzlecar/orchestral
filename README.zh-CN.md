@@ -182,6 +182,8 @@ orchestral resume --last
 
 Host 拒绝审批后，Generic Agent 会跳过同批未执行的工具。本轮只保留专用只读检查和答复能力，不能继续执行命令、修改文件或启动工作流。同一会话中用户发起的下一轮任务重新按原权限策略执行。
 
+从同一终端启动 Orchestral 时，本地 Agent 命令会继承 `CARGO_INCREMENTAL`、`CARGO_PROFILE_DEV_DEBUG` 和 `CARGO_PROFILE_TEST_DEBUG` 的受支持值，方便 Cargo 复用兼容的构建产物。如果设置了这些变量，升级前请用原版完成已中断的运行。
+
 本地内置 Agent 可以指定本轮交付前必须成功执行的验收命令。
 
 ```sh
