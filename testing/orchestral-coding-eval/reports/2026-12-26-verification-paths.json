@@ -1,9 +1,9 @@
 {
-  "scope": "Historical public A task only. Multiple client versions. Observations precede proposals by at least one model round. Tool results excluding expanded artifacts, not proof of attention, causal effect, successful execution or release score.",
+  "scope": "Historical public A task only. Multiple client versions. Only earlier rounds count. Without a CLI proposal use the whole attempt. Tool results excluding expanded artifacts, not proof of attention, causal effect, successful execution or release score.",
   "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
   "task": "instruction-budget-contract",
   "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
-  "driver": "9a945e7138b782aa0db2828b960b809c08c029c99ff47f9c95025d0ec3c50717",
+  "driver": "17fd3beb8e10a08e87ef4c09584accb483020e7b29dd595730fd57043e02c508",
   "model": "gpt-6-luna",
   "statuses": {
     "passed": 77,
@@ -20,6 +20,9 @@
       "manifest": "f76295d1577a995ae726590dea7f47cd09e743cab9d3528f896b9eb792085ea4",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -41,6 +44,9 @@
       "manifest": "6ac7db7c491d86f3c6d32748eacef5d6fbd4bca7f75916168d525fb7c8b0c206",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -62,6 +68,11 @@
       "manifest": "388d9b36c6bb3036008429cb781adeca18fa9a83f4004b487643574b132928dd",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -97,6 +108,7 @@
       "manifest": "69f9a1926baa90f467ec57225a568f406af4b25bf60554795662e3e982e27aaa",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -116,6 +128,9 @@
       "manifest": "dd1b603a75278c7b32063e385ade35689677367874f216fd80b47f8f87301e60",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -137,6 +152,11 @@
       "manifest": "40a7e495a07ec99f6b8bd49b5438dd3d493bdfdcb5230609cb5ce6ed9d0da2c7",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -160,6 +180,12 @@
       "manifest": "8287e846bc9c346d2618d098408c6761c0dfd550def54ac4325fb08e441396c9",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "example",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -197,6 +223,9 @@
       "manifest": "8489c93f3440bbd246097b3f8fc712a504739643aefe4b743e26dacdba59d491",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -218,6 +247,11 @@
       "manifest": "595bf4993085011dfa41b20568c73540bbaba9379a279aae49bd64bf4162e1a7",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -241,6 +275,11 @@
       "manifest": "32107bcc2a9bf830c893647a1dde2ec95309991d486b54c025c9c58eb8107493",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -264,6 +303,7 @@
       "manifest": "85afc863f8ac634bb2a6bf4cddadb90aae96c7a997fccf4ea1feae8b2ac99c6d",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -283,6 +323,11 @@
       "manifest": "789d7e1087f170c855293a1b68314dc8986b53c259759337c049f04b902fb2f0",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -318,6 +363,11 @@
       "manifest": "ef139d8bfc3de4cbdb39816b4e0a26997052fdc35f932b361905badaf7b6a80b",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -341,6 +391,11 @@
       "manifest": "469d4bef2d349c5112808812fffb79d4ec2f08e069ccaa14251dc6744f193849",
       "repetition": 4,
       "status": "agent_error",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -376,6 +431,9 @@
       "manifest": "8decbbf78dc777485b281f61d7e6f291a3413f4c342321bfb5323857756570bb",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -397,6 +455,9 @@
       "manifest": "9766ef97ea983b3b8e669e891d8df1be66b9d10b9a768cf8d6527a60ac621238",
       "repetition": 1,
       "status": "agent_error",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -418,6 +479,9 @@
       "manifest": "afef42282ddc05ce91862503c155bf484946aff6df71776b1c9bfb9a9464c586",
       "repetition": 2,
       "status": "agent_error",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -439,6 +503,9 @@
       "manifest": "69a53fb8b101787e4ca97c6f365e3f9d76619a7044b3be6c44a4fb9ae235f936",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -460,6 +527,7 @@
       "manifest": "f74ca372db016bad2ad33a5e78a63814030d0aff302c8fb768252ef609f35447",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -479,6 +547,11 @@
       "manifest": "ec9fd7c862b3d7522ac56fc7d7857d60e4cecf871a1fa281192e602355bdb467",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -512,6 +585,11 @@
       "manifest": "99414cd732879a416703deb8ec15940eeeaeaf4aa0d217a24c4cbccc5834df64",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -547,6 +625,9 @@
       "manifest": "d2946728a8c4c35fc7771e5405fea716fda246aa0aa09ba837585be71a737dea",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -568,6 +649,11 @@
       "manifest": "737835ce27bff8c5addaddd6878028a24f6aa2b6264970fd7a2941d78815cbdf",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -603,6 +689,9 @@
       "manifest": "5a8544c26486280fbb5c198958cf781ef0de0b4dfdf2c30e8a6848675ebc06c4",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -624,6 +713,9 @@
       "manifest": "950293da1efd9386b3da17d0294a3c3a9135921012ce2a25e52b2ecba14a4c52",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -645,6 +737,11 @@
       "manifest": "faf5fd8d61a49703921b524ccd0b6b093705bac010a49c977cfb076d29401e92",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -668,6 +765,9 @@
       "manifest": "ae13c0a560a6cc699d70ae80ec2b6cb73e40560a6258d3c63ddf27f9d68a1217",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -689,6 +789,9 @@
       "manifest": "6f04f2276de6e61cb5a93ccf426cbb4ac1f706e315e3ab41bcb7be28ddee2449",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -710,6 +813,9 @@
       "manifest": "4be0cbcf0798ffc0897078e413133511d728e2c6f9ca60fddd27f3fb5352f000",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -729,6 +835,11 @@
       "manifest": "e288a321bb3a14d63efc6f15ae52217ee97d157bdb37aa13488e7db5fe713b4f",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -752,6 +863,9 @@
       "manifest": "8390d1da7d953fb1e67f41622dbe1252728c3a8a1081cd4dbf94c9283cc47989",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -773,6 +887,12 @@
       "manifest": "4b56c2560210c389356a05bce566cae39bc3228c00ed4aa59535a0acd7639b38",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "other_example",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -783,6 +903,7 @@
         "prior": [
           "body",
           "name",
+          "other_example",
           "path"
         ]
       },
@@ -796,6 +917,9 @@
       "manifest": "d110890a3e37c8e943e365a41b7d43c85ef641921e65fa35f16027db24663cf5",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -817,6 +941,9 @@
       "manifest": "92ab29be2dfc388873235a6c95a0e9f0b40fed81f7982b72255b09a38d7a2734",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -838,6 +965,7 @@
       "manifest": "6c2953d3cc7113b264703cee8e8084e48d40670ce04af3421b25335e0af1c620",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -857,6 +985,7 @@
       "manifest": "da1a304fe16dc47d57da116b41c3a51bbca37de500a33d23488158c553cb557d",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -876,6 +1005,11 @@
       "manifest": "2646f242c7bbad793fd6bacedee814b97932c69e94aaa0fe155cf7f5dc913aaa",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -911,6 +1045,11 @@
       "manifest": "b30692b1753c8e06e7c64c5a9bfa78c0c003b6500aa9f98f2dd08f7f4bdb32bd",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -934,6 +1073,11 @@
       "manifest": "344a064a8b08cc46b494380fb226e4ad7965d74d0a149c86a56a32f459c1c756",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -957,6 +1101,11 @@
       "manifest": "2a035e5c3708568a6a73be40f9ca6ffb12f18f709cec85246878eb282d5e2589",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -980,6 +1129,11 @@
       "manifest": "631d6028e5b87b3f2f5650885c0f496f263c4ea4673879766b4ce689094f19ea",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1003,6 +1157,7 @@
       "manifest": "3689f6bbf15333f1b4c7cdb3cb042d93199edd3816e18fad4f8e2a2e8479c235",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -1022,6 +1177,11 @@
       "manifest": "2e75b489accd8af4fb4e46a8f855acddb01a7660285aaf69e6543b7d10e69963",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1045,6 +1205,11 @@
       "manifest": "2fabf07ec3bae46561a384561c3b2215e273209dde5b11ea1bfa5af297df9f56",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1068,6 +1233,9 @@
       "manifest": "cd76bad879c51ca653dc52c16f2c344cbb915ed0fe268bd00056e0db151915a9",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1089,6 +1257,11 @@
       "manifest": "e3ea23550949fcb4499156beab80563b5138d9cbd8dd96c6bac25f272f2cb009",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1124,6 +1297,9 @@
       "manifest": "d38797b918a38870906661000c06b65705fffd9b5ef243d5ec619f4b17aaf29b",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1145,6 +1321,7 @@
       "manifest": "0575486cf8c04b6edb585355b3fdb0e7c53eea1b056ef518d15fea63d47ea56f",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -1164,6 +1341,9 @@
       "manifest": "5ffb75db475d1c0ef6da8997fc9e2ba1aa315269490e5f9a55692dfb7445c2b7",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1185,6 +1365,9 @@
       "manifest": "38f2ef2f0b0d889dee76dffb33ac9c326e57fd6da777e65a763f224af354a537",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1206,6 +1389,7 @@
       "manifest": "a599c9e874eb72d9028ebfef9348c2b31adaf6a841aaa4837a42ec0f07648e1a",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -1225,6 +1409,11 @@
       "manifest": "86fd4ec7beda7e05c5612c64566affe9bf1d0e6a0d9e15f2acf2b60dd0c8f1ae",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1248,6 +1437,11 @@
       "manifest": "b1fa76b1fa2e5aa156699b0de2bde5819edaa75f3c2b53622a67d9953ef0c8f8",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1283,6 +1477,12 @@
       "manifest": "6fc899b42328389e2d44f7e304d065d25be98669e01bd81640a03197a6e3d7d9",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1319,6 +1519,11 @@
       "manifest": "0db27939677c9615333b6be3341d7ce23c67ba813cec71b36ab7ac340bb12bdc",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1342,6 +1547,9 @@
       "manifest": "81a01e3fde1599754663398b9a92d39f23766cf1383763e14acc32a398def14c",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1363,6 +1571,7 @@
       "manifest": "5527260aae2e505fcd5730c6b4d35e6999a3c0237e5dc3885475ba86441ed50e",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -1382,6 +1591,11 @@
       "manifest": "cfcc761c7c41542ad8e99bfa9d5d09a3f0d8d077acd148e5768b4634ee7af619",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1405,6 +1619,7 @@
       "manifest": "9e6a5716b2ea94988ea1875c09e34115fd2100935052740eb0511e7942a7a7c9",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [],
       "first": {
         "at": [
           2,
@@ -1434,6 +1649,12 @@
       "manifest": "1e2eef11b5e6c1561a8f1e48afa8f533aa7ce67f58c13353274b05c201539d33",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "other_example",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1444,6 +1665,7 @@
         "prior": [
           "name",
           "nearby",
+          "other_example",
           "path"
         ]
       },
@@ -1457,6 +1679,12 @@
       "manifest": "886e65730171b282892bc639f259cf20fd9cbe177c36967ecb2ccc8b3b7bef09",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "other_example",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1467,6 +1695,7 @@
         "prior": [
           "name",
           "nearby",
+          "other_example",
           "path"
         ]
       },
@@ -1480,6 +1709,11 @@
       "manifest": "feb0ce05f4f565c6ceb64882f6f590c5029c816d8784e2b14def32385d9bdf1a",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1503,6 +1737,11 @@
       "manifest": "713f7b91270dc997e8e35a9a1897974806ae392308ce227bc5009b64d07a0d73",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1526,6 +1765,11 @@
       "manifest": "8a65aa254a6bf15b1ddfa07a3ec6c2eaf2b669dc8772389a9a2b9d8c96a3009d",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1559,6 +1803,11 @@
       "manifest": "cb62232fdbd7bb9c0b4ac40e8e781ea3fcc39afcb0ce5ea8dd50b10f4dce8e32",
       "repetition": 2,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1594,6 +1843,11 @@
       "manifest": "8ad7230bbdd7f230a1a75c47d0e8f8f24ac14baa939796a1a546b22f84498cc4",
       "repetition": 3,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1629,6 +1883,11 @@
       "manifest": "ed13a3422b81259552e89f275ad820eff3e227b2d92ba6d56797473ba651f1ab",
       "repetition": 4,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1662,6 +1921,11 @@
       "manifest": "8b1c187f8ae4d77783ffb994bdba4732aa3aa33bdc1f808654f7df515dcd459f",
       "repetition": 5,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1695,6 +1959,11 @@
       "manifest": "ee5be8f933b2e7f214ab825cdf28205de634cb07b745dfdce2452289dc7645ca",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1718,6 +1987,9 @@
       "manifest": "85d64a1020c0e9ce0ec4d367fa1cd953d96e5d255bfdc18f4ff4e314d7b96693",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1739,6 +2011,12 @@
       "manifest": "da8bb8d5eca1999207d1ac0751867ab944e35037a30439d6ce0909a77fe7537e",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1796,6 +2074,11 @@
       "manifest": "1ea5d2a45b71906a388cc102c1618c9c561f06039373236b99327fec71474945",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1829,6 +2112,12 @@
       "manifest": "110a1d5c2ed1f14c6bb5e1dad6a67d320b94669762dbd12ed23559ae2847db55",
       "repetition": 1,
       "status": "timeout",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1866,6 +2155,9 @@
       "manifest": "cd873436bcb60f51e43e271898521108d4fef4d0f16bc86c85e6e814fa47a325",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1887,6 +2179,11 @@
       "manifest": "372101384f894dda837a76d6caf9c12b4faa61f41e4e916fe9acd5acf8468e9e",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1922,6 +2219,9 @@
       "manifest": "6bdbb20bfb6219d804a3f0eb20ad6c67d41d0c28c2ec948156cc1805347683fc",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1943,6 +2243,11 @@
       "manifest": "b52e402449ebffde0e081dd73660d1b2b820be3b9b4cbcb933d73d04d0ed302d",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -1978,6 +2283,13 @@
       "manifest": "2655ebae3a69a8b33653de987a475b2a3219f9cc17357ca74cc738d36c929479",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "example",
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -2017,6 +2329,9 @@
       "manifest": "cf6e4a175b2d33598bf3341f2b169ce485494c41aaa65bd3888383674912a81f",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -2038,6 +2353,11 @@
       "manifest": "e869ee478f9a0e0d167a05556333d40e144d8a26f535caa636cbb55880ac31db",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "name",
+        "path"
+      ],
       "first": {
         "at": [
           2,
@@ -2073,6 +2393,13 @@
       "manifest": "bc082bfb74177e0234f2bde46ec54d6317debaa9bddef88c57e04c56926aee39",
       "repetition": 1,
       "status": "passed",
+      "before_cli_or_end": [
+        "body",
+        "example",
+        "name",
+        "nearby",
+        "path"
+      ],
       "first": {
         "at": [
           2,

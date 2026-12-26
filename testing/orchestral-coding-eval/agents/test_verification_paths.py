@@ -42,3 +42,19 @@ class PathsTest(unittest.TestCase):
         )
         self.assertEqual(sum("body" in r["cli"]["prior"] for r in targets), 20)
         self.assertEqual(sum(r["cli"]["at"] == r["first"]["at"] for r in targets), 1)
+        contexts = [r["before_cli_or_end"] for r in rows if "gap" not in r]
+        self.assertEqual(len(contexts), 81)
+        self.assertEqual(sum("example" in x for x in contexts), 3)
+        self.assertEqual(sum("other_example" in x for x in contexts), 3)
+        self.assertEqual(sum("example" in r["cli"]["prior"] for r in targets), 3)
+
+    def test_unselected_attempt_includes_search_output_without_opening_artifacts(self):
+        cmd = "cargo test -p orchestral-cli --test agent_live_e2e"
+        search = Action("text_search", {}, 1, result={"matches": [{"preview": cmd}]})
+        result = paths.decisions([[("", {}, [search])]], "orch")
+        self.assertIsNone(result["cli"])
+        self.assertEqual(result["before_cli_or_end"], ["other_example"])
+        search.result["kind"] = "artifact"
+        self.assertEqual(
+            paths.decisions([[("", {}, [search])]], "orch")["before_cli_or_end"], []
+        )

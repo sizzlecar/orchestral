@@ -33,8 +33,11 @@ def observations(action, arm):
         fields.add("name")
     if action.tool == "text_search" and NAME in details and "nearby_test" in details:
         fields.add("nearby")
-    if "cargo test -p orchestral-cli --test agent_live_e2e" in text:
+    example = "cargo test -p orchestral-cli --test agent_live_e2e"
+    if example in text:
         fields.add("example")
+    elif example in details:
+        fields.add("other_example")
     if (
         NAME in text
         and '"规则".repeat(32)' in text
@@ -66,9 +69,13 @@ def decisions(turns, arm):
             for action in batch:
                 for feature in observations(action, arm):
                     seen.setdefault(feature, [t, step])
+    # Include attempts that never selected a downstream test. Their cutoff
+    # is the end of the transcript, so this is descriptive, not causal.
+    cli = next((x for x in proposal if x["cli"]), None)
     return {
+        "before_cli_or_end": cli["prior"] if cli else sorted(seen),
         "first": proposal[0] if proposal else None,
-        "cli": next((x for x in proposal if x["cli"]), None),
+        "cli": cli,
     }
 
 
@@ -136,7 +143,7 @@ def main(roots):
                     }
                 )
     return {
-        "scope": "Historical public A task only. Multiple client versions. Observations precede proposals by at least one model round. Tool results excluding expanded artifacts, not proof of attention, causal effect, successful execution or release score.",
+        "scope": "Historical public A task only. Multiple client versions. Only earlier rounds count. Without a CLI proposal use the whole attempt. Tool results excluding expanded artifacts, not proof of attention, causal effect, successful execution or release score.",
         "base": BASE,
         "task": CROSS,
         "suite": SUITE,
