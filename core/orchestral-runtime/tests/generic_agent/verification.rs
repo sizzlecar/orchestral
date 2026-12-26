@@ -1,7 +1,9 @@
 use super::*;
 use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerification};
 
-struct VerificationModel;
+struct VerificationModel {
+    omit_review_usage: bool,
+}
 
 #[async_trait]
 impl ModelBackend for VerificationModel {
@@ -33,12 +35,18 @@ impl ModelBackend for VerificationModel {
         } else if request.tools.is_empty() {
             assert!(request.max_output_tokens.is_some_and(|cap| cap <= 512));
             assert_eq!(request.messages.len(), 2);
+            let verdict = if self.omit_review_usage {
+                assert_eq!(request.max_output_tokens, Some(64 - 2 * 4));
+                "ALLOW"
+            } else {
+                "REJECT"
+            };
             vec![
                 ModelEvent::ReasoningSummaryDelta {
                     delta: "private verdict".into(),
                 },
                 ModelEvent::TextDelta {
-                    delta: "REJECT".into(),
+                    delta: verdict.into(),
                 },
                 ModelEvent::Finish {
                     reason: ModelFinishReason::Stop,
@@ -61,15 +69,17 @@ impl ModelBackend for VerificationModel {
                 },
             ]
         };
-        events.insert(
-            events.len() - 1,
-            ModelEvent::Usage {
-                usage: ModelUsage {
-                    input_tokens: Some(11),
-                    output_tokens: Some(4),
+        if !self.omit_review_usage || !request.tools.is_empty() {
+            events.insert(
+                events.len() - 1,
+                ModelEvent::Usage {
+                    usage: ModelUsage {
+                        input_tokens: Some(11),
+                        output_tokens: Some(4),
+                    },
                 },
-            },
-        );
+            );
+        }
         Ok(
             stream::iter(events.into_iter().enumerate().map(move |(i, payload)| {
                 Ok(ModelStreamEvent {
@@ -93,6 +103,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         (true, 0, empty, Some("verification_empty:"), 2),
         (true, 0, passed, None, 2),
         (false, 0, empty, Some("verification_empty:"), 3),
+        (false, 0, empty, Some("model_usage_missing"), 3),
         (false, 0, passed, None, 2),
     ] {
         // Use the real command contract and effect journal without launching a shell.
@@ -136,20 +147,29 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             workdir: std::env::current_dir().unwrap().display().to_string(),
             allow_default_workdir: true,
         });
-        let provider = InternalGenericAgentProvider::new_with_tools(
-            Arc::new(VerificationModel),
+        let omit_review_usage = expected_issue == Some("model_usage_missing");
+        let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
+        let session = AgentSessionId::new("verified-session");
+        let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
+            Arc::new(VerificationModel { omit_review_usage }),
             config,
             runtime,
             RunToolGrant { bounds },
+            sessions.clone(),
+            Arc::new(JsonSizeTokenMeter::default()),
         )
         .unwrap();
-        let run = AgentRunEnvelope::new(
+        let mut run = AgentRunEnvelope::new(
             AGENT_PROTOCOL_V1,
-            AgentSessionId::new("verified-session"),
+            session.clone(),
             RunId::new("verified-run"),
             vec![Content::text("Run the checks")],
         )
         .unwrap();
+        if omit_review_usage {
+            run.spec.limits.max_output_tokens = Some(64);
+            run = AgentRunEnvelope::seal(run.spec).unwrap();
+        }
         let request = AgentStartRequest::new(
             run,
             ProviderBindingRef::new("verified-binding"),
@@ -176,10 +196,27 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                 }
                 AgentProviderStreamItem::Event(event) => match event.payload {
                     AgentEvent::OutputCommitted { content, .. } => outputs.push(content),
+                    AgentEvent::RunFailed { failure } if omit_review_usage => {
+                        assert_eq!(failure.code, "model_usage_missing");
+                        assert!(outputs.is_empty());
+                        let records = sessions.load_session(&session).await.unwrap();
+                        assert!(!records.iter().any(|record| matches!(
+                            record.payload,
+                            AgentSessionEvent::RunOutputCommitted { .. }
+                        )));
+                        assert!(records.iter().any(|record| matches!(
+                            &record.payload,
+                            AgentSessionEvent::RunOutputUnverified { issue, message, .. }
+                                if issue.contains("model_usage_missing")
+                                && message == &ModelMessage::text(ModelRole::Assistant, "Tests passed.")
+                        )));
+                        break;
+                    }
                     AgentEvent::RunIncomplete {
                         reason: IncompleteReason::ProviderEnded { reason },
                         partial_delivery: Some(partial),
                     } => {
+                        assert!(!omit_review_usage);
                         assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
                         assert!(outputs.is_empty());
                         let usage = partial.usage.unwrap();
