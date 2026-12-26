@@ -172,3 +172,128 @@ async fn replay_session_append() {
         );
     }
 }
+
+#[tokio::test]
+#[ignore = "requires a private JSON array of session journal paths in ORCH_APPEND_TRACES"]
+async fn replay_session_stream() {
+    let list = fs::read(std::env::var_os("ORCH_APPEND_TRACES").unwrap()).unwrap();
+    let paths: Vec<std::path::PathBuf> = serde_json::from_slice(&list).unwrap();
+    assert!(!paths.is_empty());
+    for (index, path) in paths.iter().enumerate() {
+        let bytes = fs::read(path).unwrap();
+        let records: Vec<AgentSessionRecord> = serde_json::from_slice(&bytes).unwrap();
+        let session = &records[0].session_id;
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let store = FileAgentJournalStore::open(&root).unwrap();
+        let copy = root.join(format!(
+            "session-{}.json",
+            Digest::sha256(session.as_str()).as_str()
+        ));
+        let mut times = Vec::new();
+        for (n, record) in records.iter().enumerate() {
+            let draft = AgentSessionEventDraft {
+                event_id: record.event_id.clone(),
+                session_id: record.session_id.clone(),
+                run_id: record.run_id.clone(),
+                payload: record.payload.clone(),
+            };
+            let start = std::time::Instant::now();
+            let receipt = store.append(draft).await.unwrap();
+            times.push(start.elapsed().as_nanos());
+            assert!(!receipt.exact_duplicate);
+            assert_eq!(&receipt.record, record);
+            assert_eq!(
+                fs::read(&copy).unwrap(),
+                serde_json::to_vec(&records[..=n]).unwrap()
+            );
+        }
+        assert_eq!(store.load_session(session).await.unwrap(), records);
+        fs::remove_dir_all(root).unwrap();
+        println!(
+            "stream {index} {} {} {}",
+            bytes.len(),
+            Digest::sha256(&bytes).as_str(),
+            serde_json::to_string(&times).unwrap()
+        );
+    }
+}
+
+#[tokio::test]
+async fn cached_session_cannot_hide_a_same_length_change_or_replacement() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let initial = draft("input");
+    let id = &initial.session_id;
+    let path = root.join(format!(
+        "session-{}.json",
+        Digest::sha256(id.as_str()).as_str()
+    ));
+    store.append(initial.clone()).await.unwrap();
+    let original = fs::read_to_string(&path).unwrap();
+    let altered = original.replace("Keep the original", "Keep the tampered");
+    assert_ne!(original, altered);
+    assert_eq!(original.len(), altered.len());
+    fs::write(&path, &altered).unwrap();
+    assert!(store.clone().append(draft("extra")).await.is_err());
+    assert_eq!(fs::read_to_string(&path).unwrap(), altered);
+
+    fs::write(&path, &original).unwrap();
+    store.append(draft("second")).await.unwrap();
+    let replacement = [
+        AgentSessionRecord::seal(draft("other"), 1).unwrap(),
+        AgentSessionRecord::seal(draft("second"), 2).unwrap(),
+    ];
+    let encoded = serde_json::to_vec(&replacement).unwrap();
+    assert_eq!(fs::read(&path).unwrap().len(), encoded.len());
+    fs::write(&path, encoded).unwrap();
+    let next = store.append(initial).await.unwrap();
+    assert!(!next.exact_duplicate);
+    assert_eq!(next.record.session_seq, 3);
+    let actual = store.load_session(&next.record.session_id).await.unwrap();
+    assert_eq!(&actual[..2], &replacement);
+    assert_eq!(actual[2], next.record);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn append_preserves_array_encoding_across_session_switches_and_reopen() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let mut records = Vec::new();
+    let id = draft("event").session_id;
+    let path = root.join(format!(
+        "session-{}.json",
+        Digest::sha256(id.as_str()).as_str()
+    ));
+    for i in 0..6 {
+        if i == 2 {
+            let other = AgentSessionEventDraft {
+                session_id: AgentSessionId::new("separate"),
+                ..draft("event-0")
+            };
+            assert_eq!(store.append(other).await.unwrap().record.session_seq, 1);
+        }
+        if i == 3 {
+            fs::write(&path, serde_json::to_vec_pretty(&records).unwrap()).unwrap();
+        }
+        let mut event = draft(&format!("event-{i}"));
+        let text = if i == 4 {
+            "x".repeat(530_000)
+        } else {
+            "引号\"、换行\n和数组结尾 ]".to_owned()
+        };
+        event.payload = AgentSessionEvent::RunInputCommitted {
+            message: ModelMessage::text(ModelRole::User, text),
+        };
+        let result = store.append(event).await.unwrap();
+        assert_eq!(result.record.session_seq, i + 1);
+        records.push(result.record);
+        assert_eq!(
+            fs::read(&path).unwrap(),
+            serde_json::to_vec(&records).unwrap()
+        );
+    }
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    assert_eq!(reopened.load_session(&id).await.unwrap(), records);
+    fs::remove_dir_all(root).unwrap();
+}
