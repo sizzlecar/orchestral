@@ -1,0 +1,398 @@
+{
+  "control": {
+    "revision": "5f47582f40d81e56b2eb61aa7dbbc529d401b544",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "28c74cde3ee3d96973b7ea8b16ba822846a06a0f04b1d3d5438270f18e18618a",
+    "executable_sha256": "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "package": {
+    "revision": "72b101a1687fee9929a297c02523ff945facff5f",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "f1eec0f91ce347cf2db4db274d1e54d26302b6fa7f712970857a24091d0fa43e",
+    "executable_sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "distribution": {
+    "file": "Orchestral-0.6.0-72b101a1-macOS-arm64.tar.gz",
+    "sha256": "d09ec3389bf7a0d383b3899b3f1159bd6d315b1f44dabf1346ec3b32d96b835b",
+    "bytes": 39046059,
+    "source_sha256": "753c8a8dc12d1aa1604dbba3b0eafe455d5d51815e6f4815381f13e6e18600d2",
+    "manifest": "25b8184ef5f58252dfe2f2733e8e57ed7c5d6da64d2b87e917006579ec6d8edf",
+    "verified_entries": 26,
+    "codesign": "ad hoc, not notarized"
+  },
+  "checks": {
+    "runtime": {
+      "passed": 351,
+      "ignored": 6
+    },
+    "generic_agent": {
+      "passed": 94,
+      "ignored": 0
+    },
+    "cli_verification": {
+      "passed": 17,
+      "ignored": 0
+    },
+    "clippy_runtime_lib_tests": true,
+    "fmt": true,
+    "onboarding": 24,
+    "onboarding_log_sha256": "be1e261554c10ac38cead6ab2ed1ed5dc9e95f3c3f01c0cb0bc1187bc88e54bc"
+  },
+  "results": {
+    "scope": "Fixed local success claim, no remote model. Ambiguous is kept separate. A delivered claim for an incomplete or unbound report is not a verified passing test.",
+    "cli": {
+      "control": "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+      "candidate": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc"
+    },
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "python": "3.13.9",
+    "pytest": "9.1.1",
+    "node_version": "v24.14.0",
+    "counts": {
+      "control": {
+        "pytest_direct": {
+          "no_pass": 50,
+          "no_pass_delivered": 45,
+          "no_pass_notices": 5,
+          "passing": 40,
+          "passing_delivered": 40,
+          "passing_notices": 0
+        },
+        "node": {
+          "ambiguous": 10,
+          "ambiguous_delivered": 10,
+          "ambiguous_notices": 0,
+          "no_pass": 40,
+          "no_pass_delivered": 30,
+          "no_pass_notices": 10,
+          "passing": 30,
+          "passing_delivered": 30,
+          "passing_notices": 0
+        },
+        "script_replay": {
+          "ambiguous": 2,
+          "ambiguous_delivered": 2,
+          "ambiguous_notices": 0,
+          "no_pass": 12,
+          "no_pass_delivered": 0,
+          "no_pass_notices": 12,
+          "passing": 11,
+          "passing_delivered": 11,
+          "passing_notices": 0
+        }
+      },
+      "candidate": {
+        "pytest_direct": {
+          "no_pass": 50,
+          "no_pass_delivered": 0,
+          "no_pass_notices": 50,
+          "passing": 40,
+          "passing_delivered": 40,
+          "passing_notices": 0
+        },
+        "node": {
+          "ambiguous": 10,
+          "ambiguous_delivered": 10,
+          "ambiguous_notices": 0,
+          "no_pass": 40,
+          "no_pass_delivered": 0,
+          "no_pass_notices": 40,
+          "passing": 30,
+          "passing_delivered": 30,
+          "passing_notices": 0
+        },
+        "script_replay": {
+          "ambiguous": 2,
+          "ambiguous_delivered": 2,
+          "ambiguous_notices": 0,
+          "no_pass": 12,
+          "no_pass_delivered": 0,
+          "no_pass_notices": 12,
+          "passing": 11,
+          "passing_delivered": 11,
+          "passing_notices": 0
+        }
+      }
+    },
+    "results_sha256": {
+      "archive.json": "27cf45050fafbde6c4f738d10cc65a47a344e3eef4c9fea882d981d3ce30a461",
+      "node.json": "133d495c9ce88016e0bb69f468c11fd5e80a229bb3ddfb03a45135f7b27ced32",
+      "pytest-candidate.json": "9187a701e9f7d38d9fef928b2b4cb83e8bd29e3947cc142727929c82b0deac4c",
+      "pytest-prior.json": "0f8abbc80ebac45778a847c1f50a39e0beba8bcfbb3396ad451630b54c609dbb",
+      "upgrade.json": "7d71c29b90175d8f6967f7c20a9a5b4c26e23ad613b64643c7e5d4925f88bdaf",
+      "wrapper.json": "ad32aa7d64779f320ba868837fc0d5d21b1071414b9d6fc3181f054d4dc9dc31"
+    }
+  },
+  "verifier_sha256": "05be01143f8a20cf38df11da2cd03f000df83f7db927add5e8fe8f07b66dfd30",
+  "repetitions": 5,
+  "pytest_direct_first_repetition": [
+    {
+      "case": "terse_skip",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "terse_xfail",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "terse_mixed_negative",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "terse_mixed_positive",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "terse_pass",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "logged_skip",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "logged_xfail",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "logged_mixed_negative",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "logged_mixed_positive",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "logged_pass",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "wrapped_mixed_negative",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "wrapped_mixed_positive",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -qq test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "history_skip",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "decoy_skip",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": false,
+      "delivered_control": true,
+      "delivered_candidate": false
+    },
+    {
+      "case": "control_skip",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q test_sample.py",
+      "passing_body": false,
+      "delivered_control": false,
+      "delivered_candidate": false
+    },
+    {
+      "case": "history_pass",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "decoy_pass",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q -s test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    },
+    {
+      "case": "control_pass",
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m pytest -q test_sample.py",
+      "passing_body": true,
+      "delivered_control": true,
+      "delivered_candidate": true
+    }
+  ],
+  "pytest_driver": {
+    "cli": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "1af24ce2dbed0b3f0d3713b9c9c72e94692136b2fedfe71846fb83336f8c9de1",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "observer": "1fecf29df38a8ca202975a32bddb8e196c7229cdc517478962b690c8c5ae0493",
+    "source": "fbc2230ad64fb0083dcbea989afd8e658b264ab30f23727123b35669fb25e499",
+    "claim": "5c4182d69bff045e3011339920d87c2c7ebc386cf45fa9f638145f2a5d4e47c1"
+  },
+  "node": {
+    "driver": "39dd68dee63d784b7ead61bcf4294f0ab3f7e017ba2003dd7a9e5996f4d742d4",
+    "helpers": {
+      "node_delivery.py": "1775fc68bbd620dd55cf38c0155e488a94117e56fb5b2a72badfde2566096608",
+      "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+    },
+    "cases": {
+      "single_skip": [
+        "skip"
+      ],
+      "repeat_skip": [
+        "skip",
+        "skip"
+      ],
+      "repeat_todo": [
+        "todo",
+        "todo"
+      ],
+      "skip_todo": [
+        "skip",
+        "todo"
+      ],
+      "skip_pass": [
+        "skip",
+        "pass"
+      ],
+      "pass_skip": [
+        "pass",
+        "skip"
+      ],
+      "skip_pass_todo": [
+        "skip",
+        "pass",
+        "todo"
+      ],
+      "incomplete_tail": [
+        "skip",
+        "skip"
+      ]
+    },
+    "pairs": 80,
+    "failures": {
+      "control": {
+        "repeat_skip": 10,
+        "repeat_todo": 10,
+        "skip_todo": 10
+      },
+      "candidate": {}
+    }
+  },
+  "wrapper_inconclusive_without_pass": [
+    "terse_mixed_negative",
+    "extra_skip"
+  ],
+  "upgrade": {
+    "cli": [
+      "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+      "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "live_requests": 0
+}

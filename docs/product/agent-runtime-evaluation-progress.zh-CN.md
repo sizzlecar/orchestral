@@ -2,6 +2,44 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 试用包 72b101a1 对“测试通过”的核验
+
+**第 4 步，修复交付错误。** 对照 5f47582f，新版在直接执行 pytest 的 50 次无通过项检查中，误放行从 45 次降至 0 次。Node 的 40 次完整负面报告从 30 次降至 0 次。两类检查共 70 次确有通过项，两个版本都未误拦。另有 10 次 Node 报告不完整和 2 份脚本打印的简略 pytest 反例，两版都放行，未计为通过。[版本、包摘要和复核记录](../../testing/orchestral-coding-eval/reports/2026-12-26-command-verification-package.json)。
+
+### 判断依据
+
+子进程退出码为零，固定的本地模型答复声称测试通过。在 `--verify` 下，旧版遇到缺少汇总的进度、进度之前的应用日志或连续多份报告时，可能退回只检查退出码。以下两个改动只增加拒绝错误交付的依据，不会将一份报告视为执行成功的证明。未开启 `--verify` 时，工具结果上的提醒没有强制拦截作用。
+
+- [039ec403](https://github.com/sizzlecar/orchestral/commit/039ec403) 对直接运行的 pytest 核对命令选择的显示方式。`-qq` 要求每行进度符号和累计百分比匹配。`-q -s` 要求末尾连续的进度符号与逐项计数一致。显式验证会跨轮询拼接同一进程的完整记录。模型看到单次完整结果且有命令信息才会得到对应简略报告的提醒。
+- [72b101a1](https://github.com/sizzlecar/orchestral/commit/72b101a1) 对同一流中的多份扁平 Node spec 或 TAP 13 报告逐份检查编号、结果与总数。任一份存在真实通过、额外未识别的输出或报告不完整时，不按全跳过处理。
+
+### 解包程序对照
+
+同一配置、同一台 Mac，真实子进程配合本机固定回复，无付费模型请求。每个版本直接运行 18 种 pytest 命令场景和 16 种 Node 场景各 5 次。pytest 通过事件和文件标记独立核对，覆盖跳过、预期失败、混合通过、进度换行及误导性日志。Node 交替版本顺序，通过测试体写入的独立标记核对，覆盖首段、末段或中间段有通过项。每次同时检查交付决定和模型实际收到的提醒。重复用于检查稳定性，不增加独立题量。
+
+| 场景 | 每版次数 | 5f47582f 放行 | 72b101a1 放行 |
+|---|---:|---:|---:|
+| pytest 直接调用，只有跳过或预期失败 | 50 | 45 | 0 |
+| pytest 直接调用，至少一项通过 | 40 | 40 | 40 |
+| Node 报告完整，只有跳过或 TODO | 40 | 30 | 0 |
+| Node 报告完整，至少一项通过 | 30 | 30 | 30 |
+| Node 缺最后一行，实际无通过项 | 10 | 10 | 10 |
+
+**剩余风险。** 单独使用脚本逐字重放 25 份 pytest 报告，每版拦截全部 12 份常规无通过项报告，放行 11 份确有通过项的报告。剩下 2 份没有直接命令信息的简略负面报告依然能交付成功声明。报告截断、超过 64 KiB、混合格式、自定义启动器和嵌套套件也可能无法识别。严格要求 pytest 测试体通过时，使用包内 `examples/verify_pytest.py` 读取执行事件。该版未消除所有虚报风险，不据此宣称零容忍项或三方目标已达标。
+
+### 复核及升级
+
+从试用包目录运行 `python3 verify_results.py` 可从逐次记录重算 results/summary.json。使用评测分支 agents 目录和两版解包程序重跑时，使用装有 PyYAML 的 Python、Node 24.14.0 和 macOS 上独立的 uv Python 3.13.9 环境（pytest 9.1.1）。每个输出路径均须尚未创建。首条命令在旧版有误放行时退出 1 并保留结果。
+
+```sh
+python3 -B pytest_command_probe.py "$old" "$pytest_python" pytest-prior.json --repetitions 5
+python3 -B pytest_command_probe.py "$new" "$pytest_python" pytest-candidate.json --repetitions 5
+python3 -B node_sequence_probe.py "$old" "$new" node.json --repetitions 5
+python3 -B pytest_verify.py "$old" "$new" "$pytest_python" wrapper.json
+```
+
+本地单测 351 项通过，另有 6 项专用回放或计时检查跳过。Generic Agent 集成测试 94 项、CLI 验证测试 17 项和上手检查 24 项通过。格式和运行时 Clippy 通过。[GitHub CI](https://github.com/sizzlecar/orchestral/actions/runs/51927245788)单独跟踪。4 项升级检查各只写入一次。已结束的会话可以续聊，中断任务须先用 5f47582f 和原配置恢复。试用包使用本机临时签名，未经 Apple 公证，未替换运行中的服务。
+
 ## 12 月 26 日 · 保留刚读到的工具结果 · 0.6.0 试用包 5f47582f
 
 **本轮交付。** [压缩修复](https://github.com/sizzlecar/orchestral/commit/5f47582f)已在解包的 macOS arm64 程序中复测。以 b8f9041f 为对照，45 组中能完整读到工具返回并通过重启续聊的从 25 组增至 45 组。下一次请求中缺少最新读取原文的次数从 80/360 降至 0/360。测试使用本地固定回复，属于 C10 的补充检查，不推算真实任务完成率、速度或三方差距。
