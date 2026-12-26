@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v19"
+        "orchestral.builtin-exec-model-output/v20"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -284,6 +284,36 @@ fn completed_command(stdout: &str) -> Value {
         "alive": false, "wall_time_seconds": 0.25, "truncated": false,
         "dropped_bytes": 0, "sandbox_backend": "existing_session",
     })
+}
+
+#[test]
+fn abbreviated_pytest_notice_needs_the_command_and_complete_output() {
+    let command = Some("pytest -qq");
+    let mut output = completed_command("sx   [100%]\n");
+    let view = exec_for_command(&output, command);
+    assert!(view["test_notice"].is_string());
+    assert_eq!(view["stdout"], output["stdout"]);
+    assert!(exec(&output).get("test_notice").is_none());
+    assert!(exec_for_command(&output, Some("echo pytest -qq"))
+        .get("test_notice")
+        .is_none());
+    for (key, value) in [
+        ("stdout_continued", json!(true)),
+        ("truncated", json!(true)),
+        ("dropped_bytes", json!(1)),
+        ("stderr", json!("another process")),
+        ("stdout", json!("sx.   [100%]\n")),
+    ] {
+        let old = output[key].take();
+        output[key] = value;
+        assert!(
+            exec_for_command(&output, command)
+                .get("test_notice")
+                .is_none(),
+            "{key}"
+        );
+        output[key] = old;
+    }
 }
 
 fn empty_suite(filtered: &str) -> String {

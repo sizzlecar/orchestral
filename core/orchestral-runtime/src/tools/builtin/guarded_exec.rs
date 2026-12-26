@@ -340,8 +340,8 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         self.output_budget.inline_limit(invocation)
     }
 
-    fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec(output)
+    fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
+        super::model_output::exec_for_command(output, invocation.arguments["cmd"].as_str())
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {

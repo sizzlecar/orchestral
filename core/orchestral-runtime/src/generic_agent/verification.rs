@@ -246,7 +246,9 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                         }
                     }
                     match code {
-                        0 if verification && capture.empty_tests() => Evidence::EmptyTests,
+                        0 if verification && capture.empty_tests_for(&requirement.command) => {
+                            Evidence::EmptyTests
+                        }
                         0 => Evidence::Passed,
                         code => Evidence::Failed(code),
                     }

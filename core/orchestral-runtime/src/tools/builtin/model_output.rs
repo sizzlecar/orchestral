@@ -1,6 +1,7 @@
 //! Model views of result structures owned by these builtins. Canonical outputs
 //! remain unchanged for journaling, validation, and complete-read evidence.
 
+use crate::tool_runtime::VerificationCapture;
 use orchestral_core::agent_protocol::wire::Digest;
 use orchestral_core::tool_protocol::ToolInvocation;
 use serde_json::{json, Map, Value};
@@ -9,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 19,
+        "exec" => 20,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -229,7 +230,7 @@ fn wait_hint(output: &Value) -> String {
 
 // A diagnostic about visible test output only. A command can run multiple
 // suites (including empty doc tests). Never turn stream text into a verdict.
-fn test_notice(output: &Value) -> Option<&'static str> {
+fn test_notice(output: &Value, command: Option<&str>) -> Option<&'static str> {
     if output["exit_code"] != 0
         || output["truncated"] != false
         || output["stdout_continued"] == true
@@ -248,8 +249,7 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     if prior_stderr && (output["prior_stderr_fragment_only"] != true || !stderr.is_empty()) {
         return None;
     }
-    if let Some(no_pass) = crate::tool_runtime::VerificationCapture::runner_evidence(stdout, stderr)
-    {
+    if let Some(no_pass) = VerificationCapture::runner_evidence(command, stdout, stderr) {
         return (no_pass && !prior_stderr && output["dropped_bytes"] == 0).then_some(
             "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
         );
@@ -456,7 +456,7 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     if output["stderr_continued"] == true {
         summary.push_str(" Continued stderr.");
     }
-    if let Some(notice) = test_notice(output) {
+    if let Some(notice) = test_notice(output, None) {
         summary.push(' ');
         summary.push_str(notice);
     }
@@ -566,6 +566,10 @@ fn empty_suite_suffix(stdout: &str) -> Option<(&str, Vec<u32>)> {
 }
 
 pub(super) fn exec(output: &Value) -> Value {
+    exec_for_command(output, None)
+}
+
+pub(super) fn exec_for_command(output: &Value, command: Option<&str>) -> Value {
     if !valid_exec(output) || output.get("exit_code").is_some_and(|code| code != 0) {
         return output.clone();
     }
@@ -596,7 +600,7 @@ pub(super) fn exec(output: &Value) -> Value {
         view.insert("next".to_owned(), wait_hint(output).into());
         view.extend(select(output, &["output_wait_ms"]));
     }
-    if let Some(notice) = test_notice(output) {
+    if let Some(notice) = test_notice(output, command) {
         view.insert("test_notice".to_owned(), json!(notice));
     }
     if alive || output.get("exit_code").is_none() {

@@ -212,7 +212,7 @@ A complete report without a confirmed passing test can also leave the Run incomp
 
 For Node.js `node --test`, `--verify` also returns `verification_empty` for a complete, uncolored, flat spec or TAP 13 report with zero tests or only skips and passing TODO entries. Individual results must match the totals on a single stream. Additional logs, nested suites and failure diagnostics may prevent recognition. Node.js may report a file as passing when a name filter selects no tests. To require a particular test, have the command check its execution directly.
 
-For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. The `-qq` option hides the summary, and extra logs can prevent recognition.
+For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. For direct `pytest` and `python -m pytest` commands, Orchestral also checks complete `-qq` progress percentages and `-q -s` progress followed by matching totals on stdout. Script wrappers, custom options, interleaved logs and incomplete output can prevent recognition.
 
 To require a passing test body regardless of display format, copy [verify_pytest.py](examples/verify_pytest.py) into the project root and run the following in an environment with pytest installed. It runs the suite once, preserves nonzero pytest exit codes and excludes unexpected passes of expected failures (XPASS). To require a specific test, select only that test.
 

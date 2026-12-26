@@ -52,11 +52,16 @@ impl VerificationCapture {
         self.stderr.push_str(err);
     }
 
-    pub(crate) fn empty_tests(&self) -> bool {
+    #[cfg(test)]
+    fn empty_tests(&self) -> bool {
+        self.empty_tests_for("")
+    }
+
+    pub(crate) fn empty_tests_for(&self, command: &str) -> bool {
         if self.incomplete {
             return false;
         }
-        Self::runner_evidence(&self.stdout, &self.stderr).unwrap_or_else(|| {
+        Self::runner_evidence(Some(command), &self.stdout, &self.stderr).unwrap_or_else(|| {
             Self::no_pass([(&self.stdout, false, false), (&self.stderr, false, true)])
         })
     }
@@ -64,7 +69,11 @@ impl VerificationCapture {
     /// Once a Python or Node report is visible, don't fall back to guessing
     /// from individual Rust summary lines. Only a complete negative report
     /// may withhold credit. A non-match never establishes success.
-    pub(crate) fn runner_evidence(stdout: &str, stderr: &str) -> Option<bool> {
+    pub(crate) fn runner_evidence(
+        command: Option<&str>,
+        stdout: &str,
+        stderr: &str,
+    ) -> Option<bool> {
         if stdout
             .lines()
             .chain(stderr.lines())
@@ -77,7 +86,9 @@ impl VerificationCapture {
             );
         }
         if stdout.len().saturating_add(stderr.len()) <= LIMIT
-            && ((stderr.is_empty() && pytest::no_pass(stdout))
+            && ((stderr.is_empty()
+                && (pytest::no_pass(stdout)
+                    || command.is_some_and(|cmd| pytest::quiet::no_pass(cmd, stdout))))
                 || (stdout.is_empty() && pytest::no_pass(stderr)))
         {
             return Some(true);

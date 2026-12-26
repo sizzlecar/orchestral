@@ -1,6 +1,8 @@
 //! Recognize complete pytest terminal reports containing only skipped or
 //! expected-failing tests. Exit status, not this parser, governs failures.
 
+pub(super) mod quiet;
+
 use std::iter::Peekable;
 use std::str::Lines;
 
@@ -208,6 +210,115 @@ mod tests {
         }
     }
 
+    fn bound_report(command: &str, stdout: &str) -> bool {
+        let mut capture = VerificationCapture::default();
+        capture
+            .observe(&json!({"stdout":stdout, "stderr":"", "truncated":false, "dropped_bytes":0}));
+        capture.empty_tests_for(command)
+    }
+
+    #[test]
+    fn direct_quiet_pytest_requires_complete_consistent_negative_evidence() {
+        let wrapped = format!("{} [ 72%]\n{} [100%]\n", "x".repeat(72), "s".repeat(28));
+        for cmd in [
+            "pytest -qq",
+            "./.env/bin/python3 -B -m pytest -q -q tests/",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3.13 -m pytest --quiet --quiet",
+        ] {
+            for report in ["sx     [100%]\n", &wrapped] {
+                assert!(bound_report(cmd, report), "{cmd}");
+                assert!(bound_report(cmd, &report.replace('\n', "\r\n")));
+            }
+            for other in [
+                "sx. [100%]\n",
+                "sx [100%]",
+                "s [100%]\nx [100%]\n",
+                "s [ 99%]\n",
+                "log\ns [100%]\n",
+                "X [100%]\n",
+                "s [100%]\nextra\n",
+                &wrapped.replace("72%", "73%"),
+            ] {
+                assert!(!bound_report(cmd, other), "{cmd} {other}");
+            }
+        }
+        for cmd in [
+            "pytest -s -q",
+            "python -m pytest -qs",
+            "pytest --quiet --capture=no tests/",
+        ] {
+            for report in [
+                "log line\ns\n1 skipped in 0.01s\n",
+                "sx\n1 skipped, 1 deselected, 1 xfailed in 0.09s\n",
+            ] {
+                assert!(bound_report(cmd, report), "{cmd}");
+            }
+            for report in [
+                "s\n1 xfailed in 0.01s\n",
+                "s\n2 skipped in 0.01s\n",
+                "app\n.\n1 passed in 0.01s\n",
+                "xx.\n2 xfailed in 0.01s\n",
+                "s\n1 skipped in 0.01s\nmore\n",
+                "1 skipped in 0.01s\n",
+                ".\n1 passed in 0.01s\ns\n1 skipped in 0.01s\n",
+                ".  [100%]\n1 passed in 0.01s\ns\n1 skipped in 0.01s\n",
+            ] {
+                assert!(!bound_report(cmd, report), "{cmd} {report}");
+            }
+        }
+    }
+
+    #[test]
+    fn abbreviated_pytest_progress_is_not_a_generic_test_report() {
+        for cmd in [
+            "sh test.sh",
+            "echo pytest -qq",
+            "python -m other pytest -qq",
+            "pytest -qq && true",
+            "pytest -qq; echo x",
+            "pytest -qq | cat",
+            "pytest -qq\ntrue",
+            "pytest -qq > output",
+            "pytest -k '-qq'",
+            "pytest -q",
+            "pytest -qqs",
+            "pytest -qq --collect-only",
+            "pytest -qq --help",
+            "pytest -qq -",
+            "not-pytest -qq",
+            "python-helper -m pytest -qq",
+            "pytest -qq -- -s",
+        ] {
+            assert!(!bound_report(cmd, "s [100%]\n"), "{cmd}");
+            assert!(!bound_report(cmd, "log\ns\n1 skipped in 0.01s\n"), "{cmd}");
+        }
+    }
+
+    #[test]
+    fn direct_quiet_pytest_combines_polls_without_inferring_from_gaps() {
+        let command = "python3 -m pytest -qq";
+        let report = "sx   [100%]\n";
+        let chunk = |raw: &str, err: &str| json!({"stdout":raw,"stderr":err,"truncated":false,"dropped_bytes":0});
+        for (i, _) in report.char_indices() {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&chunk(&report[..i], ""));
+            capture.observe_artifact(&serde_json::to_vec(&chunk(&report[i..], "")).unwrap());
+            assert!(capture.empty_tests_for(command));
+            assert!(!capture.empty_tests());
+            capture.unavailable();
+            assert!(!capture.empty_tests_for(command));
+        }
+        for suspect in [
+            chunk(report, "warning"),
+            chunk("", report),
+            chunk(&format!("{} [100%]\n", "s".repeat(65_536)), ""),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&suspect);
+            assert!(!capture.empty_tests_for(command));
+        }
+    }
+
     #[test]
     fn pytest_verification_combines_complete_poll_fragments_only() {
         let chunk = |stdout: &str, stderr: &str| json!({"stdout":stdout,"stderr":stderr,"truncated":false,"dropped_bytes":0});
@@ -229,11 +340,11 @@ mod tests {
                 assert!(!capture.empty_tests());
             }
             assert_ne!(
-                VerificationCapture::runner_evidence(report, "another check"),
+                VerificationCapture::runner_evidence(None, report, "another check"),
                 Some(true)
             );
             assert_ne!(
-                VerificationCapture::runner_evidence("another check", report),
+                VerificationCapture::runner_evidence(None, "another check", report),
                 Some(true)
             );
         }
