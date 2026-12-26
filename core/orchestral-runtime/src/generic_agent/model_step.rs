@@ -66,6 +66,16 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             return;
         }
     };
+    let mut reports = inner
+        .config
+        .verification
+        .is_none()
+        .then(test_reports::TestReports::default);
+    if run_started {
+        if let Some(reports) = &mut reports {
+            reports.restore(&inner, &request, &cancellation).await;
+        }
+    }
     let mut repeated_errors = RepeatedErrors::default();
     let mut corrected_unknown_tool = false;
     let model_step_limit = inner
@@ -670,6 +680,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCandidate {
                                     response: response.clone(),
                                     verification_issue: verification_issue.clone(),
+                                    advisory: reports
+                                        .as_ref()
+                                        .and_then(test_reports::TestReports::issue),
                                 },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
@@ -956,6 +969,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             Ok(needs_observations) => {
                                 let yield_requested = CancellationToken::new();
                                 let batch = execute_tool_batch(ToolBatchRequest {
+                                    reports: reports.as_mut(),
                                     inner: inner.clone(),
                                     request: request.clone(),
                                     user_message: user_message.clone(),

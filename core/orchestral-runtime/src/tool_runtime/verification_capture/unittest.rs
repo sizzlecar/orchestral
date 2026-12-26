@@ -104,7 +104,7 @@ impl Progress {
             if ran > 0 {
                 return status == format!("OK (expected failures={ran})");
             }
-            return status == "OK"
+            return matches!(status, "OK" | "NO TESTS RAN")
                 || status
                     .strip_prefix("OK (skipped=")
                     .and_then(|s| s.strip_suffix(')'))
@@ -211,6 +211,23 @@ fn verbose_skip(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_tests_ran_requires_a_complete_empty_unittest_report() {
+        let empty = format!("\n{SEPARATOR}\nRan 0 tests in 0.000s\n\nNO TESTS RAN\n");
+        assert!(no_confirmed_pass(&empty));
+        assert!(no_confirmed_pass(&empty.repeat(2)));
+        for ambiguous in [
+            empty.replace("Ran 0 tests", "Ran 1 test"),
+            empty.replace("Ran 0 tests", "Ran 2 tests"),
+            empty.replace("NO TESTS RAN", "NO TESTS RAN (skipped=1)"),
+            format!("s{empty}"),
+            format!("{empty}.\n{SEPARATOR}\nRan 1 test in 0.001s\n\nOK\n"),
+            "NO TESTS RAN\n".to_owned(),
+        ] {
+            assert!(!no_confirmed_pass(&ambiguous), "{ambiguous}");
+        }
+    }
 
     #[test]
     fn expected_failures_require_matching_counts_and_no_other_success() {

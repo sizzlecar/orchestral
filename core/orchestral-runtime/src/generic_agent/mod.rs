@@ -543,6 +543,8 @@ mod workflow;
 use workflow::*;
 mod state_flow;
 use state_flow::*;
+mod test_reports;
+pub use test_reports::EMPTY_TEST_REPORT_NOTICE;
 mod verification;
 pub use verification::CommandVerification;
 mod completion;
