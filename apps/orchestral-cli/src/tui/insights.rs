@@ -100,6 +100,7 @@ pub(crate) fn context(history: Option<&SessionHistory>, current_run: Option<&str
         .rev()
         .find_map(|r| match &r.payload {
             AgentSessionEvent::RunOutputCommitted { usage, .. }
+            | AgentSessionEvent::RunOutputUnverified { usage, .. }
             | AgentSessionEvent::ToolExchangeCommitted { usage, .. } => Some(usage.as_ref()),
             _ => None,
         })

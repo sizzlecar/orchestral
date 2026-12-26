@@ -9,8 +9,8 @@ use futures_util::StreamExt;
 use orchestral_core::agent_protocol::wire::{
     AgentCommand, AgentCommandEnvelope, AgentEvent, AgentJournalRecord, AgentRunState,
     AgentTelemetry, AgentTelemetryEnvelope, AgentTerminalState, ApprovalDecision, CommandAck,
-    CommandAckState, CommandId, Content, ContentBody, PendingRequest, PendingRequestPayload,
-    RequestId, RequestResolution, RunId,
+    CommandAckState, CommandId, Content, ContentBody, IncompleteReason, PartialDelivery,
+    PendingRequest, PendingRequestPayload, RequestId, RequestResolution, RunId,
 };
 use orchestral_runtime::{
     AgentClient, AgentControlEvent, AgentRunHandle, ExecSessionEvent, ExecSessionStatus,
@@ -1095,14 +1095,7 @@ async fn handle_forwarded(
     Ok(())
 }
 
-async fn reconcile_active(
-    active: &mut Option<ActiveRun>,
-    state: &mut UiState,
-    approval_broker: &Arc<InMemoryHostApprovalBroker>,
-) -> Result<bool> {
-    let Some(run) = active.as_mut() else {
-        return Ok(false);
-    };
+async fn project_new_events(run: &mut ActiveRun, state: &mut UiState) -> Result<bool> {
     let records = run
         .handle
         .events(run.last_run_seq)
@@ -1116,7 +1109,18 @@ async fn reconcile_active(
         run.last_run_seq = record.event.run_seq;
         terminal |= project_durable(state, &record);
     }
-    if terminal {
+    Ok(terminal)
+}
+
+async fn reconcile_active(
+    active: &mut Option<ActiveRun>,
+    state: &mut UiState,
+    approval_broker: &Arc<InMemoryHostApprovalBroker>,
+) -> Result<bool> {
+    let Some(run) = active.as_mut() else {
+        return Ok(false);
+    };
+    if project_new_events(run, state).await? {
         refresh_final_context(run, state).await;
         return Ok(true);
     }
@@ -1137,6 +1141,14 @@ async fn reconcile_active(
         }
         AgentRunState::Terminal { terminal } => {
             refresh_final_context(run, state).await;
+            // A verification failure can arrive between events() and inspect().
+            // Commit the authoritative output over its stream before annotating it.
+            if view.partial_delivery.is_some()
+                && view.last_run_seq.is_some_and(|seq| seq > run.last_run_seq)
+                && project_new_events(run, state).await?
+            {
+                return Ok(true);
+            }
             project_terminal_view(
                 state,
                 terminal,
@@ -1249,6 +1261,10 @@ fn project_durable(state: &mut UiState, record: &AgentJournalRecord) -> bool {
             );
         }
         AgentEvent::OutputCommitted { output_id, content } => {
+            state.last_output_event = Some((
+                record.event.event_id.as_str().to_owned(),
+                format!("output:{output_id}"),
+            ));
             update(
                 state,
                 UiMsg::OutputCommitted {
@@ -1285,16 +1301,7 @@ fn project_durable(state: &mut UiState, record: &AgentJournalRecord) -> bool {
             reason,
             partial_delivery,
         } => {
-            let partial = partial_delivery
-                .as_ref()
-                .and_then(|delivery| delivery.response.as_ref())
-                .map(display_content)
-                .filter(|text| !text.is_empty());
-            let message = match partial {
-                Some(partial) => format!("{reason:?}\nPartial output: {partial}"),
-                None => format!("{reason:?}"),
-            };
-            update(state, UiMsg::Incomplete { message });
+            project_incomplete(state, reason, partial_delivery.as_ref());
             return true;
         }
         AgentEvent::RunFailed { failure } => {
@@ -1375,6 +1382,32 @@ fn project_pending(state: &mut UiState, run_id: &RunId, request: &PendingRequest
     }
 }
 
+fn project_incomplete(
+    state: &mut UiState,
+    reason: &IncompleteReason,
+    partial: Option<&PartialDelivery>,
+) -> Vec<UiEffect> {
+    let message = if let Some(index) = super::history::show_unverified(
+        &mut state.transcript,
+        reason,
+        partial,
+        state.last_output_event.as_ref(),
+    ) {
+        state.transcript_dirty_from = state.transcript_dirty_from.min(index);
+        None
+    } else {
+        let text = partial
+            .and_then(|delivery| delivery.response.as_ref())
+            .map(display_content)
+            .filter(|text| !text.is_empty());
+        Some(match text {
+            Some(text) => format!("{reason:?}\nPartial output: {text}"),
+            None => format!("{reason:?}"),
+        })
+    };
+    update(state, UiMsg::Incomplete { message })
+}
+
 fn project_terminal_view(
     state: &mut UiState,
     terminal: &AgentTerminalState,
@@ -1388,17 +1421,7 @@ fn project_terminal_view(
                 final_text: delivery.map(|delivery| display_content(&delivery.final_response)),
             },
         ),
-        AgentTerminalState::Incomplete { reason } => update(
-            state,
-            UiMsg::Incomplete {
-                message: partial
-                    .and_then(|partial| partial.response.as_ref())
-                    .map(|content| {
-                        format!("{reason:?}\nPartial output: {}", display_content(content))
-                    })
-                    .unwrap_or_else(|| format!("{reason:?}")),
-            },
-        ),
+        AgentTerminalState::Incomplete { reason } => project_incomplete(state, reason, partial),
         AgentTerminalState::Cancelled { reason } => update(
             state,
             UiMsg::Cancelled {
@@ -1624,6 +1647,9 @@ fn stop_active(active: &mut Option<ActiveRun>) {
         run.observer.abort();
     }
 }
+
+#[cfg(test)]
+mod unverified;
 
 #[cfg(test)]
 mod tests {

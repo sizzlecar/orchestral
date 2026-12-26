@@ -1,6 +1,8 @@
 //! Presentation-only replay; no model calls, journal writes, or Tool execution.
 
-use orchestral_core::agent_protocol::wire::{AgentEvent, Content, ContentBody};
+use orchestral_core::agent_protocol::wire::{
+    AgentEvent, Content, ContentBody, IncompleteReason, PartialDelivery,
+};
 use orchestral_core::agent_session::AgentSessionEvent;
 use orchestral_core::model_protocol::{ModelContent, ModelMessage};
 use orchestral_core::session_history::{SessionHistory, SessionHistoryStatus};
@@ -42,6 +44,12 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
                 AgentSessionEvent::RunOutputCommitted { message, .. } => {
                     entries.push(TranscriptEntry::assistant(entry_id, model_text(message)));
                     final_recorded = true;
+                }
+                AgentSessionEvent::RunOutputUnverified { message, issue, .. } => {
+                    entries.push(TranscriptEntry::error(
+                        entry_id,
+                        unverified_text(issue, &model_text(message)),
+                    ));
                 }
                 AgentSessionEvent::ToolExchangeCommitted {
                     assistant, tool, ..
@@ -115,6 +123,11 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
                     reason,
                     partial_delivery,
                 } => {
+                    if show_unverified(&mut entries, reason, partial_delivery.as_ref(), None)
+                        .is_some()
+                    {
+                        continue;
+                    }
                     if let Some(response) = partial_delivery
                         .as_ref()
                         .and_then(|delivery| delivery.response.as_ref())
@@ -140,6 +153,63 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
         }
     }
     entries
+}
+
+fn unverified_text(issue: &str, text: &str) -> String {
+    // A queued Steer may continue the Run after an unverified output.
+    format!("Verification did not pass\n{issue}\nUnverified response\n{text}")
+}
+
+/// Generic verification attaches the last output event to the partial delivery.
+/// Match its identity *and* visible text, never an earlier reply before a Steer.
+/// Historical outputs share the durable event ID. Live rows use the stream ID.
+pub(super) fn show_unverified(
+    entries: &mut Vec<TranscriptEntry>,
+    reason: &IncompleteReason,
+    partial: Option<&PartialDelivery>,
+    live: Option<&(String, String)>,
+) -> Option<usize> {
+    let IncompleteReason::ProviderEnded { reason } = reason else {
+        return None;
+    };
+    if !reason.starts_with("verification_") {
+        return None;
+    }
+    let partial = partial?;
+    let text = contents_text(std::slice::from_ref(partial.response.as_ref()?));
+    let unverified = unverified_text(reason, &text);
+    let marked = format!("Run incomplete\n{unverified}");
+    if let Some(event) = partial.provenance.supporting_event_ids.last() {
+        let history_id = format!("history-{event}");
+        let live_id = live
+            .filter(|(id, _)| id == event.as_str())
+            .map(|(_, id)| id.as_str());
+        let recent = entries
+            .iter_mut()
+            .enumerate()
+            .rev()
+            .take_while(|(_, entry)| entry.role != TranscriptRole::User);
+        for (index, entry) in recent {
+            let Some(id) = entry.id.as_deref() else {
+                continue;
+            };
+            if (id == history_id || Some(id) == live_id)
+                && ((entry.role == TranscriptRole::Assistant && entry.text == text)
+                    || (entry.role == TranscriptRole::Error
+                        && (entry.text == unverified || entry.text == marked)))
+            {
+                entry.role = TranscriptRole::Error;
+                entry.text = marked;
+                return Some(index);
+            }
+        }
+    }
+    let index = entries.len();
+    entries.push(TranscriptEntry::error(
+        format!("history-partial-{}", partial.run_id),
+        marked,
+    ));
+    Some(index)
 }
 
 fn contents_text(contents: &[Content]) -> String {
