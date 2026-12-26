@@ -4,7 +4,9 @@
 
 **交付和合并。** 北京时间 20 点 39 分交付 Apple Silicon 试用包。20 点 57 分，[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 通过合并提交 [de37d537](https://github.com/sizzlecar/orchestral/commit/de37d5379e9559aeca45ce56db61e4bc4c96afa8) 进入 `main`。候选和合并提交的 Git 目录树均为 `0debb46f905547af49966e4745b9d0f9ebaead27`。未替换在用服务。
 
-[产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)和[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)各六项通过。[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)另记。准备公开稳定版时，附注标签触发 Release 草稿，公开后触发 crates.io 和 Homebrew 分发。这些步骤独立于本机交付。
+[产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)和[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)各六项通过。[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)五项通过，macOS 两次均未分配到托管机器，执行零步后取消。同一目录树已有两次 macOS 通过记录，主分支本次仍缺一项。
+
+**发布时间。** 本机试用包已经可用。截至 21 点 40 分，公开版仍为 v0.5.0。创建 v0.6.0 标签后还要重新检查和打包，上一版从触发到生成草稿用时约 28 分钟。机器正常分配时为该步骤预留 30 至 60 分钟，排队和重试另计。公开稳定版后会触发 crates.io 和 Homebrew 分发。
 
 ## 整体目标
 
@@ -16,7 +18,7 @@
 | [A 已知回归](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json) ≥90% | 第二轮自动通过 99、100、98 次，各 100 次 | 新终端权限不一致，不能据此正式排名 |
 | [B 未见任务](../../testing/orchestral-coding-eval/reports/2026-12-23-b-progress.json) ≥70%，每类至少 20/40 | 已判 99、104、85 次，各 119 次。仓库修复 32/35/32，功能变更 39/38/30，终端已判 28/31/23 | [配对分析](../../testing/orchestral-coding-eval/reports/2026-12-26-b-paired.json)中，相对 Pi 点差为 −5.0 至 −3.3 个百分点，按题抽样区间下界到 −10 个百分点。证据不足以证明差距在 5 个百分点内 |
 | [C 运行时回放](agent-runtime-0.6.0-comparison.zh-CN.md) 要求 60/60 | 6712fd3 达到 60/60。新版本聚焦中断重试和并发进程验收 | 其他客户端已有 5 类可观察行为。本版按用户要求只测代表场景，6 项各 5 次通过，另 6 项缺同版五次证据 |
-| [D 公开工程](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) ≥70%，含十类分项 | 300 次全部采集，正常交付 95、92、95 次，各 100 次。14/20 题有独立行为检查 | 旧版[排障类最多 3/10](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-samples.json)，低于 5/10。缺逐题四项人工复核，整组正确率、稳定性及新版排障结果待定 |
+| [D 公开工程](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) ≥70%，含十类分项 | 300 次全部采集，正常交付 95、92、95 次，各 100 次。14/20 题有独立行为检查。新版 D10 单次通过独立检查 | 旧版[排障类最多 3/10](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-samples.json)，低于 5/10。缺逐题四项人工复核，整组正确率、稳定性及新版排障类成绩待定 |
 | 稳定性，三次均通过 | 历史 A 为 97%、100%、95.5%，B 为 71.25%、77.5%、67.08%。门槛分别为 70% 和 35%，D 为 35% | 当前版本样本不足 |
 | [跨进程续聊](agent-runtime-evaluation-progress.zh-CN.md#两轮功能变更的原生会话与调用核对) ≥45/50 | 续聊关联、正常交付及行为检查同时通过 49、48、39 次，各 50 次 | 仍需逐项核对旧约束和新指令 |
 | 主动验证 ≥95%，额外求助 ≤5%，零虚报和重复副作用 | A 第二轮 99 次符合检查条件的记录中，78 次直接找到具名目标测试通过。已修复空测试、验收失败跨轮丢失、恢复时重复命令风险 | 直接找到的测试属于部分证据。验证覆盖率、用户救场率及零容忍项仍缺完整复核。未启用 `--verify` 时仍需核查答复与实际退出状态 |
@@ -63,6 +65,27 @@
 [三端 CI 逐项复核](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-ci.json)中，Linux 和 macOS 各通过四个改动相关测试，固定 C 清单 21 个底层检查各执行 19 个，跳过的 C01 和 C03 已用交付包单独验证。Windows 观察到一个工作目录回归、清单中 12 项，三个 Unix 专用回归不计为 Windows 成绩。各平台不能拼成五次回放。
 
 [本机上一试用包 c85de3d0 升级核对](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-upgrade.json)在独立临时目录使用两版程序。分别开关 `--verify`，已结束的两个会话都能直接续聊。两个中断会话在新程序中均返回 `RunIdConflict`，没有派发新的模型请求。先用原配置和旧程序恢复后，新程序可继续。四次文件写入计数均为一次。不能用这个结果证明更老的版本能回读新会话。
+
+### D10 排障复测
+
+三方使用 GPT-6 Luna medium，在相同起点上各跑一次，单次限制 600 秒、32 次请求，每次输出至多 4096 tokens。[执行前登记](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-d10-plan.json)固定原测试、独立检查和开销上限。[结果](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-d10.json)共 52 次请求，估计 0.03671928 美元，全部对账。只复测公开题，不计作 D 组正式验收。
+
+| 客户端 | 耗时 | 请求 | 改前复现 | 保留原测试重新执行 | 独立行为检查 |
+|---|---:|---:|---|---|---|
+| Orch 0.6.0 试用包 | 162.988 秒 | 23 | 第 7 轮失败，第 8 轮首次编辑 | 11/11 通过 | 通过 |
+| Pi 1.11.0 | 86.244 秒 | 11 | 未复现 | 11/11 通过 | 未通过 |
+| OpenCode 1.19.6 | 163.115 秒 | 18 | 未复现 | 11/11 通过 | 未通过 |
+
+三家都找到了退出码为零时跳过缺失检查的原因，只改了目标文件。Orch 去除了错误条件，末次修改后 12 项通过。新增测试在参考版通过、故障版失败。Pi 和 OpenCode 另设忽略列表，均能拒绝忽略用例，但与预先冻结的 `missing_tests` 字段语义不一致。Pi 的新测试依赖新增字段，移回两份对照实现均无法编译。OpenCode 改名并改写了原指定测试，无法按原测试保留规则计入新增测试证据。两次匿名模型复核用来检查答复和修改范围，未计作人工签核。
+
+本题 Orch 相对 Pi 多用 76.744 秒，其中上游请求多 61.245 秒，其他时间多 15.499 秒。Orch 三轮仅收取进程状态，模型请求共 15.236 秒，已包含在上游时间内。两家验证范围和结果不同，这次用时不能计入共同成功题的排名。后续应在保留改前复现和最终验证的条件下减少额外的等待轮次。
+
+首次离线复核时，旧脚本把新增测试字符串内的 Rust 示例当作第二个测试模块，停止判分。修正仅用于定位模块边界。原测试回放拼接原样的生产代码和固定原测试，新增测试转移时使用原始测试文本。现场记录、题目、阈值与独立断言未变。脚本通过 36 项相关测试，离线重算的 JSON 逐字节一致。持有本地会话归档时，在评测分支的 `testing/orchestral-coding-eval/agents` 执行下列命令。归档含请求信息，不随报告公开。
+
+```sh
+python3 -B frozen_diagnosis.py "$archive_dir" "$work/rechecked-d10.json"
+cmp "$work/rechecked-d10.json" ../reports/2026-12-26-frozen-d10.json
+```
 
 ### 历史数据的限制
 
