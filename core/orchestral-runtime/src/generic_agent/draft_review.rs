@@ -82,6 +82,14 @@ pub(super) struct Review<'a> {
     pub input_capacity: Option<u64>,
 }
 
+// A completed check with invalid accounting must fail the Run, but its
+// checkpoint is durable so the Session can retain the unverified draft.
+pub(super) enum Verdict {
+    Allow,
+    Reject,
+    InvalidUsage(AgentFailure),
+}
+
 impl Review<'_> {
     fn prepare(
         &self,
@@ -120,7 +128,7 @@ impl Review<'_> {
         Some(Check { request, budget })
     }
 
-    // None means no model step was spent. Some(false) includes ambiguous or
+    // None means no model step was spent. Reject includes ambiguous or
     // interrupted responses. Never retry or interpret a review as tool use.
     pub(super) async fn run(
         self,
@@ -129,7 +137,7 @@ impl Review<'_> {
         total: &mut ModelUsage,
         cancellation: &CancellationToken,
         steer: &mut watch::Receiver<u64>,
-    ) -> Result<Option<bool>, AgentFailure> {
+    ) -> Result<Option<Verdict>, AgentFailure> {
         let Some(Check { request, budget }) = self.prepare(inner, run, total) else {
             return Ok(None);
         };
@@ -193,13 +201,17 @@ impl Review<'_> {
                 usage: usage.clone(),
             },
         )?;
-        if !cancellation.is_cancelled() {
-            valid?;
+        if let Err(failure) = valid {
+            return Ok(Some(Verdict::InvalidUsage(failure)));
         }
         if let Some(observed) = usage {
             merge_usage(total, observed);
         }
-        Ok(Some(allowed))
+        Ok(Some(if allowed {
+            Verdict::Allow
+        } else {
+            Verdict::Reject
+        }))
     }
 }
 

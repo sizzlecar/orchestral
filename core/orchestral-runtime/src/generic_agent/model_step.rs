@@ -663,6 +663,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 None => verification::issue(&inner, &request).await,
                             };
                             let mut completed_round = round;
+                            let mut review_failure = None;
                             if let Some(evidence) = reports
                                 .as_ref()
                                 .filter(|e| verification_issue.is_none() && e.needs_review())
@@ -704,8 +705,19 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     has_usage |= total_usage.input_tokens.is_some()
                                         || total_usage.output_tokens.is_some();
                                 }
-                                if verdict != Some(true) {
-                                    verification_issue = Some(draft_review::ISSUE.to_owned());
+                                match verdict {
+                                    Some(draft_review::Verdict::Allow) => {}
+                                    Some(draft_review::Verdict::InvalidUsage(failure)) => {
+                                        verification_issue = Some(format!(
+                                            "{} ({})",
+                                            draft_review::ISSUE,
+                                            failure.code
+                                        ));
+                                        review_failure = Some(failure);
+                                    }
+                                    Some(draft_review::Verdict::Reject) | None => {
+                                        verification_issue = Some(draft_review::ISSUE.to_owned());
+                                    }
                                 }
                             }
                             let request_id = model_request.request_id.clone();
@@ -736,6 +748,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             )
                             .await
                             {
+                                emit_failure(&inner, &request, &user_message, failure);
+                                return;
+                            }
+                            // Preserve the usage failure even if another input is queued.
+                            // A Run with unknown spend must never continue or deliver.
+                            if let Some(failure) = review_failure {
                                 emit_failure(&inner, &request, &user_message, failure);
                                 return;
                             }
