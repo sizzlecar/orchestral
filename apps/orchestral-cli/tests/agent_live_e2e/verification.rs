@@ -921,6 +921,104 @@ fn default_command_exit_allows_explicit_interactive_observations() {
 }
 
 #[test]
+fn default_test_notice_reaches_each_empty_terminal_poll_but_warns_once() {
+    check_split_test_notices(false);
+}
+
+#[test]
+fn default_test_notice_preserves_a_named_pass_before_an_empty_tail() {
+    check_split_test_notices(true);
+}
+
+fn check_split_test_notices(prior_pass: bool) {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("split-test-notices");
+    ws.rewrite_config(|config| {
+        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+    });
+    let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n";
+    let passed = "running 1 test\ntest named ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
+    let (prefix, tail) = if prior_pass {
+        (passed, empty)
+    } else {
+        empty.split_at("running 0 te".len())
+    };
+    fs::write(ws.path("prefix"), prefix).unwrap();
+    fs::write(ws.path("tail"), tail).unwrap();
+    // The second command starts on stdout and ends with an archived stderr report.
+    let first = if prior_pass { passed } else { empty };
+    fs::write(ws.path("first"), first).unwrap();
+    fs::write(ws.path("many"), empty.repeat(40)).unwrap();
+    let release = ws.path("release");
+    let answer = if prior_pass {
+        "The named test passed before the empty suites."
+    } else {
+        "The filters selected no tests. Check the names."
+    };
+    let (output, results) = default_command_exit(
+        &ws,
+        vec![
+            Box::new(|_| {
+                let launch = |start: &str, end: &str| {
+                    json!({
+                        "cmd":format!("cat {start}; while [ ! -f release ]; do sleep 0.05; done; {end}"),
+                        "wait_mode":"output", "yield_time_ms":5000
+                    })
+                };
+                session_history::batch_response(&[
+                    ("inline", "exec_command", launch("prefix", "cat tail")),
+                    ("stored", "exec_command", launch("first", "cat many >&2")),
+                ])
+            }),
+            Box::new(move |request| {
+                let launches = model_tool_result_envelopes(&request.body);
+                assert_eq!(launches.len(), 2);
+                let poll = |index: usize, expected: &str| {
+                    let start = &launches[index]["result"];
+                    assert_eq!(start["alive"], true, "{start}");
+                    assert_eq!(start["stdout"], expected);
+                    assert!(start.get("test_notice").is_none());
+                    json!({"session_id":start["session_id"].as_u64().unwrap(),"wait_mode":"completion","yield_time_ms":5000})
+                };
+                let calls = [
+                    ("finish-inline", "write_stdin", poll(0, prefix)),
+                    ("finish-stored", "write_stdin", poll(1, first)),
+                ];
+                fs::write(&release, "").unwrap();
+                session_history::batch_response(&calls)
+            }),
+        ],
+        answer,
+    );
+    assert_eq!(results.len(), 4);
+    let inline = &results[2]["result"];
+    assert_completed_exec_result(inline);
+    assert_eq!(inline["stdout"], tail);
+    let stored = &results[3]["result"];
+    assert_eq!(stored["kind"], "artifact", "{stored}");
+    assert!(stored["summary"].as_str().unwrap().contains("exit_code=0"));
+    for terminal in [inline, stored] {
+        if prior_pass {
+            assert!(terminal.get("test_notice").is_none(), "{terminal}");
+        } else {
+            assert!(
+                terminal["test_notice"]
+                    .as_str()
+                    .is_some_and(|s| !s.trim().is_empty()),
+                "{terminal}"
+            );
+        }
+    }
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), answer);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+    assert_eq!(
+        output.stderr_text().matches("test_report_empty: ").count(),
+        usize::from(!prior_pass)
+    );
+}
+
+#[test]
 fn default_delivery_marks_an_empty_report_without_rewriting_the_answer() {
     let _guard = local_e2e_guard();
     let empty = "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n";
