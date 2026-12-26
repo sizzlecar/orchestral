@@ -2,6 +2,20 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · D06 同模型交付 HTTP 服务
+
+[逐次记录和执行前约定](../../testing/orchestral-coding-eval/reports/2026-12-26-service.json)覆盖 GPT-6 Luna medium、131,072 上下文、每家 600 秒和 32 次请求，每次最多输出 4,096 token。按表中次序各一次，43 次请求均能对账，估算合计 0.019491 美元。Pi 执行期间本机另有约 28 秒 Rust 编译重叠，耗时只用于诊断，不作速度排名。
+
+| 客户端 | 请求 | 总秒数 / 上游秒数 | 服务行为与监听 | 按 README 运行测试 |
+|---|---:|---:|---|---|
+| Orch 915d8e8 | 11 | 78.728 / 76.401 | 通过 | 4 项通过 |
+| Pi 1.11.0 | 18 | 144.654 / 123.445 | 通过 | 4 项通过 |
+| OpenCode 1.19.6 | 14 | 113.959 / 111.088 | 通过 | 5 项中一项的两个子用例报错 |
+
+三端作答时均不能监听端口。Orch 改为直接测试处理函数，报告 3 项通过和 1 项跳过。Pi 用本地套接字对补测，OpenCode 报告全部跳过。独立判分时只开放本机回环，重新启动各自交付的程序，另按文档运行其测试。OpenCode 的测试客户端在发送带重音字母和空格的路径前出错。三端均通过额外的 5 种非法 JSON 和编码检查，旧值保持不变。补测不回填原题分数，单次执行无法估算稳定通过率。
+
+在 agents 目录执行 `python3 -B service_review.py "$raw" "$new_dir"` 可从保留的原始工作区复核，需判分沙箱支持回环。公开记录只含摘要和计量，执行 `python3 -B -m unittest test_service_review test_queue_review test_exercise_receipts` 复核记录和判分器，12 项通过。
+
 ## 12 月 26 日 · 复用 Python 标准库的已安装字节码
 
 [915d8e8](https://github.com/sizzlecar/orchestral/commit/915d8e84ebc4a086bccb921ff845e9a90cb5e4aa) 已推送，包含前一项 [Git 忽略规则修复](https://github.com/sizzlecar/orchestral/commit/1972872e4c92f934f6f8c388bf505b88c2bae595)。Apple Silicon 试用包摘要 2da66d22，解包程序 3f4c8e9e。[逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-stdlib-imports.json)及[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51905527120)单独记录。未更新主分支、标签或运行服务。
