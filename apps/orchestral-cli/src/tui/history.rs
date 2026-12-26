@@ -1,7 +1,7 @@
 //! Presentation-only replay; no model calls, journal writes, or Tool execution.
 
 use orchestral_core::agent_protocol::wire::{
-    AgentEvent, Content, ContentBody, IncompleteReason, PartialDelivery,
+    AgentDelivery, AgentEvent, Content, ContentBody, IncompleteReason, PartialDelivery,
 };
 use orchestral_core::agent_session::AgentSessionEvent;
 use orchestral_core::model_protocol::{ModelContent, ModelMessage};
@@ -105,12 +105,15 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
         }
         for record in &run.records {
             match &record.event.payload {
-                AgentEvent::DeliveryCommitted { delivery } if !final_recorded => {
-                    entries.push(TranscriptEntry::assistant(
-                        format!("history-delivery-{id}"),
-                        contents_text(std::slice::from_ref(&delivery.final_response)),
-                    ));
-                    final_recorded = true;
+                AgentEvent::DeliveryCommitted { delivery } => {
+                    if !final_recorded {
+                        entries.push(TranscriptEntry::assistant(
+                            format!("history-delivery-{id}"),
+                            contents_text(std::slice::from_ref(&delivery.final_response)),
+                        ));
+                        final_recorded = true;
+                    }
+                    append_test_report_notice(&mut entries, delivery);
                 }
                 AgentEvent::RunFailed { failure } => entries.push(TranscriptEntry::error(
                     format!("history-failed-{id}"),
@@ -153,6 +156,26 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
         }
     }
     entries
+}
+
+/// Replaying a terminal snapshot after the live event must not add a second warning.
+pub(super) fn append_test_report_notice(
+    entries: &mut Vec<TranscriptEntry>,
+    delivery: &AgentDelivery,
+) {
+    if !crate::agent::has_empty_test_report(delivery) {
+        return;
+    }
+    let id = format!("empty-test-report:{}", delivery.run_id);
+    if entries.iter().any(|entry| entry.id.as_ref() == Some(&id)) {
+        return;
+    }
+    let mut entry = TranscriptEntry::system(format!(
+        "Host warning · {}",
+        orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE
+    ));
+    entry.id = Some(id);
+    entries.push(entry);
 }
 
 fn unverified_text(issue: &str, text: &str) -> String {

@@ -7,10 +7,10 @@ use anyhow::{Context, Result};
 use crossterm::event::{Event, EventStream, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use futures_util::StreamExt;
 use orchestral_core::agent_protocol::wire::{
-    AgentCommand, AgentCommandEnvelope, AgentEvent, AgentJournalRecord, AgentRunState,
-    AgentTelemetry, AgentTelemetryEnvelope, AgentTerminalState, ApprovalDecision, CommandAck,
-    CommandAckState, CommandId, Content, ContentBody, IncompleteReason, PartialDelivery,
-    PendingRequest, PendingRequestPayload, RequestId, RequestResolution, RunId,
+    AgentCommand, AgentCommandEnvelope, AgentDelivery, AgentEvent, AgentJournalRecord,
+    AgentRunState, AgentTelemetry, AgentTelemetryEnvelope, AgentTerminalState, ApprovalDecision,
+    CommandAck, CommandAckState, CommandId, Content, ContentBody, IncompleteReason,
+    PartialDelivery, PendingRequest, PendingRequestPayload, RequestId, RequestResolution, RunId,
 };
 use orchestral_runtime::{
     AgentClient, AgentControlEvent, AgentRunHandle, ExecSessionEvent, ExecSessionStatus,
@@ -1289,12 +1289,7 @@ fn project_durable(state: &mut UiState, record: &AgentJournalRecord) -> bool {
             update(state, UiMsg::Stopping);
         }
         AgentEvent::DeliveryCommitted { delivery } => {
-            update(
-                state,
-                UiMsg::Completed {
-                    final_text: Some(display_content(&delivery.final_response)),
-                },
-            );
+            project_delivery(state, Some(delivery));
             return true;
         }
         AgentEvent::RunIncomplete {
@@ -1408,19 +1403,27 @@ fn project_incomplete(
     update(state, UiMsg::Incomplete { message })
 }
 
+fn project_delivery(state: &mut UiState, delivery: Option<&AgentDelivery>) -> Vec<UiEffect> {
+    let effects = update(
+        state,
+        UiMsg::Completed {
+            final_text: delivery.map(|delivery| display_content(&delivery.final_response)),
+        },
+    );
+    if let Some(delivery) = delivery {
+        super::history::append_test_report_notice(&mut state.transcript, delivery);
+    }
+    effects
+}
+
 fn project_terminal_view(
     state: &mut UiState,
     terminal: &AgentTerminalState,
-    delivery: Option<&orchestral_core::agent_protocol::wire::AgentDelivery>,
+    delivery: Option<&AgentDelivery>,
     partial: Option<&orchestral_core::agent_protocol::wire::PartialDelivery>,
 ) {
     match terminal {
-        AgentTerminalState::Delivered { .. } => update(
-            state,
-            UiMsg::Completed {
-                final_text: delivery.map(|delivery| display_content(&delivery.final_response)),
-            },
-        ),
+        AgentTerminalState::Delivered { .. } => project_delivery(state, delivery),
         AgentTerminalState::Incomplete { reason } => project_incomplete(state, reason, partial),
         AgentTerminalState::Cancelled { reason } => update(
             state,

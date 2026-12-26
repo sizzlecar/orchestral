@@ -83,6 +83,21 @@ use crate::runtime::client::resolve_runtime_config;
 use crate::runtime::ModelOverrides;
 use crate::skill_command::{build_skill_setup, SkillManager};
 
+const GENERIC_PROVIDER_ID: &str = "orchestral/internal";
+const GENERIC_AGENT_ID: &str = "generic-agent";
+
+/// Only the built-in Agent's exact diagnostic can be shown as a Host notice.
+pub(crate) fn has_empty_test_report(
+    delivery: &orchestral_core::agent_protocol::wire::AgentDelivery,
+) -> bool {
+    delivery.provenance.provider_id.as_str() == GENERIC_PROVIDER_ID
+        && delivery.provenance.agent_id.as_str() == GENERIC_AGENT_ID
+        && delivery
+            .unresolved_issues
+            .iter()
+            .any(|issue| issue == orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE)
+}
+
 #[derive(Clone)]
 pub struct AgentRunOptions {
     pub config: Option<PathBuf>,
@@ -344,7 +359,7 @@ async fn build_agent_host_with_journals(
         .await
         .context("resolve model capabilities")?;
 
-    let mut agent_config = GenericAgentConfig::new("orchestral/internal", "generic-agent");
+    let mut agent_config = GenericAgentConfig::new(GENERIC_PROVIDER_ID, GENERIC_AGENT_ID);
     agent_config.verification =
         options
             .verify
@@ -2439,6 +2454,12 @@ async fn run_turn(
             let delivery = view
                 .delivery
                 .context("Delivered Run omitted its Delivery")?;
+            if has_empty_test_report(&delivery) {
+                eprintln!(
+                    "Warning: {}",
+                    orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE
+                );
+            }
             print_content(&delivery.final_response.body)?;
         }
         AgentRunState::Terminal {

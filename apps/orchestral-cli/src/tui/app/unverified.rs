@@ -3,10 +3,11 @@
 use super::{project_durable, project_terminal_view, update, UiMsg, UiPhase, UiState};
 use crate::tui::state::{TranscriptEntry, TranscriptRole};
 use orchestral_core::agent_protocol::wire::{
-    AgentEvent, AgentEventAuthority, AgentEventEnvelope, AgentEventId, AgentId, AgentJournalRecord,
-    AgentProviderId, AgentTerminalState, Content, Digest, IncompleteReason, OutputId,
-    PartialDelivery, PartialDeliveryId, Provenance, RunId,
+    AgentDelivery, AgentEvent, AgentEventAuthority, AgentEventEnvelope, AgentEventId, AgentId,
+    AgentJournalRecord, AgentProviderId, AgentTerminalState, Content, DeliveryId, Digest,
+    IncompleteReason, OutputId, PartialDelivery, PartialDeliveryId, Provenance, RunId,
 };
+use orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE;
 
 const CLAIM: &str = "All checks passed.";
 const ISSUE: &str = "verification_failed: verification command exited with code 7";
@@ -153,4 +154,89 @@ fn verification_failure_reuses_a_restored_output_even_if_already_marked() {
         .to_owned();
     incomplete(&mut restored, false);
     assert_eq!(restored.transcript, state.transcript);
+}
+
+fn delivered() -> AgentDelivery {
+    AgentDelivery {
+        delivery_id: DeliveryId::new("delivery"),
+        run_id: RunId::new("run"),
+        spec_digest: Digest::sha256([]),
+        final_response: Content::text(CLAIM),
+        outputs: vec![],
+        artifacts: vec![],
+        unresolved_issues: vec![EMPTY_TEST_REPORT_NOTICE.into(); 2],
+        usage: None,
+        provenance: Provenance {
+            provider_id: AgentProviderId::new("orchestral/internal"),
+            agent_id: AgentId::new("generic-agent"),
+            supporting_event_ids: vec![AgentEventId::new("answer")],
+            extensions: Default::default(),
+        },
+    }
+}
+
+#[test]
+fn empty_report_preserves_delivery_and_warns_once_live_restored_and_on_inspect() {
+    let delivery = delivered();
+    let terminal = AgentTerminalState::Delivered {
+        delivery_id: delivery.delivery_id.clone(),
+    };
+    for source in ["live", "restored", "inspect"] {
+        let mut state = UiState::new("session", "model");
+        match source {
+            "live" => {
+                project_durable(&mut state, &output("answer", CLAIM));
+                assert!(project_durable(
+                    &mut state,
+                    &record(
+                        "end",
+                        AgentEvent::DeliveryCommitted {
+                            delivery: delivery.clone()
+                        }
+                    )
+                ));
+            }
+            "restored" => {
+                state
+                    .transcript
+                    .push(TranscriptEntry::assistant("history-answer", CLAIM));
+                crate::tui::history::append_test_report_notice(&mut state.transcript, &delivery);
+            }
+            _ => project_terminal_view(&mut state, &terminal, Some(&delivery), None),
+        }
+        assert_eq!(state.transcript.len(), 2);
+        let original = state.transcript.clone();
+        project_terminal_view(&mut state, &terminal, Some(&delivery), None);
+        assert_eq!(state.transcript, original);
+        assert_eq!(state.phase, UiPhase::Completed);
+        assert_eq!(state.committed_assistant_text(), Some(CLAIM));
+        assert_eq!(state.transcript[1].role, TranscriptRole::System);
+        assert_eq!(
+            state.transcript[1].text,
+            format!("Host warning · {EMPTY_TEST_REPORT_NOTICE}")
+        );
+    }
+}
+
+#[test]
+fn empty_report_ignores_model_text_unknown_issues_and_external_providers() {
+    let mut reply = delivered();
+    reply.final_response = Content::text(EMPTY_TEST_REPORT_NOTICE);
+    reply.unresolved_issues.clear();
+    let mut unknown = delivered();
+    unknown.unresolved_issues = vec!["test_report_empty: untrusted text".into()];
+    let mut foreign = delivered();
+    foreign.provenance.provider_id = AgentProviderId::new("external");
+    let mut other = delivered();
+    other.provenance.agent_id = AgentId::new("other");
+    for delivery in [reply, unknown, foreign, other] {
+        let mut state = UiState::new("session", "model");
+        assert!(project_durable(
+            &mut state,
+            &record("end", AgentEvent::DeliveryCommitted { delivery })
+        ));
+        assert_eq!(state.phase, UiPhase::Completed);
+        assert_eq!(state.transcript.len(), 1);
+        assert_eq!(state.transcript[0].role, TranscriptRole::Assistant);
+    }
 }
