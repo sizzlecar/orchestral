@@ -4,7 +4,9 @@
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::tool_runtime::VerificationCapture;
-use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
+use crate::tools::{
+    CommandLaunch, APPLY_PATCH_ID, EXEC_COMMAND_ID, FILE_EDIT_ID, FILE_WRITE_ID, WRITE_STDIN_ID,
+};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 
 /// Non-blocking delivery issue for the built-in Agent. The message never
@@ -20,7 +22,7 @@ const IO_BUDGET: Duration = Duration::from_millis(250);
 
 // Only narrow the review trigger. Command syntax cannot establish where
 // the report came from, whether a check passed or what the user requested.
-fn direct_test_command(command: &str) -> bool {
+fn direct_test_command(command: &str, script_report: bool) -> bool {
     if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')']) {
         return false;
     }
@@ -59,13 +61,36 @@ fn direct_test_command(command: &str) -> bool {
             args.next_if_eq(&"-B");
             match args.next() {
                 Some("-m") => matches!(args.next(), Some("unittest" | "pytest")),
-                Some(script) => !script.is_empty() && !script.starts_with('-'),
+                Some(script) => script_report && !script.is_empty() && !script.starts_with('-'),
                 None => false,
             }
         }
         // A directly launched libtest binary can have any file name.
         _ => program.contains('/') && args.take_while(|s| *s != "--").any(|s| s == "--exact"),
     }
+}
+
+// Keep the launch identity across polls. A command started before a
+// mutation cannot verify it, even if the terminal poll comes afterwards.
+#[derive(PartialEq, Eq)]
+pub(super) struct TestCommand {
+    pub(super) cmd: String,
+    pub(super) workdir: Option<String>,
+    pub(super) escalated: bool,
+}
+
+struct PendingCommand {
+    command: TestCommand,
+    capture: VerificationCapture,
+    changed: bool,
+}
+
+pub(super) struct TestReceipt {
+    pub(super) call: ModelToolCallId,
+    pub(super) command: TestCommand,
+    pub(super) exit: i64,
+    pub(super) stale: bool,
+    complete: bool,
 }
 
 #[derive(Default)]
@@ -75,13 +100,15 @@ pub(super) struct CommandEvidence {
     unconfirmed: BTreeSet<ToolCallId>,
     replay_incomplete: bool,
     lost: bool,
-    pending: BTreeMap<u64, (String, VerificationCapture)>,
+    pending: BTreeMap<u64, PendingCommand>,
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
     empty: BTreeSet<ModelToolCallId>,
     // Terminal call, original launch text (including across polls) and exit.
     // Never recover a command from an earlier Run by model call ID alone.
-    tests: Vec<(ModelToolCallId, String, i64)>,
+    tests: Vec<TestReceipt>,
+    // Successful exits before a write that lack a matching later rerun.
+    stale: BTreeSet<ModelToolCallId>,
     review: bool,
     metadata_only: bool,
 }
@@ -96,10 +123,61 @@ impl CommandEvidence {
     }
 
     pub(super) fn needs_review(&self) -> bool {
-        self.review
+        self.review || !self.stale.is_empty()
     }
 
-    pub(super) fn tests(&self) -> &[(ModelToolCallId, String, i64)] {
+    pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
+        &self.stale
+    }
+
+    fn edited(&mut self) {
+        for launch in self.pending.values_mut() {
+            launch.changed = true;
+        }
+        for test in &mut self.tests {
+            if test.exit == 0 && !self.empty.contains(&test.call) {
+                test.stale = true;
+                self.stale.insert(test.call.clone());
+            }
+        }
+    }
+
+    fn record_test(&mut self, test: TestReceipt) {
+        // Polls can arrive in either order. Only a complete matching
+        // execution launched after the latest write can supersede one
+        // that began before it. Keep both observations for other reviews.
+        if test.exit == 0 && !self.empty.contains(&test.call) {
+            let mut matching = self
+                .tests
+                .iter()
+                .filter(|other| other.command == test.command);
+            if test.stale {
+                if !matching.any(|other| {
+                    other.exit == 0
+                        && other.complete
+                        && !other.stale
+                        && !self.empty.contains(&other.call)
+                }) {
+                    self.stale.insert(test.call.clone());
+                }
+            } else if test.complete && !self.stale.is_empty() {
+                for other in matching {
+                    self.stale.remove(&other.call);
+                }
+            }
+        }
+        self.tests.push(test);
+    }
+
+    fn interrupted_poll(&mut self, id: u64) {
+        if let Some(pending) = self.pending.get_mut(&id) {
+            // The process can still finish. Retain its launch identity,
+            // but no longer count its capture as a complete recheck.
+            pending.capture.unavailable();
+        }
+    }
+
+    pub(super) fn tests(&self) -> &[TestReceipt] {
         &self.tests
     }
 
@@ -116,7 +194,12 @@ impl CommandEvidence {
         request: &AgentStartRequest,
         cancellation: &CancellationToken,
     ) -> Option<String> {
-        if self.replay_incomplete || !self.unconfirmed.is_empty() {
+        // Once the draft has been generated, a status-only replay cannot
+        // safely reconstruct missing tests or edits in its context trace.
+        if self.replay_incomplete {
+            return Some(Self::unavailable());
+        }
+        if !self.unconfirmed.is_empty() {
             // Rebuild in dispatch order: an unreadable launch may have
             // already been followed by its matching terminal poll. Never
             // issue a new tool call or trust a model-visible preview.
@@ -136,7 +219,6 @@ impl CommandEvidence {
             self.outstanding = check.outstanding;
             self.lost |= check.lost;
             self.unconfirmed = check.unconfirmed;
-            self.replay_incomplete = false;
         }
         self.verdict()
     }
@@ -165,6 +247,15 @@ impl CommandEvidence {
     ) {
         let args = &invocation.arguments;
         let prior = match invocation.tool_id.as_str() {
+            FILE_EDIT_ID | FILE_WRITE_ID | APPLY_PATCH_ID => {
+                if !self.metadata_only
+                    && matches!(outcome, ToolOutcome::Completed { .. })
+                    && self.seen.insert(invocation.call_id.clone())
+                {
+                    self.edited();
+                }
+                return;
+            }
             EXEC_COMMAND_ID => None,
             WRITE_STDIN_ID => {
                 let Some(id) = args["session_id"].as_u64() else {
@@ -176,7 +267,7 @@ impl CommandEvidence {
         };
         let ToolOutcome::Completed { output } = outcome else {
             if let Some(id) = prior {
-                self.pending.remove(&id);
+                self.interrupted_poll(id);
             }
             return;
         };
@@ -188,9 +279,15 @@ impl CommandEvidence {
                 .pending
                 .remove(&id)
                 .filter(|_| args.get("chars").is_none_or(|s| s == "")),
-            None if !self.metadata_only => args["cmd"]
-                .as_str()
-                .map(|cmd| (cmd.to_owned(), VerificationCapture::default())),
+            None if !self.metadata_only => args["cmd"].as_str().map(|cmd| PendingCommand {
+                command: TestCommand {
+                    cmd: cmd.to_owned(),
+                    workdir: args["workdir"].as_str().map(str::to_owned),
+                    escalated: args["sandbox_permissions"] == "require_escalated",
+                },
+                capture: VerificationCapture::default(),
+                changed: false,
+            }),
             None => None,
         };
         let required = match prior {
@@ -215,8 +312,11 @@ impl CommandEvidence {
             // Run-wide capture budget is exhausted.
             return;
         }
-        let observe =
-            ProcessStatus::observe(runtime, output, report.as_mut().map(|(_, capture)| capture));
+        let observe = ProcessStatus::observe(
+            runtime,
+            output,
+            report.as_mut().map(|pending| &mut pending.capture),
+        );
         let status = if artifact && !self.metadata_only {
             let start = tokio::time::Instant::now();
             let result = tokio::time::timeout(left, observe).await;
@@ -243,16 +343,32 @@ impl CommandEvidence {
                 if let Some(id) = prior {
                     self.outstanding.remove(&id);
                 }
-                if let Some((cmd, capture)) = report {
+                if let Some(PendingCommand {
+                    command,
+                    capture,
+                    changed,
+                }) = report
+                {
                     let call = ModelToolCallId::new(invocation.call_id.as_str());
-                    let empty = code == 0 && capture.empty_tests_for(&cmd);
+                    let empty = code == 0 && capture.empty_tests_for(&command.cmd);
                     if empty {
                         self.empty.insert(call.clone());
                     }
                     // Success on a sibling isn't evidence for the empty suite.
-                    if required && direct_test_command(&cmd) {
+                    if required
+                        && direct_test_command(
+                            &command.cmd,
+                            empty || capture.has_unittest_summary(),
+                        )
+                    {
                         self.review |= empty;
-                        self.tests.push((call, cmd, code));
+                        self.record_test(TestReceipt {
+                            call,
+                            command,
+                            exit: code,
+                            stale: changed && code == 0 && !empty,
+                            complete: capture.is_complete(),
+                        });
                     }
                 }
             }
@@ -270,7 +386,9 @@ impl CommandEvidence {
     ) {
         tokio::select! {
             _ = cancellation.cancelled() => {},
-            result = tokio::time::timeout(IO_BUDGET, self.replay(inner, request)) => {
+            // Recover writes and launch order before projecting a model
+            // request. The shorter capture allowance still bounds artifacts.
+            result = tokio::time::timeout(Duration::from_secs(2), self.replay(inner, request)) => {
                 self.replay_incomplete = !matches!(result, Ok(true));
             },
         }
@@ -328,6 +446,9 @@ impl CommandEvidence {
                 let id = match name.as_str() {
                     "exec_command" => EXEC_COMMAND_ID,
                     "write_stdin" => WRITE_STDIN_ID,
+                    "file_edit" if !self.metadata_only => FILE_EDIT_ID,
+                    "file_write" if !self.metadata_only => FILE_WRITE_ID,
+                    "apply_patch" if !self.metadata_only => APPLY_PATCH_ID,
                     _ => continue,
                 };
                 let key =
@@ -337,7 +458,7 @@ impl CommandEvidence {
                 if tool.content.iter().any(|item| matches!(item, ModelContent::ToolResult {call_id:id, is_error:true, ..} if id == call_id)) {
                     if id == WRITE_STDIN_ID {
                         if let Some(session) = arguments["session_id"].as_u64() {
-                            self.pending.remove(&session);
+                            self.interrupted_poll(session);
                         }
                     }
                     continue;
@@ -421,6 +542,150 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn successful_test_before_edit_requires_review_until_repeated() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"cargo test -p lib"}));
+        let pass = result("running 1 test\ntest a ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n", None, false);
+        evidence.observe(&rt, &run("original"), &pass).await;
+        assert!(!evidence.needs_review());
+        let edit = call("edit", "orchestral/file_edit/v1", json!({}));
+        evidence.observe(&rt, &edit, &result("", None, false)).await;
+        assert!(evidence.needs_review());
+        assert!(evidence.empty_reports().is_empty());
+        evidence.observe(&rt, &run("retry"), &pass).await;
+        assert!(!evidence.needs_review());
+        // A replayed edit is not a new write.
+        evidence.observe(&rt, &edit, &result("", None, false)).await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn stale_receipts_follow_launch_order_not_poll_order() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"pytest -q"}));
+        let poll = |id, session: u64| call(id, WRITE_STDIN_ID, json!({"session_id":session}));
+        let pass = result("1 passed in 0.01s", None, false);
+        for (launch, session) in [("first-run", 1), ("last-run", 2)] {
+            evidence
+                .observe(&rt, &run(launch), &result("", Some(session), false))
+                .await;
+        }
+        let edit = call("edit", FILE_WRITE_ID, json!({}));
+        evidence.observe(&rt, &edit, &result("", None, false)).await;
+        evidence
+            .observe(
+                &rt,
+                &poll("denied", 1),
+                &ToolOutcome::Rejected {
+                    code: "denied".into(),
+                    message: "denied".into(),
+                },
+            )
+            .await;
+        evidence.observe(&rt, &poll("first", 1), &pass).await;
+        assert!(evidence.needs_review());
+        evidence.observe(&rt, &run("new"), &pass).await;
+        assert!(!evidence.needs_review());
+        evidence.observe(&rt, &poll("last", 2), &pass).await;
+        assert!(!evidence.needs_review());
+        assert!(!evidence.unsettled());
+        assert_eq!(
+            evidence.tests().iter().map(|r| r.stale).collect::<Vec<_>>(),
+            [true, false, true]
+        );
+    }
+
+    #[tokio::test]
+    async fn different_command_directory_or_permissions_cannot_refresh_a_result() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let original = json!({"cmd":"node --test","workdir":"lib"});
+        let pass = result("", None, false);
+        evidence
+            .observe(&rt, &call("old", EXEC_COMMAND_ID, original.clone()), &pass)
+            .await;
+        evidence
+            .observe(
+                &rt,
+                &call("denied", APPLY_PATCH_ID, json!({})),
+                &ToolOutcome::Rejected {
+                    code: "conflict".into(),
+                    message: "conflict".into(),
+                },
+            )
+            .await;
+        assert!(!evidence.needs_review());
+        evidence
+            .observe(
+                &rt,
+                &call("edit", APPLY_PATCH_ID, json!({})),
+                &result("", None, false),
+            )
+            .await;
+        for (name, args) in [
+            ("directory", json!({"cmd":"node --test","workdir":"other"})),
+            (
+                "filter",
+                json!({"cmd":"node --test one.js","workdir":"lib"}),
+            ),
+            (
+                "permission",
+                json!({"cmd":"node --test","workdir":"lib","sandbox_permissions":"require_escalated"}),
+            ),
+        ] {
+            evidence
+                .observe(&rt, &call(name, EXEC_COMMAND_ID, args), &pass)
+                .await;
+            assert!(evidence.needs_review());
+        }
+        evidence
+            .observe(
+                &rt,
+                &call("truncated", EXEC_COMMAND_ID, original.clone()),
+                &result("", None, true),
+            )
+            .await;
+        assert!(evidence.needs_review());
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"failed","dropped_bytes":0,"truncated":false
+            })),
+        };
+        evidence
+            .observe(
+                &rt,
+                &call("failed", EXEC_COMMAND_ID, original.clone()),
+                &failed,
+            )
+            .await;
+        assert!(evidence.needs_review());
+        evidence
+            .observe(&rt, &call("repeat", EXEC_COMMAND_ID, original), &pass)
+            .await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn ordinary_script_execution_does_not_require_test_review_after_writes() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let output = result("created output", None, false);
+        evidence
+            .observe(
+                &rt,
+                &call("cmd", EXEC_COMMAND_ID, json!({"cmd":"python3 example.py"})),
+                &output,
+            )
+            .await;
+        evidence
+            .observe(&rt, &call("edit", FILE_WRITE_ID, json!({})), &output)
+            .await;
+        assert!(!evidence.needs_review());
+    }
+
     #[test]
     fn direct_test_commands_exclude_readers_and_compound_shells() {
         for cmd in [
@@ -434,7 +699,7 @@ mod tests {
             "python3.12 -B 'a file'",
             "node --test spec.js",
         ] {
-            assert!(direct_test_command(cmd), "{cmd}");
+            assert!(direct_test_command(cmd, true), "{cmd}");
         }
         for cmd in [
             "cat tests.log",
@@ -453,7 +718,7 @@ mod tests {
             "./suite",
             "pytest 'unterminated",
         ] {
-            assert!(!direct_test_command(cmd), "{cmd}");
+            assert!(!direct_test_command(cmd, true), "{cmd}");
         }
     }
 

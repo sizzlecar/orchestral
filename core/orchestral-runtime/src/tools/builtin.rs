@@ -35,6 +35,7 @@ pub use self::guarded_patch::{
     guarded_apply_patch_descriptor, guarded_file_edit_descriptor, guarded_file_write_descriptor,
     GuardedApplyPatchExecutor, GuardedFileEditExecutor, GuardedFileWriteExecutor,
 };
+pub(crate) use self::guarded_patch::{APPLY_PATCH_ID, FILE_EDIT_ID, FILE_WRITE_ID};
 pub use self::guarded_pty::{
     guarded_pty_close_descriptor, guarded_pty_create_descriptor,
     guarded_pty_create_descriptor_with_program_aliases, guarded_pty_list_descriptor,
