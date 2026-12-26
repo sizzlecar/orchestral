@@ -15,8 +15,14 @@ pub(super) struct RecoveryActivation {
     pub(super) continuation: GenericRecoveryContinuation,
 }
 
-/// Closes a Run whose process disappeared after the model request was
-/// durably opened but before its outcome was observed.
+pub(super) enum InterruptedModel {
+    Attempt,
+    DraftReview,
+    Batch(Box<(GenericModelObservation, Option<AgentFailure>)>),
+}
+
+/// Closes a Run whose process disappeared with a model request, Tool batch
+/// or draft review still awaiting a durable resolution.
 ///
 /// Retrying that model request could duplicate work, while leaving the Run
 /// permanently Unknown prevents every later Run in the same Session. The
@@ -29,12 +35,21 @@ pub(super) fn stage_interrupted_model_recovery(
     round: u64,
     request_id: ModelRequestId,
     recovery_events: Vec<AgentEventDraft>,
-    batch: Option<(GenericModelObservation, Option<AgentFailure>)>,
+    interrupted: InterruptedModel,
 ) -> Result<AgentRecovery, AgentProtocolError> {
-    let reason = if batch.is_some() {
-        "Host restarted during a Tool batch. Inspect recorded results before continuing."
-    } else {
-        "Host restarted before the model attempt outcome was observed"
+    let (boundary, reason) = match &interrupted {
+        InterruptedModel::Attempt => (
+            "model_attempt_open",
+            "Host restarted before the model attempt outcome was observed",
+        ),
+        InterruptedModel::DraftReview => (
+            "draft_review",
+            "Host restarted before delivery of the reviewed draft. Inspect the recorded test results before continuing.",
+        ),
+        InterruptedModel::Batch(_) => (
+            "model_attempt_open",
+            "Host restarted during a Tool batch. Inspect recorded results before continuing.",
+        ),
     };
     let run_id = stored.registration.execution.run_id.clone();
     let expected_previous = stored.last_checkpoint_seq();
@@ -80,7 +95,8 @@ pub(super) fn stage_interrupted_model_recovery(
     let confirmation_run_id = run_id.clone();
     let confirmation_event = terminal.clone();
     let confirmation = async move {
-        if let Some((observation, rejection)) = batch {
+        if let InterruptedModel::Batch(batch) = interrupted {
+            let (observation, rejection) = *batch;
             recovery_batch::reconcile(
                 &inner,
                 &stored.registration,
@@ -119,7 +135,7 @@ pub(super) fn stage_interrupted_model_recovery(
                 )
                 .with_retryable(true)
                 .with_details(serde_json::json!({
-                    "boundary": "model_attempt_open",
+                    "boundary": boundary,
                     "round": round,
                     "request_id": request_id,
                 }))

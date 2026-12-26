@@ -60,7 +60,17 @@ impl InternalGenericAgentProvider {
                 round,
                 request_id,
                 recovery_events,
-                None,
+                InterruptedModel::Attempt,
+            ),
+            GenericCheckpointPhase::DraftReview {
+                round, request_id, ..
+            } => stage_interrupted_model_recovery(
+                self.inner.clone(),
+                stored,
+                round,
+                request_id,
+                recovery_events,
+                InterruptedModel::DraftReview,
             ),
             GenericCheckpointPhase::ModelAttemptObserved {
                 boundary,
