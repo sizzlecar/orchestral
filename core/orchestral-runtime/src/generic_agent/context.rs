@@ -341,10 +341,22 @@ pub(super) async fn project_model_context(
         let previous = |record: &orchestral_core::agent_session::AgentSessionRecord| {
             super::context_anchor::prior_input(inner, record)
         };
+        let cached = |record: &orchestral_core::agent_session::AgentSessionRecord| {
+            inner
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .previous_input
+                .as_ref()
+                .is_some_and(|(key, _)| key == &record.event_digest)
+        };
         let history = match budget.replay_all_history {
             Some(true) => HistorySource::RecordedFull,
             Some(false) => HistorySource::Ordinary,
-            None => HistorySource::Previous(&previous),
+            None => HistorySource::Previous {
+                lookup: &previous,
+                cached: &cached,
+            },
         };
         match context_engine
             .project_with_history(

@@ -324,7 +324,10 @@ async fn follow_up(
     let source = match change {
         "replay" | "no-cursor" => HistorySource::RecordedFull,
         "partial" => HistorySource::Ordinary,
-        _ => HistorySource::Previous(&previous),
+        _ => HistorySource::Previous {
+            lookup: &previous,
+            cached: &|_| true,
+        },
     };
     engine
         .project_with_history(

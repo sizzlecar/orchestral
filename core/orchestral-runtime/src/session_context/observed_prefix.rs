@@ -206,10 +206,44 @@ impl AgentSessionContextEngine {
 pub(crate) enum HistorySource<'a> {
     Ordinary,
     RecordedFull,
-    Previous(&'a (dyn Fn(&AgentSessionRecord) -> Option<ObservedPrefixAnchor> + Sync)),
+    Previous {
+        lookup: &'a (dyn Fn(&AgentSessionRecord) -> Option<ObservedPrefixAnchor> + Sync),
+        cached: &'a (dyn Fn(&AgentSessionRecord) -> bool + Sync),
+    },
+}
+
+fn previous_output<'a>(
+    request: &SessionContextRequest,
+    records: &'a [AgentSessionRecord],
+) -> Option<&'a AgentSessionRecord> {
+    let first = records
+        .iter()
+        .position(|r| r.run_id == request.current_run_id)?;
+    let previous = records.get(first.checked_sub(1)?)?;
+    if records[first..]
+        .iter()
+        .any(|r| r.run_id != request.current_run_id)
+    {
+        return None;
+    }
+    Some(previous)
 }
 
 impl HistorySource<'_> {
+    // Never open a previous checkpoint just to optimize selection. For cold
+    // history, keep the original lookup after ordinary selection falls short.
+    pub(super) fn ready(
+        &self,
+        request: &SessionContextRequest,
+        records: &[AgentSessionRecord],
+    ) -> bool {
+        match self {
+            Self::Ordinary => false,
+            Self::RecordedFull => request.through_session_seq.is_some(),
+            Self::Previous { cached, .. } => previous_output(request, records).is_some_and(cached),
+        }
+    }
+
     pub(super) fn accepts(
         &self,
         request: &SessionContextRequest,
@@ -220,18 +254,9 @@ impl HistorySource<'_> {
         let lookup = match self {
             Self::Ordinary => return None,
             Self::RecordedFull => return request.through_session_seq.is_some().then(assemble),
-            Self::Previous(lookup) => lookup,
+            Self::Previous { lookup, .. } => lookup,
         };
-        let first = records
-            .iter()
-            .position(|r| r.run_id == request.current_run_id)?;
-        let previous = records.get(first.checked_sub(1)?)?;
-        if records[first..]
-            .iter()
-            .any(|r| r.run_id != request.current_run_id)
-        {
-            return None;
-        }
+        let previous = previous_output(request, records)?;
         let AgentSessionEvent::RunOutputCommitted {
             request_id,
             message,
@@ -269,3 +294,6 @@ impl HistorySource<'_> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod follow_up;

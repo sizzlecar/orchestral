@@ -335,93 +335,100 @@ impl AgentSessionContextEngine {
             }
         }
 
-        let mut summary_budget_exhausted = false;
-        let mut outputs = Vec::new();
-        // First reserve what fits without the historical transport correction.
-        // Then remeasure only groups that could fit with it. A large recent
-        // exchange must not displace a previously affordable request or result.
-        let mut supplemental = VecDeque::new();
-        let mut ordinary = groups
-            .values()
-            .rev()
-            .filter(|group| !group.pinned && Some(group.key) != retained_anchor)
-            .take(
-                request
-                    .history_limit
-                    .saturating_sub(usize::from(retained_anchor.is_some())),
-            );
-        while let Some((group, retry)) = ordinary
-            .next()
-            .map(|g| (g, false))
-            .or_else(|| supplemental.pop_front().map(|g| (g, true)))
-        {
-            let is_summary = group
-                .messages
-                .first()
-                .is_some_and(placement::is_summary_context);
-            if is_summary && summary_budget_exhausted && !retry {
-                continue;
-            }
-            selected.insert(group.key);
-            let next = candidate(&groups, &selected)?;
-            let previous_len = outputs.len();
-            let mut fits = next.cost.tokens() <= historical_budget;
-            if let SelectionCost::Plan(estimate) = &next.cost {
-                outputs.extend(group.observed_output(records));
-                // Only the historical share uses the correction. Full capacity
-                // and pressure planning still see the entire request.
-                let transport_fit = !fits
-                    && estimate.tokens <= input_budget
-                    && estimate.accounting == ModelTokenAccounting::Estimated
-                    && !outputs.is_empty()
-                    && estimate.tokens - historical_budget
-                        <= self.token_meter.historical_transport_overhead(
-                            &next.messages,
-                            &request.tools,
-                            &outputs,
-                        );
-                if transport_fit && !retry {
-                    supplemental.push_back(group);
-                }
-                fits |= retry && transport_fit;
-            }
-            if fits {
-                accepted = next;
-            } else {
-                outputs.truncate(previous_len);
-                selected.remove(&group.key);
-                // Never skip a recent summary to admit an older one.
-                summary_budget_exhausted |= is_summary;
-            }
-        }
-        // A completed response can prove that the entire history fits even
-        // when its serialized representation is large. This can only add
-        // groups. Never evict the recent tail or change the hard bound.
-        if selected.len() < groups.len()
+        // Reuse a verified full history before cloning and metering every
+        // intermediate subset. A cache miss must not introduce checkpoint I/O
+        // for a conversation that fits under the ordinary history allowance.
+        let eligible = selected.len() < groups.len()
             && policy == ContextTokenPolicy::Planning
             && self.token_meter.supports_observed_prefix_estimation()
-            && groups.values().filter(|group| !group.pinned).count() <= request.history_limit
-        {
-            let all = groups.keys().copied().collect();
-            if let Some(full) =
+            && groups.values().filter(|group| !group.pinned).count() <= request.history_limit;
+        let ready = eligible && history.ready(&request, records);
+        let full_history = || {
+            let mut all = BTreeSet::new();
+            let messages =
                 history.accepts(&request, records, historical_token_allowance, || {
+                    all.extend(groups.keys().copied());
                     self.assemble(&request, &groups, &all)
-                })
-            {
-                if let Ok(
-                    cost @ SelectionCost::Plan(ModelContextEstimate {
-                        accounting: ModelTokenAccounting::Estimated,
-                        ..
-                    }),
-                ) = self.selection_cost(&full, &request.tools, policy)
+                })?;
+            let cost = self
+                .selection_cost(&messages, &request.tools, policy)
+                .ok()?;
+            match &cost {
+                SelectionCost::Plan(estimate)
+                    if estimate.accounting == ModelTokenAccounting::Estimated
+                        && estimate.tokens <= input_budget =>
                 {
-                    if cost.tokens() <= input_budget {
-                        accepted = MeasuredCandidate {
-                            messages: full,
-                            cost,
-                        };
-                        selected = all;
+                    Some((all, MeasuredCandidate { messages, cost }))
+                }
+                _ => None,
+            }
+        };
+        if let Some(full) = ready.then(full_history).flatten() {
+            (selected, accepted) = full;
+        } else {
+            let mut summary_budget_exhausted = false;
+            let mut outputs = Vec::new();
+            // First reserve what fits without the historical transport correction.
+            // Then remeasure only groups that could fit with it. A large recent
+            // exchange must not displace a previously affordable request or result.
+            let mut supplemental = VecDeque::new();
+            let mut ordinary = groups
+                .values()
+                .rev()
+                .filter(|group| !group.pinned && Some(group.key) != retained_anchor)
+                .take(
+                    request
+                        .history_limit
+                        .saturating_sub(usize::from(retained_anchor.is_some())),
+                );
+            while let Some((group, retry)) = ordinary
+                .next()
+                .map(|g| (g, false))
+                .or_else(|| supplemental.pop_front().map(|g| (g, true)))
+            {
+                let is_summary = group
+                    .messages
+                    .first()
+                    .is_some_and(placement::is_summary_context);
+                if is_summary && summary_budget_exhausted && !retry {
+                    continue;
+                }
+                selected.insert(group.key);
+                let next = candidate(&groups, &selected)?;
+                let previous_len = outputs.len();
+                let mut fits = next.cost.tokens() <= historical_budget;
+                if let SelectionCost::Plan(estimate) = &next.cost {
+                    outputs.extend(group.observed_output(records));
+                    // Only the historical share uses the correction. Full capacity
+                    // and pressure planning still see the entire request.
+                    let transport_fit = !fits
+                        && estimate.tokens <= input_budget
+                        && estimate.accounting == ModelTokenAccounting::Estimated
+                        && !outputs.is_empty()
+                        && estimate.tokens - historical_budget
+                            <= self.token_meter.historical_transport_overhead(
+                                &next.messages,
+                                &request.tools,
+                                &outputs,
+                            );
+                    if transport_fit && !retry {
+                        supplemental.push_back(group);
                     }
+                    fits |= retry && transport_fit;
+                }
+                if fits {
+                    accepted = next;
+                } else {
+                    outputs.truncate(previous_len);
+                    selected.remove(&group.key);
+                    // Never skip a recent summary to admit an older one.
+                    summary_budget_exhausted |= is_summary;
+                }
+            }
+
+            if eligible && !ready && selected.len() < groups.len() {
+                if let Some(full) = full_history() {
+                    (selected, accepted) = full;
                 }
             }
         }
