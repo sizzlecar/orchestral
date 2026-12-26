@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v23"
+        "orchestral.builtin-exec-model-output/v24"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -663,6 +663,71 @@ fn numbered_preview_keeps_identifiers_and_non_decimal_fields_distinct() {
     ] {
         assert!(!numbered_pattern(sample).eq(numbered_pattern(other)));
     }
+}
+
+#[test]
+fn failed_preview_finds_the_line_before_a_keyed_counter_on_either_stream() {
+    for (stream, other) in [("stdout", "stderr"), ("stderr", "stdout")] {
+        let mut text = String::from("任务 \"甲\" 失败\r\n");
+        for n in 0..110 {
+            text.push_str(&format!("释放资源 分区={n:02} 状态=完成\r\n"));
+        }
+        text.push_str("处理结束\n");
+        let mut output = completed_command("");
+        output[stream] = json!(text);
+        output[other] = json!("another stream");
+        output["exit_code"] = json!(31);
+        let preview = exec_summary(&output, 512).unwrap();
+        assert!(preview.starts_with("exit_code=31."));
+        assert!(preview.contains(r#"任务 \"甲\" 失败"#), "{preview}");
+        assert!(preview.contains("分区=109") && preview.contains("处理结束"));
+        assert!(preview.contains("another stream") && preview.chars().count() <= 512);
+        assert_eq!(exec(&output), output);
+        output["exit_code"] = json!(0);
+        assert!(!exec_summary(&output, 512).unwrap().contains("任务"));
+        output["exit_code"] = json!(31);
+        output["truncated"] = json!(true);
+        output["dropped_bytes"] = json!(88);
+        assert!(!exec_summary(&output, 512).unwrap().contains("任务"));
+    }
+}
+
+#[test]
+fn keyed_counter_preview_stops_at_discontinuities_and_preserves_late_diagnostics() {
+    let mut text = String::from("error near start\n");
+    for n in 0..80 {
+        text.push_str(&format!("release part={n:02} done\n"));
+    }
+    let quote = |log: &str| {
+        let start = tail_start(log, 224);
+        before_numbered_run("stdout", log, start, 224).map(|(line, _)| line)
+    };
+    assert!(quote(&text).unwrap().contains("error near start"));
+    for changed in [
+        "release part=39 done\n",
+        "release part=41 done\n",
+        "release part=42 done\n",
+        "release part=18446744073709551616 done\n",
+        "release part=-40 done\n",
+        "release part=4.0 done\n",
+        "release Part=40 done\n",
+        "release part=40  done\n",
+        "release part=40 done\r\n",
+        "release part=40 failed\n",
+    ] {
+        let broken = text.replace("release part=40 done\n", changed);
+        assert!(
+            !quote(&broken).is_some_and(|s| s.contains("error near start")),
+            "{changed}"
+        );
+    }
+    for field in ["id=5 part=", "part=v", "part=+", "part==", "=", "4="] {
+        assert!(quote(&text.replace("part=", field)).is_none(), "{field}");
+    }
+    let late = text.replace("part=70", "part=87");
+    assert!(quote(&late).is_none());
+    let late = text.replace("part=70", "critical");
+    assert!(quote(&late).is_none());
 }
 
 #[test]

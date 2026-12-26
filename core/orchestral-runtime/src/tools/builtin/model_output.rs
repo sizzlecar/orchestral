@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 23,
+        "exec" => 24,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -330,6 +330,38 @@ fn numbered_pattern(line: &str) -> impl Iterator<Item = (bool, &str)> {
     })
 }
 
+// Match a single key=digits field. Both slices, including the key,
+// whitespace and line ending, must stay byte-for-byte identical.
+fn keyed_counter(line: &str) -> Option<(&str, &str, u64)> {
+    let mut counter = None;
+    let mut offset = 0;
+    for field in line.split_inclusive(char::is_whitespace) {
+        let word = field.trim_end();
+        let end = offset + word.len();
+        offset += field.len();
+        let Some((key, value)) = word.split_once('=') else {
+            continue;
+        };
+        if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        if counter.is_some()
+            || !key.starts_with(char::is_alphabetic)
+            || !key
+                .chars()
+                .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-'))
+        {
+            return None;
+        }
+        counter = Some((
+            &line[..end - value.len()],
+            &line[end..],
+            value.parse().ok()?,
+        ));
+    }
+    counter
+}
+
 // If the tail starts inside a long run of numbered lines, use part of that
 // run's space to quote the line immediately before it. Retain a full example
 // of the pattern and every subsequent distinct line.
@@ -343,21 +375,32 @@ fn before_numbered_run(
         return None;
     }
     let first = text[..start].rfind('\n')? + 1;
-    let sample = text[first..].lines().next()?;
-    if sample.len() > 1024
-        || !numbered_pattern(sample).any(|(number, _)| number)
-        || !sample.chars().any(char::is_alphabetic)
-    {
+    let sample = text[first..].split_inclusive('\n').next()?;
+    let body = sample.lines().next()?;
+    if body.len() > 1024 || !body.chars().any(char::is_alphabetic) {
         return None;
     }
-    let pattern: Vec<_> = numbered_pattern(sample).collect();
-    let same = |line: &str| numbered_pattern(line).eq(pattern.iter().copied());
+    let pattern: Vec<_> = numbered_pattern(body).collect();
+    let counter = if pattern.iter().any(|(number, _)| *number) {
+        None
+    } else {
+        Some(keyed_counter(sample)?)
+    };
+    let same = |line: &str, distance: i64| {
+        if let Some((prefix, suffix, n)) = counter {
+            n.checked_add_signed(distance)
+                .is_some_and(|expected| keyed_counter(line) == Some((prefix, suffix, expected)))
+        } else {
+            numbered_pattern(line.lines().next().unwrap_or_default()).eq(pattern.iter().copied())
+        }
+    };
     let (count, earlier) = text[..first]
-        .lines()
+        .split_inclusive('\n')
         .rev()
         .take(4096)
         .enumerate()
-        .find(|(_, line)| !same(line))?;
+        .find(|(index, line)| !same(line, -1 - *index as i64))?;
+    let earlier = earlier.lines().next()?;
     if count < 2 || earlier.trim().is_empty() || earlier.len() > budget {
         return None;
     }
@@ -368,7 +411,13 @@ fn before_numbered_run(
     }
     let new_start = tail_start(text, budget - cost);
     let next = new_start + text[new_start..].find('\n')? + 1;
-    if !text[first..next].lines().all(same) || !same(text[next..].lines().next()?) {
+    let retained = text[next..].split_inclusive('\n').next()?;
+    if !text[first..next]
+        .split_inclusive('\n')
+        .chain([retained])
+        .enumerate()
+        .all(|(index, line)| same(line, index as i64))
+    {
         return None;
     }
     Some((quote, new_start))
