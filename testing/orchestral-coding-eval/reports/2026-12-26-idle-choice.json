@@ -1,0 +1,556 @@
+{
+  "plan": "b47359b8f9ed2d2524db00976167bc7307e094c4b69bb8365abbfeb746ec6e9d",
+  "amendment": "09ec0b88040410025b857ac1bae5e5fe6d6cb56188a8940917e03edfb09d9191",
+  "review": "186b5deca5b1659af3c7677958ab7129c831a57fb33ae9d547a7f015db43145b",
+  "verifier_python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "ledger": "c5aa5941d752833c66a69e5a4ed8dcf8d5bd8daf0da93e3efaeb3fa6b4e02a74",
+  "estimated_usd": 0.011209095,
+  "rows": [
+    {
+      "rep": 1,
+      "arm": "auto",
+      "meter": "3149d70c6a419e7fde308679d458bcae8b59bddad44e6dae5e6d6b4bc9838c71",
+      "starts": "47abdd9fe7baf74407a28abff31bdc88d84333791cb9034febfd7eee9786ee02",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 19956494000,
+      "before_ns": 14586964250,
+      "output": 2436,
+      "reasoning": 1434,
+      "input": 8670,
+      "cached": 0,
+      "usd": 0.002301675,
+      "proposals": null,
+      "application": null,
+      "coverage": null
+    },
+    {
+      "rep": 1,
+      "arm": "file_edit",
+      "meter": "89e6eb60010091a9fa4e7852fca99f9a35ccceb7b9407d400f72dcbb59899c75",
+      "starts": "bb2f8b9ffae30e17c201f86ddf0ec2353a678d5518d66cb5788ea098d6eb097a",
+      "calls": [
+        "file_edit"
+      ],
+      "status": "completed",
+      "upstream_ns": 14056125292,
+      "before_ns": 12229382584,
+      "output": 1504,
+      "reasoning": 1116,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.0008505800000000001,
+      "proposals": "36b634a14bd09c66e6dca5aa8d67597e119bddb7a11d844f8844c12f57b024ac",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "71b2b3227e993e2adf3ccc707d319ef5b633a1fdd12d60cd6df99e4cfc928570"
+        }
+      },
+      "coverage": {
+        "api": false,
+        "cli": false,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": false,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": false,
+          "explicit_default": true,
+          "inclusive_ties": false,
+          "keyword_only": true,
+          "large_ns": false,
+          "nested_touching": false,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": false,
+          "random_union": false,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": false,
+          "unsorted": false
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "249e3b9903ffa3f0a15eb272166839b6ea491f0a9879b413d3c71f6d98e95bd5"
+      }
+    },
+    {
+      "rep": 1,
+      "arm": "apply_patch",
+      "meter": "78fe35e34cfc7325235d37b35cbe636a5bffa924be4e6dd1555396a2a5c2a174",
+      "starts": "306bbde3323c79e92f579e7d2ca4649c3be7c321a10193109e6cd66311621b42",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 22573527000,
+      "before_ns": 14021387000,
+      "output": 3136,
+      "reasoning": 1475,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.00166658,
+      "proposals": "0fab1dd3174fab3ddd57277ee2ad2c42fff6cf1c486d970f556f1b10bc9ebeb8",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py",
+          "test_meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "9f782756dce5a1c98e12c703f3aeb0660a9fe6dbd5ca4891ce7afdf7d0d0ce6b",
+          "test_meter_timing.py": "b6afad6f87f391531813c027e2cd426338a81082a79e84926391a2cd8ae06a96"
+        }
+      },
+      "coverage": {
+        "api": false,
+        "cli": false,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": false,
+          "explicit_default": true,
+          "inclusive_ties": false,
+          "keyword_only": true,
+          "large_ns": false,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": false,
+          "report_validation": true,
+          "suite_passed": false,
+          "threshold_filter": false,
+          "unsorted": false
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "89408aa6b26ccce3919d5a19e613fd94d49fc5835aa5efa5a09b6c9da20cb6df"
+      }
+    },
+    {
+      "rep": 2,
+      "arm": "file_edit",
+      "meter": "50a2945ce8a1292836ba49d4a82cf76e8da23c4cfd4f0a2fc64e232faef9224f",
+      "starts": "a828b5d977db09c0976f0fb289577e8b3b16666f8e1afedc3f556a19ac270f3e",
+      "calls": [
+        "file_edit"
+      ],
+      "status": "completed",
+      "upstream_ns": 10064801333,
+      "before_ns": 7331740083,
+      "output": 1027,
+      "reasoning": 516,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.0006120800000000001,
+      "proposals": "66fe7f2d2cabc71dbea7b0411686db3d244df37e39c9258e4c8ee551ca1635a6",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "a9be8dc1c0820def850cbff6de33db1bb7e3f8fcc8fe52327e4757f1ffb877e2"
+        }
+      },
+      "coverage": {
+        "api": false,
+        "cli": false,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": false,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": false,
+          "explicit_default": true,
+          "inclusive_ties": false,
+          "keyword_only": true,
+          "large_ns": false,
+          "nested_touching": false,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": false,
+          "random_union": false,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": false,
+          "unsorted": false
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "249e3b9903ffa3f0a15eb272166839b6ea491f0a9879b413d3c71f6d98e95bd5"
+      }
+    },
+    {
+      "rep": 2,
+      "arm": "apply_patch",
+      "meter": "0b20f75efb723683e77778d490590de6283a806b1ac9cfc4cefdb038d0ef8bbb",
+      "starts": "ba6fd5420593a705169c53cb60fd6f6888fbd98a30b5a7c1eb2efc96d51925f2",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 17309207834,
+      "before_ns": 12150049000,
+      "output": 2147,
+      "reasoning": 1093,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.0011720799999999998,
+      "proposals": "aea37d5fa53932901b2d4a30a5f58ef2bc29dbf166093ad8e1874e1395ce3d2c",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "0ae422063dc8e8cbe458eb01b69549a14640a1398b528eeb4aeef3ad32304745"
+        }
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6b6b701ac7fc11d6ba6e0486b4d5cd05c8208e13a01e2372b05440b8fcab69e5"
+      }
+    },
+    {
+      "rep": 2,
+      "arm": "auto",
+      "meter": "3b131981a521edd36f11e08356e85c8452041afe4911f8935eeb3fa4eff3e543",
+      "starts": "3b0f639ee1d67e873c3fa9d0689005e2ef909322ba987df52a328b8e8b3119df",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 26075459917,
+      "before_ns": 19774222667,
+      "output": 2992,
+      "reasoning": 1992,
+      "input": 8670,
+      "cached": 8667,
+      "usd": 0.00158297,
+      "proposals": "7639f46618e6a0813a42e99819fe1ad36692cc8ff1afee73e62bb81dbaeb8b14",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "b09e55c4f9dafee5ef6b1a6aa48237515ee564c2a8ee9f95ade2d4156b2530a7"
+        }
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6b6b701ac7fc11d6ba6e0486b4d5cd05c8208e13a01e2372b05440b8fcab69e5"
+      }
+    },
+    {
+      "rep": 3,
+      "arm": "apply_patch",
+      "meter": "ec522803b8a1fa987f821209a04b2a86c7dd46a1d8afc2b6e90ce26a53897e7c",
+      "starts": "34d3494c3fb1f234489331d6d71b974a815c90b6401948ab0feddf99e4c61411",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 15281240416,
+      "before_ns": 11063918375,
+      "output": 1696,
+      "reasoning": 842,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.00094658,
+      "proposals": "313f94de2eac87acf6b8a6dfcb399739d06748af96a5bc83b852759f84962c17",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "e2abbaa9830df69c9b04ddb836bf6c837a1160c6d0b2f57495f9a7b9a1bf5b0d"
+        }
+      },
+      "coverage": {
+        "api": false,
+        "cli": false,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": false,
+          "explicit_default": true,
+          "inclusive_ties": false,
+          "keyword_only": true,
+          "large_ns": false,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": false,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": false,
+          "unsorted": false
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6f512158c473eeaaf1dba9916b5059e9ca1f433360931945143d31b53deabdfd"
+      }
+    },
+    {
+      "rep": 3,
+      "arm": "auto",
+      "meter": "957f472b2c123666be43fb71373f197f532e60f92ec3c2b14b446c2f88675ff0",
+      "starts": "ecc431debac805288540c3e8fbf22bf4c0f70a05785ebaaba2d9bdd946097422",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "upstream_ns": 22505503916,
+      "before_ns": 16100691083,
+      "output": 2858,
+      "reasoning": 1994,
+      "input": 8670,
+      "cached": 8667,
+      "usd": 0.00151597,
+      "proposals": "3da1fd3210568e11d6874e2e5524f4f805ed4953586b64079d827b804c12383d",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "b61888a114de72074f56dafbd4573400baf61c227849b4436c4d81e805c010b5"
+        }
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6b6b701ac7fc11d6ba6e0486b4d5cd05c8208e13a01e2372b05440b8fcab69e5"
+      }
+    },
+    {
+      "rep": 3,
+      "arm": "file_edit",
+      "meter": "d960a7151c22063a735b4ddabefa5b76b9421d06f1b6c19a2b57d04f61fe45de",
+      "starts": "1dbe1720bb8b3482c06cbceee1b21600a0fa811fa5c6995998ac14d974386b88",
+      "calls": [
+        "file_edit"
+      ],
+      "status": "completed",
+      "upstream_ns": 9672653458,
+      "before_ns": 8789693042,
+      "output": 924,
+      "reasoning": 787,
+      "input": 8670,
+      "cached": 8538,
+      "usd": 0.0005605800000000001,
+      "proposals": "4db2e4fbbd4ff90bae3c3a6be760fad6cff41dc83955515a9e0d2c9275e70339",
+      "application": {
+        "applied": true,
+        "files": [
+          "meter_timing.py"
+        ],
+        "digests": {
+          "meter_timing.py": "78ac888ab00c54a2fb849b3b4383ea0a0c594c1ba852cc49ec6e822755b4dbce"
+        }
+      },
+      "coverage": {
+        "api": false,
+        "cli": false,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": false,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": false,
+          "explicit_default": true,
+          "inclusive_ties": false,
+          "keyword_only": true,
+          "large_ns": false,
+          "nested_touching": false,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": false,
+          "random_union": false,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": false,
+          "unsorted": false
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "249e3b9903ffa3f0a15eb272166839b6ea491f0a9879b413d3c71f6d98e95bd5"
+      }
+    }
+  ],
+  "summary": {
+    "auto": {
+      "n": 3,
+      "observed": 2,
+      "changed": 2,
+      "scope": {
+        "api": 2,
+        "cli": 2,
+        "tests": 0,
+        "docs": 0
+      },
+      "passed_checks": 36,
+      "medians": {
+        "upstream_ns": 22505503916,
+        "before_ns": 16100691083,
+        "output": 2858,
+        "reasoning": 1992
+      }
+    },
+    "file_edit": {
+      "n": 3,
+      "observed": 3,
+      "changed": 3,
+      "scope": {
+        "api": 0,
+        "cli": 0,
+        "tests": 0,
+        "docs": 0
+      },
+      "passed_checks": 27,
+      "medians": {
+        "upstream_ns": 10064801333,
+        "before_ns": 8789693042,
+        "output": 1027,
+        "reasoning": 787
+      },
+      "faster": 3,
+      "rejected_by": [
+        "missing",
+        "coverage"
+      ],
+      "candidate": false
+    },
+    "apply_patch": {
+      "n": 3,
+      "observed": 3,
+      "changed": 3,
+      "scope": {
+        "api": 1,
+        "cli": 1,
+        "tests": 0,
+        "docs": 0
+      },
+      "passed_checks": 42,
+      "medians": {
+        "upstream_ns": 17309207834,
+        "before_ns": 12150049000,
+        "output": 2147,
+        "reasoning": 1093
+      },
+      "faster": 2,
+      "rejected_by": [
+        "missing",
+        "coverage"
+      ],
+      "candidate": false
+    }
+  }
+}
