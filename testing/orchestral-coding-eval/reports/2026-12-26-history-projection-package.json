@@ -1,0 +1,471 @@
+{
+  "scope": "Apple Silicon 0.6.0 preview. Original and candidate CLIs, loopback responses only. No live model score, time, cost or full-suite claim.",
+  "drivers_revision": "34111147582b861a41ca4faef0fa2bbf15640f5b",
+  "control": {
+    "revision": "9cb8d4f0651532353f7311511baadffeccf70306",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "5922827b22281b63267a45ff91b7a9663ed3ab96fbd6e3b2817d47b9880721d1",
+    "executable_sha256": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "package": {
+    "revision": "b8f9041fb54f9dd24d164c53a865f299dc39cfc5",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "eba69c75ef83e037f66eed0ccfbabd4a0a98e7b16f1e027c376c538d9e4f745a",
+    "executable_sha256": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "distribution": {
+    "file": "Orchestral-0.6.0-b8f9041f-macOS-arm64.tar.gz",
+    "sha256": "49fa88b48905731f42d96bcc4dbee49428a8010c12a4c15abd5d8d95c56f559e",
+    "bytes": 39013371,
+    "source_sha256": "06501bd2ab40dfd6566ad1bb44e90e4dd6fc2e428300d497d56d5c0157f62a29",
+    "manifest_sha256": "f3b4bab9f861127aa7d07588f7fa0c00c6b3bd96386235f7305e5096ce624d16",
+    "verified_entries": 20,
+    "codesign": "ad hoc, not notarized"
+  },
+  "checks": {
+    "runtime": {
+      "passed": 344,
+      "ignored": 6
+    },
+    "generic_agent": {
+      "passed": 94,
+      "ignored": 0
+    },
+    "onboarding": 24,
+    "onboarding_log_sha256": "be1e261554c10ac38cead6ab2ed1ed5dc9e95f3c3f01c0cb0bc1187bc88e54bc",
+    "fmt": true,
+    "clippy_runtime_lib_tests": true
+  },
+  "projection": {
+    "scope": "Two CLI processes per case, fixed loopback Responses replies, one session. A sandboxed cat emits a synthetic successful libtest report. Raw HTTP body byte counts, no model usage or runtime speed inference.",
+    "driver_sha256": "c531ba1e63bd9bf9bffa448bafd565cf892abb7375ef5f4dba5cb5a5dd4e1b4f",
+    "binary_sha256": {
+      "old": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+      "new": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd"
+    },
+    "fixture_sha256": {
+      "read": "163f1da189d3cd0f11875b3df722c6a13e3921fcc162362f362f8f59a3b424d5",
+      "report": "f0aafbce3673d748f8cd6e972bfb98aa51f5ed4a1bc9cb530cd7a49b93d9b45a"
+    },
+    "rows": {
+      "old": {
+        "both": {
+          "request_bytes": [
+            10458,
+            14610,
+            15205,
+            16535,
+            21825
+          ],
+          "first_turn_views": [
+            "literal",
+            "reference",
+            "stdout_parts"
+          ],
+          "resumed_views": [
+            "literal",
+            "literal",
+            "stdout"
+          ],
+          "last_input_bytes": 8009,
+          "resumed_prefix_bytes": 13094,
+          "prefix_growth_bytes": 5085,
+          "prefix_equal": false,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        },
+        "read": {
+          "request_bytes": [
+            8199,
+            12351,
+            12946,
+            16708
+          ],
+          "first_turn_views": [
+            "literal",
+            "reference"
+          ],
+          "resumed_views": [
+            "literal",
+            "literal"
+          ],
+          "last_input_bytes": 6400,
+          "resumed_prefix_bytes": 9957,
+          "prefix_growth_bytes": 3557,
+          "prefix_equal": false,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        },
+        "report": {
+          "request_bytes": [
+            10458,
+            11788,
+            13521
+          ],
+          "first_turn_views": [
+            "stdout_parts"
+          ],
+          "resumed_views": [
+            "stdout"
+          ],
+          "last_input_bytes": 3262,
+          "resumed_prefix_bytes": 4790,
+          "prefix_growth_bytes": 1528,
+          "prefix_equal": false,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        }
+      },
+      "new": {
+        "both": {
+          "request_bytes": [
+            10458,
+            14610,
+            15205,
+            16535,
+            16740
+          ],
+          "first_turn_views": [
+            "literal",
+            "reference",
+            "stdout_parts"
+          ],
+          "resumed_views": [
+            "literal",
+            "reference",
+            "stdout_parts"
+          ],
+          "last_input_bytes": 8009,
+          "resumed_prefix_bytes": 8009,
+          "prefix_growth_bytes": 0,
+          "prefix_equal": true,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        },
+        "read": {
+          "request_bytes": [
+            8199,
+            12351,
+            12946,
+            13151
+          ],
+          "first_turn_views": [
+            "literal",
+            "reference"
+          ],
+          "resumed_views": [
+            "literal",
+            "reference"
+          ],
+          "last_input_bytes": 6400,
+          "resumed_prefix_bytes": 6400,
+          "prefix_growth_bytes": 0,
+          "prefix_equal": true,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        },
+        "report": {
+          "request_bytes": [
+            10458,
+            11788,
+            11993
+          ],
+          "first_turn_views": [
+            "stdout_parts"
+          ],
+          "resumed_views": [
+            "stdout_parts"
+          ],
+          "last_input_bytes": 3262,
+          "resumed_prefix_bytes": 3262,
+          "prefix_growth_bytes": 0,
+          "prefix_equal": true,
+          "outputs_reversible": true,
+          "additional_turn_bytes": 205
+        }
+      }
+    },
+    "control_expanded": true,
+    "candidate_preserved": true,
+    "passed": true
+  },
+  "retention": {
+    "scope": "Local Responses fixture without usage or observed prefix credit. The first process reads an independent source, then the same other file twice. The second process reopens the same session. Only the tight case reduces capacity at restart. No paid inference or performance claim.",
+    "reserved_output_tokens": 1024,
+    "driver_sha256": "55e304159cfacb1d1238869a818886d1d6d92f184fe006bc5f0395173ac5cf17",
+    "capture_sha256": "c531ba1e63bd9bf9bffa448bafd565cf892abb7375ef5f4dba5cb5a5dd4e1b4f",
+    "binary_sha256": {
+      "old": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+      "new": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd"
+    },
+    "fixture_sha256": {
+      "original": "7588518c9130cbb0ea10a08e95c577ca578b8999f816a68ee845bd89d3c1b159",
+      "sample": "163f1da189d3cd0f11875b3df722c6a13e3921fcc162362f362f8f59a3b424d5"
+    },
+    "rows": {
+      "old": {
+        "normal": {
+          "context_tokens": [
+            8192,
+            8192
+          ],
+          "request_bytes": [
+            8347,
+            13718,
+            17944,
+            18613,
+            17004
+          ],
+          "prefix_equal": false,
+          "original_source_retained": false,
+          "sample_views": [
+            "literal",
+            "literal"
+          ],
+          "all_visible_outputs_reversible": true
+        },
+        "tight": {
+          "context_tokens": [
+            8192,
+            5900
+          ],
+          "request_bytes": [
+            8347,
+            13718,
+            17944,
+            18613,
+            12778
+          ],
+          "prefix_equal": false,
+          "original_source_retained": false,
+          "sample_views": [
+            "literal"
+          ],
+          "all_visible_outputs_reversible": true
+        }
+      },
+      "new": {
+        "normal": {
+          "context_tokens": [
+            8192,
+            8192
+          ],
+          "request_bytes": [
+            8347,
+            13718,
+            17944,
+            18613,
+            18818
+          ],
+          "prefix_equal": true,
+          "original_source_retained": true,
+          "sample_views": [
+            "literal",
+            "reference"
+          ],
+          "all_visible_outputs_reversible": true
+        },
+        "tight": {
+          "context_tokens": [
+            8192,
+            5900
+          ],
+          "request_bytes": [
+            8347,
+            13718,
+            17944,
+            18613,
+            12778
+          ],
+          "prefix_equal": false,
+          "original_source_retained": false,
+          "sample_views": [
+            "literal"
+          ],
+          "all_visible_outputs_reversible": true
+        }
+      }
+    },
+    "control_dropped_source": true,
+    "candidate_preserved": true,
+    "tight_kept_last_literal_only": true,
+    "passed": true
+  },
+  "public_stdout": {
+    "scope": "Only the two recorded public stdout streams, one per isolated session. The sandbox prints the bytes with cat. No historical commands, stderr, other tasks or model decisions are replayed. Compare each actual request prefix before and after restarting the packaged CLI.",
+    "reference": "1730ee164403d391c695b2f09e246992c6e08b6fb4ab5e51cdb0ae13ad38fa65",
+    "driver": "aa72fc4d10a57c9d64cd1cad99c80499f523399a5a8dce72169571480c17b37a",
+    "capture": "c531ba1e63bd9bf9bffa448bafd565cf892abb7375ef5f4dba5cb5a5dd4e1b4f",
+    "binary_sha256": {
+      "old": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+      "new": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd"
+    },
+    "rows": [
+      {
+        "stdout_sha256": "b0c31583c0e9b4774347edfce3ebb5dc83feb32dd02cbb612c720055bcd602a8",
+        "test_names": 86,
+        "observed": {
+          "old": {
+            "request_bytes": [
+              10458,
+              18743,
+              19819
+            ],
+            "first_turn_views": [
+              "stdout_parts"
+            ],
+            "resumed_views": [
+              "stdout"
+            ],
+            "last_input_bytes": 10217,
+            "resumed_prefix_bytes": 11088,
+            "prefix_growth_bytes": 871,
+            "prefix_equal": false,
+            "outputs_reversible": true,
+            "additional_turn_bytes": 205
+          },
+          "new": {
+            "request_bytes": [
+              10458,
+              18743,
+              18948
+            ],
+            "first_turn_views": [
+              "stdout_parts"
+            ],
+            "resumed_views": [
+              "stdout_parts"
+            ],
+            "last_input_bytes": 10217,
+            "resumed_prefix_bytes": 10217,
+            "prefix_growth_bytes": 0,
+            "prefix_equal": true,
+            "outputs_reversible": true,
+            "additional_turn_bytes": 205
+          }
+        }
+      },
+      {
+        "stdout_sha256": "3a0d83c8a45a44d2f43f090f6ffdc45aad2cf6ba12c840d15b3fd8aed29fb3f2",
+        "test_names": 86,
+        "observed": {
+          "old": {
+            "request_bytes": [
+              10458,
+              18372,
+              19819
+            ],
+            "first_turn_views": [
+              "stdout_parts"
+            ],
+            "resumed_views": [
+              "stdout"
+            ],
+            "last_input_bytes": 9846,
+            "resumed_prefix_bytes": 11088,
+            "prefix_growth_bytes": 1242,
+            "prefix_equal": false,
+            "outputs_reversible": true,
+            "additional_turn_bytes": 205
+          },
+          "new": {
+            "request_bytes": [
+              10458,
+              18372,
+              18577
+            ],
+            "first_turn_views": [
+              "stdout_parts"
+            ],
+            "resumed_views": [
+              "stdout_parts"
+            ],
+            "last_input_bytes": 9846,
+            "resumed_prefix_bytes": 9846,
+            "prefix_growth_bytes": 0,
+            "prefix_equal": true,
+            "outputs_reversible": true,
+            "additional_turn_bytes": 205
+          }
+        }
+      }
+    ]
+  },
+  "upgrade": {
+    "cli": [
+      "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+      "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  }
+}
