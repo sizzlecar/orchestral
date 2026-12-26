@@ -96,6 +96,13 @@
         }
       ],
       "extra_test": {
+        "cargo_build_seconds_reported": 102,
+        "libtest_seconds_reported": 0.02,
+        "failures": {
+          "fixture_bind_denied": 4,
+          "cli_spawn_denied": 2
+        },
+        "ignored": 1,
         "command": "cargo test -p orchestral-cli --test agent_live_e2e project_ -- --test-threads=1",
         "journal": "4937978a4ba33adf933d5ddd61f52b5260e5dab4a47cf66baad26a19fa7aa848",
         "exit": 101,
@@ -228,7 +235,7 @@
       ]
     }
   ],
-  "driver": "1f5a9a9f1189cd629f4f173aeb84cbbb2577bed9b66760e7311b8111e8aeb821",
+  "driver": "b39bf739d867336bdbebc5406e255a68c0bf11a4505c1917d9d5d8d809624d78",
   "frozen": "912fc19f8b523a407ca478901e86acdff3f09e031640a07d813bd024c61327da",
   "registration": {
     "scope": "One public D04 diagnostic per client. Preserve failures and missing results. No retries. Two native turns, fresh workspace and home per client. External rubric review, no automatic or human-review credit from machine judgment.",

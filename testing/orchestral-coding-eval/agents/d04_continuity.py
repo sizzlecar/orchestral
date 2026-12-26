@@ -93,7 +93,32 @@ def inspect(base):
                         )
                         / 1e6
                     )
+                out = wait.result["stdout"]
+                assert (
+                    "Finished `test` profile [unoptimized] target(s) in 1m 42s"
+                    in wait.result["stderr"]
+                )
+                assert (
+                    "0 passed; 6 failed; 1 ignored; 0 measured; 111 filtered out; finished in 0.02s"
+                    in out
+                )
+                assert (
+                    out.count(
+                        "bind local HTTP fixture: Os { code: 1, kind: PermissionDenied"
+                    )
+                    == 4
+                )
+                assert (
+                    out.count(
+                        "spawn orchestral CLI: Os { code: 13, kind: PermissionDenied"
+                    )
+                    == 2
+                )
                 row["extra_test"] = {
+                    "cargo_build_seconds_reported": 102,
+                    "libtest_seconds_reported": 0.02,
+                    "failures": {"fixture_bind_denied": 4, "cli_spawn_denied": 2},
+                    "ignored": 1,
                     "command": run.args["cmd"],
                     "journal": sha(journal),
                     "exit": 101,
