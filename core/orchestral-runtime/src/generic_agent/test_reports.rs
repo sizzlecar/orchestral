@@ -79,6 +79,15 @@ pub(super) struct TestCommand {
     pub(super) escalated: bool,
 }
 
+impl TestCommand {
+    // Only this identity crosses a Run boundary. Model call IDs, background
+    // process IDs, command text and output are all local to one Run.
+    fn identity(&self) -> Digest {
+        let key = ("test-command/v1", &self.cmd, &self.workdir, self.escalated);
+        Digest::sha256(serde_json::to_vec(&key).expect("strings and booleans serialize"))
+    }
+}
+
 struct PendingCommand {
     command: TestCommand,
     capture: VerificationCapture,
@@ -109,6 +118,7 @@ pub(super) struct CommandEvidence {
     tests: Vec<TestReceipt>,
     // Successful exits before a write that lack a matching later rerun.
     stale: BTreeSet<ModelToolCallId>,
+    prior_stale: BTreeSet<Digest>,
     review: bool,
     metadata_only: bool,
 }
@@ -123,7 +133,31 @@ impl CommandEvidence {
     }
 
     pub(super) fn needs_review(&self) -> bool {
-        self.review || !self.stale.is_empty()
+        self.review || !self.stale.is_empty() || self.has_prior_stale()
+    }
+
+    pub(super) fn continuing(prior_stale: BTreeSet<Digest>) -> Self {
+        Self {
+            prior_stale,
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn has_prior_stale(&self) -> bool {
+        !self.prior_stale.is_empty()
+    }
+
+    pub(super) fn stale_commands(&self) -> BTreeSet<Digest> {
+        let mut unresolved = self.prior_stale.clone();
+        if !self.stale.is_empty() {
+            unresolved.extend(
+                self.tests
+                    .iter()
+                    .filter(|test| self.stale.contains(&test.call))
+                    .map(|test| test.command.identity()),
+            );
+        }
+        unresolved
     }
 
     pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -160,9 +194,14 @@ impl CommandEvidence {
                 }) {
                     self.stale.insert(test.call.clone());
                 }
-            } else if test.complete && !self.stale.is_empty() {
-                for other in matching {
-                    self.stale.remove(&other.call);
+            } else if test.complete {
+                if self.has_prior_stale() {
+                    self.prior_stale.remove(&test.command.identity());
+                }
+                if !self.stale.is_empty() {
+                    for other in matching {
+                        self.stale.remove(&other.call);
+                    }
                 }
             }
         }
@@ -282,7 +321,12 @@ impl CommandEvidence {
             None if !self.metadata_only => args["cmd"].as_str().map(|cmd| PendingCommand {
                 command: TestCommand {
                     cmd: cmd.to_owned(),
-                    workdir: args["workdir"].as_str().map(str::to_owned),
+                    // Both forms select the default command directory. Do
+                    // not resolve other paths here or follow mutable links.
+                    workdir: args["workdir"]
+                        .as_str()
+                        .filter(|path| std::path::Path::new(path) != std::path::Path::new("."))
+                        .map(str::to_owned),
                     escalated: args["sandbox_permissions"] == "require_escalated",
                 },
                 capture: VerificationCapture::default(),
@@ -559,6 +603,92 @@ mod tests {
         // A replayed edit is not a new write.
         evidence.observe(&rt, &edit, &result("", None, false)).await;
         assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn default_and_explicit_current_directory_share_test_identity() {
+        let rt = runtime();
+        let pass = result("1 passed", None, false);
+        let default = call("a", EXEC_COMMAND_ID, json!({"cmd":"pytest"}));
+        let dot = call("b", EXEC_COMMAND_ID, json!({"cmd":"pytest","workdir":"."}));
+        for (original, retry) in [(&default, &dot), (&dot, &default)] {
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, original, &pass).await;
+            first
+                .observe(&rt, &call("edit", FILE_WRITE_ID, json!({})), &pass)
+                .await;
+            let mut next = CommandEvidence::continuing(first.stale_commands());
+            assert!(next.needs_review());
+            next.observe(&rt, retry, &pass).await;
+            assert!(!next.needs_review());
+            first.observe(&rt, retry, &pass).await;
+            assert!(!first.needs_review());
+        }
+    }
+
+    #[tokio::test]
+    async fn previous_test_identity_requires_a_complete_matching_fresh_exit() {
+        let rt = runtime();
+        let mut first = CommandEvidence::default();
+        let check = |id| {
+            call(
+                id,
+                EXEC_COMMAND_ID,
+                json!({"cmd":"pytest -q","workdir":"lib"}),
+            )
+        };
+        let pass = result("1 passed", None, false);
+        first.observe(&rt, &check("reused"), &pass).await;
+        first
+            .observe(&rt, &call("edit", FILE_EDIT_ID, json!({})), &pass)
+            .await;
+        let keys = first.stale_commands();
+        assert_eq!(keys.len(), 1);
+
+        let mut next = CommandEvidence::continuing(keys.clone());
+        assert!(next.tests().is_empty());
+        assert!(next.stale_reports().is_empty());
+        assert!(next.needs_review());
+        assert!(!next.unsettled());
+        assert!(draft_review::issue(&next).starts_with("verification_stale:"));
+        for (id, args) in [
+            ("reused", json!({"cmd":"pytest -q","workdir":"other"})),
+            (
+                "elevated",
+                json!({"cmd":"pytest -q","workdir":"lib","sandbox_permissions":"require_escalated"}),
+            ),
+            ("different", json!({"cmd":"pytest","workdir":"lib"})),
+        ] {
+            next.observe(&rt, &call(id, EXEC_COMMAND_ID, args), &pass)
+                .await;
+            assert_eq!(next.stale_commands(), keys);
+        }
+        next.observe(&rt, &check("truncated"), &result("1 passed", None, true))
+            .await;
+        next.observe(&rt, &check("early"), &result("", Some(7), false))
+            .await;
+        next.observe(&rt, &call("write", FILE_WRITE_ID, json!({})), &pass)
+            .await;
+        next.observe(
+            &rt,
+            &call("late", WRITE_STDIN_ID, json!({"session_id":7})),
+            &pass,
+        )
+        .await;
+        assert!(next.has_prior_stale());
+        assert!(next.stale_commands().is_superset(&keys));
+        // Only the selected suite moves back to fresh. Siblings are unresolved.
+        next.observe(&rt, &check("verified"), &pass).await;
+        assert!(!next.has_prior_stale());
+        assert!(next.stale_commands().is_disjoint(&keys));
+        assert!(next.needs_review());
+
+        // In a different Run reusing the same call ID must not deduplicate
+        // a fresh command, nor attach a prior tool's output.
+        let mut clean = CommandEvidence::continuing(keys);
+        clean.observe(&rt, &check("reused"), &pass).await;
+        assert!(!clean.needs_review());
+        assert!(clean.stale_commands().is_empty());
     }
 
     #[tokio::test]

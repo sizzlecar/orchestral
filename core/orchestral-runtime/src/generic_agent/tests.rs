@@ -338,8 +338,13 @@ mod context_planning_tests {
                 accounting: ModelTokenAccounting::Estimated,
             })
         );
-        let trace =
-            model_context_trace(&projection, provider.inner.config.history_limit, None, None);
+        let trace = model_context_trace(
+            &projection,
+            provider.inner.config.history_limit,
+            None,
+            None,
+            BTreeSet::new(),
+        );
         assert_eq!(trace.context_estimate, projection.context_estimate);
         assert_eq!(trace.used_input_tokens, 900);
 
@@ -1179,6 +1184,7 @@ mod context_planning_tests {
             provider.inner.config.history_limit,
             Some(&reports),
             None,
+            BTreeSet::new(),
         );
         trace.validate().unwrap();
         let trace: GenericModelContextTrace =
@@ -1213,9 +1219,17 @@ mod context_planning_tests {
             .await,
             Err(SessionContextError::ContextOverflow { .. })
         ));
-        let legacy = serde_json::to_value(model_context_trace(&plain, 128, None, None)).unwrap();
+        let legacy = serde_json::to_value(model_context_trace(
+            &plain,
+            128,
+            None,
+            None,
+            BTreeSet::new(),
+        ))
+        .unwrap();
         assert!(legacy.get("empty_test_reports").is_none());
         assert!(legacy.get("stale_test_reports").is_none());
+        assert!(legacy.get("stale_test_commands").is_none());
         assert!(serde_json::from_value::<GenericModelContextTrace>(legacy)
             .unwrap()
             .empty_test_reports
@@ -1314,8 +1328,20 @@ mod context_planning_tests {
             model_request_digest(&replay_request).unwrap()
         );
         assert_eq!(
-            model_context_trace(&projection, provider.inner.config.history_limit, None, None),
-            model_context_trace(&replay, provider.inner.config.history_limit, None, None),
+            model_context_trace(
+                &projection,
+                provider.inner.config.history_limit,
+                None,
+                None,
+                BTreeSet::new()
+            ),
+            model_context_trace(
+                &replay,
+                provider.inner.config.history_limit,
+                None,
+                None,
+                BTreeSet::new()
+            ),
         );
         assert_eq!(
             before,

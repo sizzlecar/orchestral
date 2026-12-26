@@ -1094,6 +1094,73 @@ fn default_review_withholds_stale_pass_without_rerunning_the_test() {
 }
 
 #[test]
+fn default_review_carries_only_stale_identity_until_matching_rerun() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("followup-stale");
+    let script = ws.path("checks");
+    fs::write(
+        &script,
+        "#!/bin/sh\necho ran >> calls\necho original-receipt\n",
+    )
+    .unwrap();
+    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected"}),
+        ),
+        tool(
+            "edit",
+            "file_write",
+            json!({"path":"changed","mode":"create","content":"after"}),
+        ),
+        Box::new(|_| openai_text_response("I checked before editing.")),
+        Box::new(|_| openai_text_response("ALLOW")),
+        Box::new(|_| openai_text_response("All tests passed.")),
+        Box::new(|_| openai_text_response("REJECT")),
+        // A fresh Run can reuse the provider call ID. The default directory
+        // and an explicit dot refer to the same workspace.
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected","workdir":"."}),
+        ),
+        Box::new(|_| openai_text_response("The new check passed.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let ask = |prompt| {
+        run_to_completion(
+            local_default_agent_command(&ws, "followup", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        )
+    };
+    let first = ask("Check, then edit.");
+    assert!(first.status.success(), "{}", first.stderr_text());
+    let second = ask("Did that pass after the edit?");
+    assert_incomplete(&second, "verification_stale");
+    assert!(second.stdout_text().is_empty());
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    let third = ask("Run the check again.");
+    assert!(third.status.success(), "{}", third.stderr_text());
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 8);
+    let review = &requests[5].body;
+    let data: Value =
+        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(data["prior_stale"], true);
+    assert_eq!(data["receipts"], json!([]));
+    assert!(!review.to_string().contains("original-receipt"));
+    assert!(!review.to_string().contains("./checks"));
+    let records = session_records(&ws);
+    assert_eq!(payload_count(&records, "run_output_committed"), 2);
+    assert_eq!(payload_count(&records, "run_output_unverified"), 1);
+}
+
+#[test]
 fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
     use TestReview::*;
     let _guard = local_e2e_guard();

@@ -59,18 +59,32 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         return;
     }
 
-    let unresolved = match effect_guard::UnresolvedEffects::load(&inner, &request).await {
-        Ok(unresolved) => unresolved,
+    let records = match inner
+        .session_journal
+        .load_checked_session(&request.run.spec.session_id)
+        .await
+    {
+        Ok(records) => records,
         Err(error) => {
-            emit_failure(&inner, &request, &user_message, error);
+            emit_failure(
+                &inner,
+                &request,
+                &user_message,
+                session_journal_failure(error),
+            );
             return;
         }
     };
-    let mut reports = inner
-        .config
-        .verification
-        .is_none()
-        .then(test_reports::CommandEvidence::default);
+    let unresolved = effect_guard::UnresolvedEffects::from_records(&records);
+    let mut reports = inner.config.verification.is_none().then(|| {
+        test_reports::CommandEvidence::continuing(inherited_tests(
+            &inner,
+            &request,
+            &records,
+            run_started,
+        ))
+    });
+    drop(records);
     if run_started {
         if let Some(reports) = &mut reports {
             reports.restore(&inner, &request, &cancellation).await;
@@ -191,6 +205,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let stale_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::stale_reports);
+        let stale_test_commands = reports
+            .as_ref()
+            .map(test_reports::CommandEvidence::stale_commands)
+            .unwrap_or_default();
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -200,7 +218,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             ModelContextBudget {
                 empty_test_reports,
-                stale_tests: stale_test_reports.is_some_and(|ids| !ids.is_empty()),
+                stale_tests: !stale_test_commands.is_empty(),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools.step_notice,
                 remaining_input_tokens: remaining_input,
@@ -280,6 +298,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             inner.config.history_limit,
             empty_test_reports,
             stale_test_reports,
+            stale_test_commands,
         );
         model_messages = model_context.messages;
         let model_request = round_tools.request(
