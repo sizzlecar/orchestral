@@ -1,0 +1,22 @@
+diff --git a/apps/orchestral-cli/src/agent.rs b/apps/orchestral-cli/src/agent.rs
+index 7fe3ca9..0ce21e9 100644
+--- a/apps/orchestral-cli/src/agent.rs
++++ b/apps/orchestral-cli/src/agent.rs
+@@ -1485,6 +1485,17 @@ fn build_cli_tool_runtime(
+         } else {
+             " Pipeline exit status uses native shell behavior; a successful last stage may hide an earlier failure."
+         });
++        // The macOS sandbox also denies loopback binds without a network grant.
++        // Use the command's ceiling, not the Host's combined MCP permissions.
++        #[cfg(target_os = "macos")]
++        if config.tools.exec.sandboxed_execution_enabled
++            && !exec_bounds.network.allow_unrestricted
++            && exec_bounds.network.allowed_targets.is_empty()
++        {
++            descriptor.model_schema.description.push_str(
++                " This sandbox blocks network access, including binding a local TCP listener.",
++            );
++        }
+         runtime
+             .register(descriptor, Arc::new(executor))
+             .context("register guarded exec_command Tool")?;
