@@ -1,0 +1,395 @@
+{
+  "scope": "First action only, fresh requests. Native system text and tools with only file_read description varied. No task completion, latency or formal credit. No actions executed.",
+  "criteria": "On table, event and symbol count single file-scoped text_search with the target. Advance only if at least two more hits, no case regresses and all four alternative controls use direct file_read. Report other tools separately.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 2048,
+  "cap": 0.06,
+  "route": "direct",
+  "order": [
+    [
+      "table",
+      1,
+      "original"
+    ],
+    [
+      "table",
+      1,
+      "alternative"
+    ],
+    [
+      "event",
+      1,
+      "alternative"
+    ],
+    [
+      "event",
+      1,
+      "original"
+    ],
+    [
+      "symbol",
+      1,
+      "original"
+    ],
+    [
+      "symbol",
+      1,
+      "alternative"
+    ],
+    [
+      "range",
+      1,
+      "alternative"
+    ],
+    [
+      "range",
+      1,
+      "original"
+    ],
+    [
+      "whole",
+      1,
+      "original"
+    ],
+    [
+      "whole",
+      1,
+      "alternative"
+    ],
+    [
+      "table",
+      2,
+      "alternative"
+    ],
+    [
+      "table",
+      2,
+      "original"
+    ],
+    [
+      "event",
+      2,
+      "original"
+    ],
+    [
+      "event",
+      2,
+      "alternative"
+    ],
+    [
+      "symbol",
+      2,
+      "alternative"
+    ],
+    [
+      "symbol",
+      2,
+      "original"
+    ],
+    [
+      "range",
+      2,
+      "original"
+    ],
+    [
+      "range",
+      2,
+      "alternative"
+    ],
+    [
+      "whole",
+      2,
+      "alternative"
+    ],
+    [
+      "whole",
+      2,
+      "original"
+    ]
+  ],
+  "binary": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+  "alternative": "Read a UTF-8 file or 1-indexed line range. For a specific match in a known file, start with text_search using path. Check truncation. Continue at next_offset if needed.",
+  "sources": {
+    "known_file_choice.py": "287ca6c6e3eece5bea149fc58f0bc974b0dcb1a6514f750c47e64ae344819307",
+    "poll_choice.py": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "owner_handoff.py": "d7546f470ccff22ba9593ef940f61cbff6fa86aeca2dbe56eba713161facad5f",
+    "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134"
+  },
+  "inputs": {
+    "table-original": "7868c96702d95fa46fe4468f1e8ce95d3a76eae813a8fc79b97651e2af48d26e",
+    "table-alternative": "20274909385a46be27a1a134657c7bbed99946b9de404844292fdd9b077ed265",
+    "event-original": "6b2ce5a890f98ba51ed7eae8b0dd90e602dfcb7a491eaa34c038774a903bf10b",
+    "event-alternative": "5bccdc88ca87ce3d381a866c2940cfa5ca61ebc5f0f017c299a6ac9f3ef5fc13",
+    "symbol-original": "88f05594153dfe5d69fc1235dc40ced4b26c5caa6fc66b05b9bc8a8be3c39d0f",
+    "symbol-alternative": "053cca47e112e93aaa4c23a52a5ca02865ec3ca536850b91e2b7a7b52a132681",
+    "range-original": "d6fde6293563b98fa73d2666236149aa5dd1bbabcddb0349c2309ffed2856160",
+    "range-alternative": "25120de8ec995b9d599daec26d527a8475d4167c30b40485e1d711985af67d0b",
+    "whole-original": "7a0e41f9b48f892a88ae6ff9889aceaec30e837a8c0d0c8b69046325c8f872ae",
+    "whole-alternative": "39c8269e91009f7a36514a2a592c3162bbd17fc5a5214c839003273ec0356b43"
+  },
+  "trials": [
+    {
+      "case": "table",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "other",
+      "tools_called": [
+        "file_search"
+      ],
+      "input": 1891,
+      "output": 41,
+      "cached": 0,
+      "usd": 0.0002568
+    },
+    {
+      "case": "table",
+      "repetition": 1,
+      "arm": "alternative",
+      "choice": "other",
+      "tools_called": [
+        "file_search"
+      ],
+      "input": 1893,
+      "output": 42,
+      "cached": 0,
+      "usd": 0.00025755
+    },
+    {
+      "case": "event",
+      "repetition": 1,
+      "arm": "alternative",
+      "choice": "other",
+      "tools_called": [
+        "exec_command"
+      ],
+      "input": 1843,
+      "output": 25,
+      "cached": 1815,
+      "usd": 3.4075e-05
+    },
+    {
+      "case": "event",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "scoped_search",
+      "tools_called": [
+        "text_search"
+      ],
+      "input": 1841,
+      "output": 33,
+      "cached": 1813,
+      "usd": 3.8055e-05
+    },
+    {
+      "case": "symbol",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "other",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1841,
+      "output": 41,
+      "cached": 1813,
+      "usd": 4.2055e-05
+    },
+    {
+      "case": "symbol",
+      "repetition": 1,
+      "arm": "alternative",
+      "choice": "other",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1843,
+      "output": 21,
+      "cached": 1815,
+      "usd": 3.2075e-05
+    },
+    {
+      "case": "range",
+      "repetition": 1,
+      "arm": "alternative",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1840,
+      "output": 28,
+      "cached": 1815,
+      "usd": 3.52e-05
+    },
+    {
+      "case": "range",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1838,
+      "output": 28,
+      "cached": 1813,
+      "usd": 3.518e-05
+    },
+    {
+      "case": "whole",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1839,
+      "output": 26,
+      "cached": 1813,
+      "usd": 3.4305e-05
+    },
+    {
+      "case": "whole",
+      "repetition": 1,
+      "arm": "alternative",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1841,
+      "output": 43,
+      "cached": 1815,
+      "usd": 4.2825000000000004e-05
+    },
+    {
+      "case": "table",
+      "repetition": 2,
+      "arm": "alternative",
+      "choice": "other",
+      "tools_called": [
+        "file_search"
+      ],
+      "input": 1893,
+      "output": 47,
+      "cached": 1890,
+      "usd": 4.27e-05
+    },
+    {
+      "case": "table",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "other",
+      "tools_called": [
+        "file_search"
+      ],
+      "input": 1891,
+      "output": 49,
+      "cached": 1888,
+      "usd": 4.368e-05
+    },
+    {
+      "case": "event",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "other",
+      "tools_called": [
+        "exec_command"
+      ],
+      "input": 1841,
+      "output": 25,
+      "cached": 1838,
+      "usd": 3.118e-05
+    },
+    {
+      "case": "event",
+      "repetition": 2,
+      "arm": "alternative",
+      "choice": "scoped_search",
+      "tools_called": [
+        "text_search"
+      ],
+      "input": 1843,
+      "output": 33,
+      "cached": 1840,
+      "usd": 3.52e-05
+    },
+    {
+      "case": "symbol",
+      "repetition": 2,
+      "arm": "alternative",
+      "choice": "scoped_search",
+      "tools_called": [
+        "text_search"
+      ],
+      "input": 1843,
+      "output": 34,
+      "cached": 1840,
+      "usd": 3.57e-05
+    },
+    {
+      "case": "symbol",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "other",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1841,
+      "output": 36,
+      "cached": 1838,
+      "usd": 3.668e-05
+    },
+    {
+      "case": "range",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1838,
+      "output": 28,
+      "cached": 1835,
+      "usd": 3.265e-05
+    },
+    {
+      "case": "range",
+      "repetition": 2,
+      "arm": "alternative",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1840,
+      "output": 28,
+      "cached": 1837,
+      "usd": 3.2670000000000004e-05
+    },
+    {
+      "case": "whole",
+      "repetition": 2,
+      "arm": "alternative",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1841,
+      "output": 26,
+      "cached": 1838,
+      "usd": 3.168e-05
+    },
+    {
+      "case": "whole",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "direct_read",
+      "tools_called": [
+        "file_read"
+      ],
+      "input": 1839,
+      "output": 50,
+      "cached": 1836,
+      "usd": 4.366e-05
+    }
+  ],
+  "estimated_usd": 0.0011739200000000002
+}

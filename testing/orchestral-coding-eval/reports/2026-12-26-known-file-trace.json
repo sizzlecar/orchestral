@@ -1,0 +1,112 @@
+{
+  "scope": "Count only committed exchanges by their journal batch. A path must be in the prompt, equal the pattern and the sole result at root. Incomplete meters stay incomplete. No scoring.",
+  "driver": "7f85ba5661875e65db0022c320c86e23f6bfa019bdaddb896c088f6cf1816774",
+  "A1": {
+    "counts": {
+      "unique_prompt_path": 0,
+      "lookup_read_search": 0,
+      "turns": 110,
+      "file_search": 11,
+      "matched_turns": 110,
+      "standalone": 3
+    },
+    "incomplete": []
+  },
+  "A2": {
+    "counts": {
+      "unique_prompt_path": 0,
+      "lookup_read_search": 0,
+      "turns": 110,
+      "file_search": 12,
+      "matched_turns": 110,
+      "standalone": 3
+    },
+    "incomplete": []
+  },
+  "D": {
+    "counts": {
+      "unique_prompt_path": 0,
+      "lookup_read_search": 0,
+      "turns": 129,
+      "file_search": 142,
+      "matched_turns": 124,
+      "standalone": 15
+    },
+    "incomplete": [
+      {
+        "attempt": "D09-1-orch",
+        "turn": 1,
+        "meter": "d961e5fddd0ddc389d32d9ebe77506d70ca3f6655e143a5c573533890790235d",
+        "unconfirmed": [
+          [
+            "exec_command",
+            "exec_command"
+          ]
+        ],
+        "transport": []
+      },
+      {
+        "attempt": "D09-5-orch",
+        "turn": 1,
+        "meter": "bd37af7e14ce8455f701fa1bbffa14f1e95f23a546071bc5b7b4a090ae38e9db",
+        "unconfirmed": [
+          [
+            "write_stdin",
+            "exec_command",
+            "exec_command"
+          ]
+        ],
+        "transport": []
+      },
+      {
+        "attempt": "D18-2-orch",
+        "turn": 1,
+        "meter": "e34dc9b1289c5c66b7dc34a8edf8eb3d82e1e9b32052ec799d117ca4617df371",
+        "unconfirmed": [
+          [
+            "write_stdin"
+          ]
+        ],
+        "transport": []
+      },
+      {
+        "attempt": "D18-4-orch",
+        "turn": 1,
+        "meter": "afdeffb85b64af4c9cff5086c22ff871b3c5657979d8e23c8ba335e039bef94a",
+        "unconfirmed": [],
+        "transport": [
+          [
+            53,
+            "ConnectionResetError"
+          ],
+          [
+            55,
+            "TimeoutError"
+          ]
+        ]
+      },
+      {
+        "attempt": "D19-5-orch",
+        "turn": 2,
+        "meter": "7513c4e9efaaf25cf620155a8a80dc175b8d6698d8be9bd7615bb0ca0265164d",
+        "unconfirmed": [
+          [
+            "exec_command"
+          ]
+        ],
+        "transport": []
+      }
+    ]
+  },
+  "sample": {
+    "counts": {
+      "unique_prompt_path": 1,
+      "lookup_read_search": 1,
+      "turns": 2,
+      "file_search": 1,
+      "standalone": 1,
+      "matched_turns": 2
+    },
+    "incomplete": []
+  }
+}
