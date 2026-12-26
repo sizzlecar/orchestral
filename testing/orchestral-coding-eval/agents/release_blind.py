@@ -18,6 +18,8 @@ REPORTS = HERE.parent / "reports"
 REFERENCE = REPORTS / "2026-12-26-release-resume.json"
 SECONDS = 4500
 COST = 0.50
+REPAIR_COST = 0.18
+REPAIR_SECONDS = 2100
 
 
 def sample(cases):
@@ -35,16 +37,16 @@ def sample(cases):
     return chosen
 
 
-def registration(folder, settings):
+def registration(folder, settings, *, repair_only=False):
     cases = holdout(folder)
-    names = sample(cases)
+    names = sample(cases)[: 1 if repair_only else 2]
     tasks = [cases[key] for key in names]
     ref = read(REFERENCE)["plan"]
     roster = {key: ref["configs"][key]["client"] for key in ref["order"]}
     if (
         settings["identities"] != roster
         or settings["model"] != ref["model"]
-        or settings["cap"] != COST
+        or settings["cap"] != (REPAIR_COST if repair_only else COST)
         or settings["limits"] != [32, 4096]
     ):
         raise ValueError("not the candidate or expected limits")
@@ -64,7 +66,9 @@ def registration(folder, settings):
         "score.py",
     ]
     return {
-        "scope": "One local task per turn-count stratum by lowest SHA256(lock hash + colon + task ID). No selection by outcome, replacement, prompt inspection, answer review or stage score.",
+        "scope": "Replay the same single-turn stratum after isolating Python caches. One attempt each. No replacements or stage score."
+        if repair_only
+        else "One local task per turn-count stratum by lowest SHA256(lock hash + colon + task ID). No selection by outcome, replacement, prompt inspection, answer review or stage score.",
         "reference": sha(REFERENCE),
         "holdout": HOLDOUT,
         "revision": ref["revision"],
@@ -73,8 +77,8 @@ def registration(folder, settings):
         "effort": "medium",
         "order": [list(t) for t in plan(tasks, 1)],
         "limits": {key: list(limits(cases[key])) for key in names},
-        "seconds": SECONDS,
-        "cap": COST,
+        "seconds": REPAIR_SECONDS if repair_only else SECONDS,
+        "cap": settings["cap"],
         "python": sha(Path(sys.executable)),
         "native": ref["sources"],
         "config": sha(exercises.practice.REPO / "configs/orchestral.cli.yaml"),
@@ -88,12 +92,13 @@ def main():
     ap.add_argument("settings", type=Path)
     ap.add_argument("work", type=Path)
     ap.add_argument("--live")
+    ap.add_argument("--repair-only", action="store_true")
     args = ap.parse_args()
     os.umask(0o077)
     work = args.work.resolve()
     opts = read(args.settings)
-    opts.update(cap=COST, limits=[32, 4096])
-    meta = registration(args.folder, opts)
+    opts.update(cap=REPAIR_COST if args.repair_only else COST, limits=[32, 4096])
+    meta = registration(args.folder, opts, repair_only=args.repair_only)
     params = work / "settings.json"
     frozen = work / "registration.json"
     if not args.live:
@@ -126,7 +131,7 @@ def main():
         "--holdout",
         str(args.folder),
         "--metered-stage-seconds",
-        str(SECONDS),
+        str(meta["seconds"]),
     ]
     for name in meta["limits"]:
         cmd.extend(["--task", name])

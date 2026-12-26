@@ -18,13 +18,52 @@ from workspace_trace import events
 REG = "44a6d571af5dd68e10214dda64fb223443c2f0655a659d4125e1b253b1c49d2c"
 
 
-def check_plan(work, folder):
+REPAIR_REG = "bb6a30bc32f4dbda563df6ee754546a0002d9366d99ca7f25f223def258752db"
+
+
+def check_repair_pair(prior, work, spec):
+    old = prior / "registration.json"
+    before = read(old)
+    original = read(prior / "settings.json")
+    if (
+        sha(old) != REG
+        or sha(prior / "settings.json") != before["settings"]
+        or read(work / "settings.json") != {**original, "cap": spec["cap"]}
+        or spec["order"] != before["order"][:3]
+        or spec["limits"]
+        != {before["order"][0][0]: before["limits"][before["order"][0][0]]}
+        or any(
+            before[k] != spec[k]
+            for k in (
+                "reference",
+                "holdout",
+                "revision",
+                "clients",
+                "model",
+                "effort",
+                "python",
+                "native",
+                "config",
+            )
+        )
+        or before["files"].keys() != spec["files"].keys()
+        or {k for k in spec["files"] if spec["files"][k] != before["files"][k]}
+        != {"exercises.py", "release_blind.py"}
+    ):
+        raise ValueError(
+            "different task, client order, limits, configuration or grader"
+        )
+
+
+def check_plan(work, folder, prior=None):
     frozen = work / "registration.json"
     settings = work / "settings.json"
-    spec = registration(folder, read(settings))
+    spec = registration(folder, read(settings), repair_only=prior is not None)
+    if prior is not None:
+        check_repair_pair(prior, work, spec)
     spec["settings"] = sha(settings)
     if (
-        sha(frozen) != REG
+        sha(frozen) != (REPAIR_REG if prior is not None else REG)
         or read(frozen) != spec
         or read(work / "exit.json") != {"exit": 0}
     ):
@@ -36,7 +75,7 @@ def check_plan(work, folder):
         any(live[k] != spec[k] for k in ("seconds", "clients", "model"))
         or any(meta[k] != spec[k] for k in ("order", "limits", "holdout"))
         or live["settings"] != {"32": spec["settings"]}
-        or live["max_requests"] != 288
+        or live["max_requests"] != (96 if prior is not None else 288)
         or live["usd_cap"] != spec["cap"]
         or sha(root / "ledger.jsonl") != sha(work / "ledger.jsonl")
     ):
@@ -91,7 +130,9 @@ def repair_artifacts(root, case):
     counts = scope_counts(root, [case])
     rejected = bool(case["verification"].get("violation"))
     if counts.pop("attempts", 0) != int(rejected) or not set(counts) <= {
-        "pytest", "bytecode", "unclassified"
+        "pytest",
+        "bytecode",
+        "unclassified",
     }:
         raise ValueError("unexpected scope summary")
     return counts
@@ -157,9 +198,9 @@ def reconcile_public(report):
         raise ValueError("overspend or missing charges")
 
 
-def verify(work, folder):
+def verify(work, folder, prior=None):
     root = work / "live"
-    meta, spec = check_plan(work, folder)
+    meta, spec = check_plan(work, folder, prior)
     receipt = collect(root, folder)
     if (
         not receipt["metering_complete"]
@@ -202,7 +243,12 @@ def verify(work, folder):
         "rates_per_million": PRICES[spec["model"]],
         "started_epoch": meta["campaign"]["started"],
         "scope": "Selected sealed local B tasks only. Private grading, mechanical delivery and usage. No manual answer review, no stage score or timing ranking. No private prompts, file names, tool arguments or test identifiers.",
-        "registration": REG,
+        "registration": sha(work / "registration.json"),
+        **(
+            {"previous_registration": REG, "drivers": spec["files"]}
+            if prior is not None
+            else {}
+        ),
         "holdout": spec["holdout"],
         "reference": sha(REFERENCE),
         "clients": spec["clients"],
@@ -239,6 +285,7 @@ if __name__ == "__main__":
     ap.add_argument("work", type=Path)
     ap.add_argument("folder", type=Path)
     ap.add_argument("output", type=Path)
+    ap.add_argument("--prior", type=Path)
     args = ap.parse_args()
     os.umask(0o077)
-    save(args.output, verify(args.work.resolve(), args.folder.resolve()))
+    save(args.output, verify(args.work.resolve(), args.folder.resolve(), args.prior))
