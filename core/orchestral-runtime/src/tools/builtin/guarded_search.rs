@@ -1218,10 +1218,12 @@ fn walk_builder(workspace: &GuardedWorkspace, root: &Path) -> WalkBuilder {
 }
 
 fn keep_walk_entry(entry: &DirEntry, root: &Path) -> bool {
-    if entry.depth() == 0 || entry.path() == root {
+    // Walk from the workspace to inherit ignore rules. Noise filtering must
+    // not prune the path to the explicitly selected search root.
+    if root.starts_with(entry.path()) {
         return true;
     }
-    if !entry.path().starts_with(root) && !root.starts_with(entry.path()) {
+    if !entry.path().starts_with(root) {
         return false;
     }
     if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
@@ -1484,6 +1486,90 @@ fn failed(code: &'static str, message: impl Into<String>, retryable: bool) -> To
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn check_explicit_roots(
+        search: impl Fn(&GuardedWorkspace, &Path, SearchLimits) -> Vec<String>,
+    ) {
+        let dir = tempfile::tempdir().unwrap();
+        let workspace = GuardedWorkspace::new(dir.path()).unwrap();
+        let root = workspace.root();
+        for path in [
+            ".orchestral/repro",
+            ".orchestral/repro/ignored",
+            ".orchestral/repro/target/nested",
+            ".orchestral/sibling",
+        ] {
+            std::fs::create_dir_all(root.join(path)).unwrap();
+            std::fs::write(root.join(path).join("note.md"), "needle\n").unwrap();
+        }
+        std::fs::write(root.join(".gitignore"), "ignored/\n").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(
+            root.join(".orchestral/sibling"),
+            root.join(".orchestral/repro/link"),
+        )
+        .unwrap();
+
+        let limits = SearchLimits {
+            output_bytes: 8192,
+            deadline: Duration::from_secs(5),
+        };
+        let readable = &[root.join(".orchestral/repro")];
+        let hits = |path| {
+            let target = workspace.resolve_existing(path, readable).unwrap();
+            search(&workspace, target.canonical(), limits)
+        };
+        assert!(workspace.resolve_existing(".orchestral", readable).is_err());
+        assert!(search(&workspace, root, limits).is_empty());
+        assert_eq!(hits(".orchestral/repro"), [".orchestral/repro/note.md"]);
+        assert!(hits(".orchestral/repro/ignored").is_empty());
+        assert_eq!(
+            hits(".orchestral/repro/target/nested"),
+            [".orchestral/repro/target/nested/note.md"]
+        );
+    }
+
+    #[test]
+    fn file_search_crosses_noise_only_on_the_explicit_root_path() {
+        check_explicit_roots(|workspace, root, limits| {
+            let BlockingSearch::Completed(page) = scan_file_paths(
+                workspace,
+                root,
+                &compile_glob("*.md", true).unwrap(),
+                false,
+                10,
+                limits,
+                &CancellationToken::new(),
+            ) else {
+                panic!("search cancelled")
+            };
+            assert!(page.reasons.is_empty());
+            page.matches
+        });
+    }
+
+    #[test]
+    fn text_search_crosses_noise_only_on_the_explicit_root_path() {
+        check_explicit_roots(|workspace, root, limits| {
+            let spec = TextScanSpec {
+                matcher: compile_text_matcher("needle", true, true).unwrap(),
+                include_matcher: None,
+                context: 0,
+                limit: 10,
+                limits,
+            };
+            let BlockingSearch::Completed(page) =
+                scan_text(workspace, root, &spec, &CancellationToken::new())
+            else {
+                panic!("search cancelled")
+            };
+            assert!(page.reasons.is_empty());
+            page.matches
+                .iter()
+                .map(|hit| hit["path"].as_str().unwrap().to_owned())
+                .collect()
+        });
+    }
 
     #[test]
     fn measuring_a_page_stops_serializing_matches_when_the_budget_runs_out() {
