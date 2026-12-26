@@ -1,0 +1,255 @@
+{
+  "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+  "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "references": true,
+  "discovery": false,
+  "rows": [
+    {
+      "repetition": 1,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6193,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6193,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6193,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    }
+  ]
+}

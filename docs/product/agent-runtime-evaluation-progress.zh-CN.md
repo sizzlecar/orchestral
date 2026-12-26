@@ -4,6 +4,37 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 6712fd3 的验证、压缩和恢复回放
+
+**[C07–C12 定向回放](../../testing/orchestral-coding-eval/reports/2026-12-26-release-replay.json)共 30/30 通过。** 每个场景重复五次，每次须满足其下所有测试。共 12 个具名测试、60 份独立进程输出，报告保留完整测试输出和摘要。Apple Silicon macOS、rustc 1.91.0。核对交付清单、源码归档和实际执行程序。CLI 集成测试在临时构建目录使用交付包中的程序。运行时和判分器测试从同包源码离线构建。没有调用付费模型。
+
+| 场景 | 观察到的行为 | 通过 | 具名测试进程 |
+|---|---|---:|---:|
+| C07 | 判分器拒绝零用例和编译错误，运行时按完整输出提醒空跑 | 5/5 | 10 |
+| C08 | 相似命令或错误目录不能冒充指定命令，写入后旧验证失效 | 5/5 | 5 |
+| C09 | 命令退出 7 后模型声称成功，仍以未完成结束，保留部分答复 | 5/5 | 5 |
+| C10 | 压缩后重启能查回原始成功与失败记录，保留归档权限，拒绝外部会话的引用 | 5/5 | 15 |
+| C11 | 改向时不重启已派发的命令，接受取消后不派发批内下一动作 | 5/5 | 20 |
+| C12 | 写入后中断，恢复时保留待核实状态，另一个调用不能重复写入 | 5/5 | 5 |
+
+**[另做 15 次跨进程续聊](../../testing/orchestral-coding-eval/reports/2026-12-26-release-continuity.json)。** 用同包内置检查，在摘要容量未知、32,768 和 131,072 token 下各五次。每次使用四个进程和两个会话。通过固定响应触发压缩，核对项目资料在当前运行中保持不变、重启后刷新，早期约束和新指令同时可见，找回被隐藏的归档行。每次只执行一次原命令，跨会话引用均被拒，未发现无关会话内容。该检查补充 C10，不增加其分母。
+
+这六项证明相应机制在此包上可重复。当前包未按同样口径复跑 C01–C06，旧包 60/60 不转入本版。C07 的提醒不能保证模型报告准确，启用必测命令的交付保护另见下文。A、B、D 的新版阶段结论仍缺证据。
+
+在评测分支的 agents 目录，直接复核已提交记录只需第一条命令。实际复跑需指定原交付目录 `package`、Python 3.11+、PyYAML、已缓存的 Rust 依赖和工具链。临时工作目录须位于仓库以外。
+
+```sh
+python3 -B -m unittest test_release_replay
+work="$(mktemp -d)"
+mkdir "$work/src"
+tar -xzf "$package/orchestral-0.6.0-source.tar.gz" --strip-components=1 -C "$work/src"
+export CARGO_BUILD_JOBS=5 CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0
+python3 -B release_replay.py "$package" "$work" "$work/report.json" --run
+python3 -B release_replay.py "$package" "$work" "$work/audit.json"
+cmp "$work/report.json" "$work/audit.json"
+python3 -B "$package/checks/archive_continuity.py" "$package/orchestral-v0.6.0-aarch64-apple-darwin/orchestral" "$package/configs/orchestral.cli.yaml" --references
+```
+
 ## 12 月 26 日 · 端口限制提示未能避免额外编译
 
 **保留 6712fd3。** [独立实验补丁](../../testing/orchestral-coding-eval/development/listener-disclosure.patch)仅在 macOS 命令沙箱无网络授权时说明本地 TCP 监听受限。对照原始工具定义和系统提示，有指定网络目标、可申请 Host 执行及仅 Host 执行的三种配置均不变。只在无授权配置实测绑定回环端口，两版均被拒绝。没有改变运行权限。

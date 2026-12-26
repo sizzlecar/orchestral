@@ -51,3 +51,45 @@ class ReleaseReplayTest(unittest.TestCase):
         (self.logs / "another.log").touch()
         with self.assertRaises(AssertionError):
             audit(self.logs, self.receipt)
+
+
+class PublishedReleaseTest(unittest.TestCase):
+    def test_published_receipts_match_frozen_inventory_and_package(self):
+        from release_replay import DELIVERY, REPORTS, read, sha
+
+        report = read(REPORTS / "2026-12-26-release-replay.json")
+        package = read(DELIVERY)["package"]
+        self.assertEqual(report["revision"], package["revision"])
+        self.assertEqual(report["cli"], package["executable_sha256"])
+        with tempfile.TemporaryDirectory() as directory:
+            logs = Path(directory)
+            receipt = {"harnesses": report["harnesses"], "rows": []}
+            for row in report["rows"]:
+                short = row["test"].split("::")[-1]
+                path = logs / f"{row['case']}-{row['rep']}-{short}.log"
+                self.assertEqual(path.parent, logs)
+                with path.open("xb") as file:
+                    file.write(row["output"].encode())
+                self.assertEqual(sha(path), row["sha256"])
+                receipt["rows"].append(
+                    {k: row[k] for k in ("case", "rep", "test", "ok", "ms")}
+                )
+            self.assertEqual(audit(logs, receipt)["rows"], report["rows"])
+
+    def test_continuity_has_all_three_capacities_and_no_foreign_content(self):
+        from release_replay import DELIVERY, REPORTS, read
+
+        report = read(REPORTS / "2026-12-26-release-continuity.json")
+        self.assertEqual(
+            report["binary"], read(DELIVERY)["package"]["executable_sha256"]
+        )
+        self.assertTrue(report["references"])
+        cases = {(cap, rep) for cap in (None, 32768, 131072) for rep in range(1, 6)}
+        for row in report["rows"]:
+            cases.remove((row["advertised_tokens"], row["repetition"]))
+            self.assertTrue(row["labels_and_hidden_line_restored"])
+            self.assertFalse(row["foreign_content_visible"])
+            self.assertEqual(row["denial"], "artifact_reference_invalid")
+            self.assertEqual(row["executions"], 1)
+            self.assertEqual(row["processes"], 4)
+        self.assertFalse(cases)
