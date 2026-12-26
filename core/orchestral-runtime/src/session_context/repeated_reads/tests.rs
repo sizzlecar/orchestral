@@ -489,3 +489,119 @@ fn later_read_can_reuse_visible_lines_on_both_sides_of_an_overlap() {
         .unwrap()
         .contains("3586"));
 }
+
+#[tokio::test]
+async fn follow_up_preserves_only_read_references_with_selected_sources() {
+    use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
+    use orchestral_core::model_protocol::ModelRequestId;
+
+    let session = AgentSessionId::new("follow-up");
+    let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+    let engine =
+        AgentSessionContextEngine::new(journal.clone(), Arc::new(JsonSizeTokenMeter::default()));
+    let request = |id: &str, limit| SessionContextRequest {
+        session_id: session.clone(),
+        current_run_id: RunId::new(id),
+        through_session_seq: None,
+        system_message: None,
+        tools: vec![],
+        history_limit: limit,
+        max_context_tokens: 131_072,
+        reserved_output_tokens: 4096,
+        config_digest: Digest::sha256("scope"),
+        allowed_skill_digests: BTreeMap::new(),
+    };
+    let read = |id: &str, value| {
+        let [assistant, tool] = exchange(id, value);
+        AgentSessionEvent::ToolExchangeCommitted {
+            request_id: ModelRequestId::new(id),
+            assistant,
+            tool,
+            retained_artifacts: vec![],
+            usage: None,
+        }
+    };
+    let user = |s: &str| AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, s),
+    };
+    let mut original = None;
+    for (i, (id, payload)) in [
+        ("inspect", user("inspect")),
+        ("inspect", read("first", page(1, 100))),
+        ("inspect", read("overlap", page(21, 120))),
+        ("inspect", read("covered", page(26, 70))),
+        (
+            "inspect",
+            AgentSessionEvent::RunOutputCommitted {
+                request_id: ModelRequestId::new("done"),
+                message: ModelMessage::text(ModelRole::Assistant, "done"),
+                usage: None,
+            },
+        ),
+        ("follow", user("continue")),
+        ("follow", read("new", page(26, 70))),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        journal
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(format!("event-{i}")),
+                run_id: RunId::new(id),
+                session_id: session.clone(),
+                payload,
+            })
+            .await
+            .unwrap();
+        if i == 3 {
+            original = Some(
+                engine
+                    .project(request("inspect", 128))
+                    .await
+                    .unwrap()
+                    .messages,
+            );
+        }
+    }
+    let original = original.unwrap();
+    assert!(result(&original[4]).get("prefix_in_prior_read").is_some());
+    assert!(result(&original[6]).get("content_in_prior_read").is_some());
+    let durable = journal.load_session(&session).await.unwrap();
+    let full = engine.project(request("follow", 128)).await.unwrap();
+    assert_eq!(result(full.messages.last().unwrap()), &page(26, 70));
+    assert!(
+        full.messages.starts_with(&original),
+        "a completed Run's visible reads expanded"
+    );
+    // Leave exactly enough allowance for the compact history. Expanding the
+    // second and third reads would push the original source out of the request.
+    let pinned = engine
+        .count_request_input(&full.messages[8..], &[])
+        .unwrap();
+    let allowance = full.used_input_tokens - pinned;
+    let tight = |share: u64| {
+        let mut input = request("follow", 128);
+        input.max_context_tokens = input.reserved_output_tokens + 4 * share;
+        input
+    };
+    let exact = engine.project(tight(allowance)).await.unwrap();
+    assert_eq!(exact.messages, full.messages);
+    assert!(exact.deferred_ranges.is_empty());
+    assert_eq!(exact.used_input_tokens, full.used_input_tokens);
+    let smaller = engine.project(tight(allowance - 1)).await.unwrap();
+    assert_eq!(smaller.deferred_ranges, vec![single_range(2)]);
+    assert_eq!(result(&smaller.messages[2]), &page(21, 120));
+    assert!(smaller.used_input_tokens < pinned + allowance);
+    assert!(smaller.used_input_tokens <= smaller.input_budget_tokens);
+
+    let partial = engine.project(request("follow", 4)).await.unwrap();
+    assert_eq!(partial.deferred_ranges, vec![single_range(2)]);
+    assert_eq!(result(&partial.messages[2]), &page(21, 120));
+    assert_eq!(
+        result(&partial.messages[4])["content_in_prior_read"],
+        json!({"start_line":21,"end_line":120})
+    );
+    let single = engine.project(request("follow", 3)).await.unwrap();
+    assert_eq!(result(&single.messages[2]), &page(26, 70));
+    assert_eq!(journal.load_session(&session).await.unwrap(), durable);
+}

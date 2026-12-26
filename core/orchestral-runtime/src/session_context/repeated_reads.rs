@@ -203,6 +203,23 @@ impl VisibleReads {
     }
 }
 
+// A new Run starts with an empty read index. Historical reads may refer only
+// to visible bytes from their own Run, including after a partial selection.
+#[derive(Default)]
+pub(super) struct HistoricalReads<'a>(BTreeMap<&'a RunId, VisibleReads>);
+
+impl<'a> HistoricalReads<'a> {
+    pub(super) fn observe(
+        &mut self,
+        run: &'a RunId,
+        assistant: &ModelMessage,
+        tool: &mut ModelMessage,
+    ) {
+        self.0.entry(run).or_default().observe(assistant, tool);
+        super::test_output::project(assistant, tool);
+    }
+}
+
 pub(super) fn compact(groups: &mut BTreeMap<u64, MessageGroup>) {
     let mut visible = VisibleReads::default();
     for group in groups

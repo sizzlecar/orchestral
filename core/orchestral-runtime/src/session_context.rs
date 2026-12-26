@@ -204,11 +204,12 @@ impl AgentSessionContextEngine {
 
     fn assemble(
         &self,
+        records: &[AgentSessionRecord],
         request: &SessionContextRequest,
         groups: &BTreeMap<u64, MessageGroup>,
         selected: &BTreeSet<u64>,
     ) -> Vec<ModelMessage> {
-        let mut messages = assemble_messages(&request.system_message, groups, selected);
+        let mut messages = assemble_messages(records, &request.system_message, groups, selected);
         if let Some(references) = &self.project_references {
             let first = messages
                 .iter()
@@ -273,7 +274,7 @@ impl AgentSessionContextEngine {
             .map(|group| group.key)
             .collect::<BTreeSet<_>>();
         let candidate = |groups: &BTreeMap<u64, MessageGroup>, selected: &BTreeSet<u64>| {
-            let messages = self.assemble(&request, groups, selected);
+            let messages = self.assemble(records, &request, groups, selected);
             let cost = self.selection_cost(&messages, &request.tools, policy)?;
             Ok::<_, SessionContextError>(MeasuredCandidate { messages, cost })
         };
@@ -348,7 +349,7 @@ impl AgentSessionContextEngine {
             let messages =
                 history.accepts(&request, records, historical_token_allowance, || {
                     all.extend(groups.keys().copied());
-                    self.assemble(&request, &groups, &all)
+                    self.assemble(records, &request, &groups, &all)
                 })?;
             let cost = self
                 .selection_cost(&messages, &request.tools, policy)
@@ -627,11 +628,15 @@ struct MessageGroup {
 }
 
 impl MessageGroup {
+    fn producer<'a>(&self, records: &'a [AgentSessionRecord]) -> Option<&'a AgentSessionRecord> {
+        records.get(usize::try_from(self.producer_seq.checked_sub(1)?).ok()?)
+    }
+
     fn observed_output<'a>(
         &'a self,
         records: &[AgentSessionRecord],
     ) -> Option<(&'a ModelMessage, u64)> {
-        let record = records.get(usize::try_from(self.producer_seq.checked_sub(1)?).ok()?)?;
+        let record = self.producer(records)?;
         let (original, usage) = match &record.payload {
             AgentSessionEvent::ToolExchangeCommitted {
                 assistant, usage, ..
@@ -954,6 +959,7 @@ fn effect_uncertainty_message(
 }
 
 fn assemble_messages(
+    records: &[AgentSessionRecord],
     system_message: &Option<ModelMessage>,
     groups: &BTreeMap<u64, MessageGroup>,
     selected: &BTreeSet<u64>,
@@ -979,8 +985,19 @@ fn assemble_messages(
         }
     }
     conversation.sort_by_key(|group| (group.logical_source.first_session_seq, group.producer_seq));
+    // History is optional. Rebuild its references using only exchanges actually
+    // selected for this candidate, leaving the raw groups for the next attempt.
+    let mut history = repeated_reads::HistoricalReads::default();
     for group in conversation {
+        let start = messages.len();
         messages.extend_from_slice(&group.messages);
+        if !group.pinned && group.active_compactable {
+            if let (Some(record), [assistant, tool]) =
+                (group.producer(records), &mut messages[start..])
+            {
+                history.observe(&record.run_id, assistant, tool);
+            }
+        }
     }
     messages
 }
@@ -3310,7 +3327,7 @@ mod tests {
         let groups = replay_groups(&records, &RunId::new("current"), &BTreeMap::new()).unwrap();
         let selected = groups.keys().copied().collect::<BTreeSet<_>>();
         let rendered =
-            serde_json::to_string(&assemble_messages(&None, &groups, &selected)).unwrap();
+            serde_json::to_string(&assemble_messages(&records, &None, &groups, &selected)).unwrap();
         // The second summary sees six original exchanges, including those
         // omitted by the first summary, rather than a summary plus three calls.
         assert!(rendered.contains("summary of 12 messages"));
@@ -4309,7 +4326,7 @@ mod tests {
             validate_session_trace(&session_id, &persisted).unwrap();
             let groups = replay_groups(&persisted, &current_run_id, &BTreeMap::new()).unwrap();
             let selected = groups.keys().copied().collect::<BTreeSet<_>>();
-            let replayed = assemble_messages(&None, &groups, &selected);
+            let replayed = assemble_messages(&persisted, &None, &groups, &selected);
 
             let mut online = if compacted {
                 vec![summary, old_tail, current_input]
@@ -4766,7 +4783,7 @@ mod tests {
                 .collect::<BTreeSet<_>>();
             let pinned_tokens = meter
                 .count_request_input(
-                    &assemble_messages(&Some(system.clone()), &groups, &pinned),
+                    &assemble_messages(&records, &Some(system.clone()), &groups, &pinned),
                     &tools,
                 )
                 .unwrap();
@@ -4796,7 +4813,7 @@ mod tests {
                     recent.clone(),
                     meter
                         .count_request_input(
-                            &assemble_messages(&Some(system.clone()), &groups, &recent),
+                            &assemble_messages(&records, &Some(system.clone()), &groups, &recent),
                             &tools,
                         )
                         .unwrap(),

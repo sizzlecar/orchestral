@@ -86,7 +86,12 @@ group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
 相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v14` 绑定。
+`context_projection_contract = source-positioned-summary+denial+history-retention/v16` 绑定。
+
+续聊时，对每次候选历史按实际选中的工具交换重新计算重复读取和完整成功测试报告的投影，
+再计入历史预算。文件引用只使用同一 Run 中仍可见、路径与版本一致且对应字节相同的原文。
+先前读取若未被选中，后续读取仍提供必要的原文。新 Run 的读取独立计算。会话日志保留完整结果。
+切换投影版本前应先用原程序恢复或结束中断的 Run。
 
 当 Host 在当前 Run 拒绝审批后，后续模型请求只保留原本可用的只读观察工具、请求输入和
 读取 Skill。工具列表与派发前检查共用同一判定。模型仍提交受限操作时，整个批次不执行。
