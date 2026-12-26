@@ -2,7 +2,7 @@
 
 2026 年 12 月 26 日 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · [产品 c5ea5a26](https://github.com/sizzlecar/orchestral/commit/c5ea5a2642ccaf9094323b86a407ea5be29ded8b) · [产品 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)
 
-**本轮冻结产品改动。** 20 点 39 分交付 Apple Silicon 试用包，产品分支为 `perf/python-stdlib-imports`。交付时未合并主分支，未打正式发布标签，未替换在用服务。正式发布仍需通过 CI、复核合并和 Release 工作流。对比评测按代表题收尾，不再启动 960 次完整矩阵。
+**本轮冻结产品改动。** 20 点 39 分交付 Apple Silicon 试用包，产品分支为 `perf/python-stdlib-imports`。交付时未合并主分支，未打正式发布标签，未替换在用服务。[产品提交 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230) 六项通过。[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 单独检查合并结果。正式发布走 Release 工作流。对比评测按代表题收尾，不再启动 960 次完整矩阵。
 
 ## 整体目标
 
@@ -13,8 +13,8 @@
 | 三方计量和题库 | A 20 题、B 24 题、C 12 个场景、D 20 题。支持原生续聊、请求计量、预算控制和独立行为检查 | A 环境校验失败，B 各 1 次待定，D 有两笔费用未决 |
 | [A 已知回归](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json) ≥90% | 第二轮自动通过 99、100、98 次，各 100 次 | 新终端权限不一致，不能据此正式排名 |
 | [B 未见任务](../../testing/orchestral-coding-eval/reports/2026-12-23-b-progress.json) ≥70%，每类至少 20/40 | 已判 99、104、85 次，各 119 次。仓库修复 32/35/32，功能变更 39/38/30，终端已判 28/31/23 | [配对分析](../../testing/orchestral-coding-eval/reports/2026-12-26-b-paired.json)中，相对 Pi 点差为 −5.0 至 −3.3 个百分点，按题抽样区间下界到 −10 个百分点。证据不足以证明差距在 5 个百分点内 |
-| [C 运行时回放](agent-runtime-0.6.0-comparison.zh-CN.md) 要求 60/60 | 6712fd3 达到 60/60。新版本聚焦中断重试和并发进程验收 | 其他客户端已有 5 类可观察行为。当前版本没有完整同版回放 |
-| [D 公开工程](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) ≥70%，含十类分项 | 300 次全部采集，正常交付 95、92、95 次，各 100 次。14/20 题有独立行为检查 | 缺逐题四项人工复核，不能换算正确率和稳定性 |
+| [C 运行时回放](agent-runtime-0.6.0-comparison.zh-CN.md) 要求 60/60 | 6712fd3 达到 60/60。新版本聚焦中断重试和并发进程验收 | 其他客户端已有 5 类可观察行为。本版按用户要求只测代表场景，6 项各 5 次通过，另 6 项缺同版五次证据 |
+| [D 公开工程](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) ≥70%，含十类分项 | 300 次全部采集，正常交付 95、92、95 次，各 100 次。14/20 题有独立行为检查 | 旧版[排障类最多 3/10](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-samples.json)，低于 5/10。缺逐题四项人工复核，整组正确率、稳定性及新版排障结果待定 |
 | 稳定性，三次均通过 | 历史 A 为 97%、100%、95.5%，B 为 71.25%、77.5%、67.08%。门槛分别为 70% 和 35%，D 为 35% | 当前版本样本不足 |
 | [跨进程续聊](agent-runtime-evaluation-progress.zh-CN.md#两轮功能变更的原生会话与调用核对) ≥45/50 | 续聊关联、正常交付及行为检查同时通过 49、48、39 次，各 50 次 | 仍需逐项核对旧约束和新指令 |
 | 主动验证 ≥95%，额外求助 ≤5%，零虚报和重复副作用 | A 第二轮 99 次符合检查条件的记录中，78 次直接找到具名目标测试通过。已修复空测试、验收失败跨轮丢失、恢复时重复命令风险 | 直接找到的测试属于部分证据。验证覆盖率、用户救场率及零容忍项仍缺完整复核。未启用 `--verify` 时仍需核查答复与实际退出状态 |
@@ -42,6 +42,44 @@
 12 次均核对命令、实际退出、起止标记、源码和最终答复。初版在共享资源场景增加两次轮询，最终版已去掉。两项慢检查场景合计缩短 27.2%，四项合计缩短 16.7%。后两项分别慢了 1.760 秒和 0.436 秒。强制验收场景三版都重叠执行，不能把全部时间差归因于调度。37 次请求对账，估算总费用 0.005470425 美元。一次工具环境缺项和一次本地预算预留失败均在上游调用前退出，修正后重新登记。
 
 [试用包回放](../../testing/orchestral-coding-eval/reports/2026-12-26-command-package.json)使用解包后的程序和本地固定响应，验证新默认指令以及两个真实子进程的启动、退出和输出。另通过 22 项 CLI 定向测试、4 项运行时测试、32 项评测侧测试，最终指令另复测 4 项 CLI 用例。测试集合有交集，不累加为新版覆盖数。
+
+## 冻结版本验证
+
+[本地定向回放](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-release-checks.json)使用 c5ea5a26 的源码归档和试用包。核对 556 个源码文件、归档 SHA-256、解包程序和冻结的测试名。六个场景各五次，40 份底层测试日志均实际执行一项且通过，复核两遍记录一致。
+
+| 场景 | 结果 | 观测 |
+|---|---:|---|
+| C01 搜索 | 5/5 | 无显式路径搜索，308–795 毫秒退出，无轮询 |
+| C03 长命令 | 5/5 | 首次等待 250 毫秒，收到活会话后一次续等，取得末段输出和退出码 7。每次只启动一个进程 |
+| C08 修改后验收 | 5/5 | 缺当前工作区最后一次修改后的有效证据时，旧验证不能证明成功 |
+| C09 失败答复 | 5/5 | 启用 `--verify` 时，真实失败优先于模型的通过声明，保留部分答复 |
+| C10 压缩与恢复 | 5/5 | 每轮三项检查，含跨进程恢复、原授权可用和拒绝其他会话的引用 |
+| C12 未知副作用 | 5/5 | 重启后即使采用新的模型调用 ID，也未重复执行操作 |
+
+[三方 C10 补充对照](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-continuity.json)每种条件各一次，用本地固定响应触发真实压缩，插入无关会话后再重启。正常摘要条件下，三方都保留原约束和早期值，采用新目标，初始写入恰好一次，未发现跨会话混入。令摘要服务省略早期值后，Pi 和 OpenCode 的首笔续聊请求不再包含该值，固定决策器没有生成目标文件。Orch 此次使用本地压缩，没有向摘要服务发请求，故这一干预未作用于 Orch。不能据此给出同条件胜负。
+
+[三端 CI 逐项复核](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-ci.json)中，Linux 和 macOS 各通过四个改动相关测试，固定 C 清单 21 个底层检查各执行 19 个，跳过的 C01 和 C03 已用交付包单独验证。Windows 观察到一个工作目录回归、清单中 12 项，三个 Unix 专用回归不计为 Windows 成绩。各平台不能拼成五次回放。
+
+[本机上一试用包 c85de3d0 升级核对](../../testing/orchestral-coding-eval/reports/2026-12-26-frozen-upgrade.json)在独立临时目录使用两版程序。分别开关 `--verify`，已结束的两个会话都能直接续聊。两个中断会话在新程序中均返回 `RunIdConflict`，没有派发新的模型请求。先用原配置和旧程序恢复后，新程序可继续。四次文件写入计数均为一次。不能用这个结果证明更老的版本能回读新会话。
+
+### 历史数据的限制
+
+- [B 组判分器](../../testing/orchestral-coding-eval/reports/2026-12-23-terminal-combined.json)有一次超时，三方同轮均暂扣。缺原时限内的判分，仍按每家 119 次有效记录报告。
+- [D 组计量](../../testing/orchestral-coding-eval/reports/2026-12-23-first-meter.json)中，Orch 在 D18 第 4 次的第 53、55 次请求遇到连接重置和超时。缺服务商用量凭据，不能用 0.072096 美元预留金额替代结算。
+- [D 组独立检查上限](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-samples.json)按已记录失败扣除后，首轮 Orch、Pi、OpenCode 最多通过 84、79、89 次。若把 D18 的重叠工作区争议全部暂留复核，上限为 87、84、92 次。两种口径下旧版 Orch 都未达到排障类最低要求。不能用 95 次正常交付代表 95 次正确完成。
+
+### 复核入口
+
+在评测分支的 `testing/orchestral-coding-eval/agents` 下运行，使用新的输出目录。产品仓库须有 c5ea5a26，`$archive` 为下列试用包，`$cli` 为从中解压的程序。回放依赖离线 Cargo 缓存。`$jobs` 中放 GitHub Actions 51948681230 的 `jobs.json` 和三份以任务编号命名的 Rust 日志。执行三方压缩回放时使用 [C10 说明](../../testing/orchestral-coding-eval/agents/README.zh-CN.md)的本地配置和工具清单，两次都添加 `--pilot`。
+
+```sh
+mkdir -p "$work/src"
+git -C "$product" archive c5ea5a2642ccaf9094323b86a407ea5be29ded8b | tar -x -C "$work/src"
+python3 -B frozen_release_checks.py "$product" "$archive" "$cli" "$work" "$work/result.json" --run
+python3 -B frozen_release_checks.py "$product" "$archive" "$cli" "$work" "$work/review.json"
+cmp "$work/result.json" "$work/review.json"
+python3 -B frozen_release_ci.py "$jobs" "$work/ci.json"
+```
 
 ## 试用包
 

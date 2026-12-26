@@ -1,0 +1,73 @@
+{
+  "cli": [
+    "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5",
+    "04cfb41fa67b1c97769d9370c03ff2555a06303678bc343bd75bb6f702b233d9"
+  ],
+  "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "checks": [
+    {
+      "verification": false,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "executions": 1
+    }
+  ]
+}
