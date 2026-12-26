@@ -1478,6 +1478,15 @@ fn build_cli_tool_runtime(
             descriptor.model_schema.input_schema["properties"]["workdir"]["description"] =
                 serde_json::json!("Omitted and relative paths use the primary workspace. For another workspace use its exact absolute path.");
         }
+        if config.tools.exec.sandboxed_execution_enabled
+            && config.tools.permissions == orchestral_core::config::PermissionPreset::Auto
+        {
+            descriptor.model_schema.description.push_str(concat!(
+                " Use a new subdirectory of $TMPDIR for scratch work. The Host handles cleanup.",
+                " Deletion commands such as rm require approval for the entire script.",
+                " A denial makes the rest of this Run read-only."
+            ));
+        }
         descriptor.model_schema.description.push_str(if executor.enables_pipefail() {
             " Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer."
         } else {

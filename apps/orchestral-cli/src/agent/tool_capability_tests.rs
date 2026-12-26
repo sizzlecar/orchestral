@@ -348,6 +348,21 @@ async fn permission_presets_control_read_only_auto_and_full_access_execution() {
 
     // Auto must review the entire script before even its first command runs.
     let auto = compose(PermissionPreset::Auto);
+    let shell_description = |composition: &CliToolComposition| {
+        composition
+            .runtime
+            .model_tool_schemas()
+            .unwrap()
+            .into_iter()
+            .find(|schema| schema.name == "exec_command")
+            .unwrap()
+            .description
+    };
+    let auto_shell = shell_description(&auto);
+    assert!(auto_shell.contains("$TMPDIR"));
+    assert!(auto_shell.contains("approval for the entire script"));
+    assert!(auto_shell.contains("rest of this Run read-only"));
+    assert!(!shell_description(&read_only).contains("approval for the entire script"));
     let script = auto
         .runtime
         .invoke(
@@ -374,6 +389,7 @@ async fn permission_presets_control_read_only_auto_and_full_access_execution() {
 
     // 2. FullAccess: external workdir, destructive commands, and patch deletions run without approval.
     let full = compose(PermissionPreset::FullAccess);
+    assert!(!shell_description(&full).contains("approval for the entire script"));
     let exec_outside = full
         .runtime
         .invoke(
