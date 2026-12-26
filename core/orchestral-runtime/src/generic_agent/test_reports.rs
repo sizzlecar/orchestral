@@ -1,9 +1,10 @@
-//! Run-local evidence about observed command output, independent of required
-//! verification. An empty report says nothing about any other command.
+//! Evidence for runs without a Host-selected verification command. Account
+//! for every noninteractive session independently of optional test reports.
+//! Observing a process exit does not establish that the command succeeded.
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::tool_runtime::VerificationCapture;
-use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 
 /// Non-blocking delivery issue for the built-in Agent. The message never
@@ -18,66 +19,139 @@ const MAX_PENDING: usize = 8;
 const IO_BUDGET: Duration = Duration::from_millis(250);
 
 #[derive(Default)]
-pub(super) struct TestReports {
+pub(super) struct CommandEvidence {
+    outstanding: BTreeSet<u64>,
+    // A cancelled or timed-out artifact read may still be recoverable.
+    unconfirmed: BTreeSet<ToolCallId>,
+    replay_incomplete: bool,
+    lost: bool,
     pending: BTreeMap<u64, (String, VerificationCapture)>,
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
     empty: bool,
+    metadata_only: bool,
 }
 
-impl TestReports {
+impl CommandEvidence {
     pub(super) fn issue(&self) -> Option<&'static str> {
         self.empty.then_some(EMPTY_TEST_REPORT_NOTICE)
     }
 
-    // Observe the guarded outcome before model projection. A partial capture,
-    // a poll without a known start or an interactive input cannot qualify.
+    pub(super) fn unsettled(&self) -> bool {
+        self.lost
+            || self.replay_incomplete
+            || !self.unconfirmed.is_empty()
+            || !self.outstanding.is_empty()
+    }
+
+    pub(super) async fn exit_issue(
+        &mut self,
+        inner: &GenericInner,
+        request: &AgentStartRequest,
+        cancellation: &CancellationToken,
+    ) -> Option<String> {
+        if self.replay_incomplete || !self.unconfirmed.is_empty() {
+            // Rebuild in dispatch order: an unreadable launch may have
+            // already been followed by its matching terminal poll. Never
+            // issue a new tool call or trust a model-visible preview.
+            let mut check = Self {
+                metadata_only: true,
+                unconfirmed: self.unconfirmed.clone(),
+                ..Self::default()
+            };
+            tokio::select! {
+                _ = cancellation.cancelled() => return Some(Self::unavailable()),
+                result = tokio::time::timeout(Duration::from_secs(2), check.replay(inner, request)) => {
+                    if !matches!(result, Ok(true)) {
+                        return Some(Self::unavailable());
+                    }
+                }
+            }
+            self.outstanding = check.outstanding;
+            self.lost |= check.lost;
+            self.unconfirmed = check.unconfirmed;
+            self.replay_incomplete = false;
+        }
+        self.verdict()
+    }
+
+    fn unavailable() -> String {
+        "verification_unavailable: could not confirm the command's exit status. Inspect existing effects before retrying.".to_owned()
+    }
+
+    fn verdict(&self) -> Option<String> {
+        if let Some(id) = self.outstanding.first() {
+            Some(format!(
+                "verification_pending: no exit recorded for noninteractive command session_id={id}. The draft is unverified. Inspect existing effects before retrying."
+            ))
+        } else {
+            self.unsettled().then(Self::unavailable)
+        }
+    }
+
+    // Observe the guarded outcome before projection. Only a terminal
+    // observation for the same session settles an outstanding command.
     pub(super) async fn observe(
         &mut self,
         runtime: &dyn AgentToolRuntime,
         invocation: &ToolInvocation,
         outcome: &ToolOutcome,
     ) {
-        if self.empty
-            || !matches!(
-                invocation.tool_id.as_str(),
-                EXEC_COMMAND_ID | WRITE_STDIN_ID
-            )
-            || !self.seen.insert(invocation.call_id.clone())
-        {
-            return;
-        }
         let args = &invocation.arguments;
-        let (prior, command, mut capture) = match invocation.tool_id.as_str() {
-            EXEC_COMMAND_ID => {
-                let Some(cmd) = args["cmd"].as_str() else {
-                    return;
-                };
-                (None, cmd.to_owned(), VerificationCapture::default())
-            }
+        let prior = match invocation.tool_id.as_str() {
+            EXEC_COMMAND_ID => None,
             WRITE_STDIN_ID => {
                 let Some(id) = args["session_id"].as_u64() else {
                     return;
                 };
-                let Some((command, capture)) = self.pending.remove(&id) else {
-                    return;
-                };
-                if args.get("chars").is_some_and(|s| s != "") {
-                    return;
-                }
-                (Some(id), command, capture)
+                Some(id)
             }
             _ => return,
         };
         let ToolOutcome::Completed { output } = outcome else {
+            if let Some(id) = prior {
+                self.pending.remove(&id);
+            }
             return;
         };
-        let observe = ProcessStatus::observe(runtime, output, Some(&mut capture));
-        let status = if matches!(output, ToolOutput::Artifact(_)) {
-            let left = IO_BUDGET.saturating_sub(self.artifact_wait);
-            if left.is_zero() {
-                return;
+        if !self.seen.insert(invocation.call_id.clone()) {
+            return;
+        }
+        let mut report = match prior {
+            Some(id) => self
+                .pending
+                .remove(&id)
+                .filter(|_| args.get("chars").is_none_or(|s| s == "")),
+            None if !self.empty && !self.metadata_only => args["cmd"]
+                .as_str()
+                .map(|cmd| (cmd.to_owned(), VerificationCapture::default())),
+            None => None,
+        };
+        let required = match prior {
+            Some(id) => self.outstanding.contains(&id),
+            None => {
+                CommandLaunch::parse(args).is_ok_and(|launch| !launch.tty && !launch.stdin_open)
             }
+        };
+        if !required && report.is_none() {
+            return;
+        }
+
+        // If a Steer interrupts an artifact lookup, don't silently turn a
+        // missing launch observation into a clean exit. Polls stay pending.
+        if required {
+            self.unconfirmed.insert(invocation.call_id.clone());
+        }
+        let artifact = matches!(output, ToolOutput::Artifact(_));
+        let left = IO_BUDGET.saturating_sub(self.artifact_wait);
+        if artifact && left.is_zero() && !self.metadata_only {
+            // Resolve only necessary metadata at delivery if the optional
+            // Run-wide capture budget is exhausted.
+            return;
+        }
+        let observe =
+            ProcessStatus::observe(runtime, output, report.as_mut().map(|(_, capture)| capture));
+        let status = if artifact && !self.metadata_only {
             let start = tokio::time::Instant::now();
             let result = tokio::time::timeout(left, observe).await;
             self.artifact_wait += start.elapsed();
@@ -85,15 +159,28 @@ impl TestReports {
         } else {
             observe.await
         };
+        if status.is_some() {
+            self.unconfirmed.remove(&invocation.call_id);
+        }
         match status {
             Some(ProcessStatus::Running(id)) if prior.is_none_or(|p| p == id) => {
-                if self.pending.remove(&id).is_none() && self.pending.len() < MAX_PENDING {
-                    self.pending.insert(id, (command, capture));
+                if required {
+                    self.outstanding.insert(id);
+                }
+                if let Some(report) = report {
+                    if self.pending.remove(&id).is_none() && self.pending.len() < MAX_PENDING {
+                        self.pending.insert(id, report);
+                    }
                 }
             }
-            Some(ProcessStatus::Exited(0)) if capture.empty_tests_for(&command) => {
-                self.empty = true;
-                self.pending.clear();
+            Some(ProcessStatus::Exited(code)) => {
+                if let Some(id) = prior {
+                    self.outstanding.remove(&id);
+                }
+                if code == 0 && report.is_some_and(|(cmd, capture)| capture.empty_tests_for(&cmd)) {
+                    self.empty = true;
+                    self.pending.clear();
+                }
             }
             _ => {}
         }
@@ -109,26 +196,45 @@ impl TestReports {
     ) {
         tokio::select! {
             _ = cancellation.cancelled() => {},
-            _ = tokio::time::timeout(IO_BUDGET, self.replay(inner, request)) => {},
+            result = tokio::time::timeout(IO_BUDGET, self.replay(inner, request)) => {
+                self.replay_incomplete = !matches!(result, Ok(true));
+            },
         }
         // An interrupted process cannot be joined to a new session with a
         // recycled number. Already completed reports remain observations.
         self.pending.clear();
     }
 
-    async fn replay(&mut self, inner: &GenericInner, request: &AgentStartRequest) {
-        let Some(tools) = &inner.tools else { return };
+    async fn replay(&mut self, inner: &GenericInner, request: &AgentStartRequest) -> bool {
+        let Some(tools) = &inner.tools else {
+            return true;
+        };
         let spec = &request.run.spec;
         let Ok(records) = inner
             .session_journal
             .load_checked_session(&spec.session_id)
             .await
         else {
-            return;
+            return false;
         };
+        // Recovery marks lost processes before resuming. Do not attach
+        // their numeric IDs to new sessions (including launches first
+        // dispatched after approval during recovery).
+        let lost = records
+            .iter()
+            .filter(|r| r.run_id == spec.run_id)
+            .filter_map(|r| match &r.payload {
+                AgentSessionEvent::EffectUncertaintyCommitted { effect_call_id, .. } => {
+                    Some(effect_call_id.clone())
+                }
+                _ => None,
+            })
+            .collect::<BTreeSet<_>>();
         for record in records.iter().filter(|r| r.run_id == spec.run_id) {
-            let assistant = match &record.payload {
-                AgentSessionEvent::ToolExchangeCommitted { assistant, .. } => assistant,
+            let (assistant, tool) = match &record.payload {
+                AgentSessionEvent::ToolExchangeCommitted {
+                    assistant, tool, ..
+                } => (assistant, tool),
                 AgentSessionEvent::EffectUncertaintyCommitted { .. } => {
                     self.pending.clear();
                     continue;
@@ -152,31 +258,47 @@ impl TestReports {
                 };
                 let key =
                     ToolEffectKey::new(spec.run_id.clone(), ToolCallId::new(call_id.as_str()));
-                let Ok(Some(effect)) = tools.runtime.inspect_effect(&key).await else {
-                    self.pending.clear();
+                // A preflight rejection has no durable effect. Respect
+                // only the error bit, never model-visible status fields.
+                if tool.content.iter().any(|item| matches!(item, ModelContent::ToolResult {call_id:id, is_error:true, ..} if id == call_id)) {
+                    if id == WRITE_STDIN_ID {
+                        if let Some(session) = arguments["session_id"].as_u64() {
+                            self.pending.remove(&session);
+                        }
+                    }
                     continue;
+                }
+                let Ok(Some(effect)) = tools.runtime.inspect_effect(&key).await else {
+                    return false;
                 };
                 let invocation = &effect.prepared.invocation;
                 let ToolEffectPhase::Committed { outcome, .. } = &effect.phase else {
-                    self.pending.clear();
-                    continue;
+                    return false;
                 };
                 if effect.key != key
                     || invocation.call_id != key.call_id
                     || invocation.run_id != key.run_id
                     || invocation.tool_id.as_str() != id
                     || invocation.arguments != *arguments
+                    || !matches!(outcome, ToolOutcome::Completed { .. })
                 {
-                    self.pending.clear();
+                    return false;
+                }
+                if lost.contains(&key.call_id) {
+                    self.seen.insert(key.call_id);
+                    if id == EXEC_COMMAND_ID
+                        && CommandLaunch::parse(arguments)
+                            .is_ok_and(|launch| !launch.tty && !launch.stdin_open)
+                    {
+                        self.lost = true;
+                    }
                     continue;
                 }
                 self.observe(tools.runtime.as_ref(), invocation, outcome)
                     .await;
-                if self.empty {
-                    return;
-                }
             }
         }
+        true
     }
 }
 
@@ -226,9 +348,73 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn command_exits_outlive_full_captures_and_empty_suite_notices() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let last = MAX_PENDING as u64 + 1;
+        for id in 1..=last {
+            let launch = call(
+                &format!("launch-{id}"),
+                EXEC_COMMAND_ID,
+                json!({"cmd":"check"}),
+            );
+            evidence
+                .observe(&rt, &launch, &result("", Some(id), false))
+                .await;
+        }
+        assert_eq!(evidence.pending.len(), MAX_PENDING);
+        let empty = call("empty", EXEC_COMMAND_ID, json!({"cmd":"check"}));
+        evidence
+            .observe(&rt, &empty, &result(&format!("{START}{END}"), None, false))
+            .await;
+        assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+        assert!(evidence.pending.is_empty());
+        for id in 1..last {
+            let poll = call(
+                &format!("poll-{id}"),
+                WRITE_STDIN_ID,
+                json!({"session_id":id}),
+            );
+            evidence.observe(&rt, &poll, &result("", None, false)).await;
+        }
+        assert!(evidence
+            .verdict()
+            .unwrap()
+            .contains(&format!("session_id={last}")));
+        let poll = call("last", WRITE_STDIN_ID, json!({"session_id":last}));
+        evidence.observe(&rt, &poll, &result("", None, false)).await;
+        assert!(!evidence.unsettled());
+        assert!(evidence.issue().is_some());
+    }
+
+    #[tokio::test]
+    async fn rejected_calls_cannot_mask_a_launch_or_settle_it() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let launch = call("launch", EXEC_COMMAND_ID, json!({"cmd":"work"}));
+        let rejected = ToolOutcome::Rejected {
+            code: "denied".into(),
+            message: "denied".into(),
+        };
+        evidence.observe(&rt, &launch, &rejected).await;
+        assert!(!evidence.unsettled());
+        evidence
+            .observe(&rt, &launch, &result("", Some(8), false))
+            .await;
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":8}));
+        evidence.observe(&rt, &poll, &rejected).await;
+        assert!(evidence.verdict().unwrap().contains("session_id=8"));
+        evidence.observe(&rt, &poll, &result("", None, false)).await;
+        evidence
+            .observe(&rt, &launch, &result("", Some(8), false))
+            .await;
+        assert!(!evidence.unsettled());
+    }
+
+    #[tokio::test]
     async fn interleaving_and_replaying_a_poll_preserves_the_complete_report() {
         let rt = runtime();
-        let mut reports = TestReports::default();
+        let mut reports = CommandEvidence::default();
         let start = call("start", EXEC_COMMAND_ID, json!({"cmd":"a"}));
         reports
             .observe(&rt, &start, &result("", Some(1), false))
@@ -254,7 +440,7 @@ mod tests {
     async fn partial_or_interactive_reports_and_unrelated_tools_do_not_warn() {
         let rt = runtime();
         let text = format!("{START}{END}");
-        let mut reports = TestReports::default();
+        let mut reports = CommandEvidence::default();
         let fake = call("fake", "outside/tool", json!({"cmd":"first"}));
         reports
             .observe(&rt, &fake, &result(&text, None, false))

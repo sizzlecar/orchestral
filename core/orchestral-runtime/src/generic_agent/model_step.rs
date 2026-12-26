@@ -70,7 +70,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         .config
         .verification
         .is_none()
-        .then(test_reports::TestReports::default);
+        .then(test_reports::CommandEvidence::default);
     if run_started {
         if let Some(reports) = &mut reports {
             reports.restore(&inner, &request, &cancellation).await;
@@ -476,6 +476,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 }
                 ModelEvent::TextDelta { delta } => {
                     response.push_str(&delta);
+                    // A pending launch can still end in RunIncomplete. Avoid
+                    // streaming unverified text as an ordinary answer.
+                    if reports.as_ref().is_some_and(|e| e.unsettled()) {
+                        continue;
+                    }
                     publish_telemetry(
                         &inner,
                         &run_id,
@@ -641,7 +646,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         {
                             // Bind the draft and the verification result in a single
                             // Session record before either can enter a later request.
-                            let verification_issue = verification::issue(&inner, &request).await;
+                            let verification_issue = match &mut reports {
+                                Some(evidence) => {
+                                    evidence.exit_issue(&inner, &request, &cancellation).await
+                                }
+                                None => verification::issue(&inner, &request).await,
+                            };
                             let request_id = model_request.request_id.clone();
                             let payload = match &verification_issue {
                                 Some(issue) => AgentSessionEvent::RunOutputUnverified {
@@ -682,7 +692,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     verification_issue: verification_issue.clone(),
                                     advisory: reports
                                         .as_ref()
-                                        .and_then(test_reports::TestReports::issue),
+                                        .and_then(test_reports::CommandEvidence::issue),
                                 },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
@@ -714,7 +724,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         );
                                         return;
                                     }
-                                    last_response = response.clone();
+                                    if reports.is_some() && verification_issue.is_some() {
+                                        last_response.clear();
+                                    } else {
+                                        last_response = response.clone();
+                                    }
                                     model_messages.push(match &verification_issue {
                                         Some(issue) => {
                                             crate::session_context::unverified_output(issue)

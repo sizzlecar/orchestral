@@ -22,6 +22,8 @@ Place model and task flags after the subcommand. A profile selects both service 
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
+The built-in Agent must observe an exit code for every noninteractive command it starts, including background checks. A known nonzero exit can be reported as a failure. If a command returned a session and its exit is still unknown when the Agent answers, the Host withholds the draft. The CLI returns a nonzero status with `verification_pending` or `verification_unavailable`. A partial response stays in the journal. Check the workspace before retrying because some changes may already have happened. The Host never reruns a command or polls it on its own. Explicit TTY and open-stdin sessions can end the turn after an observation. All sessions close with the Run.
+
 The built-in Agent can flag a command that exited 0 but printed a complete test report with no confirmed passes. By default, look for `test_report_empty` on stderr, in the terminal transcript or in `AgentDelivery.unresolved_issues`. The warning applies to that report, even if a later command succeeds. It preserves the model's answer on stdout and the task's exit status. Use `--verify` when delivery must depend on a check.
 
 The default warning is best effort. The Host checks complete captures up to 1 MiB across both streams and polls. It tracks at most eight concurrent reports and limits advisory artifact reads to a shared 250 ms per Run. It can miss unavailable, partial or interactive output. A command that prints a saved report can also produce the warning. Silence does not establish that a test ran.

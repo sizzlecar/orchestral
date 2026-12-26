@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) struct ToolBatchRequest<'a> {
     pub(super) skipped: BTreeSet<ToolCallId>,
-    pub(super) reports: Option<&'a mut test_reports::TestReports>,
+    pub(super) reports: Option<&'a mut test_reports::CommandEvidence>,
     pub(super) inner: Arc<GenericInner>,
     pub(super) request: AgentStartRequest,
     pub(super) user_message: ModelMessage,
