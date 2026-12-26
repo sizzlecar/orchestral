@@ -130,6 +130,7 @@ fn verification_failure_overrides_claim_but_preserves_partial_delivery() {
     assert_incomplete(&result, "verification_failed");
     assert!(result.stderr_text().contains("code 7"));
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
+    assert_eq!(run_payload_count(&ws, "output_committed"), 0);
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
     let journal = fs::read_to_string(&journal_files(&ws, "run-")[0]).unwrap();
     assert!(journal.contains("partial_delivery_id") && journal.contains("All tests passed."));
@@ -555,6 +556,7 @@ fn verification_withholds_delivery_for_complete_empty_test_reports() {
             vec![tool("check", "exec_command", json!({"cmd":check}))],
         );
         assert_incomplete(&output, "verification_empty");
+        assert_eq!(run_payload_count(&ws, "output_committed"), 0);
         assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
         assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
         assert_eq!(
