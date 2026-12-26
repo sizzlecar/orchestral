@@ -1,4 +1,4 @@
-"""One packaged Orch follow-up to the frozen DevAudit trial. Never rerun peers."""
+"""Single-client Orch follow-ups to the frozen DevAudit trial. Never rerun peers."""
 
 import os
 import sys
@@ -17,11 +17,14 @@ CAP = 0.06
 OUT = "DevAudit-1-orch"
 
 
-def design(root, cli):
+def design(root, cli, revision=None):
     ref = root / "first"
     old = validate(ref, BASE)
     archive = read(PACKAGE)["archive"]
-    assert sha(cli) == archive["executable_sha256"]
+    if revision is None:
+        assert sha(cli) == archive["executable_sha256"]
+    else:
+        assert len(revision) == 40 and all(c in "0123456789abcdef" for c in revision)
     options = read(ref / "settings.json")
     options["tools"]["orch"] = str(cli)
     options["identities"]["orch"]["sha256"] = sha(cli)
@@ -32,7 +35,7 @@ def design(root, cli):
     plan = {
         "scope": "One new cold Orch attempt under Auto. No retries, peers, holdout or ranking credit. Record denied operations from the native journal. No denial means recovery untested.",
         "source": BASE,
-        "revision": archive["revision"],
+        "revision": revision or archive["revision"],
         "binary": sha(cli),
         "config": sha(config),
         "cap": CAP,
@@ -45,12 +48,18 @@ def design(root, cli):
             for k in ("workspace_audit_review.py", "workspace_audit_replay.py")
         },
     }
+    if revision:
+        plan["followup"] = {
+            "prior": sha(root / "candidate/plan.json"),
+            "scope": "Single local dev build. Verify end-to-end work under documented Auto policy. No timing comparison with optimized builds.",
+            "accept": "Original gates and no approval denial or restricted actions. No retries.",
+        }
     return options, config, plan, old
 
 
-def run(root, cli, identity=None):
-    out = root / "candidate"
-    options, config, plan, old = design(root, cli)
+def run(root, cli, identity=None, *, revision=None):
+    out = root / ("policy" if revision else "candidate")
+    options, config, plan, old = design(root, cli, revision)
     settings = out / "settings.json"
     if identity is None:
         out.mkdir()
@@ -91,4 +100,10 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     os.umask(0o077)
     root, cli, *rest = sys.argv[1:]
-    run(Path(root).resolve(strict=True), Path(cli).resolve(strict=True), *rest)
+    revision = rest.pop(0) if rest and len(rest[0]) == 40 else None
+    run(
+        Path(root).resolve(strict=True),
+        Path(cli).resolve(strict=True),
+        *rest,
+        revision=revision,
+    )
