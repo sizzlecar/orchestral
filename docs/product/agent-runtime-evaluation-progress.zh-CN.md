@@ -4,7 +4,7 @@
 
 ## 12 月 26 日 · 0.6.0 当前交付判断
 
-**可在独立工作区试用，尚未正式发布。** 当前 Apple Silicon 试用包为 915d8e8。产品分支 `perf/python-stdlib-imports` 的后续提交 [e914be1c](https://github.com/sizzlecar/orchestral/commit/e914be1c) 仅调整 Git 测试环境，Windows 上改用临时空配置文件。原 CI 已取消，[新 CI](https://github.com/sizzlecar/orchestral/actions/runs/51906623983) 单独核对。本机用修复后的启动检查测试原包，24 项通过。升级前先用原程序和原配置完成中断的任务，0.5.0 无法安全回读新版会话。
+**可在独立工作区试用，尚未正式发布。** 当前 Apple Silicon 试用包为 915d8e8。产品分支 `perf/python-stdlib-imports` 的后续提交 [e914be1c](https://github.com/sizzlecar/orchestral/commit/e914be1c) 仅调整 Git 测试环境，Windows 上改用临时空配置文件。原 CI 已取消，[新 CI](https://github.com/sizzlecar/orchestral/actions/runs/51906623983) 单独核对。本机用修复后的启动检查测试原包，24 项通过。[升级与回退演练](agent-runtime-0.6.0-upgrade.zh-CN.md)中，最近会话续接 10/10 选对目标，另有 10 次中断任务均需先用原程序和原配置恢复。0.5.0 正式版无法回读新版写过的会话。
 
 | 关注点 | 已确认的结果 | 限制 |
 |---|---|---|

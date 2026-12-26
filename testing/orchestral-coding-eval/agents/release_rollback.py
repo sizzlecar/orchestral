@@ -52,7 +52,7 @@ def cycle(old, new, cfg):
         )
         thread.start()
 
-        def invoke(binary, name, initial=False):
+        def invoke(binary, name, initial=False, *, latest=False):
             prompt = markers[name] if initial else secrets.token_hex(9)
             expected.update(token=prompt, session=name)
             opts = {
@@ -72,8 +72,7 @@ def cycle(old, new, cfg):
                 binary,
                 "--config",
                 cfg,
-                "--session-id",
-                name,
+                *(["resume", "--last"] if latest else ["--session-id", name]),
                 "--no-skills",
                 "--no-mcp",
                 "--base-url",
@@ -99,6 +98,7 @@ def cycle(old, new, cfg):
                 {
                     "session": name,
                     "prior": binary == old,
+                    "latest": latest,
                     "exit": r.returncode,
                     "calls": len(calls) - start,
                     "unknown_backend": rejected,
@@ -114,8 +114,10 @@ def cycle(old, new, cfg):
             invoke(old, "modern")
             invoke(old, "legacy")
             invoke(old, "fresh", True)
+            invoke(new, "fresh", latest=True)
             invoke(new, "mixed")
             invoke(new, "modern")
+            invoke(new, "modern", latest=True)
             assert not any(row["exit"] for i, row in enumerate(rows) if i not in (4, 5))
             return {"steps": rows, "writes": len((root / "count").read_bytes())}
         finally:
@@ -217,9 +219,10 @@ def install(root, assets, script, expected):
     return log
 
 
-def run(prior, package, script, control):
+def run(prior, package, script, control, receipt=RELEASE):
     stable = read(STABLE)
-    candidate = read(RELEASE)["package"]
+    record = read(receipt)
+    candidate = record["package"] if "package" in record else record["archive"]
     assert sha(script) == INSTALLER
     assets = {}
     for path, reg in [(prior, stable), (package, candidate)]:
@@ -269,6 +272,7 @@ def run(prior, package, script, control):
             "scope": "Apple Silicon temporary installations and offline session fixtures only. No stage credit.",
             "prior_archive": stable["sha256"],
             "candidate": candidate,
+            "receipt": sha(receipt),
             "installer": sha(script),
             "config": sha(cfg),
             "drivers": {
@@ -291,7 +295,15 @@ if __name__ == "__main__":
     for arg in ("published", "package", "installer", "out"):
         ap.add_argument(arg, type=Path)
     ap.add_argument("--control", type=Path)
+    ap.add_argument("--receipt", type=Path, default=RELEASE)
     a = ap.parse_args()
     save(
-        a.out, run(a.published, a.package, a.installer.resolve(strict=True), a.control)
+        a.out,
+        run(
+            a.published,
+            a.package,
+            a.installer.resolve(strict=True),
+            a.control,
+            a.receipt,
+        ),
     )
