@@ -1,0 +1,87 @@
+{
+  "scope": "Fixed local model responses. Only the tool results sent with the next request and the native CLI events are compared.",
+  "plan": "8ac843c58e4ff957faeb03023832690f828b2493d8d0386eca152aaf5c96a1bb",
+  "driver": "48410fcef5bae891f658b8e924f341ee11387c85056a366a385548edf8cde9cc",
+  "clients": {
+    "before": [
+      {
+        "command": "true",
+        "exit": 0,
+        "native": "",
+        "model": "{\"result\":{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"\"}}\n"
+      },
+      {
+        "command": "printf fixed",
+        "exit": 0,
+        "native": "fixed",
+        "model": "{\"result\":{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"fixed\"}}\n"
+      },
+      {
+        "command": "printf fixed; exit 7",
+        "exit": 7,
+        "native": "fixed",
+        "model": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"fixed\",\"truncated\":false,\"wall_time_seconds\":0.025272084}}\n"
+      }
+    ],
+    "after": [
+      {
+        "command": "true",
+        "exit": 0,
+        "native": "",
+        "model": "{\"result\":{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"\"}}\n"
+      },
+      {
+        "command": "printf fixed",
+        "exit": 0,
+        "native": "fixed",
+        "model": "{\"result\":{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"fixed\"}}\n"
+      },
+      {
+        "command": "printf fixed; exit 7",
+        "exit": 7,
+        "native": "fixed",
+        "model": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"fixed\",\"truncated\":false,\"wall_time_seconds\":0.026095834}}\n"
+      }
+    ],
+    "pi": [
+      {
+        "command": "true",
+        "exit": 0,
+        "native": "",
+        "model": "(no output)"
+      },
+      {
+        "command": "printf fixed",
+        "exit": 0,
+        "native": "fixed",
+        "model": "fixed"
+      },
+      {
+        "command": "printf fixed; exit 7",
+        "exit": 7,
+        "native": "fixed",
+        "model": "fixed\n\nCommand exited with code 7"
+      }
+    ],
+    "opencode": [
+      {
+        "command": "true",
+        "exit": 0,
+        "native": "(no output)",
+        "model": "(no output)"
+      },
+      {
+        "command": "printf fixed",
+        "exit": 0,
+        "native": "fixed",
+        "model": "fixed"
+      },
+      {
+        "command": "printf fixed; exit 7",
+        "exit": 7,
+        "native": "fixed",
+        "model": "fixed"
+      }
+    ]
+  }
+}
