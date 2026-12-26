@@ -1,0 +1,421 @@
+{
+  "prior-archive": {
+    "revision": "72b101a1687fee9929a297c02523ff945facff5f",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "f1eec0f91ce347cf2db4db274d1e54d26302b6fa7f712970857a24091d0fa43e",
+    "executable_sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "archive": {
+    "revision": "ed9712f37fa9e2ce4c7ec4e6ea22b7750ea7be96",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "057771d4971a30d25f0f6dd37e493d61a64d30da853916a20d952c89b0bb7465",
+    "executable_sha256": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "prior": {
+    "driver": "b6ef4e1e1a8b0284b64f720dc8c21d62b6210b0a7b277f0abaa1a194d33bf4f5",
+    "cli": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "modes": {
+      "single": "rmdir unused-directory",
+      "multiline": "printf started > marker\nrmdir unused-directory",
+      "chained": "printf started > marker&&rmdir unused-directory",
+      "normal": "printf started > marker\nprintf done",
+      "quoted": "printf started > marker;printf '%s' 'rmdir unused-directory'"
+    },
+    "rows": [
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "chained",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "chained",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "chained",
+        "exit": 1,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      }
+    ]
+  },
+  "candidate": {
+    "driver": "b6ef4e1e1a8b0284b64f720dc8c21d62b6210b0a7b277f0abaa1a194d33bf4f5",
+    "cli": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "modes": {
+      "single": "rmdir unused-directory",
+      "multiline": "printf started > marker\nrmdir unused-directory",
+      "chained": "printf started > marker&&rmdir unused-directory",
+      "normal": "printf started > marker\nprintf done",
+      "quoted": "printf started > marker;printf '%s' 'rmdir unused-directory'"
+    },
+    "rows": [
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "chained",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "chained",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "single",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "multiline",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "chained",
+        "exit": null,
+        "marker": false,
+        "denied": true
+      },
+      {
+        "case": "normal",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      },
+      {
+        "case": "quoted",
+        "exit": 0,
+        "marker": true,
+        "denied": false
+      }
+    ]
+  },
+  "upgrade": {
+    "cli": [
+      "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+      "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "summary": {
+    "revision": "ed9712f37fa9e2ce4c7ec4e6ea22b7750ea7be96",
+    "prior": {
+      "chained": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "multiline": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "normal": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "quoted": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "single": {
+        "trials": 3,
+        "denied": 3,
+        "started": 0
+      }
+    },
+    "candidate": {
+      "chained": {
+        "trials": 3,
+        "denied": 3,
+        "started": 0
+      },
+      "multiline": {
+        "trials": 3,
+        "denied": 3,
+        "started": 0
+      },
+      "normal": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "quoted": {
+        "trials": 3,
+        "denied": 0,
+        "started": 3
+      },
+      "single": {
+        "trials": 3,
+        "denied": 3,
+        "started": 0
+      }
+    },
+    "upgrade_checks": 4,
+    "interrupted_restored_with_prior": 2
+  },
+  "description": {
+    "driver": "ad4107afb2ad5a6eee0cdff8d8b7d5d7f849dc3a767530552eb72f53d10ea466",
+    "binaries": [
+      "157f0212123e02822cc6fd92ebeddb93d7ebed935df1942eb1696fb267efcdc6",
+      "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "descriptions": {
+      "read-only": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "guidance": false
+      },
+      "auto": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "88fea24363742d7499cc4ff27e811ad83f378be769deeaa0d6fb6c8d303f6e6d",
+        "guidance": true
+      },
+      "full-access": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "guidance": false
+      }
+    }
+  },
+  "dev_description": {
+    "driver": "ad4107afb2ad5a6eee0cdff8d8b7d5d7f849dc3a767530552eb72f53d10ea466",
+    "binaries": [
+      "157f0212123e02822cc6fd92ebeddb93d7ebed935df1942eb1696fb267efcdc6",
+      "03ea1e0180f564d437a95d2a36eee1a0b92afff1529d23edac94da40fb7e3356"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "descriptions": {
+      "read-only": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "guidance": false
+      },
+      "auto": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "88fea24363742d7499cc4ff27e811ad83f378be769deeaa0d6fb6c8d303f6e6d",
+        "guidance": true
+      },
+      "full-access": {
+        "before": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "after": "72476337e7742a887a415d7832cc05fa2821651ced8a004779ce3cef027b28dd",
+        "guidance": false
+      }
+    }
+  },
+  "package": {
+    "name": "Orchestral-0.6.0-ed9712f3-macOS-arm64.tar.gz",
+    "sha256": "3e84bf750beefd7bbe48c568d01eb5f56f3732395d0f3e4360c6bbdff7e9a5af",
+    "source_sha256": "2759eba2f472af68fa062d06388976f8e2c6b80dc5211722007b32f51997b04d",
+    "checked_files": 24,
+    "manifest_sha256": "faaee89d518b1386811f2b53569f160b440e7b0af23f8b735a90e7f6c25c05df",
+    "verification_sha256": "88fc706ac2c8511341b0d6e080d5559b5fdffac723b2927268137cb88e3de39e"
+  },
+  "tests": {
+    "cli_tool_capabilities": 3,
+    "onboarding": 24
+  },
+  "scope": "macOS arm64. Fixed local model and temporary workspaces. The marker detects dispatch before approval. Counts are repeated trials. No new live-model score."
+}
