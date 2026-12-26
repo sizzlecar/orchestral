@@ -853,9 +853,16 @@ mod context_planning_tests {
         let committed = project_model_messages(inner, &req, defs, None, None, Some(3), None)
             .await
             .unwrap();
-        assert!(crate::session_context::ends_with_exchange(
-            &committed, assistant, tool
-        ));
+        assert!(crate::session_context::ends_with_run_exchange(
+            journal.as_ref(),
+            &req.run.spec.session_id,
+            &req.run.spec.run_id,
+            &committed,
+            assistant,
+            tool
+        )
+        .await
+        .unwrap());
         assert_eq!(committed, decision.messages);
     }
 

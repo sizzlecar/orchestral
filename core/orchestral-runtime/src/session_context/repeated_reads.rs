@@ -200,6 +200,7 @@ impl VisibleReads {
                 }
             }
         }
+        super::test_output::project(assistant, tool);
     }
 }
 
@@ -216,7 +217,6 @@ impl<'a> HistoricalReads<'a> {
         tool: &mut ModelMessage,
     ) {
         self.0.entry(run).or_default().observe(assistant, tool);
-        super::test_output::project(assistant, tool);
     }
 }
 
@@ -228,37 +228,65 @@ pub(super) fn compact(groups: &mut BTreeMap<u64, MessageGroup>) {
     {
         if let [assistant, tool] = group.messages.as_mut_slice() {
             visible.observe(assistant, tool);
-            super::test_output::project(assistant, tool);
         }
     }
 }
 
-/// Recovery still checks the full durable exchange against the effect journal.
-/// Only the final model view may contain a reference to an earlier body.
-pub(crate) fn ends_with_exchange(
+/// The effect journal authenticates the raw exchange. If the model saw a
+/// projection, replay only this Run's still-visible sources. A steer may add
+/// another user message inside a Run, so role boundaries cannot establish scope.
+pub(crate) async fn ends_with_run_exchange(
+    journal: &dyn AgentSessionJournalStore,
+    session: &AgentSessionId,
+    run: &RunId,
     messages: &[ModelMessage],
     assistant: &ModelMessage,
     tool: &ModelMessage,
-) -> bool {
-    let [prefix @ .., actual_assistant, actual_tool] = messages else {
-        return false;
+) -> Result<bool, SessionContextError> {
+    let [prefix @ .., last, actual] = messages else {
+        return Ok(false);
     };
-    if actual_assistant != assistant {
-        return false;
+    if last != assistant {
+        return Ok(false);
     }
-    if actual_tool == tool {
-        return true;
+    if actual == tool {
+        return Ok(true);
     }
+    let records = journal.load_checked_session(session).await?;
+    let groups = replay_groups(&records, run, &BTreeMap::new())?;
+    let mut active = groups
+        .values()
+        .filter_map(|group| match group.messages.as_slice() {
+            [a, t] if group.pinned && group.active_compactable => Some((a, t)),
+            _ => None,
+        });
+    if active.next_back() != Some((assistant, tool)) {
+        return Ok(false);
+    }
+    Ok(matches_projected_exchange(
+        prefix, active, assistant, tool, actual,
+    ))
+}
+
+fn matches_projected_exchange<'a>(
+    prefix: &[ModelMessage],
+    active: impl Iterator<Item = (&'a ModelMessage, &'a ModelMessage)>,
+    assistant: &ModelMessage,
+    tool: &ModelMessage,
+    actual: &ModelMessage,
+) -> bool {
     let mut visible = VisibleReads::default();
-    for pair in prefix.windows(2) {
-        if pair[1].role == ModelRole::Tool {
-            visible.observe(&pair[0], &mut pair[1].clone());
+    let mut shown = prefix.windows(2);
+    for (call, raw) in active {
+        let mut projected = raw.clone();
+        visible.observe(call, &mut projected);
+        if !shown.any(|pair| &pair[0] == call && pair[1] == projected) {
+            return false;
         }
     }
     let mut projected = tool.clone();
     visible.observe(assistant, &mut projected);
-    super::test_output::project(assistant, &mut projected);
-    actual_tool == &projected
+    actual == &projected
 }
 
 #[cfg(test)]

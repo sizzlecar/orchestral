@@ -145,6 +145,18 @@ pub(super) async fn activate_recovery(
         }
         _ => None,
     };
+    let check_exchange = async |assistant: &ModelMessage, tool: &ModelMessage| {
+        crate::session_context::ends_with_run_exchange(
+            inner.session_journal.as_ref(),
+            &request.run.spec.session_id,
+            &run_id,
+            &model_messages,
+            assistant,
+            tool,
+        )
+        .await
+        .map_err(session_context_recovery_error)
+    };
     let mut session_exchange_committed = false;
     if let GenericRecoveryContinuation::Input {
         round,
@@ -184,7 +196,7 @@ pub(super) async fn activate_recovery(
             let (assistant, tool) = expected_exchange
                 .as_ref()
                 .expect("a committed input exchange has a private resolved response");
-            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
+            if !check_exchange(assistant, tool).await? {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Session input exchange is not the final projected context",
@@ -257,7 +269,7 @@ pub(super) async fn activate_recovery(
             let (assistant, tool) = expected_exchange
                 .as_ref()
                 .expect("a committed approval exchange has a recoverable durable result");
-            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
+            if !check_exchange(assistant, tool).await? {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Session approval exchange is not the final projected context",
@@ -350,7 +362,7 @@ pub(super) async fn activate_recovery(
             else {
                 unreachable!("recovered Skill exchange shape was checked");
             };
-            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
+            if !check_exchange(assistant, tool).await? {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Skill exchange is not the final projected Session context",
@@ -423,7 +435,7 @@ pub(super) async fn activate_recovery(
         session_exchange_committed = session_exchange_seq.is_some();
         if session_exchange_seq.is_some() {
             let (assistant, tool) = &expected_exchange;
-            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
+            if !check_exchange(assistant, tool).await? {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Workflow exchange is not the final projected Session context",
@@ -449,7 +461,7 @@ pub(super) async fn activate_recovery(
             else {
                 unreachable!("recovered Tool exchange shape was checked");
             };
-            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
+            if !check_exchange(assistant, tool).await? {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered direct Tool exchange is not the final projected context",

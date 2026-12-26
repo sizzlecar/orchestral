@@ -9,7 +9,7 @@ mod placement;
 mod pressure;
 mod process_summary;
 mod repeated_reads;
-pub(crate) use repeated_reads::ends_with_exchange;
+pub(crate) use repeated_reads::ends_with_run_exchange;
 mod soft_attempts;
 mod summary_continuation;
 mod test_output;

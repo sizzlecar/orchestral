@@ -2,6 +2,23 @@ use super::*;
 use orchestral_core::model_protocol::ModelToolCallId;
 use serde_json::json;
 
+// Single-Run fixtures provide their own visible sources in place of a journal.
+fn ends_with_exchange(
+    messages: &[ModelMessage],
+    assistant: &ModelMessage,
+    tool: &ModelMessage,
+) -> bool {
+    let [prefix @ .., last, actual] = messages else {
+        return false;
+    };
+    let prior = prefix
+        .windows(2)
+        .filter(|p| p[1].role == ModelRole::Tool)
+        .map(|p| (&p[0], &p[1]));
+    last == assistant
+        && (actual == tool || matches_projected_exchange(prefix, prior, assistant, tool, actual))
+}
+
 fn page(first: u64, last: u64) -> Value {
     let body: String = (first..=last)
         .map(|n| format!("行 {n:04} — retained source text\r\n"))
@@ -604,4 +621,95 @@ async fn follow_up_preserves_only_read_references_with_selected_sources() {
     let single = engine.project(request("follow", 3)).await.unwrap();
     assert_eq!(result(&single.messages[2]), &page(26, 70));
     assert_eq!(journal.load_session(&session).await.unwrap(), durable);
+}
+
+#[tokio::test]
+async fn recovery_checks_visible_sources_from_this_run_across_steering() {
+    use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
+    use orchestral_core::model_protocol::ModelRequestId;
+
+    let session = AgentSessionId::new("restart");
+    let current = RunId::new("current");
+    let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+    let input = |text: &str| AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, text),
+    };
+    let read = |id: &str, value| {
+        let [assistant, tool] = exchange(id, value);
+        AgentSessionEvent::ToolExchangeCommitted {
+            request_id: ModelRequestId::new(id),
+            assistant,
+            tool,
+            retained_artifacts: vec![],
+            usage: None,
+        }
+    };
+    for (i, (id, payload)) in [
+        ("old", input("inspect")),
+        ("old", read("large", page(1, 100))),
+        ("current", input("follow up")),
+        ("current", read("small", page(26, 70))),
+        ("current", input("also verify")),
+        ("current", read("again", page(26, 70))),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        journal
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(format!("event-{i}")),
+                run_id: RunId::new(id),
+                session_id: session.clone(),
+                payload,
+            })
+            .await
+            .unwrap();
+    }
+    let records = journal.load_session(&session).await.unwrap();
+    let mut groups = replay_groups(&records, &current, &BTreeMap::new()).unwrap();
+    compact(&mut groups);
+    let mut messages =
+        assemble_messages(&records, &None, &groups, &groups.keys().copied().collect());
+    let [assistant, tool] = exchange("again", page(26, 70));
+    assert_eq!(
+        result(messages.last().unwrap())["content_in_prior_read"],
+        json!({"start_line":26,"end_line":70})
+    );
+    assert!(ends_with_run_exchange(
+        journal.as_ref(),
+        &session,
+        &current,
+        &messages,
+        &assistant,
+        &tool
+    )
+    .await
+    .unwrap());
+    let mut missing = messages.clone();
+    missing.drain(4..6);
+    assert!(!ends_with_run_exchange(
+        journal.as_ref(),
+        &session,
+        &current,
+        &missing,
+        &assistant,
+        &tool
+    )
+    .await
+    .unwrap());
+    let ModelContent::ToolResult { result, .. } = &mut messages.last_mut().unwrap().content[0]
+    else {
+        unreachable!()
+    };
+    result["content_in_prior_read"] = json!({"start_line":1,"end_line":100});
+    assert!(!ends_with_run_exchange(
+        journal.as_ref(),
+        &session,
+        &current,
+        &messages,
+        &assistant,
+        &tool
+    )
+    .await
+    .unwrap());
 }
