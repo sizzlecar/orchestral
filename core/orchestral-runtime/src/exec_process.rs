@@ -63,6 +63,7 @@ pub struct ExecSpawnSpec {
 pub(crate) struct PriorOutput {
     pub(crate) stdout: bool,
     pub(crate) stderr: bool,
+    pub(crate) stderr_fragment_only: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -819,12 +820,24 @@ impl ProcessSupervisor {
         // one operation so concurrent polls cannot each see a fresh stream.
         const OUT: u8 = 1;
         const ERR: u8 = 2;
+        const ERR_LINE_OR_COUNT: u8 = 4;
         let mut streams = 0;
         if !result.stdout.is_empty() || result.dropped_bytes != 0 {
             streams |= OUT;
         }
         if !result.stderr.is_empty() || result.dropped_bytes != 0 {
             streams |= ERR;
+        }
+        // A complete Rust or unittest report includes a numeric count.
+        // Remember if stderr could contain one, including across arbitrary
+        // poll boundaries. Never retain bytes or reset history on an empty read.
+        if result.dropped_bytes != 0
+            || result
+                .stderr
+                .bytes()
+                .any(|b| b.is_ascii_digit() || matches!(b, b'\r' | b'\n'))
+        {
+            streams |= ERR_LINE_OR_COUNT;
         }
         let prior = session
             .lifecycle
@@ -833,6 +846,7 @@ impl ProcessSupervisor {
         let continued = PriorOutput {
             stdout: prior & OUT != 0,
             stderr: prior & ERR != 0,
+            stderr_fragment_only: prior & (ERR | ERR_LINE_OR_COUNT) == ERR,
         };
         if !result.alive {
             if let Some(exit_code) = result.exit_code {

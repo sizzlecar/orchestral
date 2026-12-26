@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 15,
+        "exec" => 16,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -200,6 +200,7 @@ fn valid_exec(output: &Value) -> bool {
             ("exit_code", integer),
             ("stdout_continued", Value::is_boolean),
             ("stderr_continued", Value::is_boolean),
+            ("prior_stderr_fragment_only", Value::is_boolean),
         ],
     ) {
         return false;
@@ -232,7 +233,6 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     if output["exit_code"] != 0
         || output["truncated"] != false
         || output["stdout_continued"] == true
-        || output["stderr_continued"] == true
     {
         return None;
     }
@@ -241,10 +241,17 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     // A conflicting summary on either stream rules out the warning.
     let stdout = output["stdout"].as_str()?;
     let stderr = output["stderr"].as_str()?;
+    // Only an isolated, unnumbered progress fragment can be set aside.
+    // Never stitch an unseen prefix to a new stderr suffix, or treat a
+    // fragmented Python report as complete.
+    let prior_stderr = output["stderr_continued"] == true;
+    if prior_stderr && (output["prior_stderr_fragment_only"] != true || !stderr.is_empty()) {
+        return None;
+    }
     if let Some(no_pass) =
         crate::tool_runtime::VerificationCapture::unittest_evidence(stdout, stderr)
     {
-        return no_pass.then_some(
+        return (no_pass && !prior_stderr).then_some(
             "No confirmed passing test in the visible reports. Check filters, skips and subtests.",
         );
     }

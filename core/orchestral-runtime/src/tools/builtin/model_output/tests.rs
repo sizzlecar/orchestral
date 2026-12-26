@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v15"
+        "orchestral.builtin-exec-model-output/v16"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1264,4 +1264,28 @@ fn prior_stderr_suppresses_verdicts_based_only_on_the_last_poll() {
     let summary = exec_summary(&raw, 512).unwrap();
     assert!(summary.contains("Continued stderr."));
     assert!(!summary.contains("zero tests"));
+}
+
+#[test]
+fn prior_stderr_fragment_only_allows_an_independent_rust_summary() {
+    let mut raw = completed_command(&empty_suite("4"));
+    raw["stderr_continued"] = json!(true);
+    raw["prior_stderr_fragment_only"] = json!(true);
+    let view = exec(&raw);
+    assert_eq!(view["stderr_continued"], true);
+    assert!(view.get("test_notice").is_some());
+    assert!(exec_summary(&raw, 512).unwrap().contains("zero tests"));
+    for (key, value) in [
+        ("stderr", json!("1 passed")),
+        ("stdout_continued", json!(true)),
+        ("truncated", json!(true)),
+        (
+            "stdout",
+            json!(format!("{}\nRan 0 tests in 0.000s\n\nOK\n", "-".repeat(70))),
+        ),
+    ] {
+        let mut ambiguous = raw.clone();
+        ambiguous[key] = value;
+        assert!(exec(&ambiguous).get("test_notice").is_none(), "{ambiguous}");
+    }
 }

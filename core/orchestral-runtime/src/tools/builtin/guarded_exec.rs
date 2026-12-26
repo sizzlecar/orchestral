@@ -1084,6 +1084,12 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
                 }
                 if continued.stderr {
                     output["stderr_continued"] = Value::Bool(true);
+                    if continued.stderr_fragment_only
+                        && output["exit_code"] == 0
+                        && output["stderr"] == ""
+                    {
+                        output["prior_stderr_fragment_only"] = Value::Bool(true);
+                    }
                 }
                 ToolOutcome::Completed {
                     output: output.into(),
@@ -1680,6 +1686,10 @@ fn exec_output_schema() -> Value {
             "stderr_continued": {
                 "type": "boolean",
                 "description": "An earlier poll returned stderr or reported a capture gap."
+            },
+            "prior_stderr_fragment_only": {
+                "type": "boolean",
+                "description": "Prior stderr contained no line break, ASCII digit or capture gap."
             },
             "alive": { "type": "boolean" },
             "exit_code": { "type": "integer" },
@@ -2802,6 +2812,10 @@ mod tests {
         assert!(
             continued.stdout && continued.stderr,
             "an empty poll must not reset stream history"
+        );
+        assert!(
+            !continued.stderr_fragment_only,
+            "a capture gap must remain ambiguous"
         );
         let final_output = render_result(final_output, session, capacity, "test", None);
         assert_eq!(final_output["stdout"], "done");
