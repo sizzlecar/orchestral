@@ -1,4 +1,4 @@
-"""Exercise C07–12 with a packaged CLI, then independently verify each exact test receipt."""
+"""Exercise a selected half of the C scenarios with a packaged CLI, then independently verify each exact test receipt."""
 
 import argparse
 import importlib.util
@@ -6,11 +6,13 @@ import os
 import shutil
 import subprocess
 import tarfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from candidate_ci_coverage import DRIVER, REPORTS, confirm, names, read, sha
 from exercises import save
 
+COMMANDS = ("C01", "C02", "C03", "C04", "C05", "C06")
 GROUPS = ("C07", "C08", "C09", "C10", "C11", "C12")
 DELIVERY = REPORTS / "2026-12-26-ignored-delivery.json"
 
@@ -49,11 +51,11 @@ def identify(package, work):
     }
 
 
-def inventory():
-    return {n: v for n, v in names().items() if v[0] in GROUPS}
+def inventory(groups=GROUPS):
+    return {n: v for n, v in names().items() if v[0] in groups}
 
 
-def run(prod, work):
+def run(prod, work, groups):
     targets = work / "target"
     assert targets.resolve() == targets
     os.environ["CARGO_TARGET_DIR"] = str(targets)
@@ -61,9 +63,9 @@ def run(prod, work):
     replay = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(replay)
     replay.ROOT = work / "src"
-    selected = inventory()
+    selected = inventory(groups)
     builds = {}
-    for case in GROUPS:
+    for case in groups:
         for key, short in replay.CASES[case]:
             if key not in builds:
                 builds[key] = replay.build(*key)
@@ -83,17 +85,29 @@ def run(prod, work):
     rows = []
     try:
         shutil.copy2(prod, cli)
-        for case in GROUPS:
-            for rep in range(1, 6):
-                for name, (group, target) in selected.items():
-                    if group != case:
-                        continue
-                    assert sha(cli) == sha(prod)
-                    short = name.split("::")[-1]
-                    log = logs / f"{case}-{rep}-{short}.log"
-                    check = replay.run(*binaries[target], short, log)
-                    rows.append({"case": case, "rep": rep, **check})
-                    print(case, rep, name, check["ok"], flush=True)
+
+        def execute(job):
+            case, rep, name, target = job
+            assert sha(cli) == sha(prod)
+            short = name.split("::")[-1]
+            log = logs / f"{case}-{rep}-{short}.log"
+            check = replay.run(*binaries[target], short, log)
+            print(case, rep, name, check["ok"], flush=True)
+            return {"case": case, "rep": rep, **check}
+
+        for case in groups:
+            jobs = [
+                (case, rep, name, target)
+                for rep in range(1, 6)
+                for name, (group, target) in selected.items()
+                if group == case
+            ]
+            if case == "C03":
+                # Each sleep uses its own process, workspace and local server.
+                with ThreadPoolExecutor(max_workers=5) as pool:
+                    rows.extend(pool.map(execute, jobs))
+            else:
+                rows.extend(map(execute, jobs))
     finally:
         backup.replace(cli)
     save(
@@ -102,8 +116,8 @@ def run(prod, work):
     )
 
 
-def audit(logs, receipt):
-    tests = inventory()
+def audit(logs, receipt, groups=GROUPS):
+    tests = inventory(groups)
     keys = {
         (case, rep, name) for name, (case, _) in tests.items() for rep in range(1, 6)
     }
@@ -112,6 +126,8 @@ def audit(logs, receipt):
     for row in receipt["rows"]:
         case, rep, name = row["case"], row["rep"], row["test"]
         assert type(rep) is int and type(row["ms"]) is int and row["ms"] >= 0
+        if case == "C01":
+            assert row["ms"] <= 2000
         keys.remove((case, rep, name))
         path = logs / f"{case}-{rep}-{name.split('::')[-1]}.log"
         assert path not in expected and not path.is_symlink()
@@ -132,18 +148,23 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--run", action="store_true")
+    parser.add_argument(
+        "--commands", action="store_true", help="select C01–06 instead of C07–12"
+    )
     args = parser.parse_args()
+    groups = COMMANDS if args.commands else GROUPS
+    label = "C01–06" if args.commands else "C07–12"
     work = args.work.resolve(strict=True)
     prod, meta = identify(args.package.resolve(strict=True), work)
     if args.run:
-        run(prod, work)
+        run(prod, work, groups)
         save(work / "identity.json", meta)
     assert read(work / "identity.json") == meta
     save(
         args.output,
         {
-            "scope": "Orch local named C07–12 only. No other scenario, peer or live-model credit.",
+            "scope": f"Orch local named {label} only. No other scenario, peer or live-model credit.",
             **meta,
-            **audit(work / "logs", read(work / "receipt.json")),
+            **audit(work / "logs", read(work / "receipt.json"), groups),
         },
     )

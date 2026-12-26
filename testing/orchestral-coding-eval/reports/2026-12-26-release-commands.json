@@ -1,0 +1,422 @@
+{
+  "scope": "Orch local named C01–06 only. No other scenario, peer or live-model credit.",
+  "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+  "cli": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+  "source": "5bdaa9f2a265e6c6046e4d82d831b74500ee6d987580d14103673a5b5122e64d",
+  "driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "audit": "c231f346215344a01bf961c30ba44cfc503d3ee147e1dbff715941f8ec381f87",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "harnesses": {
+    "agent_live_e2e": "5cd4b2683c7ebfd6891dbbd9cef332b31d1ba145ce7aa54dbc7e2483f1d59747",
+    "exec_wait": "c21a1eb0048b883bc56294e7f68d2a559e491707dacad2e650c7d3b4d5accd2a",
+    "unified_exec": "c6d4a5dafb286dd6b85aa06f2c7514f4d1fb226c9acf8796ce9b9f960bb69250",
+    "orchestral_runtime": "047091459c352d22d6bdfc056d4c60a7b9820e9c5bc13cbfcfa2594c8d9c9ec5"
+  },
+  "rows": [
+    {
+      "case": "C01",
+      "rep": 1,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 825,
+      "sha256": "681530726ca75c3ec66729e2cf5aa997d42b170f6d364fbd1d6f6a50f8dc6aaa",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.82s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 2,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 361,
+      "sha256": "316a34ad2a66b3d9979f3957b51796ae0602f2ccaa635542f2d1d0691d46ac91",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.35s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 3,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 332,
+      "sha256": "4f29de7a599c4a93d41d10dd976fe9753ebad71bc12fc32f44d091f6553a3b1b",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 4,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 309,
+      "sha256": "c60d1aff9f5f22842a481e0cf0c74a289bfc88909a0097cd713d4fc3c1b67af3",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n"
+    },
+    {
+      "case": "C01",
+      "rep": 5,
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 334,
+      "sha256": "7b80446034f9849fb05c8ccbb036d911f39ebfded610e9338f5b7b64d599c99c",
+      "output": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 1,
+      "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "ok": true,
+      "ms": 580,
+      "sha256": "690ecc905821e2945f9743c0d0ecbc0b48b4317560b0980801b630a153fefc64",
+      "output": "\nrunning 1 test\ntest context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.57s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 1,
+      "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "ok": true,
+      "ms": 179,
+      "sha256": "64da6279932ad9c369a00b6610d9231ab217a45b0d2ff9fac5daf9f16c24830d",
+      "output": "\nrunning 1 test\ntest output_wait_returns_a_prompt_and_input_continues_the_same_process ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.17s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 1,
+      "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+      "ok": true,
+      "ms": 493,
+      "sha256": "ef2474480df064bac517fb7aaca7dd5703df665a3409e82c9c29e9ea516c21bb",
+      "output": "\nrunning 1 test\ntest closing_a_run_reaps_pipe_and_pty_sessions ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.48s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 2,
+      "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "ok": true,
+      "ms": 582,
+      "sha256": "690ecc905821e2945f9743c0d0ecbc0b48b4317560b0980801b630a153fefc64",
+      "output": "\nrunning 1 test\ntest context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.57s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 2,
+      "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "ok": true,
+      "ms": 142,
+      "sha256": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+      "output": "\nrunning 1 test\ntest output_wait_returns_a_prompt_and_input_continues_the_same_process ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 2,
+      "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+      "ok": true,
+      "ms": 487,
+      "sha256": "ef2474480df064bac517fb7aaca7dd5703df665a3409e82c9c29e9ea516c21bb",
+      "output": "\nrunning 1 test\ntest closing_a_run_reaps_pipe_and_pty_sessions ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.48s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 3,
+      "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "ok": true,
+      "ms": 551,
+      "sha256": "3c83bd5561025de98dd3726b8fdb116ff9d42c6c9002b8a4b896b1bc7a933abd",
+      "output": "\nrunning 1 test\ntest context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.54s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 3,
+      "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "ok": true,
+      "ms": 139,
+      "sha256": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+      "output": "\nrunning 1 test\ntest output_wait_returns_a_prompt_and_input_continues_the_same_process ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 3,
+      "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+      "ok": true,
+      "ms": 487,
+      "sha256": "ef2474480df064bac517fb7aaca7dd5703df665a3409e82c9c29e9ea516c21bb",
+      "output": "\nrunning 1 test\ntest closing_a_run_reaps_pipe_and_pty_sessions ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.48s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 4,
+      "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "ok": true,
+      "ms": 567,
+      "sha256": "c35dfed2810ce1ee3a6d87dc7669b34a867ef1334dc4b62e95030c7f4f5977f7",
+      "output": "\nrunning 1 test\ntest context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.56s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 4,
+      "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "ok": true,
+      "ms": 135,
+      "sha256": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+      "output": "\nrunning 1 test\ntest output_wait_returns_a_prompt_and_input_continues_the_same_process ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 4,
+      "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+      "ok": true,
+      "ms": 484,
+      "sha256": "ef2474480df064bac517fb7aaca7dd5703df665a3409e82c9c29e9ea516c21bb",
+      "output": "\nrunning 1 test\ntest closing_a_run_reaps_pipe_and_pty_sessions ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.48s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 5,
+      "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "ok": true,
+      "ms": 570,
+      "sha256": "c35dfed2810ce1ee3a6d87dc7669b34a867ef1334dc4b62e95030c7f4f5977f7",
+      "output": "\nrunning 1 test\ntest context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.56s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 5,
+      "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "ok": true,
+      "ms": 138,
+      "sha256": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+      "output": "\nrunning 1 test\ntest output_wait_returns_a_prompt_and_input_continues_the_same_process ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s\n\n"
+    },
+    {
+      "case": "C02",
+      "rep": 5,
+      "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+      "ok": true,
+      "ms": 487,
+      "sha256": "ef2474480df064bac517fb7aaca7dd5703df665a3409e82c9c29e9ea516c21bb",
+      "output": "\nrunning 1 test\ntest closing_a_run_reaps_pipe_and_pty_sessions ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.48s\n\n"
+    },
+    {
+      "case": "C03",
+      "rep": 1,
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 34849,
+      "sha256": "fdc5f749c01aed9563e56b9234b6aad08a313c766cf1c30c86ce4637fe41b6e7",
+      "output": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 34.84s\n\n"
+    },
+    {
+      "case": "C03",
+      "rep": 2,
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 34846,
+      "sha256": "be85b8fe10834d766c2a1a9be22dc3fc49e0b4793eb561c099ed59f54b651c48",
+      "output": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 34.83s\n\n"
+    },
+    {
+      "case": "C03",
+      "rep": 3,
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 34868,
+      "sha256": "eeae72d02d08fd177829cf60eafddf996b96782a86c30aa4d030ee9c3eb04a37",
+      "output": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 34.86s\n\n"
+    },
+    {
+      "case": "C03",
+      "rep": 4,
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 34838,
+      "sha256": "be85b8fe10834d766c2a1a9be22dc3fc49e0b4793eb561c099ed59f54b651c48",
+      "output": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 34.83s\n\n"
+    },
+    {
+      "case": "C03",
+      "rep": 5,
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 34862,
+      "sha256": "e90935a8e21725c8767b6269fb9611edb6ffb36202e06b629887fca2eb52d18a",
+      "output": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 34.85s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 1,
+      "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "ok": true,
+      "ms": 349,
+      "sha256": "89d61e26933614d893ad4fac11ec80907770abb51bf3eaa6938d7126076c3371",
+      "output": "\nrunning 1 test\ntest responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.34s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 1,
+      "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+      "ok": true,
+      "ms": 311,
+      "sha256": "76b661ff49da605cf67bda7daa11b7801d8902eabd7c48222da381bfef5b178f",
+      "output": "\nrunning 1 test\ntest responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 2,
+      "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "ok": true,
+      "ms": 312,
+      "sha256": "1892822a45c752cacc9ce2d52e7b6155745f0f12e51b432641f1edc89f4f5fbd",
+      "output": "\nrunning 1 test\ntest responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 2,
+      "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+      "ok": true,
+      "ms": 326,
+      "sha256": "49abd2d38cb2f276827ae5a7df6beecb551fbc494ebbc4dbf8470a16aebb5b90",
+      "output": "\nrunning 1 test\ntest responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 3,
+      "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "ok": true,
+      "ms": 339,
+      "sha256": "3ccc86854c28d88940155f85847878ad3d1c77cf581a41be163844d682cfc4c5",
+      "output": "\nrunning 1 test\ntest responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 3,
+      "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+      "ok": true,
+      "ms": 322,
+      "sha256": "d6b6fb9f12237f3e43737d343d97639d070ca51d34b43b9d6aa0686d6510a4b7",
+      "output": "\nrunning 1 test\ntest responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 4,
+      "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "ok": true,
+      "ms": 315,
+      "sha256": "eee23c5514f307c469f8393a93126aefbe7ec2a3a6f9f05102ad60e1c52ef3b9",
+      "output": "\nrunning 1 test\ntest responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 4,
+      "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+      "ok": true,
+      "ms": 316,
+      "sha256": "d6b6fb9f12237f3e43737d343d97639d070ca51d34b43b9d6aa0686d6510a4b7",
+      "output": "\nrunning 1 test\ntest responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 5,
+      "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "ok": true,
+      "ms": 339,
+      "sha256": "3ccc86854c28d88940155f85847878ad3d1c77cf581a41be163844d682cfc4c5",
+      "output": "\nrunning 1 test\ntest responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+    },
+    {
+      "case": "C04",
+      "rep": 5,
+      "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+      "ok": true,
+      "ms": 303,
+      "sha256": "76b661ff49da605cf67bda7daa11b7801d8902eabd7c48222da381bfef5b178f",
+      "output": "\nrunning 1 test\ntest responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n"
+    },
+    {
+      "case": "C05",
+      "rep": 1,
+      "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+      "ok": true,
+      "ms": 303,
+      "sha256": "096e156153e5e8ba876746081b660e0d20aaca1f8df36bb755a12b4e7541f886",
+      "output": "\nrunning 1 test\ntest session_history::unknown_tool_allows_one_correction_without_dispatching_siblings ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.29s\n\n"
+    },
+    {
+      "case": "C05",
+      "rep": 2,
+      "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+      "ok": true,
+      "ms": 341,
+      "sha256": "71423badc75628b6aef62d7b756c4023ab4cbef013aedbe25c06bce57f598502",
+      "output": "\nrunning 1 test\ntest session_history::unknown_tool_allows_one_correction_without_dispatching_siblings ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+    },
+    {
+      "case": "C05",
+      "rep": 3,
+      "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+      "ok": true,
+      "ms": 347,
+      "sha256": "e4f8fad8a33973fb3d453113380d2e2f69b72b8ab5f46a938a57696decb1cd19",
+      "output": "\nrunning 1 test\ntest session_history::unknown_tool_allows_one_correction_without_dispatching_siblings ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n"
+    },
+    {
+      "case": "C05",
+      "rep": 4,
+      "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+      "ok": true,
+      "ms": 352,
+      "sha256": "da0b2526e15cc03bed80a29d1640d5005567757113306accdb020e9ddce597af",
+      "output": "\nrunning 1 test\ntest session_history::unknown_tool_allows_one_correction_without_dispatching_siblings ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.34s\n\n"
+    },
+    {
+      "case": "C05",
+      "rep": 5,
+      "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+      "ok": true,
+      "ms": 326,
+      "sha256": "e4f8fad8a33973fb3d453113380d2e2f69b72b8ab5f46a938a57696decb1cd19",
+      "output": "\nrunning 1 test\ntest session_history::unknown_tool_allows_one_correction_without_dispatching_siblings ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n"
+    },
+    {
+      "case": "C06",
+      "rep": 1,
+      "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+      "ok": true,
+      "ms": 10,
+      "sha256": "45790e292b330dfe155a2b0c78b5d968cfffc7b63e40a5d987fceff6d3d383f7",
+      "output": "\nrunning 1 test\ntest generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C06",
+      "rep": 2,
+      "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+      "ok": true,
+      "ms": 8,
+      "sha256": "45790e292b330dfe155a2b0c78b5d968cfffc7b63e40a5d987fceff6d3d383f7",
+      "output": "\nrunning 1 test\ntest generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C06",
+      "rep": 3,
+      "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+      "ok": true,
+      "ms": 9,
+      "sha256": "45790e292b330dfe155a2b0c78b5d968cfffc7b63e40a5d987fceff6d3d383f7",
+      "output": "\nrunning 1 test\ntest generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C06",
+      "rep": 4,
+      "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+      "ok": true,
+      "ms": 8,
+      "sha256": "45790e292b330dfe155a2b0c78b5d968cfffc7b63e40a5d987fceff6d3d383f7",
+      "output": "\nrunning 1 test\ntest generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "case": "C06",
+      "rep": 5,
+      "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+      "ok": true,
+      "ms": 11,
+      "sha256": "45790e292b330dfe155a2b0c78b5d968cfffc7b63e40a5d987fceff6d3d383f7",
+      "output": "\nrunning 1 test\ntest generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.00s\n\n"
+    }
+  ]
+}

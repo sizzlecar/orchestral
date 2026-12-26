@@ -1,10 +1,10 @@
-"""Reject incomplete or ambiguous C07–12 release evidence."""
+"""Reject incomplete or ambiguous runtime release evidence."""
 
 import tempfile
 import unittest
 from pathlib import Path
 
-from release_replay import audit, inventory
+from release_replay import COMMANDS, GROUPS, audit, inventory
 
 
 class ReleaseReplayTest(unittest.TestCase):
@@ -55,9 +55,22 @@ class ReleaseReplayTest(unittest.TestCase):
 
 class PublishedReleaseTest(unittest.TestCase):
     def test_published_receipts_match_frozen_inventory_and_package(self):
-        from release_replay import DELIVERY, REPORTS, read, sha
+        from release_replay import REPORTS, read
 
-        report = read(REPORTS / "2026-12-26-release-replay.json")
+        for groups, file, count in (
+            (GROUPS, "release-replay", 60),
+            (COMMANDS, "release-commands", 45),
+        ):
+            with self.subTest(report=file):
+                report = read(REPORTS / f"2026-12-26-{file}.json")
+                self.assertEqual(len(report["rows"]), count)
+                self.verify_report(groups, report)
+        self.assertFalse(set(inventory(COMMANDS)) & set(inventory(GROUPS)))
+        self.assertEqual(set(COMMANDS + GROUPS), {f"C{i:02}" for i in range(1, 13)})
+
+    def verify_report(self, groups, report):
+        from release_replay import DELIVERY, read, sha
+
         package = read(DELIVERY)["package"]
         self.assertEqual(report["revision"], package["revision"])
         self.assertEqual(report["cli"], package["executable_sha256"])
@@ -74,7 +87,21 @@ class PublishedReleaseTest(unittest.TestCase):
                 receipt["rows"].append(
                     {k: row[k] for k in ("case", "rep", "test", "ok", "ms")}
                 )
-            self.assertEqual(audit(logs, receipt)["rows"], report["rows"])
+            self.assertEqual(audit(logs, receipt, groups)["rows"], report["rows"])
+            if groups == COMMANDS:
+                search = next(r for r in receipt["rows"] if r["case"] == "C01")
+                search["ms"] = 2001
+                with self.assertRaises(AssertionError):
+                    audit(logs, receipt, groups)
+
+    def test_streak_stops_before_fourth_dispatch_but_changed_path_works(self):
+        from release_replay import DELIVERY, REPORTS, read
+
+        report = read(REPORTS / "2026-12-26-release-streak.json")
+        self.assertEqual(
+            report["binary"], read(DELIVERY)["package"]["executable_sha256"]
+        )
+        self.assertEqual(report["rows"], [[False, 4, 3, 0, 1], [True, 5, 3, 1, 0]] * 5)
 
     def test_continuity_has_all_three_capacities_and_no_foreign_content(self):
         from release_replay import DELIVERY, REPORTS, read
