@@ -2,6 +2,31 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 复用 Python 标准库的已安装字节码
+
+[915d8e8](https://github.com/sizzlecar/orchestral/commit/915d8e84ebc4a086bccb921ff845e9a90cb5e4aa) 已推送，包含前一项 [Git 忽略规则修复](https://github.com/sizzlecar/orchestral/commit/1972872e4c92f934f6f8c388bf505b88c2bae595)。Apple Silicon 试用包摘要 2da66d22，解包程序 3f4c8e9e。[逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-stdlib-imports.json)及[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51905527120)单独记录。未更新主分支、标签或运行服务。
+
+**为什么慢。** D05 交付的测试会反复启动 Python 子进程。每条沙箱命令有独立的字节码目录，同时默认禁止自动写入，子进程因此反复编译标准库。Unix 下直接通过 PATH 启动受支持的 Python 时，新版会在隔离目录中为标准库创建临时链接。只复用顶层模块，要求解释器与标准库都来自已有运行时可读目录，与工作区及运行临时根目录均无交集。未找到确定的安装布局、显式配置缓存或宿主机执行时，维持原有策略。没有额外启动 Python 来探测路径。
+
+**发行包对照。** 两版都用 Homebrew CPython 3.14.5，每次启动新 CLI，固定本地响应，从下发命令计到下一次请求，包含沙箱、进程与工具处理。每轮各跑两版，轮换先后顺序。选择同一组 D05 文件，按摘要核对，6 轮中每一轮的 3 项测试均实际通过。没有重跑付费题或改判原来的 D05 结果。
+
+| 中位数 | 9016888 | 915d8e8 | 变化 |
+|---|---:|---:|---:|
+| 多进程队列测试 | 2,874 毫秒 | 1,767.5 毫秒 | 降低 38.5%，6/6 更快 |
+| 短命令 | 120.5 毫秒 | 128.5 毫秒 | 增加 8 毫秒 |
+
+计时前在驱动中设定队列中位数需下降至少 20%，短命令不得超过旧版中位数的 1.1 倍加 10 毫秒。两项达到本次实验门槛。短命令仍有成本，不外推至其他 Python 布局、操作系统或整题交付时间。
+
+**正确性与恢复。** 两版均在一次命令内将与标准库同名的本地模块从 7 改为 9，保持文件大小和时间戳，第二次导入得到 9。跨命令的四类检查每版各 20/20 符合独立结果。旧切换题按当时的判分器版本 331178fe 复核 5 次均通过。升级只验证了相同配置和工具输出上限，已完成会话 2/2 直接接续，中断任务 2/2 需先用原版恢复，写入各仅一次。命令规划契约已升至 v15，升级前请用原版完成中断任务。显式编译再原地修改同名文件仍请另起命令验证。
+
+**复核。** 本地运行时定向测试 6 项、格式检查、运行时库 Clippy 及解包程序启动测试 24 项均通过。在 agents 目录运行 `python3 -B -m unittest test_stdlib_imports test_queue_review test_expected_failures`，10 项通过。保留原始目录时，以下命令可复测本地对照。构建目录需含解包程序、压缩包、源码归档和 archive.json。
+
+```sh
+python3 -B stdlib_imports.py "$prior" "$package" "$queue/live/D05-1-orch/turn-1/files" timing.json
+python3 -B cache_delivery.py "$prior" "$updated" delivery.json
+python3 -B "$agents_at_331178fe/cache_rollout_replay.py" "$updated" replay.json
+```
+
 ## 12 月 26 日 · 从空目录交付任务队列 D05
 
 **[9016888 试用包与 Pi、OpenCode 的逐次证据](../../testing/orchestral-coding-eval/reports/2026-12-26-queue.json)**。首轮 D05 的 Orch 中位耗时比 Pi 多约 21 秒，五次中共出现 7 次无输入的进程续接。本次使用相同的公开题面、GPT-6 Luna medium 和本机隔离，三家按表中顺序各跑一次。登记 21aa2ec4，直连预检失败后统一走本地 CONNECT 并保留 TLS 证书校验。每次 600 秒、32 笔、单笔输出上限 4,096 token。总时限 2,250 秒、总额上限 0.20 美元，35 笔全部对账，估算 0.0139782 美元。
