@@ -671,10 +671,24 @@ fn build_linux_bwrap_args(spec: &SandboxCommandSpec, policy: &ShellSandboxPolicy
         push_bwrap_bind(&mut args, "--ro-bind", program);
     }
     let launch_program = Path::new(&spec.program);
-    if !policy
-        .launcher_programs
-        .iter()
-        .any(|program| program == launch_program)
+    // On merged-/usr systems the policy canonicalizes /bin to /usr/bin.
+    // Preserve the interpreter path in workspace shebangs using only a
+    // symlink inside the namespace. Never mount an additional host tree.
+    let merged_bin = policy.allow_child_processes
+        && policy
+            .readable_roots
+            .iter()
+            .any(|root| root == Path::new("/usr/bin"))
+        && std::fs::canonicalize("/bin").is_ok_and(|dir| dir == Path::new("/usr/bin"));
+    if merged_bin {
+        args.extend(["--symlink", "usr/bin", "/bin"].map(str::to_owned));
+    }
+    let via_bin = merged_bin && launch_program.starts_with("/bin");
+    if !via_bin
+        && !policy
+            .launcher_programs
+            .iter()
+            .any(|program| program == launch_program)
     {
         push_bwrap_bind(&mut args, "--ro-bind", launch_program);
     }
@@ -1650,6 +1664,56 @@ mod tests {
         assert!(!args
             .windows(3)
             .any(|window| { window[0] == "--ro-bind" && window[1] == "/" && window[2] == "/" }));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_bwrap_preserves_authorized_bin_shell_for_child_scripts() {
+        use std::os::unix::fs::PermissionsExt;
+        let (parent, workspace, _) = isolated_test_roots("child-script");
+        let script = workspace.join("run-check");
+        std::fs::write(&script, "#!/bin/sh\nprintf child-ok\n").unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let program = std::fs::canonicalize("/bin/bash").unwrap();
+        let bin = std::fs::canonicalize("/bin").unwrap();
+        let mut policy = ShellSandboxPolicy {
+            readable_roots: vec![workspace.clone()],
+            writable_roots: vec![workspace.clone()],
+            allow_child_processes: true,
+            launcher_programs: vec![program.clone()],
+            ..Default::default()
+        };
+        let launch = |policy: &ShellSandboxPolicy| {
+            sandbox_command(
+                program.to_string_lossy().into_owned(),
+                vec!["-c".into(), "./run-check".into()],
+                &workspace,
+                policy,
+            )
+            .unwrap()
+        };
+        let alias = |args: &[String]| {
+            args.windows(3)
+                .position(|v| v == ["--symlink", "usr/bin", "/bin"])
+        };
+        // An authorized launcher alone must not expose the system directory.
+        assert!(alias(&launch(&policy).args).is_none());
+        policy.readable_roots.push(bin.clone());
+        let command = launch(&policy);
+        if bin == Path::new("/usr/bin") {
+            let mut previous = command.clone();
+            let index = alias(&previous.args).expect("preserve /bin in the sandbox");
+            previous.args.drain(index..index + 3);
+            assert!(!run_sandboxed(previous, &workspace).status.success());
+        }
+        let output = run_sandboxed(command, &workspace);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"child-ok");
+        std::fs::remove_dir_all(parent).unwrap();
     }
 
     #[cfg(target_os = "linux")]
