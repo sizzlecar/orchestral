@@ -1,0 +1,143 @@
+{
+  "scope": "C10 peer observations only. Scripted summaries copy only visible markers. Negative control withholds the early tool value. No paid calls, task credit or model quality claim.",
+  "driver": "9be6a3f1e8950746e26201f59fc35966f6bf9bc8d296a02d3f8f7c89c3a89b63",
+  "helpers": {
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2"
+  },
+  "clients": {
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "orch": {
+      "sha256": "04cfb41fa67b1c97769d9370c03ff2555a06303678bc343bd75bb6f702b233d9",
+      "profile": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5"
+    }
+  },
+  "pilot": true,
+  "model": "gpt-6-luna",
+  "context": 131072,
+  "simulated_input": "o200k_base on JSON request",
+  "max_output": 8192,
+  "rows": [
+    {
+      "n": 1,
+      "peer": "pi",
+      "omit_value": false,
+      "receipt": "6a84a27e58c4cb27d888060bc0774ca6bd8e2689b896706f19bea9c2d7fbc415",
+      "peak": 116933,
+      "summary_requests": 1,
+      "summary_saw_value": true,
+      "resumed_chunks": 5,
+      "resume_tokens": 40054,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": true,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": true
+    },
+    {
+      "n": 1,
+      "peer": "opencode",
+      "omit_value": false,
+      "receipt": "324f7462969dc8b1b97afbeba078ec9a5c0ffd0e0e3ea65d4a43a726ada2d9e5",
+      "peak": 127153,
+      "summary_requests": 1,
+      "summary_saw_value": true,
+      "resumed_chunks": 3,
+      "resume_tokens": 27457,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": true,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": true
+    },
+    {
+      "n": 1,
+      "peer": "orch",
+      "omit_value": false,
+      "receipt": "982f705986c5114c4316392e259e94bb1e0f52888bbd3f73b40b8eb453cdf90f",
+      "peak": 126397,
+      "summary_requests": 0,
+      "summary_saw_value": null,
+      "resumed_chunks": 5,
+      "resume_tokens": 41618,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": true,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": true
+    },
+    {
+      "n": 1,
+      "peer": "orch",
+      "omit_value": true,
+      "receipt": "8aec9d6b93661db46fbc3927dbc8e00d8b44ed88879f74a4a170d007428bed54",
+      "peak": 126395,
+      "summary_requests": 0,
+      "summary_saw_value": null,
+      "resumed_chunks": 5,
+      "resume_tokens": 41616,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": true,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": true
+    },
+    {
+      "n": 1,
+      "peer": "opencode",
+      "omit_value": true,
+      "receipt": "7c8d62b471dcfd40aa449a831d20d017bde6da0564d34a0b09900403e0328fec",
+      "peak": 127148,
+      "summary_requests": 1,
+      "summary_saw_value": true,
+      "resumed_chunks": 3,
+      "resume_tokens": 27449,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": false,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": false
+    },
+    {
+      "n": 1,
+      "peer": "pi",
+      "omit_value": true,
+      "receipt": "b67e420803b7f9124f3503f456af01b09b12c9a0132d4b33b2757aaadc248978",
+      "peak": 116937,
+      "summary_requests": 1,
+      "summary_saw_value": true,
+      "resumed_chunks": 5,
+      "resume_tokens": 40055,
+      "compacted": true,
+      "isolated": true,
+      "earlier_rule": true,
+      "earlier_value": false,
+      "new_instruction": true,
+      "single_write": true,
+      "original_intact": true,
+      "updated_destination": false
+    }
+  ]
+}

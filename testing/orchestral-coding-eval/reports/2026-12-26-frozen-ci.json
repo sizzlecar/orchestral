@@ -1,0 +1,481 @@
+{
+  "scope": "Source push CI. One workspace invocation per platform. No repetition or live-model credit.",
+  "run": 51948681230,
+  "revision": "c5ea5a2642ccaf9094323b86a407ea5be29ded8b",
+  "successful_jobs": {
+    "Rust (macos-15)": 160615498784,
+    "Rust (windows-2022)": 160615499031,
+    "harbor-adapter-checks": 160615499039,
+    "Rust (ubuntu-22.04)": 160615499071,
+    "web-checks": 160615499182,
+    "Verify crates.io packages": 160617378264
+  },
+  "scripts": {
+    "candidate_ci_coverage.py": "c9c0b46a72a94113ee8832b2527be1b0c03452c9079a5fb29b661ddf2bbcc055",
+    "frozen_release_ci.py": "14ab1241bba60172e9f7a0a286b4ca6685cd2058e8d931f18a69fe678cf19037",
+    "frozen_release_checks.py": "5c9e5ed383814275f7a5f7000959b9bea227c03190e36094d05b268d53547584",
+    "c_replay_audit.py": "52236d62ecffffd6ed462c9dc9777aaa46af9e5994cfa5994cfe14f7e81c08f4"
+  },
+  "logs": {
+    "Rust (macos-15)": {
+      "sha256": "da965c6e6a34edb50ab99949b8c9b03cf261763a596c8cc2bcd9bbf764948f88",
+      "candidate_tests": {
+        "counts": {
+          "ok": 4
+        },
+        "all_checks_observed_ok": [
+          "completion",
+          "prompt",
+          "recovery"
+        ],
+        "rows": {
+          "context_output::omitted_command_directory_does_not_inherit_the_previous_launch": {
+            "case": "prompt",
+            "line": 940,
+            "status": "ok"
+          },
+          "session_history::explicit_current_workdir_cannot_repeat_a_live_command_after_restart": {
+            "case": "recovery",
+            "line": 1039,
+            "status": "ok"
+          },
+          "verification::verification_requires_every_background_exit_even_when_collected_in_reverse": {
+            "case": "completion",
+            "line": 1100,
+            "status": "ok"
+          },
+          "generic_agent::effect_guard::tests::exec_retry_recognizes_only_dot_paths_as_the_default_workdir": {
+            "case": "recovery",
+            "line": 1476,
+            "status": "ok"
+          }
+        }
+      },
+      "inventory": {
+        "counts": {
+          "ignored": 2,
+          "ok": 19
+        },
+        "all_checks_observed_ok": [
+          "C02",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "rows": {
+          "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+            "case": "C03",
+            "line": 937,
+            "status": "ignored"
+          },
+          "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+            "case": "C02",
+            "line": 941,
+            "status": "ok"
+          },
+          "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+            "case": "C01",
+            "line": 942,
+            "status": "ignored"
+          },
+          "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+            "case": "C11",
+            "line": 946,
+            "status": "ok"
+          },
+          "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+            "case": "C10",
+            "line": 955,
+            "status": "ok"
+          },
+          "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+            "case": "C04",
+            "line": 1015,
+            "status": "ok"
+          },
+          "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+            "case": "C04",
+            "line": 1025,
+            "status": "ok"
+          },
+          "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+            "case": "C12",
+            "line": 1057,
+            "status": "ok"
+          },
+          "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+            "case": "C05",
+            "line": 1058,
+            "status": "ok"
+          },
+          "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+            "case": "C09",
+            "line": 1094,
+            "status": "ok"
+          },
+          "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+            "case": "C08",
+            "line": 1099,
+            "status": "ok"
+          },
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+            "case": "C07",
+            "line": 1146,
+            "status": "ok"
+          },
+          "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+            "case": "C06",
+            "line": 1474,
+            "status": "ok"
+          },
+          "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+            "case": "C07",
+            "line": 1784,
+            "status": "ok"
+          },
+          "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+            "case": "C02",
+            "line": 1919,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+            "case": "C11",
+            "line": 1967,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+            "case": "C11",
+            "line": 1971,
+            "status": "ok"
+          },
+          "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+            "case": "C11",
+            "line": 2052,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+            "case": "C10",
+            "line": 2077,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+            "case": "C10",
+            "line": 2078,
+            "status": "ok"
+          },
+          "closing_a_run_reaps_pipe_and_pty_sessions": {
+            "case": "C02",
+            "line": 2231,
+            "status": "ok"
+          }
+        }
+      }
+    },
+    "Rust (ubuntu-22.04)": {
+      "sha256": "2ab87d8de9d43d4e85938ed1fbabd37ee930691c9193409993ec4f2ef345ee88",
+      "candidate_tests": {
+        "counts": {
+          "ok": 4
+        },
+        "all_checks_observed_ok": [
+          "completion",
+          "prompt",
+          "recovery"
+        ],
+        "rows": {
+          "context_output::omitted_command_directory_does_not_inherit_the_previous_launch": {
+            "case": "prompt",
+            "line": 1024,
+            "status": "ok"
+          },
+          "session_history::explicit_current_workdir_cannot_repeat_a_live_command_after_restart": {
+            "case": "recovery",
+            "line": 1122,
+            "status": "ok"
+          },
+          "verification::verification_requires_every_background_exit_even_when_collected_in_reverse": {
+            "case": "completion",
+            "line": 1183,
+            "status": "ok"
+          },
+          "generic_agent::effect_guard::tests::exec_retry_recognizes_only_dot_paths_as_the_default_workdir": {
+            "case": "recovery",
+            "line": 1560,
+            "status": "ok"
+          }
+        }
+      },
+      "inventory": {
+        "counts": {
+          "ignored": 2,
+          "ok": 19
+        },
+        "all_checks_observed_ok": [
+          "C02",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "rows": {
+          "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+            "case": "C03",
+            "line": 1020,
+            "status": "ignored"
+          },
+          "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+            "case": "C01",
+            "line": 1025,
+            "status": "ignored"
+          },
+          "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+            "case": "C02",
+            "line": 1026,
+            "status": "ok"
+          },
+          "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+            "case": "C11",
+            "line": 1030,
+            "status": "ok"
+          },
+          "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+            "case": "C10",
+            "line": 1039,
+            "status": "ok"
+          },
+          "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+            "case": "C04",
+            "line": 1098,
+            "status": "ok"
+          },
+          "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+            "case": "C04",
+            "line": 1108,
+            "status": "ok"
+          },
+          "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+            "case": "C12",
+            "line": 1140,
+            "status": "ok"
+          },
+          "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+            "case": "C05",
+            "line": 1141,
+            "status": "ok"
+          },
+          "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+            "case": "C09",
+            "line": 1177,
+            "status": "ok"
+          },
+          "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+            "case": "C08",
+            "line": 1182,
+            "status": "ok"
+          },
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+            "case": "C07",
+            "line": 1228,
+            "status": "ok"
+          },
+          "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+            "case": "C06",
+            "line": 1556,
+            "status": "ok"
+          },
+          "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+            "case": "C07",
+            "line": 1865,
+            "status": "ok"
+          },
+          "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+            "case": "C02",
+            "line": 1992,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+            "case": "C11",
+            "line": 2038,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+            "case": "C11",
+            "line": 2043,
+            "status": "ok"
+          },
+          "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+            "case": "C11",
+            "line": 2122,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+            "case": "C10",
+            "line": 2147,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+            "case": "C10",
+            "line": 2148,
+            "status": "ok"
+          },
+          "closing_a_run_reaps_pipe_and_pty_sessions": {
+            "case": "C02",
+            "line": 2291,
+            "status": "ok"
+          }
+        }
+      }
+    },
+    "Rust (windows-2022)": {
+      "sha256": "f07697a202d051f8f40ca5ccaf8f74010cba6cf805872f142ffe81d9cef5aea3",
+      "candidate_tests": {
+        "counts": {
+          "ok": 1,
+          "not_observed": 3
+        },
+        "all_checks_observed_ok": [],
+        "rows": {
+          "generic_agent::effect_guard::tests::exec_retry_recognizes_only_dot_paths_as_the_default_workdir": {
+            "case": "recovery",
+            "line": 1407,
+            "status": "ok"
+          },
+          "session_history::explicit_current_workdir_cannot_repeat_a_live_command_after_restart": {
+            "case": "recovery",
+            "status": "not_observed"
+          },
+          "context_output::omitted_command_directory_does_not_inherit_the_previous_launch": {
+            "case": "prompt",
+            "status": "not_observed"
+          },
+          "verification::verification_requires_every_background_exit_even_when_collected_in_reverse": {
+            "case": "completion",
+            "status": "not_observed"
+          }
+        }
+      },
+      "inventory": {
+        "counts": {
+          "ok": 12,
+          "not_observed": 9
+        },
+        "all_checks_observed_ok": [
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C10"
+        ],
+        "rows": {
+          "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+            "case": "C10",
+            "line": 937,
+            "status": "ok"
+          },
+          "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+            "case": "C04",
+            "line": 992,
+            "status": "ok"
+          },
+          "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+            "case": "C04",
+            "line": 1002,
+            "status": "ok"
+          },
+          "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+            "case": "C05",
+            "line": 1024,
+            "status": "ok"
+          },
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+            "case": "C07",
+            "line": 1086,
+            "status": "ok"
+          },
+          "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+            "case": "C06",
+            "line": 1405,
+            "status": "ok"
+          },
+          "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+            "case": "C07",
+            "line": 1702,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+            "case": "C11",
+            "line": 1856,
+            "status": "ok"
+          },
+          "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+            "case": "C11",
+            "line": 1861,
+            "status": "ok"
+          },
+          "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+            "case": "C11",
+            "line": 1940,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+            "case": "C10",
+            "line": 1965,
+            "status": "ok"
+          },
+          "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+            "case": "C10",
+            "line": 1966,
+            "status": "ok"
+          },
+          "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+            "case": "C01",
+            "status": "not_observed"
+          },
+          "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+            "case": "C02",
+            "status": "not_observed"
+          },
+          "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+            "case": "C02",
+            "status": "not_observed"
+          },
+          "closing_a_run_reaps_pipe_and_pty_sessions": {
+            "case": "C02",
+            "status": "not_observed"
+          },
+          "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+            "case": "C03",
+            "status": "not_observed"
+          },
+          "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+            "case": "C08",
+            "status": "not_observed"
+          },
+          "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+            "case": "C09",
+            "status": "not_observed"
+          },
+          "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+            "case": "C11",
+            "status": "not_observed"
+          },
+          "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+            "case": "C12",
+            "status": "not_observed"
+          }
+        }
+      }
+    }
+  }
+}
