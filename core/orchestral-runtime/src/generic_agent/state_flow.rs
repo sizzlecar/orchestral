@@ -522,13 +522,14 @@ pub(super) fn model_context_trace(
     empty_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     stale_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     failed_test_reports: Option<&BTreeSet<ModelToolCallId>>,
-    stale_test_commands: BTreeSet<Digest>,
+    tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
         empty_test_reports: empty_test_reports.cloned().unwrap_or_default(),
         stale_test_reports: stale_test_reports.cloned().unwrap_or_default(),
         failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
-        stale_test_commands,
+        stale_test_commands: tests.stale,
+        failed_test_commands: tests.failed,
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),
         deferred_ranges: projection.deferred_ranges.clone(),

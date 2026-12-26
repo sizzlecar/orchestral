@@ -112,10 +112,14 @@ pub struct GenericModelContextTrace {
     /// Nonzero test exits without a successful retry in this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
-    /// Unresolved test identities, including prior turns. No command text,
+    /// Stale test identities, including prior turns. No command text,
     /// output, process handles or cross-Run model call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub stale_test_commands: BTreeSet<Digest>,
+    /// Failed test command identities without a matching successful retry,
+    /// including prior turns. Stored separately from Run-local call IDs.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub failed_test_commands: BTreeSet<Digest>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -134,6 +138,11 @@ impl GenericModelContextTrace {
         if self.stale_test_commands.iter().any(|key| !key.is_sha256()) {
             return Err(GenericCheckpointError::InvalidData(
                 "invalid stale test identity".to_owned(),
+            ));
+        }
+        if self.failed_test_commands.iter().any(|key| !key.is_sha256()) {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid failed test identity".to_owned(),
             ));
         }
         if self.planning.as_ref().is_some_and(|planning| {
@@ -1129,7 +1138,8 @@ fn replay_checkpoint(
                         (!context.empty_test_reports.is_empty()
                             || !context.stale_test_reports.is_empty()
                             || !context.failed_test_reports.is_empty()
-                            || !context.stale_test_commands.is_empty())
+                            || !context.stale_test_commands.is_empty()
+                            || !context.failed_test_commands.is_empty())
                             && context
                                 .empty_test_reports
                                 .is_disjoint(&context.stale_test_reports)
@@ -1547,6 +1557,7 @@ mod tests {
             stale_test_reports: Default::default(),
             failed_test_reports: Default::default(),
             stale_test_commands: Default::default(),
+            failed_test_commands: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -1766,7 +1777,13 @@ mod tests {
                 unreachable!()
             };
             context.empty_test_reports.clear();
-            context.stale_test_commands.insert(key);
+            context.stale_test_commands.insert(key.clone());
+            assert_eq!(review_phase(&events).is_ok(), valid);
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            context.stale_test_commands.clear();
+            context.failed_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
         }
     }

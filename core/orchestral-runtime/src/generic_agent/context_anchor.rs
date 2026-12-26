@@ -1,3 +1,4 @@
+use super::test_reports::TestHistory;
 use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 
@@ -189,7 +190,7 @@ pub(super) async fn replay_started_context(
         Some(&trace.empty_test_reports),
         Some(&trace.stale_test_reports),
         Some(&trace.failed_test_reports),
-        trace.stale_test_commands.clone(),
+        trace.into(),
     ) != *trace
         || rebuilt.request_id != *request_id
         || model_request_digest(&rebuilt)
@@ -231,7 +232,7 @@ pub(super) fn prior_input(
 
 struct PriorTurn {
     anchor: Option<ObservedPrefixAnchor>,
-    stale_commands: BTreeSet<Digest>,
+    tests: TestHistory,
 }
 
 /// Only carry negative evidence from the exact preceding turn. A compacted
@@ -241,18 +242,18 @@ pub(super) fn inherited_tests(
     request: &AgentStartRequest,
     records: &[AgentSessionRecord],
     resuming: bool,
-) -> BTreeSet<Digest> {
+) -> TestHistory {
     if resuming {
         // Replay this Run's own exchanges on top of its original starting
         // evidence, even when older checkpoints have since been removed.
         if let Ok(Some(stored)) = context_checkpoint(inner, request) {
             if let Some(commands) = stored.records.iter().find_map(|r| match &r.payload {
                 GenericCheckpointEvent::ModelAttemptStarted { context, .. } => {
-                    Some(&context.stale_test_commands)
+                    Some(TestHistory::from(context))
                 }
                 _ => None,
             }) {
-                return commands.clone();
+                return commands;
             }
         }
     }
@@ -260,20 +261,20 @@ pub(super) fn inherited_tests(
         r.run_id == request.run.spec.run_id
             && matches!(r.payload, AgentSessionEvent::RunInputCommitted { .. })
     }) else {
-        return BTreeSet::new();
+        return TestHistory::default();
     };
     let earlier = &records[..start];
     let Some(last) = earlier.last() else {
-        return BTreeSet::new();
+        return TestHistory::default();
     };
     if !earlier
         .iter()
         .any(|r| matches!(r.payload, AgentSessionEvent::ToolExchangeCommitted { .. }))
     {
-        return BTreeSet::new();
+        return TestHistory::default();
     }
     let Some(turn) = verified_turn(inner, last, Some(request)) else {
-        return BTreeSet::new();
+        return TestHistory::default();
     };
     if matches!(last.payload, AgentSessionEvent::RunOutputCommitted { .. }) {
         if let Some(anchor) = turn.anchor {
@@ -284,7 +285,7 @@ pub(super) fn inherited_tests(
                 .previous_input = Some((last.event_digest.clone(), anchor));
         }
     }
-    turn.stale_commands
+    turn.tests
 }
 
 fn verified_turn(
@@ -353,6 +354,6 @@ fn verified_turn(
     }
     Some(PriorTurn {
         anchor: projection.observed_prefix,
-        stale_commands: context.stale_test_commands.clone(),
+        tests: context.into(),
     })
 }

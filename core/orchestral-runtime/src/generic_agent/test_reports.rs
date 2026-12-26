@@ -103,6 +103,23 @@ pub(super) struct TestReceipt {
     complete: bool,
 }
 
+// Only unresolved identities can outlive a Run. Never carry a receipt
+// (including its model call ID) into another Run's review.
+#[derive(Clone, Default)]
+pub(super) struct TestHistory {
+    pub(super) stale: BTreeSet<Digest>,
+    pub(super) failed: BTreeSet<Digest>,
+}
+
+impl From<&GenericModelContextTrace> for TestHistory {
+    fn from(trace: &GenericModelContextTrace) -> Self {
+        Self {
+            stale: trace.stale_test_commands.clone(),
+            failed: trace.failed_test_commands.clone(),
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct CommandEvidence {
     outstanding: BTreeSet<u64>,
@@ -121,7 +138,7 @@ pub(super) struct CommandEvidence {
     failed: BTreeSet<ModelToolCallId>,
     // Successful exits before a write that lack a matching later rerun.
     stale: BTreeSet<ModelToolCallId>,
-    prior_stale: BTreeSet<Digest>,
+    prior: TestHistory,
     review: bool,
     metadata_only: bool,
 }
@@ -136,35 +153,44 @@ impl CommandEvidence {
     }
 
     pub(super) fn needs_review(&self) -> bool {
-        self.review || !self.failed.is_empty() || !self.stale.is_empty() || self.has_prior_stale()
+        self.review
+            || !self.failed.is_empty()
+            || !self.stale.is_empty()
+            || self.has_prior_stale()
+            || self.has_prior_failure()
     }
 
     pub(super) fn failed_reports(&self) -> &BTreeSet<ModelToolCallId> {
         &self.failed
     }
 
-    pub(super) fn continuing(prior_stale: BTreeSet<Digest>) -> Self {
+    pub(super) fn continuing(prior: TestHistory) -> Self {
         Self {
-            prior_stale,
+            prior,
             ..Self::default()
         }
     }
 
     pub(super) fn has_prior_stale(&self) -> bool {
-        !self.prior_stale.is_empty()
+        !self.prior.stale.is_empty()
     }
 
-    pub(super) fn stale_commands(&self) -> BTreeSet<Digest> {
-        let mut unresolved = self.prior_stale.clone();
-        if !self.stale.is_empty() {
-            unresolved.extend(
-                self.tests
-                    .iter()
-                    .filter(|test| self.stale.contains(&test.call))
-                    .map(|test| test.command.identity()),
-            );
+    pub(super) fn has_prior_failure(&self) -> bool {
+        !self.prior.failed.is_empty()
+    }
+
+    pub(super) fn history(&self) -> TestHistory {
+        let mut history = self.prior.clone();
+        if !self.stale.is_empty() || !self.failed.is_empty() {
+            for test in &self.tests {
+                if self.failed.contains(&test.call) {
+                    history.failed.insert(test.command.identity());
+                } else if self.stale.contains(&test.call) {
+                    history.stale.insert(test.command.identity());
+                }
+            }
         }
-        unresolved
+        history
     }
 
     pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -204,8 +230,10 @@ impl CommandEvidence {
                     self.stale.insert(test.call.clone());
                 }
             } else if test.complete {
-                if self.has_prior_stale() {
-                    self.prior_stale.remove(&test.command.identity());
+                if self.has_prior_stale() || self.has_prior_failure() {
+                    let key = test.command.identity();
+                    self.prior.stale.remove(&key);
+                    self.prior.failed.remove(&key);
                 }
                 if !self.failed.is_empty() {
                     // Receiving the last chunk of an older process is not
@@ -640,7 +668,7 @@ mod tests {
             first
                 .observe(&rt, &call("edit", FILE_WRITE_ID, json!({})), &pass)
                 .await;
-            let mut next = CommandEvidence::continuing(first.stale_commands());
+            let mut next = CommandEvidence::continuing(first.history());
             assert!(next.needs_review());
             next.observe(&rt, retry, &pass).await;
             assert!(!next.needs_review());
@@ -665,10 +693,11 @@ mod tests {
         first
             .observe(&rt, &call("edit", FILE_EDIT_ID, json!({})), &pass)
             .await;
-        let keys = first.stale_commands();
+        let history = first.history();
+        let keys = history.stale.clone();
         assert_eq!(keys.len(), 1);
 
-        let mut next = CommandEvidence::continuing(keys.clone());
+        let mut next = CommandEvidence::continuing(history.clone());
         assert!(next.tests().is_empty());
         assert!(next.stale_reports().is_empty());
         assert!(next.needs_review());
@@ -684,7 +713,7 @@ mod tests {
         ] {
             next.observe(&rt, &call(id, EXEC_COMMAND_ID, args), &pass)
                 .await;
-            assert_eq!(next.stale_commands(), keys);
+            assert_eq!(next.history().stale, keys);
         }
         next.observe(&rt, &check("truncated"), &result("1 passed", None, true))
             .await;
@@ -699,19 +728,19 @@ mod tests {
         )
         .await;
         assert!(next.has_prior_stale());
-        assert!(next.stale_commands().is_superset(&keys));
+        assert!(next.history().stale.is_superset(&keys));
         // Only the selected suite moves back to fresh. Siblings are unresolved.
         next.observe(&rt, &check("verified"), &pass).await;
         assert!(!next.has_prior_stale());
-        assert!(next.stale_commands().is_disjoint(&keys));
+        assert!(next.history().stale.is_disjoint(&keys));
         assert!(next.needs_review());
 
         // In a different Run reusing the same call ID must not deduplicate
         // a fresh command, nor attach a prior tool's output.
-        let mut clean = CommandEvidence::continuing(keys);
+        let mut clean = CommandEvidence::continuing(history);
         clean.observe(&rt, &check("reused"), &pass).await;
         assert!(!clean.needs_review());
-        assert!(clean.stale_commands().is_empty());
+        assert!(clean.history().stale.is_empty());
     }
 
     #[tokio::test]
@@ -847,7 +876,7 @@ mod tests {
         );
         assert!(draft_review::issue(&evidence).starts_with("verification_failed:"));
         assert!(evidence.issue().is_none());
-        assert!(evidence.stale_commands().is_empty());
+        assert!(evidence.history().stale.is_empty());
 
         for (id, args) in [
             ("other", json!({"cmd":"pytest -q -k other"})),
@@ -868,6 +897,60 @@ mod tests {
         assert!(evidence.needs_review());
         evidence.observe(&rt, &run("retry"), &pass).await;
         assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn failed_identities_survive_partial_retries_and_do_not_resurrect() {
+        let rt = runtime();
+        let mut first = CommandEvidence::default();
+        let check = |id, name| call(id, EXEC_COMMAND_ID, json!({"cmd":name}));
+        let run = |id| check(id, "cargo test primary");
+        let other = |id| check(id, "cargo test secondary");
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":101,"stdout":"","stderr":"error","dropped_bytes":0,"truncated":false
+            })),
+        };
+        let pass = result("1 passed", None, false);
+        first.observe(&rt, &run("a"), &failed).await;
+        first.observe(&rt, &run("b"), &failed).await;
+        first.observe(&rt, &other("c"), &failed).await;
+        let keys = first.history().failed;
+        assert_eq!(keys.len(), 2);
+
+        let mut next = CommandEvidence::continuing(first.history());
+        assert!(next.tests().is_empty() && next.failed_reports().is_empty());
+        assert!(next.needs_review() && !next.unsettled());
+        assert!(draft_review::issue(&next).starts_with("verification_failed:"));
+        next.observe(
+            &rt,
+            &run("a"),
+            &result(&format!("{START}{END}"), None, false),
+        )
+        .await;
+        next.observe(&rt, &run("b"), &result("", None, true)).await;
+        next.observe(&rt, &run("c"), &result("", Some(7), false))
+            .await;
+        next.observe(&rt, &call("write", FILE_WRITE_ID, json!({})), &pass)
+            .await;
+        next.observe(
+            &rt,
+            &call("done", WRITE_STDIN_ID, json!({"session_id":7})),
+            &pass,
+        )
+        .await;
+        assert_eq!(next.history().failed, keys);
+        assert!(!next.history().stale.is_empty());
+
+        let mut last = CommandEvidence::continuing(next.history());
+        assert!(last.has_prior_failure() && last.has_prior_stale());
+        last.observe(&rt, &run("a"), &pass).await;
+        assert!(!last.has_prior_stale());
+        assert_eq!(last.history().failed.len(), 1);
+        assert!(last.needs_review());
+        last.observe(&rt, &other("c"), &pass).await;
+        assert!(!last.needs_review());
+        assert!(!CommandEvidence::continuing(last.history()).needs_review());
     }
 
     #[tokio::test]

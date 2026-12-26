@@ -205,9 +205,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let stale_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::stale_reports);
-        let stale_test_commands = reports
+        let test_history = reports
             .as_ref()
-            .map(test_reports::CommandEvidence::stale_commands)
+            .map(test_reports::CommandEvidence::history)
             .unwrap_or_default();
         let project_fut = project_model_context(
             &inner,
@@ -218,7 +218,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             ModelContextBudget {
                 empty_test_reports,
-                stale_tests: !stale_test_commands.is_empty(),
+                stale_tests: !test_history.stale.is_empty(),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools.step_notice,
                 remaining_input_tokens: remaining_input,
@@ -301,7 +301,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             reports
                 .as_ref()
                 .map(test_reports::CommandEvidence::failed_reports),
-            stale_test_commands,
+            test_history,
         );
         model_messages = model_context.messages;
         let model_request = round_tools.request(
