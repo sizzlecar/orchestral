@@ -1,0 +1,711 @@
+{
+  "package": {
+    "name": "Orchestral-0.6.0-0c487eeb-macOS-arm64.tar.gz",
+    "sha256": "c8aeb2102471730c2427926bed4d54c8602bf7da6613bf4e09a2771b3e5f78c2",
+    "source_sha256": "60e8acf8a8d84307be823dac7f256f4e49c58af1d9471fbe8078e6938ccd8240",
+    "checked_files": 30,
+    "manifest_sha256": "ecf550d695d48e3ff74889547cf687a1a7707dc5edf4aa9959a1706557ea39cd",
+    "verification_sha256": "ee341f8d1680cbd42e1b1b148f50c1dbe4a1b13b665913a9914128d99d8b6843"
+  },
+  "tests": {
+    "runtime": 356,
+    "ignored": 6,
+    "onboarding": 24,
+    "clippy": "orchestral-runtime --lib --tests -- -D warnings",
+    "two_negative_controls_per_issue": true
+  },
+  "records": {
+    "after": {
+      "scope": "Local scripted clients always issue a fixed second operation for file and directory, regardless of hint. Does not establish model recovery.",
+      "cli": "54fe0a5b3a1744b5a353d7cf6250a9ffb397981f728704c11575e44b80d62e21",
+      "driver": "5a820d73eab0b2319234bd03e890cded97a424824ff9087d183a4764aaea9498",
+      "cases": {
+        "directory": [
+          "mktemp -d",
+          "mktemp -d \"$TMPDIR/XXXXXX\""
+        ],
+        "file": [
+          "mktemp",
+          "mktemp \"$TMPDIR/XXXXXX\""
+        ],
+        "other": [
+          "printf 'mkdir: example: Operation not permitted\n' >&2; exit 1",
+          null
+        ]
+      },
+      "rows": [
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": "For scratch space use mktemp -d \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": "For a temporary file use mktemp \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        },
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": "For scratch space use mktemp -d \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": "For a temporary file use mktemp \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        },
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": "For scratch space use mktemp -d \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": "For a temporary file use mktemp \"$TMPDIR/XXXXXX\". The Host handles cleanup. Check prior effects before retrying.",
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        }
+      ]
+    },
+    "archive": {
+      "revision": "0c487eeb6d48ff8f5e19c059b35185040b028a5c",
+      "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "ac61ea13176720f7ccaa3c1b09897ef75fc42602a9864d3bba07d6ff78e230fa",
+      "executable_sha256": "54fe0a5b3a1744b5a353d7cf6250a9ffb397981f728704c11575e44b80d62e21",
+      "embedded_files": 17,
+      "documents": 8
+    },
+    "before": {
+      "scope": "Local scripted clients always issue a fixed second operation for file and directory, regardless of hint. Does not establish model recovery.",
+      "cli": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+      "driver": "5a820d73eab0b2319234bd03e890cded97a424824ff9087d183a4764aaea9498",
+      "cases": {
+        "directory": [
+          "mktemp -d",
+          "mktemp -d \"$TMPDIR/XXXXXX\""
+        ],
+        "file": [
+          "mktemp",
+          "mktemp \"$TMPDIR/XXXXXX\""
+        ],
+        "other": [
+          "printf 'mkdir: example: Operation not permitted\n' >&2; exit 1",
+          null
+        ]
+      },
+      "rows": [
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        },
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        },
+        {
+          "case": "directory",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "file",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": true,
+          "residue": false
+        },
+        {
+          "case": "other",
+          "exit": 1,
+          "notice": null,
+          "private_write_read_and_reclaimed": null,
+          "residue": false
+        }
+      ]
+    },
+    "candidate": {
+      "driver": "b6ef4e1e1a8b0284b64f720dc8c21d62b6210b0a7b277f0abaa1a194d33bf4f5",
+      "cli": "54fe0a5b3a1744b5a353d7cf6250a9ffb397981f728704c11575e44b80d62e21",
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "modes": {
+        "single": "rmdir unused-directory",
+        "multiline": "printf started > marker\nrmdir unused-directory",
+        "chained": "printf started > marker&&rmdir unused-directory",
+        "normal": "printf started > marker\nprintf done",
+        "quoted": "printf started > marker;printf '%s' 'rmdir unused-directory'"
+      },
+      "rows": [
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        }
+      ]
+    },
+    "new-search": {
+      "scope": "Offline CLI, fixed replies. Each observation comes from the next model request.",
+      "binary": "54fe0a5b3a1744b5a353d7cf6250a9ffb397981f728704c11575e44b80d62e21",
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "driver": "7239f24bcd26c639144bc84c5218b4963dce66b70dd6a03dfd0ecfe8299a36f6",
+      "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "observations": {
+        "explicit": {
+          "file_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          }
+        },
+        "ancestor": {
+          "file_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/other/AGENTS.md",
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/other/AGENTS.md",
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          }
+        },
+        "default": {
+          "file_search": {
+            "complete": true,
+            "paths": [
+              "src/AGENTS.md"
+            ],
+            "matches_expected": true
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [
+              "src/AGENTS.md"
+            ],
+            "matches_expected": true
+          }
+        }
+      },
+      "all_matched": true
+    },
+    "old-search": {
+      "scope": "Offline CLI, fixed replies. Each observation comes from the next model request.",
+      "binary": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "driver": "7239f24bcd26c639144bc84c5218b4963dce66b70dd6a03dfd0ecfe8299a36f6",
+      "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "observations": {
+        "explicit": {
+          "file_search": {
+            "complete": true,
+            "paths": [],
+            "matches_expected": false
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [],
+            "matches_expected": false
+          }
+        },
+        "ancestor": {
+          "file_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/other/AGENTS.md",
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [
+              ".orchestral/other/AGENTS.md",
+              ".orchestral/repro/main/AGENTS.md",
+              ".orchestral/repro/one/AGENTS.md",
+              ".orchestral/repro/three/AGENTS.md",
+              ".orchestral/repro/two/AGENTS.md"
+            ],
+            "matches_expected": true
+          }
+        },
+        "default": {
+          "file_search": {
+            "complete": true,
+            "paths": [
+              "src/AGENTS.md"
+            ],
+            "matches_expected": true
+          },
+          "text_search": {
+            "complete": true,
+            "paths": [
+              "src/AGENTS.md"
+            ],
+            "matches_expected": true
+          }
+        }
+      },
+      "all_matched": false
+    },
+    "prior-archive": {
+      "revision": "ed9712f37fa9e2ce4c7ec4e6ea22b7750ea7be96",
+      "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "057771d4971a30d25f0f6dd37e493d61a64d30da853916a20d952c89b0bb7465",
+      "executable_sha256": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+      "embedded_files": 17,
+      "documents": 8
+    },
+    "prior": {
+      "driver": "b6ef4e1e1a8b0284b64f720dc8c21d62b6210b0a7b277f0abaa1a194d33bf4f5",
+      "cli": "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "modes": {
+        "single": "rmdir unused-directory",
+        "multiline": "printf started > marker\nrmdir unused-directory",
+        "chained": "printf started > marker&&rmdir unused-directory",
+        "normal": "printf started > marker\nprintf done",
+        "quoted": "printf started > marker;printf '%s' 'rmdir unused-directory'"
+      },
+      "rows": [
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "single",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "multiline",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "chained",
+          "exit": null,
+          "marker": false,
+          "denied": true
+        },
+        {
+          "case": "normal",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        },
+        {
+          "case": "quoted",
+          "exit": 0,
+          "marker": true,
+          "denied": false
+        }
+      ]
+    },
+    "summary": {
+      "revision": "0c487eeb6d48ff8f5e19c059b35185040b028a5c",
+      "upgrades": 4,
+      "prior": {
+        "hits": {
+          "default": {
+            "file_search": 1,
+            "text_search": 1
+          },
+          "ancestor": {
+            "file_search": 5,
+            "text_search": 5
+          },
+          "explicit": {
+            "file_search": 0,
+            "text_search": 0
+          }
+        },
+        "temp_notices": 0,
+        "approval": {
+          "chained": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          },
+          "multiline": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          },
+          "normal": {
+            "trials": 3,
+            "denied": 0,
+            "started": 3
+          },
+          "quoted": {
+            "trials": 3,
+            "denied": 0,
+            "started": 3
+          },
+          "single": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          }
+        }
+      },
+      "candidate": {
+        "hits": {
+          "default": {
+            "file_search": 1,
+            "text_search": 1
+          },
+          "ancestor": {
+            "file_search": 5,
+            "text_search": 5
+          },
+          "explicit": {
+            "file_search": 4,
+            "text_search": 4
+          }
+        },
+        "temp_notices": 6,
+        "approval": {
+          "chained": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          },
+          "multiline": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          },
+          "normal": {
+            "trials": 3,
+            "denied": 0,
+            "started": 3
+          },
+          "quoted": {
+            "trials": 3,
+            "denied": 0,
+            "started": 3
+          },
+          "single": {
+            "trials": 3,
+            "denied": 3,
+            "started": 0
+          }
+        }
+      }
+    },
+    "upgrade": {
+      "cli": [
+        "74acbb445946bfb8f142cb4f868cb0c00fba2e7704a4210e4ac1ab804e864ad1",
+        "54fe0a5b3a1744b5a353d7cf6250a9ffb397981f728704c11575e44b80d62e21"
+      ],
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+      "checks": [
+        {
+          "verification": false,
+          "interrupted": false,
+          "first_exit": 0,
+          "pinned": true,
+          "restored_with_prior": false,
+          "exit": 0,
+          "calls": [
+            false,
+            false,
+            true
+          ],
+          "executions": 1
+        },
+        {
+          "verification": true,
+          "interrupted": false,
+          "first_exit": 0,
+          "pinned": true,
+          "restored_with_prior": false,
+          "exit": 0,
+          "calls": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "executions": 1
+        },
+        {
+          "verification": false,
+          "interrupted": true,
+          "first_exit": 1,
+          "pinned": true,
+          "restored_with_prior": true,
+          "exit": 0,
+          "calls": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "executions": 1
+        },
+        {
+          "verification": true,
+          "interrupted": true,
+          "first_exit": 1,
+          "pinned": true,
+          "restored_with_prior": true,
+          "exit": 0,
+          "calls": [
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "executions": 1
+        }
+      ]
+    }
+  },
+  "scope": "Offline packaged checks using fixed local replies and real subprocesses. Actual agent performance is recorded separately."
+}
