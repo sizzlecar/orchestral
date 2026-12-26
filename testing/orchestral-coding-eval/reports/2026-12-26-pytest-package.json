@@ -1,0 +1,153 @@
+{
+  "archive": {
+    "revision": "9cb8d4f0651532353f7311511baadffeccf70306",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "5922827b22281b63267a45ff91b7a9663ed3ab96fbd6e3b2817d47b9880721d1",
+    "executable_sha256": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "prior_revision": "969e90d3fe8b2b8f330a36cde5b118a3d5207a17",
+  "source": "8da2f672260e507e6581a70dc57c138a14a3534b506eb518d08b0e72d0d8963e",
+  "onboarding": "be1e261554c10ac38cead6ab2ed1ed5dc9e95f3c3f01c0cb0bc1187bc88e54bc",
+  "verify": "7c889966f5e2767c64e3158e02d63bddd84b225b920873e9dbc3bed5b7fca4e4",
+  "events": "da32fd59dd2f82f847f46915d5d6b40f9780c2fed0a472e48359efecd81c05cf",
+  "direct": {
+    "scope": "Real CLI verification and guarded command with loopback fixed replies. Python and installed pytest files cloned into each temporary project. No model or external network.",
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 ./python/bin/python3 -B -m verify_pytest -qq test_sample.py",
+    "python": "Python 3.13.9",
+    "pytest": "9.1.1",
+    "files": {
+      "orchestral": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+      "configs/orchestral.cli.yaml": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "examples/verify_pytest.py": "63db183bf5b86d7e6cce5aae388b42fffc66440d5c197d9cff7590e8ddd75858"
+    },
+    "driver": "5c4182d69bff045e3011339920d87c2c7ebc386cf45fa9f638145f2a5d4e47c1",
+    "cases": "1fecf29df38a8ca202975a32bddb8e196c7229cdc517478962b690c8c5ae0493",
+    "runs": [
+      {
+        "suite": "skip",
+        "events": [
+          "start",
+          "test_optional skipped",
+          "end 0"
+        ],
+        "markers": [],
+        "model_requests": 2,
+        "exchanges": 1,
+        "observed": {
+          "alive": false,
+          "dropped_bytes": 0,
+          "exit_code": 1,
+          "sandbox_backend": "macos_seatbelt",
+          "stderr": "Verification failed. No passing pytest test body.\n",
+          "stdout": "s                                                                        [100%]\n",
+          "truncated": false,
+          "wall_time_seconds": 1.120886791
+        },
+        "cli_exit": 1,
+        "delivered": false,
+        "verification_failed": true
+      },
+      {
+        "suite": "pass",
+        "events": [
+          "start",
+          "test_present passed",
+          "end 0"
+        ],
+        "markers": [
+          "positive"
+        ],
+        "model_requests": 2,
+        "exchanges": 1,
+        "observed": {
+          "exit_code": 0,
+          "stderr": "Verification observed a passing pytest test body.\n",
+          "stdout": ".                                                                        [100%]\n"
+        },
+        "cli_exit": 0,
+        "delivered": true,
+        "verification_failed": false
+      }
+    ]
+  },
+  "upgrade": {
+    "cli": [
+      "fd278e34858f2505a20ed3ad62c55fafb48770f37fd339ec1d4badd8aafe9a1a",
+      "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "bundle": {
+    "name": "Orchestral-0.6.0-9cb8d4f-macOS-arm64.tar.gz",
+    "sha256": "d28e9e1effa3c950c3a86bc63f0f035e7f4440b75f3c11245971484721eef0c2",
+    "manifest": "cc17db9e9c108782d8846a520e8f43363d023a541674194ba22db83b9d32adc4"
+  }
+}

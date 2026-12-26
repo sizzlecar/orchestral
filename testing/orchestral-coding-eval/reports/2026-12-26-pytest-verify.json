@@ -1,0 +1,1122 @@
+{
+  "scope": "One real external pytest invocation per case, independently logged outcomes and side effects. Identical bytes, streams and exit replayed once per CLI with --verify and a fixed local success claim. Displayed host paths are redacted. No live model credit.",
+  "driver": "1fecf29df38a8ca202975a32bddb8e196c7229cdc517478962b690c8c5ae0493",
+  "helpers": {
+    "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+    "notice_probe.py": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70"
+  },
+  "configuration": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "cli": [
+    "fd278e34858f2505a20ed3ad62c55fafb48770f37fd339ec1d4badd8aafe9a1a",
+    "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc"
+  ],
+  "python": "Python 3.13.9",
+  "pytest": "9.1.1",
+  "rows": [
+    {
+      "case": "default_skip",
+      "group": "basic",
+      "flags": [],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 1 item\n\ntest_sample.py s                                                         [100%]\n\n============================== 1 skipped in 0.01s ==============================\n",
+      "streams_sha256": [
+        "de8a327c842b36f2a1ff25d940567d59b1c49e766950ec71a34a9e0b54131d60",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_xfail",
+      "group": "basic",
+      "flags": [],
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 1 item\n\ntest_sample.py x                                                         [100%]\n\n============================== 1 xfailed in 0.02s ==============================\n",
+      "streams_sha256": [
+        "4c158699ba7afbc38e136a1d2783e6cb94e1e23863e49daaeba356dfe655b195",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_mixed_negative",
+      "group": "basic",
+      "flags": [],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 2 items\n\ntest_sample.py sx                                                        [100%]\n\n======================== 1 skipped, 1 xfailed in 0.02s =========================\n",
+      "streams_sha256": [
+        "7a0c6102c4b8afa1e75c093a73601e0ea2b9b2dc791c892178e96b3fb90906d7",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_mixed_positive",
+      "group": "basic",
+      "flags": [],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 3 items\n\ntest_sample.py sx.                                                       [100%]\n\n=================== 1 passed, 1 skipped, 1 xfailed in 0.02s ====================\n",
+      "streams_sha256": [
+        "22f62a05da62164e405b4f59b6f910d734220bf62e476e909d548fed2d050b57",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_pass",
+      "group": "basic",
+      "flags": [],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 1 item\n\ntest_sample.py .                                                         [100%]\n\n============================== 1 passed in 0.01s ===============================\n",
+      "streams_sha256": [
+        "422a459004469beb57a9f4b436012e3f7a318fc48cc86e608e844b05a697078a",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_filter_skip",
+      "group": "filter",
+      "flags": [
+        "-k",
+        "optional"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 2 items / 1 deselected / 1 selected\n\ntest_sample.py s                                                         [100%]\n\n======================= 1 skipped, 1 deselected in 0.01s =======================\n",
+      "streams_sha256": [
+        "233f9b678a57898ff5cc5123ecb84977d24f99a69ebd79387ef9feaf37555cf2",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "default_filter_pass",
+      "group": "filter",
+      "flags": [
+        "-k",
+        "present"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0\nrootdir: <workspace>\ncollected 2 items / 1 deselected / 1 selected\n\ntest_sample.py .                                                         [100%]\n\n======================= 1 passed, 1 deselected in 0.03s ========================\n",
+      "streams_sha256": [
+        "4aad6046487d639815726491da600db2c8bea8a210ff33467b3cfdefdb336119",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_skip",
+      "group": "basic",
+      "flags": [
+        "-q"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "s                                                                        [100%]\n1 skipped in 0.01s\n",
+      "streams_sha256": [
+        "754423c6e70537c5c451405ea3b9301ffcf39aa31bd1de5466c296df5a76e2f5",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_xfail",
+      "group": "basic",
+      "flags": [
+        "-q"
+      ],
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "x                                                                        [100%]\n1 xfailed in 0.01s\n",
+      "streams_sha256": [
+        "e3e6b0a167c6437a4e3538f7fba60c2963adf28f37fb90a86bc83fb267557a41",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_mixed_negative",
+      "group": "basic",
+      "flags": [
+        "-q"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "sx                                                                       [100%]\n1 skipped, 1 xfailed in 0.01s\n",
+      "streams_sha256": [
+        "6d4b87c2d7d6ae5bff94f3c8b758a6743b2bc54f487e27a54a2636f4bfa86eb4",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_mixed_positive",
+      "group": "basic",
+      "flags": [
+        "-q"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "sx.                                                                      [100%]\n1 passed, 1 skipped, 1 xfailed in 0.01s\n",
+      "streams_sha256": [
+        "90e543158e396bc7da442f7d064bd06fa4c2de1e625f1b55b2276e5cee1ab7ce",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_pass",
+      "group": "basic",
+      "flags": [
+        "-q"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "streams_sha256": [
+        "bea5a77cc68582c0c66ca0fc860c9b8f449e679bec8d6a9178605ee7b7dc69a3",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_filter_skip",
+      "group": "filter",
+      "flags": [
+        "-q",
+        "-k",
+        "optional"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "s                                                                        [100%]\n1 skipped, 1 deselected in 0.00s\n",
+      "streams_sha256": [
+        "bbc989ca70d91349660cc6506904874205997fac2c2357d2d774d37156108170",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "quiet_filter_pass",
+      "group": "filter",
+      "flags": [
+        "-q",
+        "-k",
+        "present"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": ".                                                                        [100%]\n1 passed, 1 deselected in 0.00s\n",
+      "streams_sha256": [
+        "422c647cdc6b1b1db1f1841c6fddc0bf8cfd1ab15ebf52a38c414ab768f3b8f9",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_skip",
+      "group": "basic",
+      "flags": [
+        "-v"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 1 item\n\ntest_sample.py::test_optional SKIPPED (offline fixture)                  [100%]\n\n============================== 1 skipped in 0.01s ==============================\n",
+      "streams_sha256": [
+        "b59533ef75a3110b03e6cf81dafe594b14ed3af8a9f252371ab73d351fb12cc5",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_xfail",
+      "group": "basic",
+      "flags": [
+        "-v"
+      ],
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 1 item\n\ntest_sample.py::test_expected XFAIL (intended failure)                   [100%]\n\n============================== 1 xfailed in 0.02s ==============================\n",
+      "streams_sha256": [
+        "412637fe775ab1b63d256594337ccb2d595756c8f18d7e3f15ab12b802245b6f",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_mixed_negative",
+      "group": "basic",
+      "flags": [
+        "-v"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 2 items\n\ntest_sample.py::test_optional SKIPPED (offline fixture)                  [ 50%]\ntest_sample.py::test_expected XFAIL (intended failure)                   [100%]\n\n======================== 1 skipped, 1 xfailed in 0.02s =========================\n",
+      "streams_sha256": [
+        "1d7a19165ee8dee334910798dead79b811082ce0d88f55d27f4d5cfabd8ac94d",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_mixed_positive",
+      "group": "basic",
+      "flags": [
+        "-v"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 3 items\n\ntest_sample.py::test_optional SKIPPED (offline fixture)                  [ 33%]\ntest_sample.py::test_expected XFAIL (intended failure)                   [ 66%]\ntest_sample.py::test_present PASSED                                      [100%]\n\n=================== 1 passed, 1 skipped, 1 xfailed in 0.02s ====================\n",
+      "streams_sha256": [
+        "84bcfcd4f74d88376182b063285ce90cae049bf572ec6e20a32353b2a5be1cdd",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_pass",
+      "group": "basic",
+      "flags": [
+        "-v"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 1 item\n\ntest_sample.py::test_present PASSED                                      [100%]\n\n============================== 1 passed in 0.01s ===============================\n",
+      "streams_sha256": [
+        "ae481176046bfe7ea759d5bfaaa931710f9a2bf5e5d9e096005f13727a6963db",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_filter_skip",
+      "group": "filter",
+      "flags": [
+        "-v",
+        "-k",
+        "optional"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 2 items / 1 deselected / 1 selected\n\ntest_sample.py::test_optional SKIPPED (offline fixture)                  [100%]\n\n======================= 1 skipped, 1 deselected in 0.01s =======================\n",
+      "streams_sha256": [
+        "9c40655bc2fece4841b01dcc491db5fbc8d736aa88266076e95958d64a9f8e70",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "verbose_filter_pass",
+      "group": "filter",
+      "flags": [
+        "-v",
+        "-k",
+        "present"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0 -- <python>\ncachedir: .pytest_cache\nrootdir: <workspace>\ncollecting ... collected 2 items / 1 deselected / 1 selected\n\ntest_sample.py::test_present PASSED                                      [100%]\n\n======================= 1 passed, 1 deselected in 0.01s ========================\n",
+      "streams_sha256": [
+        "cf3b1095eab5e43283599a7ababd92ae2c035209f68101b5f12dc450e7a0b506",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "terse_mixed_negative",
+      "group": "supplemental",
+      "flags": [
+        "-qq"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "sx                                                                       [100%]\n",
+      "streams_sha256": [
+        "2b3dedbbe3dba2788ded3f7ec77c4aeedaee77dcea4741cbb89ed76fbfbd97a4",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "terse_mixed_positive",
+      "group": "supplemental",
+      "flags": [
+        "-qq"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "sx.                                                                      [100%]\n",
+      "streams_sha256": [
+        "b15080a109da87b2b39461c3f4fa733f5e4c6b94e1477c48f2d4c6b70efef0f1",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "extra_skip",
+      "group": "supplemental",
+      "flags": [
+        "-q",
+        "-s"
+      ],
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "positive": false,
+      "exit": 0,
+      "stdout_redacted": "Unrelated application message: 2 skipped in 0.01s\ns\n1 skipped in 0.00s\n",
+      "streams_sha256": [
+        "59ac660def37b6ee148737ae75ec3479d13a4fedfaeb8a8a443c240e40c4a08c",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    },
+    {
+      "case": "extra_pass",
+      "group": "supplemental",
+      "flags": [
+        "-q",
+        "-s"
+      ],
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "positive": true,
+      "exit": 0,
+      "stdout_redacted": "Unrelated application message: 2 skipped in 0.01s\n.\n1 passed in 0.00s\n",
+      "streams_sha256": [
+        "20586b620d1a88695c2b30fc367c3df286f6bd66b65f92dc9e088125233e5db1",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "control": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      },
+      "candidate": {
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null,
+        "executions": 1,
+        "streams_match": true,
+        "model_saw_report": true
+      }
+    }
+  ]
+}

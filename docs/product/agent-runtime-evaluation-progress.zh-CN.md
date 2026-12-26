@@ -2,13 +2,36 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 0.6.0 试用包 9cb8d4f0 的 pytest 验证
+
+**已修复的误判。** 全部跳过或预期失败时，pytest 仍可能退出 0。旧版允许交付“测试通过”的固定答复。[运行时修复](https://github.com/sizzlecar/orchestral/commit/ba3bfdbd)核对完整报告中逐项进度、收集数和汇总。普通工具提示与 `--verify` 共用判断，后者可返回 `verification_empty`。不会因任意日志中出现 skipped 就拒绝交付。
+
+[新旧版回放](../../testing/orchestral-coding-eval/reports/2026-12-26-pytest-verify.json)先使用 Python 3.13.9 和 pytest 9.1.1 运行 25 个样例，以独立事件和文件写入为准。再向 969e90d3 与解包的 9cb8d4f0 分别回放相同的输出和退出码，逐次核对命令记录。默认、`-q`、`-v` 及筛选共 21 例，错误放行从 12/12 降到 0/12，真实通过均为 9/9。其余四例中，`-qq` 无汇总和 `-q -s` 混入日志时，各有一例仍误放行，各有一例真实通过。默认识别只覆盖单一输出流中的完整、无色标准报告。
+
+**严格验证入口。** [随包提供的可选脚本](https://github.com/sizzlecar/orchestral/blob/9cb8d4f0/examples/verify_pytest.py)在一次执行内观察测试体的实际结果。要求 pytest 整体成功且至少一项通过，XPASS 不作通过证据。若要确保某项通过，须只选择该项。[30 例事件检查](../../testing/orchestral-coding-eval/reports/2026-12-26-pytest-events.json)符合预期，含清理失败和零匹配。另在 macOS 沙箱内用真实 CLI 和可选脚本执行两次 `-qq`，仅跳过时拒绝交付，有通过项时交付，均只跑一次。
+
+**升级。** [包、沙箱命令与续聊记录](../../testing/orchestral-coding-eval/reports/2026-12-26-pytest-package.json)包含源码、程序和本机试用包摘要。命令结果校验规则版本已变动。固定输出限制时，从 969e90d3 续聊的两项已结束任务正常，两项中断任务直接恢复均被拒绝，使用旧程序恢复后可切换。启用和关闭 `--verify` 均只写入一次。0.5.0 无法回读新版会话。试用包仅在本机临时签名，未公证，未替换安装。
+
+本地 runtime 库测试 342 项通过，6 项默认跳过。CLI 验证 17 项、首次使用 24 项、评测回执单测 8 项通过。格式与运行时 Clippy 通过。[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51919534825) 单独跟踪。本轮使用本地固定回复，没有新增三方计分或付费请求。下一项效率实验比较修复后首次选择的验证范围，同时保留必须跨包才能检出故障、用户指定命令两类对照。不能将省掉必要复测算作收益。
+
+在 agents 目录中复核。prior 和 candidate 为两份解包后的可执行文件，pytest_python 为独立 uv Python 3.13 的 pytest 环境。direct 检查要求 macOS 与支持文件克隆的文件系统。输出文件须不存在。
+
+```sh
+python3 -B pytest_verify.py "$prior" "$candidate" "$pytest_python" verify.json
+helper="$(dirname "$candidate")/examples/verify_pytest.py"
+python3 -B pytest_event_checks.py "$pytest_python" "$helper" events.json
+python3 -B pytest_direct.py "$(dirname "$candidate")" "$pytest_python" direct.json
+PYTEST_VERIFY_REPORT=verify.json PYTEST_EVENT_REPORT=events.json PYTEST_EVENT_HELPER="$helper" \
+  python3 -B -m unittest test_pytest_verify test_pytest_event_checks
+```
+
 ## 12 月 26 日 · 已打包的 969e90d3 双轮实测
 
 **结论。** [候选版独立记录](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-candidate.json)使用与原三方任务相同的公开题、模型和每轮上限，单独对解包的 969e90d3 做一次验证，没有重复对手样本。GPT-6 Luna medium，首轮 27.917 秒，次轮 99.852 秒，合计 15 个请求，估算 0.008711240 美元，上限 0.08 美元。首轮无文件变更，重启后沿用原会话。首轮说明中的“单调递增”更准确地说允许相等。第二轮实际运行 7 项测试，补回归后 8 项成功，git diff --check 退出 0。README 用法与默认行为已核对。答复明确指出没有单独验证 CLI 成功路径，独立回放实际覆盖这条路径，全部 19 项通过。
 
 **剩余耗时。** [五次修改分别回放](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-candidate-steps.json)时，首次修改便通过 API 和命令行检查。第二次将重复解析命令行的逻辑合并。第三次具备通过的回归测试，第四次含使用说明。至此共 5 笔上游请求，耗时 54.553 秒。后续 6 笔共 43.192 秒，其中两次请求发起单测共 11.392 秒，两次提议检查工作区及文件共 9.248 秒，增加拒发请求不参与统计的测试用 11.964 秒，生成最后答复用 10.588 秒。这些时间包含模型和上游等待，不包含实际执行命令的时间。末批读取了 README 和实现文件，前次 Git 差异不能覆盖未跟踪的新文件。修改测试后确实需要重测，不能把这 43 秒都算成可节省的时间。
 
-本版次轮上游累计 97.745 秒，包含启动、执行工具等其余活动共 2.107 秒。与原三方样本的 101.987 秒端到端时长相比，本次 99.852 秒不足以证明稳定收益。下节的工具与提示实验没有进入该包。只跑代表题，阶段验收结论不变。[CI](https://github.com/sizzlecar/orchestral/actions/runs/51915443041) 完成五项，首次 macOS 任务未分配机器即取消，已单独重提该项。未发标签或替换现有安装。
+本版次轮上游累计 97.745 秒，包含启动、执行工具等其余活动共 2.107 秒。与原三方样本的 101.987 秒端到端时长相比，本次 99.852 秒不足以证明稳定收益。下节的工具与提示实验没有进入该包。只跑代表题，阶段验收结论不变。[CI](https://github.com/sizzlecar/orchestral/actions/runs/51915443041) 六项均通过，首次 macOS 任务未分配机器即取消，单独重提后通过。未发标签或替换现有安装。
 
 从 agents 目录复核本地原始文件时，candidate 为本轮根目录，registration 为报告中的 identity。复核只使用本地响应与隔离验证器。
 

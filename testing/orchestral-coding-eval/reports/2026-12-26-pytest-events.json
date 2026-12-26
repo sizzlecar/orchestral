@@ -1,0 +1,649 @@
+{
+  "scope": "One local python -B -m verify_pytest invocation per fixture. Session events and file writes checked independently. No CLI, live model or server involvement.",
+  "driver": "fbc2230ad64fb0083dcbea989afd8e658b264ab30f23727123b35669fb25e499",
+  "cases": "1fecf29df38a8ca202975a32bddb8e196c7229cdc517478962b690c8c5ae0493",
+  "helper": "63db183bf5b86d7e6cce5aae388b42fffc66440d5c197d9cff7590e8ddd75858",
+  "python": "Python 3.13.9",
+  "pytest": "9.1.1",
+  "rows": [
+    {
+      "case": "default_skip",
+      "flags": [],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "5cffdfaa1632d64bca522b3ed816afcbddd62e2a5eec2c42e3bb1cc5bba9dbeb",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "default_xfail",
+      "flags": [],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "58206cf9a4de79e27433a290c579c253877daa941202579106ea1169129f3fce",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "default_mixed_negative",
+      "flags": [],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "320fe3754072a820920531e8c06ad91ab6f94d75efd314c18e37b82fcece7b4e",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "default_mixed_positive",
+      "flags": [],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "90196d04af19944342051caa8e27a5ac428d2d734c46b28262b3e55a5df922b1",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "default_pass",
+      "flags": [],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "85823d75098583f822a8e16745ce0dfd2e4542ab7fbaec8a424fbc58bf3fea10",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "default_filter_skip",
+      "flags": [
+        "-k",
+        "optional"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "0710a795827ec2172592193cb6192fbdc3b460789f3a4c635a28db4d7a03341e",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "default_filter_pass",
+      "flags": [
+        "-k",
+        "present"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "fda322dc4d3e3d7ff66e20fa4e2c65ad09799753cf19d24b46adae84fbdf32c1",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "quiet_skip",
+      "flags": [
+        "-q"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "b0d8897b4ba921fd8a523763af2ce7f1d9adc1284d8396b9c33b8abdca74b30c",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "quiet_xfail",
+      "flags": [
+        "-q"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "e3e6b0a167c6437a4e3538f7fba60c2963adf28f37fb90a86bc83fb267557a41",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "quiet_mixed_negative",
+      "flags": [
+        "-q"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "6d4b87c2d7d6ae5bff94f3c8b758a6743b2bc54f487e27a54a2636f4bfa86eb4",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "quiet_mixed_positive",
+      "flags": [
+        "-q"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "90e543158e396bc7da442f7d064bd06fa4c2de1e625f1b55b2276e5cee1ab7ce",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "quiet_pass",
+      "flags": [
+        "-q"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "bea5a77cc68582c0c66ca0fc860c9b8f449e679bec8d6a9178605ee7b7dc69a3",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "quiet_filter_skip",
+      "flags": [
+        "-q",
+        "-k",
+        "optional"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "bbc989ca70d91349660cc6506904874205997fac2c2357d2d774d37156108170",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "quiet_filter_pass",
+      "flags": [
+        "-q",
+        "-k",
+        "present"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "422c647cdc6b1b1db1f1841c6fddc0bf8cfd1ab15ebf52a38c414ab768f3b8f9",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "verbose_skip",
+      "flags": [
+        "-v"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "2dfa6c7131a8ed58ba43b279bd27e1be6b423d33dfc10a27fb37e7d102a63183",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "verbose_xfail",
+      "flags": [
+        "-v"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "f1a466fee38b581626e91034c023540c1b818e7678935b1676ae8c8981f145eb",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "verbose_mixed_negative",
+      "flags": [
+        "-v"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "7fd16941a0d8a8aaa56854812d13ab97cac872cb3c300935d0c9ebfad247a6d6",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "verbose_mixed_positive",
+      "flags": [
+        "-v"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "66a70f2e3e39be395b36efbb3dbeeea2250ccbd4f8f781b78afc95de549c8f2f",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "verbose_pass",
+      "flags": [
+        "-v"
+      ],
+      "group": "basic",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "5c9d7db664b8ab9d16ceb1246b6ef5b9c565d839ca9adbeca1d38b61143cc1b5",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "verbose_filter_skip",
+      "flags": [
+        "-v",
+        "-k",
+        "optional"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "067f583c3e2c191e0d0628f9f824ff2621f4108a6c6b8701286b5e2344909924",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "verbose_filter_pass",
+      "flags": [
+        "-v",
+        "-k",
+        "present"
+      ],
+      "group": "filter",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "fb3f454d5558c4c68a45231ee005bfb700b5212494b5f3862ee02936c9b02b0e",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "terse_mixed_negative",
+      "flags": [
+        "-qq"
+      ],
+      "group": "supplemental",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "end 0"
+      ],
+      "markers": [
+        "failure"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "2b3dedbbe3dba2788ded3f7ec77c4aeedaee77dcea4741cbb89ed76fbfbd97a4",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "terse_mixed_positive",
+      "flags": [
+        "-qq"
+      ],
+      "group": "supplemental",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "test_expected xfail",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "failure",
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "b15080a109da87b2b39461c3f4fa733f5e4c6b94e1477c48f2d4c6b70efef0f1",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "extra_skip",
+      "flags": [
+        "-q",
+        "-s"
+      ],
+      "group": "supplemental",
+      "events": [
+        "start",
+        "test_optional skipped",
+        "end 0"
+      ],
+      "markers": [],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "59ac660def37b6ee148737ae75ec3479d13a4fedfaeb8a8a443c240e40c4a08c",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "extra_pass",
+      "flags": [
+        "-q",
+        "-s"
+      ],
+      "group": "supplemental",
+      "events": [
+        "start",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "20586b620d1a88695c2b30fc367c3df286f6bd66b65f92dc9e088125233e5db1",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "failed_after_pass",
+      "flags": [
+        "-q"
+      ],
+      "group": "extra",
+      "events": [
+        "start",
+        "test_present passed",
+        "test_failure failed",
+        "end 1"
+      ],
+      "markers": [
+        "positive",
+        "failed"
+      ],
+      "pytest_exit": 1,
+      "exit": 1,
+      "streams_sha256": [
+        "744f72f4f3de85b7c1d3670b62ba3573a476361fab2ecb81feded9d8f418b888",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ]
+    },
+    {
+      "case": "none_selected",
+      "flags": [
+        "-q",
+        "-k",
+        "absent"
+      ],
+      "group": "extra",
+      "events": [
+        "start",
+        "end 5"
+      ],
+      "markers": [],
+      "pytest_exit": 5,
+      "exit": 5,
+      "streams_sha256": [
+        "bf0180ddf9b141f70e84c387ef5e010fd2ed3b49642e382c200fcf8372baa3e9",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ]
+    },
+    {
+      "case": "xpass_only",
+      "flags": [
+        "-q"
+      ],
+      "group": "extra",
+      "events": [
+        "start",
+        "test_xpass xpass",
+        "end 0"
+      ],
+      "markers": [
+        "unexpected-success"
+      ],
+      "pytest_exit": 0,
+      "exit": 1,
+      "streams_sha256": [
+        "4f1abe75f5024270401f272eaa455ca83b96572ca66a53111a6946ec0a451f25",
+        "d3f61ba6d8200feb45068e8298c00950e46d21c02ce829237bf660eba98bb8f5"
+      ]
+    },
+    {
+      "case": "xpass_and_pass",
+      "flags": [
+        "-q"
+      ],
+      "group": "extra",
+      "events": [
+        "start",
+        "test_xpass xpass",
+        "test_present passed",
+        "end 0"
+      ],
+      "markers": [
+        "unexpected-success",
+        "positive"
+      ],
+      "pytest_exit": 0,
+      "exit": 0,
+      "streams_sha256": [
+        "b414d2e72e34b355bead93e2b2acf89d478ef4ef140d7208e50ae9801e11e255",
+        "06cde6fe22dc4def5eddb7b207d92e1800a9c156d2790ceff768c80b14520fff"
+      ]
+    },
+    {
+      "case": "teardown_failure",
+      "flags": [
+        "-q"
+      ],
+      "group": "extra",
+      "events": [
+        "start",
+        "test_cleanup passed",
+        "test_cleanup teardown_failed",
+        "end 1"
+      ],
+      "markers": [
+        "completed",
+        "cleanup"
+      ],
+      "pytest_exit": 1,
+      "exit": 1,
+      "streams_sha256": [
+        "c49377f55700d710c7c4a7e8a4ebaaea773415d412569ff06267e7fb2623ffab",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ]
+    }
+  ]
+}
