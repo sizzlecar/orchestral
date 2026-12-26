@@ -311,7 +311,7 @@ mod tests {
         for suspect in [
             chunk(report, "warning"),
             chunk("", report),
-            chunk(&format!("{} [100%]\n", "s".repeat(65_536)), ""),
+            chunk(&format!("{} [100%]\n", "s".repeat(super::super::LIMIT)), ""),
         ] {
             let mut capture = VerificationCapture::default();
             capture.observe(&suspect);

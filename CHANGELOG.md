@@ -4,6 +4,10 @@
 
 ### Generic Agent
 
+- Check complete test reports up to 1 MiB across both streams and all polls,
+  matching the default CLI output budget. This also changes command previews.
+  Resume interrupted runs with their original binary before upgrading.
+
 - Record a rejected verification draft and its Host verdict together. Follow-up
   turns and summary inputs use the verdict. Keep the original answer available
   for inspection. Back up sessions before upgrading because older versions

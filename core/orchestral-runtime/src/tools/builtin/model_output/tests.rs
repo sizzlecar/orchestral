@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v24"
+        "orchestral.builtin-exec-model-output/v25"
     );
     assert_eq!(
         contract("text-search")["contract"],

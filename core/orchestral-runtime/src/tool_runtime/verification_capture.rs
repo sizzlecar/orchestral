@@ -7,7 +7,10 @@ mod node;
 mod pytest;
 mod unittest;
 
-const LIMIT: usize = 64 * 1024;
+// Match the CLI's default Host capture, independent of the model preview.
+// This is a single combined budget for both streams and all polls of a check.
+// A higher custom Host setting must not make verifier memory unbounded.
+const LIMIT: usize = 1024 * 1024;
 
 /// Bounded, Run-local observation of the required command across polls.
 /// The Host never exposes artifact contents or model projections through it.
@@ -287,6 +290,43 @@ mod tests {
 
     const NODE_SPEC: &str = "﹣ offline (0.5ms) # missing\n✔ pending (1ms) # TODO\nℹ tests 2\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 1\nℹ duration_ms 12.04\n";
     const NODE_TAP: &str = "TAP version 13\n# Subtest: offline\nok 1 - offline # SKIP missing\n  ---\n  duration_ms: 1.2\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 120.2\n";
+
+    #[test]
+    fn complete_long_reports_keep_negative_evidence_across_inline_and_archived_polls() {
+        let long_python = PY_SKIP
+            .replacen("ss", &"s".repeat(70_000), 1)
+            .replace("2 tests", "70000 tests")
+            .replace("skipped=2", "skipped=70000");
+        for (report, pass) in [
+            (SKIPPED.repeat(500), PASS),
+            (NODE_TAP.repeat(410), PASS),
+            (long_python, PY_PASS),
+        ] {
+            assert!(report.len() > 64 * 1024);
+            let (start, end) = report.split_at(65_535);
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output(start, ""));
+            capture.observe_artifact(&serde_json::to_vec(&output(end, "")).unwrap());
+            assert!(capture.empty_tests());
+            capture.observe(&output(pass, ""));
+            assert!(!capture.empty_tests());
+        }
+    }
+
+    #[test]
+    fn verification_byte_limit_counts_both_streams_across_polls() {
+        let mut capture = VerificationCapture::default();
+        let rest = LIMIT - SKIPPED.len();
+        capture.observe(&output(
+            &SKIPPED.replace("credentials", &format!("credentials{}", "x".repeat(rest))),
+            "",
+        ));
+        assert!(!capture.incomplete);
+        assert!(capture.empty_tests());
+        capture.observe(&output("", "x"));
+        assert!(capture.incomplete);
+        assert!(!capture.empty_tests());
+    }
 
     #[test]
     fn node_sequences_require_every_report_to_be_complete_and_negative() {
