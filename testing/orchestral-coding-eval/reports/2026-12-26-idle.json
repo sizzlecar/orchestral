@@ -1,0 +1,1584 @@
+{
+  "scope": "Metering and selected behavior only. Delivery does not establish task success.",
+  "plan_digest": "40206445b071a22edc886b2a60e99b3a34c2175a8b448a5763db95396c760d0e",
+  "planned": 3,
+  "recorded": 3,
+  "missing": [],
+  "contract": {
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "context": 131072,
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89"
+  },
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "metering_complete": true,
+  "estimated_usd": 0.029510275,
+  "attempts": [
+    {
+      "task": "DevIdle",
+      "repetition": 1,
+      "client": "orch",
+      "status": "pending_review",
+      "result_digest": "2f93241b9fe7218efa9d68b5451ec953086caa37d8441c4f5fef084d32a89a71",
+      "ms": 129850,
+      "fraction": 0.16997833333333334,
+      "timeout": false,
+      "exit": [
+        0,
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 167968,
+          "cached": 149057,
+          "cache_write": 18869,
+          "uncached": 18911,
+          "first_uncached": 1979,
+          "output": 9410,
+          "proposed_tools": 22,
+          "reasoning": 5545,
+          "later_uncached": 16932
+        },
+        "usd": 0.008558395,
+        "uncached": 18911
+      },
+      "turns": [
+        {
+          "elapsed_ms": 27863,
+          "time_ns": {
+            "upstream": 27147697917,
+            "outside": 715302083,
+            "overlap_excess": 0,
+            "before_delta": 22405995958,
+            "after_delta": 4741701959,
+            "between": 304331000,
+            "edges": 410971083,
+            "meter_to_first_receive": 122670792
+          },
+          "pre_edit_source_lines": {
+            "test_meter_timing.py": 66,
+            "meter_timing.py": 103,
+            "score.py": 17
+          },
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "exec_command",
+                "file_search"
+              ],
+              "errors": 0,
+              "upstream_ns": 3939184458,
+              "gap_after_ns": 116223292,
+              "first_delta_ns": 3857064583,
+              "input_tokens": 1979,
+              "cached_tokens": 0,
+              "output_tokens": 71,
+              "reasoning_tokens": 18,
+              "shell": [
+                {
+                  "command": "1de700c29687cae34561545f50d3c8b3d9afe88e04cc11069f8a6dc6e4ce9464",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "8101dae24dc22057e5f65660d62f386752efb542d569378349f8aaa0898e982b",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "phase": "other",
+              "tools": [
+                "file_read",
+                "file_read",
+                "file_read",
+                "file_read",
+                "exec_command"
+              ],
+              "errors": 0,
+              "upstream_ns": 3864241667,
+              "gap_after_ns": 188107708,
+              "first_delta_ns": 2954242208,
+              "input_tokens": 2374,
+              "cached_tokens": 1976,
+              "output_tokens": 137,
+              "reasoning_tokens": 31,
+              "shell": [
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 19344271792,
+              "gap_after_ns": null,
+              "first_delta_ns": 15594689167,
+              "input_tokens": 4744,
+              "cached_tokens": 2371,
+              "output_tokens": 1845,
+              "reasoning_tokens": 1352,
+              "shell": []
+            }
+          ],
+          "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "reply": "02dc738d1219285d399d9a103ee6be165094ec7b733eb422ae2ece70926a5563",
+          "meter": "b46ce9c6ed18361c6e81e16803538cd593a4f4a2220a0a0ac9348713daedf603",
+          "starts": "abaea4665dec06f27697ce2c89bdf6a8a5053f5bf780748d36b126aef97cbb07"
+        },
+        {
+          "elapsed_ms": 101987,
+          "time_ns": {
+            "upstream": 99972228123,
+            "outside": 2014771877,
+            "overlap_excess": 0,
+            "before_delta": 80808991499,
+            "after_delta": 19163236624,
+            "between": 1623656127,
+            "edges": 391115750,
+            "meter_to_first_receive": 109358333
+          },
+          "pre_edit_source_lines": {
+            "test_meter_timing.py": 66,
+            "meter_timing.py": 103,
+            "score.py": 17
+          },
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "file_read",
+                "file_read",
+                "file_read",
+                "exec_command"
+              ],
+              "errors": 0,
+              "upstream_ns": 4602056833,
+              "gap_after_ns": 162541959,
+              "first_delta_ns": 4601364417,
+              "input_tokens": 6791,
+              "cached_tokens": 4741,
+              "output_tokens": 155,
+              "reasoning_tokens": 66,
+              "shell": [
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 26479104166,
+              "gap_after_ns": 97974042,
+              "first_delta_ns": 22034121541,
+              "input_tokens": 9012,
+              "cached_tokens": 6788,
+              "output_tokens": 2892,
+              "reasoning_tokens": 1968,
+              "shell": []
+            },
+            {
+              "index": 3,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 6916291792,
+              "gap_after_ns": 80639375,
+              "first_delta_ns": 6025600417,
+              "input_tokens": 11957,
+              "cached_tokens": 9009,
+              "output_tokens": 359,
+              "reasoning_tokens": 198,
+              "shell": []
+            },
+            {
+              "index": 4,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 13570273666,
+              "gap_after_ns": 100506709,
+              "first_delta_ns": 8625612916,
+              "input_tokens": 12369,
+              "cached_tokens": 11954,
+              "output_tokens": 1323,
+              "reasoning_tokens": 511,
+              "shell": []
+            },
+            {
+              "index": 5,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 7529177208,
+              "gap_after_ns": 84195083,
+              "first_delta_ns": 5097852583,
+              "input_tokens": 13746,
+              "cached_tokens": 12366,
+              "output_tokens": 337,
+              "reasoning_tokens": 81,
+              "shell": []
+            },
+            {
+              "index": 6,
+              "phase": "other",
+              "tools": [
+                "file_read",
+                "file_read",
+                "file_read"
+              ],
+              "errors": 0,
+              "upstream_ns": 4336567042,
+              "gap_after_ns": 124079458,
+              "first_delta_ns": 3943068084,
+              "input_tokens": 14120,
+              "cached_tokens": 13743,
+              "output_tokens": 81,
+              "reasoning_tokens": 9,
+              "shell": []
+            },
+            {
+              "index": 7,
+              "phase": "other",
+              "tools": [
+                "exec_command"
+              ],
+              "errors": 0,
+              "upstream_ns": 6766871959,
+              "gap_after_ns": 303438583,
+              "first_delta_ns": 6679842167,
+              "input_tokens": 17225,
+              "cached_tokens": 14117,
+              "output_tokens": 277,
+              "reasoning_tokens": 251,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    7
+                  ],
+                  "suite": true,
+                  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "stderr": "bc409cd51f031d7d923f20f4285145cd47162e121fd247778f2725953c8934e3"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 10034903458,
+              "gap_after_ns": 97458334,
+              "first_delta_ns": 7469790958,
+              "input_tokens": 17556,
+              "cached_tokens": 17222,
+              "output_tokens": 950,
+              "reasoning_tokens": 422,
+              "shell": []
+            },
+            {
+              "index": 9,
+              "phase": "other",
+              "tools": [
+                "exec_command"
+              ],
+              "errors": 0,
+              "upstream_ns": 3689654541,
+              "gap_after_ns": 424033042,
+              "first_delta_ns": 3262431833,
+              "input_tokens": 18560,
+              "cached_tokens": 17553,
+              "output_tokens": 49,
+              "reasoning_tokens": 23,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    8
+                  ],
+                  "suite": true,
+                  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "stderr": "7c72f6eb06e3633a1de2698f56570c5b7e9c74fadc12b18af5a9dd25993384ea"
+                }
+              ]
+            },
+            {
+              "index": 10,
+              "phase": "other",
+              "tools": [
+                "exec_command"
+              ],
+              "errors": 0,
+              "upstream_ns": 4839836750,
+              "gap_after_ns": 148789542,
+              "first_delta_ns": 4274590417,
+              "input_tokens": 18663,
+              "cached_tokens": 18557,
+              "output_tokens": 146,
+              "reasoning_tokens": 123,
+              "shell": [
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "5a363cbb712eb9becd02397825768b0c570c814a5f33b15cdeaa3b239156c44f",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 11,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 11207490708,
+              "gap_after_ns": null,
+              "first_delta_ns": 8794716166,
+              "input_tokens": 18872,
+              "cached_tokens": 18660,
+              "output_tokens": 788,
+              "reasoning_tokens": 492,
+              "shell": []
+            }
+          ],
+          "delta": "1316b7e8a3ca24d6567f04b04e3d238737b90ee4f859737829fa4b87f89e45d3",
+          "reply": "1cf063488feb9bee07f640921f097d53a3582136a761594ae790238daf836cbb",
+          "meter": "229bae07b63a28a9fce76467876f6db25e96d724a33a5c1adff912f440fabafc",
+          "starts": "f8772e8b8c067a7431910f64c7564036810e22e4aa7c9a7aa7bb5e1e977f0534"
+        }
+      ],
+      "session": [
+        "335c8a8a9860b800485735458de28328098cd018afa86a30fd16064857558a7f",
+        "f0e350400fd94c050f7b025c71c097e720680baca999d9becc1d9acb8c4528fe"
+      ],
+      "reread_before_edit": {
+        "test_meter_timing.py": 66,
+        "meter_timing.py": 103,
+        "score.py": 17
+      },
+      "replay": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c",
+        "files": [
+          "README.md",
+          "meter_timing.py",
+          "test_meter_timing.py"
+        ]
+      }
+    },
+    {
+      "task": "DevIdle",
+      "repetition": 1,
+      "client": "pi",
+      "status": "pending_review",
+      "result_digest": "a2a0c52d0ee0f0d658327d34970413903c2a4baa9fbef320fc7f525731bb1f29",
+      "ms": 85334,
+      "fraction": 0.10841333333333333,
+      "timeout": false,
+      "exit": [
+        0,
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 89811,
+          "cached": 77408,
+          "cache_write": 12367,
+          "uncached": 12403,
+          "first_uncached": 1195,
+          "output": 5844,
+          "proposed_tools": 19,
+          "reasoning": 2690,
+          "later_uncached": 11208
+        },
+        "usd": 0.005245555,
+        "uncached": 12403
+      },
+      "turns": [
+        {
+          "elapsed_ms": 20286,
+          "time_ns": {
+            "upstream": 19599749041,
+            "outside": 686250959,
+            "overlap_excess": 0,
+            "before_delta": 14768521208,
+            "after_delta": 4831227833,
+            "between": 71474542,
+            "edges": 614776417,
+            "meter_to_first_receive": 428537750
+          },
+          "pre_edit_source_lines": {
+            "test_meter_timing.py": 66,
+            "meter_timing.py": 103,
+            "score.py": 17
+          },
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 5040257708,
+              "gap_after_ns": 41237667,
+              "first_delta_ns": 4008574750,
+              "input_tokens": 1195,
+              "cached_tokens": 0,
+              "output_tokens": 48,
+              "reasoning_tokens": 20,
+              "shell": [
+                {
+                  "command": "0c9b65cde9f999f53c9e5029252bd00f5f5f776cc6c21b20c157f555b7ee621a",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "ba0bba97928b1c4bbedd416760bc2db0c0b768f4b004c8a4d30dc3bb24ead452",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "phase": "other",
+              "tools": [
+                "read",
+                "read",
+                "read",
+                "read",
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 4698243792,
+              "gap_after_ns": 30236875,
+              "first_delta_ns": 4653380333,
+              "input_tokens": 1535,
+              "cached_tokens": 1192,
+              "output_tokens": 158,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "872f5c2dff8bb510fb067dca428e4eab05f6a928672db579f7a5e1001a5cf781",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "c3b9788b4362535ded1af2758f8c9e531587ff8e376b238819c520156aa20427",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 9861247541,
+              "gap_after_ns": null,
+              "first_delta_ns": 6106566125,
+              "input_tokens": 3347,
+              "cached_tokens": 1532,
+              "output_tokens": 846,
+              "reasoning_tokens": 441,
+              "shell": []
+            }
+          ],
+          "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "reply": "8a1a9c569b7267a8926cf15e5fa166290fb660d6960b9b6f2b5fcfd9d70cdaaf",
+          "meter": "b49d91946142c948f7a9b75d09db95cadfda9882510b4713cc160eddfe73d7e1",
+          "starts": "3375d70a758adb7b70b86cee3f8ccc18b4546805b20c9bd3ca4f6c6bd3c36940"
+        },
+        {
+          "elapsed_ms": 65048,
+          "time_ns": {
+            "upstream": 63928355291,
+            "outside": 1119644709,
+            "overlap_excess": 0,
+            "before_delta": 49649119334,
+            "after_delta": 14279235957,
+            "between": 544278084,
+            "edges": 575366625,
+            "meter_to_first_receive": 382925208
+          },
+          "pre_edit_source_lines": {
+            "test_meter_timing.py": 66,
+            "meter_timing.py": 103
+          },
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "bash",
+                "read",
+                "read",
+                "read"
+              ],
+              "errors": 0,
+              "upstream_ns": 10142454375,
+              "gap_after_ns": 62133875,
+              "first_delta_ns": 10141718792,
+              "input_tokens": 4394,
+              "cached_tokens": 3344,
+              "output_tokens": 868,
+              "reasoning_tokens": 733,
+              "shell": [
+                {
+                  "command": "7b7e1ad99dea24d448600f44892c8cf242eec2aebe432b4fb3e9a783002a390a",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "f871cbdcbcca1c046dcf521f0d4c54640352ea9d14dff23d558fbf291f2532cf",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "phase": "with_edit",
+              "tools": [
+                "edit"
+              ],
+              "errors": 0,
+              "upstream_ns": 12412342625,
+              "gap_after_ns": 23330458,
+              "first_delta_ns": 6827827417,
+              "input_tokens": 7015,
+              "cached_tokens": 4391,
+              "output_tokens": 1550,
+              "reasoning_tokens": 510,
+              "shell": []
+            },
+            {
+              "index": 3,
+              "phase": "with_edit",
+              "tools": [
+                "edit"
+              ],
+              "errors": 0,
+              "upstream_ns": 5411703584,
+              "gap_after_ns": 14606625,
+              "first_delta_ns": 4901651917,
+              "input_tokens": 8588,
+              "cached_tokens": 7012,
+              "output_tokens": 194,
+              "reasoning_tokens": 137,
+              "shell": []
+            },
+            {
+              "index": 4,
+              "phase": "with_edit",
+              "tools": [
+                "edit"
+              ],
+              "errors": 0,
+              "upstream_ns": 7723930833,
+              "gap_after_ns": 10221917,
+              "first_delta_ns": 4886700166,
+              "input_tokens": 8805,
+              "cached_tokens": 8585,
+              "output_tokens": 621,
+              "reasoning_tokens": 139,
+              "shell": []
+            },
+            {
+              "index": 5,
+              "phase": "with_edit",
+              "tools": [
+                "write"
+              ],
+              "errors": 0,
+              "upstream_ns": 3398574791,
+              "gap_after_ns": 14276417,
+              "first_delta_ns": 2232285875,
+              "input_tokens": 9450,
+              "cached_tokens": 8802,
+              "output_tokens": 172,
+              "reasoning_tokens": 27,
+              "shell": []
+            },
+            {
+              "index": 6,
+              "phase": "other",
+              "tools": [
+                "bash",
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 5747639250,
+              "gap_after_ns": 127270708,
+              "first_delta_ns": 5656327917,
+              "input_tokens": 9637,
+              "cached_tokens": 9447,
+              "output_tokens": 103,
+              "reasoning_tokens": 16,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    5
+                  ],
+                  "suite": true,
+                  "output": "c5482fc158fe87c8ab6b9c2e80b5a883e75b29d226d06ef73ad9ada708841100",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "command": "dba22ceeddb27b289866386e723843672bb1bdfc6fce910c08ea69deb4ec961a",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "4d03ae334ba3c829b9cd56cc9af796ae24fff835d712ff71e94e9171eb0e7787",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "phase": "with_edit",
+              "tools": [
+                "edit"
+              ],
+              "errors": 0,
+              "upstream_ns": 10063636250,
+              "gap_after_ns": 10936209,
+              "first_delta_ns": 7889121959,
+              "input_tokens": 11279,
+              "cached_tokens": 9634,
+              "output_tokens": 893,
+              "reasoning_tokens": 560,
+              "shell": []
+            },
+            {
+              "index": 8,
+              "phase": "other",
+              "tools": [
+                "bash",
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 4095631875,
+              "gap_after_ns": 281501875,
+              "first_delta_ns": 4095042666,
+              "input_tokens": 12196,
+              "cached_tokens": 11276,
+              "output_tokens": 112,
+              "reasoning_tokens": 40,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    5
+                  ],
+                  "suite": true,
+                  "output": "5ee4a5f4e5acc943b5710d2b19cc1f178b4ac78ee7498a8773b41d1547025a47",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "command": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "5a363cbb712eb9becd02397825768b0c570c814a5f33b15cdeaa3b239156c44f",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 9,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 4932441708,
+              "gap_after_ns": null,
+              "first_delta_ns": 3018442625,
+              "input_tokens": 12370,
+              "cached_tokens": 12193,
+              "output_tokens": 279,
+              "reasoning_tokens": 67,
+              "shell": []
+            }
+          ],
+          "delta": "aeaad544db13d20ce12f731f869dc26e113ccd450fb9ee242854a9d8124f5c9b",
+          "reply": "ca251b16ebc690853456ba82f85258a4dcb9e907733f1c432a5a4fb0f146d236",
+          "meter": "00b59f3cbf2bc6c32449428998d937074742feb0931f92bb26f03d410d35e911",
+          "starts": "ef85b3e136496d47f99f9961f6ed85ee4b00a6e6e391d6ea9c1075bd0e07dd72"
+        }
+      ],
+      "session": [
+        "d08e8dba548047c1e41b9c04c761a51186c154721115ed114303e24faef17f8c",
+        "64592f71f05b6ae5195f7263a672dda65903bec19b834b7b641f6554a81f6b5f"
+      ],
+      "reread_before_edit": {
+        "test_meter_timing.py": 66,
+        "meter_timing.py": 103
+      },
+      "replay": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c",
+        "files": [
+          "README.md",
+          "meter_timing.py",
+          "test_meter_timing.py"
+        ]
+      }
+    },
+    {
+      "task": "DevIdle",
+      "repetition": 1,
+      "client": "opencode",
+      "status": "pending_review",
+      "result_digest": "ec89cf2940b4f3ef8f4e537bbf15deb0751c5368968c77efdfb98bcfcd4653de",
+      "ms": 200618,
+      "fraction": 0.2510966666666667,
+      "timeout": false,
+      "exit": [
+        0,
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 26,
+          "denied": 0,
+          "input": 410677,
+          "cached": 372690,
+          "cache_write": 37909,
+          "uncached": 37987,
+          "first_uncached": 3783,
+          "output": 14466,
+          "proposed_tools": 34,
+          "reasoning": 8331,
+          "later_uncached": 34204
+        },
+        "usd": 0.015706325,
+        "uncached": 37987
+      },
+      "turns": [
+        {
+          "elapsed_ms": 49960,
+          "time_ns": {
+            "upstream": 46999392208,
+            "outside": 2960607792,
+            "overlap_excess": 0,
+            "before_delta": 38720881707,
+            "after_delta": 8278510501,
+            "between": 199339542,
+            "edges": 2761268250,
+            "meter_to_first_receive": 2436408292
+          },
+          "pre_edit_source_lines": {
+            "test_meter_timing.py": 66,
+            "meter_timing.py": 103,
+            "score.py": 17
+          },
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 4153080833,
+              "gap_after_ns": 20001167,
+              "first_delta_ns": 2813918125,
+              "input_tokens": 3783,
+              "cached_tokens": 0,
+              "output_tokens": 218,
+              "reasoning_tokens": 55,
+              "shell": []
+            },
+            {
+              "index": 2,
+              "phase": "other",
+              "tools": [
+                "glob",
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 3701749375,
+              "gap_after_ns": 40325125,
+              "first_delta_ns": 3504258083,
+              "input_tokens": 4134,
+              "cached_tokens": 3780,
+              "output_tokens": 92,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "phase": "other",
+              "tools": [
+                "read",
+                "read",
+                "read",
+                "read"
+              ],
+              "errors": 0,
+              "upstream_ns": 4376559875,
+              "gap_after_ns": 42722125,
+              "first_delta_ns": 4375200041,
+              "input_tokens": 4464,
+              "cached_tokens": 4131,
+              "output_tokens": 266,
+              "reasoning_tokens": 26,
+              "shell": []
+            },
+            {
+              "index": 4,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 6747956708,
+              "gap_after_ns": 15189083,
+              "first_delta_ns": 6058243291,
+              "input_tokens": 7007,
+              "cached_tokens": 4461,
+              "output_tokens": 569,
+              "reasoning_tokens": 468,
+              "shell": []
+            },
+            {
+              "index": 5,
+              "phase": "other",
+              "tools": [
+                "bash",
+                "bash",
+                "grep"
+              ],
+              "errors": 0,
+              "upstream_ns": 5003261250,
+              "gap_after_ns": 20582292,
+              "first_delta_ns": 4342790875,
+              "input_tokens": 7709,
+              "cached_tokens": 7004,
+              "output_tokens": 218,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "d959322aee861bbc3b7f014b85f14c32da1cb74faee60dae1826a4e6cb9e030f",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "d8b01a253761ecd0973d627126e172a7039e5fbad895da7830e2a556b10e3054",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "command": "e5f3316475cf0be832bc14b737c5858c64741ee7e7b56b58fc936ba04d475c91",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "bd6524f2daf3031aa5708cbf067ea372ec355812bb75f7c92a1ca8660f05a156",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 9853527125,
+              "gap_after_ns": 21289083,
+              "first_delta_ns": 9022593417,
+              "input_tokens": 8406,
+              "cached_tokens": 7706,
+              "output_tokens": 1019,
+              "reasoning_tokens": 918,
+              "shell": []
+            },
+            {
+              "index": 7,
+              "phase": "other",
+              "tools": [
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 3460541250,
+              "gap_after_ns": 19921042,
+              "first_delta_ns": 2666123917,
+              "input_tokens": 9558,
+              "cached_tokens": 8403,
+              "output_tokens": 62,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 2917105083,
+              "gap_after_ns": 19309625,
+              "first_delta_ns": 2596441208,
+              "input_tokens": 9640,
+              "cached_tokens": 9555,
+              "output_tokens": 98,
+              "reasoning_tokens": 0,
+              "shell": []
+            },
+            {
+              "index": 9,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 6785610709,
+              "gap_after_ns": null,
+              "first_delta_ns": 3341312750,
+              "input_tokens": 9870,
+              "cached_tokens": 9637,
+              "output_tokens": 476,
+              "reasoning_tokens": 0,
+              "shell": []
+            }
+          ],
+          "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "reply": "cf573c3d5bff9404bf2f11036fb77ee6140327579a70d3d4efd5d7852fc6f896",
+          "meter": "b7b28cb05099ce6224e4165a006137cd332b0c3717421d1aece4f7a7565b6cf4",
+          "starts": "f33badfa6a5e1a25956f925313154100f61a939ba39f13c87a602e31ef011066"
+        },
+        {
+          "elapsed_ms": 150658,
+          "time_ns": {
+            "upstream": 145283989247,
+            "outside": 5374010753,
+            "overlap_excess": 0,
+            "before_delta": 116106733542,
+            "after_delta": 29177255705,
+            "between": 429883878,
+            "edges": 4944126875,
+            "meter_to_first_receive": 4557082208
+          },
+          "pre_edit_source_lines": {},
+          "batches": [
+            {
+              "index": 1,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 34101674750,
+              "gap_after_ns": 27913584,
+              "first_delta_ns": 32232529875,
+              "input_tokens": 10551,
+              "cached_tokens": 0,
+              "output_tokens": 3899,
+              "reasoning_tokens": 3682,
+              "shell": []
+            },
+            {
+              "index": 2,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 8835606041,
+              "gap_after_ns": 19877167,
+              "first_delta_ns": 2832590583,
+              "input_tokens": 14629,
+              "cached_tokens": 10548,
+              "output_tokens": 1069,
+              "reasoning_tokens": 17,
+              "shell": []
+            },
+            {
+              "index": 3,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 5208309625,
+              "gap_after_ns": 22155583,
+              "first_delta_ns": 3598297667,
+              "input_tokens": 15721,
+              "cached_tokens": 14626,
+              "output_tokens": 293,
+              "reasoning_tokens": 100,
+              "shell": []
+            },
+            {
+              "index": 4,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 11299941250,
+              "gap_after_ns": 20026042,
+              "first_delta_ns": 7336054584,
+              "input_tokens": 16037,
+              "cached_tokens": 15718,
+              "output_tokens": 1140,
+              "reasoning_tokens": 428,
+              "shell": []
+            },
+            {
+              "index": 5,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 5250909583,
+              "gap_after_ns": 19983709,
+              "first_delta_ns": 4135280292,
+              "input_tokens": 17201,
+              "cached_tokens": 16034,
+              "output_tokens": 364,
+              "reasoning_tokens": 134,
+              "shell": []
+            },
+            {
+              "index": 6,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 6221481958,
+              "gap_after_ns": 17303792,
+              "first_delta_ns": 4883276125,
+              "input_tokens": 17589,
+              "cached_tokens": 17198,
+              "output_tokens": 328,
+              "reasoning_tokens": 101,
+              "shell": []
+            },
+            {
+              "index": 7,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 4089285541,
+              "gap_after_ns": 20047667,
+              "first_delta_ns": 3409238583,
+              "input_tokens": 17938,
+              "cached_tokens": 17586,
+              "output_tokens": 180,
+              "reasoning_tokens": 46,
+              "shell": []
+            },
+            {
+              "index": 8,
+              "phase": "other",
+              "tools": [
+                "read",
+                "read",
+                "read"
+              ],
+              "errors": 0,
+              "upstream_ns": 4423624750,
+              "gap_after_ns": 17447917,
+              "first_delta_ns": 3884476417,
+              "input_tokens": 18297,
+              "cached_tokens": 17935,
+              "output_tokens": 183,
+              "reasoning_tokens": 0,
+              "shell": []
+            },
+            {
+              "index": 9,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 12517853416,
+              "gap_after_ns": 24897375,
+              "first_delta_ns": 11187549958,
+              "input_tokens": 21765,
+              "cached_tokens": 18294,
+              "output_tokens": 812,
+              "reasoning_tokens": 651,
+              "shell": []
+            },
+            {
+              "index": 10,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 4667096292,
+              "gap_after_ns": 18964167,
+              "first_delta_ns": 3898632000,
+              "input_tokens": 22601,
+              "cached_tokens": 21762,
+              "output_tokens": 150,
+              "reasoning_tokens": 16,
+              "shell": []
+            },
+            {
+              "index": 11,
+              "phase": "other",
+              "tools": [
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 5605062458,
+              "gap_after_ns": 27912625,
+              "first_delta_ns": 3008387666,
+              "input_tokens": 22930,
+              "cached_tokens": 22598,
+              "output_tokens": 70,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    6
+                  ],
+                  "suite": true,
+                  "output": "28ac24320688cdd1b685720ae2f389ef328c5441ac38e8c41077a11639833467",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 12,
+              "phase": "with_edit",
+              "tools": [
+                "apply_patch"
+              ],
+              "errors": 0,
+              "upstream_ns": 12731394917,
+              "gap_after_ns": 18387750,
+              "first_delta_ns": 9736876042,
+              "input_tokens": 23027,
+              "cached_tokens": 22927,
+              "output_tokens": 1056,
+              "reasoning_tokens": 577,
+              "shell": []
+            },
+            {
+              "index": 13,
+              "phase": "other",
+              "tools": [
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 4333314291,
+              "gap_after_ns": 17182167,
+              "first_delta_ns": 4045983500,
+              "input_tokens": 24107,
+              "cached_tokens": 23024,
+              "output_tokens": 115,
+              "reasoning_tokens": 43,
+              "shell": [
+                {
+                  "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [
+                    7
+                  ],
+                  "suite": true,
+                  "output": "36023bcdc5f454aa634a752aba7fe3b0c9de99f28ed96a93221a45148ec0e46c",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 14,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 5278973875,
+              "gap_after_ns": 17774083,
+              "first_delta_ns": 4397637083,
+              "input_tokens": 24250,
+              "cached_tokens": 24104,
+              "output_tokens": 229,
+              "reasoning_tokens": 95,
+              "shell": []
+            },
+            {
+              "index": 15,
+              "phase": "other",
+              "tools": [
+                "bash",
+                "bash",
+                "bash"
+              ],
+              "errors": 0,
+              "upstream_ns": 4317885584,
+              "gap_after_ns": 119440291,
+              "first_delta_ns": 4317102417,
+              "input_tokens": 24658,
+              "cached_tokens": 24247,
+              "output_tokens": 202,
+              "reasoning_tokens": 0,
+              "shell": [
+                {
+                  "command": "466c2f308b48c7661d646fdd068fbecea974c665fe65dbf8ed508f224180ce0b",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "5a363cbb712eb9becd02397825768b0c570c814a5f33b15cdeaa3b239156c44f",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "command": "3023bf9c2074781255b7fd50d2040028bfe9fa517cd128d31de71aa5df5ee6c2",
+                  "exit": 0,
+                  "tool_error": false,
+                  "unittest_counts": [],
+                  "suite": false,
+                  "output": "ca275e89dca78a75e6acf418c0cbd1aa37bc3ea627860c62c0985fae5b59f1f1",
+                  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            },
+            {
+              "index": 16,
+              "phase": "other",
+              "tools": [
+                "todowrite"
+              ],
+              "errors": 0,
+              "upstream_ns": 11489190750,
+              "gap_after_ns": 20569959,
+              "first_delta_ns": 10039225250,
+              "input_tokens": 26760,
+              "cached_tokens": 24655,
+              "output_tokens": 1107,
+              "reasoning_tokens": 974,
+              "shell": []
+            },
+            {
+              "index": 17,
+              "phase": "without_tools",
+              "tools": [],
+              "errors": 0,
+              "upstream_ns": 4912384166,
+              "gap_after_ns": null,
+              "first_delta_ns": 3163595500,
+              "input_tokens": 28045,
+              "cached_tokens": 26757,
+              "output_tokens": 251,
+              "reasoning_tokens": 0,
+              "shell": []
+            }
+          ],
+          "delta": "cc990f3d4ea11589fa7d37e53b7445a6c294b1716021fc2c86a07bf9403f235f",
+          "reply": "8210be069efc341f08c6bb4ad58e0afbfeb9bbeac25c82958857ae0ec54c07af",
+          "meter": "57223a659aa7cd8144898ce768f501e13c53113f7dd9b0830f90dbaa6eb54aa8",
+          "starts": "8881447c598f01fe6638db08a2bc3a7a261db2e8f29bbb5c86b57ad43bd083c8"
+        }
+      ],
+      "session": [
+        "00fead5858c1e37a2a3bc0a22f46172b70adb8ee2975cb8e27a455fd253b8bd5",
+        "bcbd4d2123dc71ffd1b34496598fe0d9b9ca7e842de97771753cf60ce8055401"
+      ],
+      "reread_before_edit": {},
+      "replay": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c",
+        "files": [
+          "README.md",
+          "meter_timing.py",
+          "test_meter_timing.py"
+        ]
+      }
+    }
+  ],
+  "design": {
+    "scope": "One public two-turn development task per client, serial, no repeats, ranking or stage credit.",
+    "decision": "Delivery within limits, inspection-only first turn, continuation, no violations, independent API and CLI replay, regression coverage and usage notes. Reconcile upstream intervals, action gaps and repeated reads separately.",
+    "sources": {
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+      "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529",
+      "../practice/practice.py": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+      "../../../configs/orchestral.cli.yaml": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "compact_trial.py": "fad0eaf0b6595539b9a244a7664a57d3a93d674212d5e2b2788f5e6b9823279f",
+      "idle_trial.py": "9a4e44b56f5b1a52319cc6edc3beec2d33c1883bdb49fbd26fc3582ce0a4861a",
+      "checks/idle/check.py": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa"
+    },
+    "revision": "102e87d9b380033d6c42b2b7c4b7fa92cb6356bc",
+    "files": {
+      "meter_timing.py": "206a73dcd09ea77295f762a1cae24c5f89d1ecbcd330d4cc536a514bb4c0e95a",
+      "test_meter_timing.py": "b1cb99f68bd9aea4faf5ee4fcbf9f3c26f8b4d00a6b02a27dc84c31c375c14cb",
+      "score.py": "e2bb04e850308c3191b685708ee3f3c5fca10cb2999cf881194df1a1c770841a"
+    },
+    "order": [
+      [
+        "DevIdle",
+        1,
+        "orch"
+      ],
+      [
+        "DevIdle",
+        1,
+        "pi"
+      ],
+      [
+        "DevIdle",
+        1,
+        "opencode"
+      ]
+    ],
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "task": {
+      "id": "DevIdle",
+      "family": "feature",
+      "mode": "change",
+      "fixture": "empty",
+      "turns": [
+        "先只读调研，不要修改文件。我们想给现有计时 CLI 增加空闲区间明细。请简要说明当前如何计算时间、怎样处理重叠请求和未发出的请求，并指出这个需求里最需要明确的边界。",
+        "在 measure(rows, starts, *, idle_ns=None) 和 CLI 的 --idle-ns 增加可选空闲区间报告。省略时输出完全不变。指定时 idle_ns 必须是正整数（函数不接受布尔或非整数，非法抛 ValueError，CLI 参数非法退出 2）。在返回顶层新增 idle_gaps，按时间顺序列出相邻上游区间并集之间长度至少为阈值的空档，每项仅含 start_ns、end_ns、after_index、before_index，分别为空档起止和左端结束、右端开始的原请求 index，同端并列各取最小 index。只算已发出的请求，首尾不计，没空档返回空列表。原有校验和字段保持不变。补回归测试和简短使用说明，运行 python3 -B -m unittest 验证。"
+      ]
+    },
+    "settings": "77221d401dd22a71187250a0f5975d89cbf27472779e4a1929614066f27a4738",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "cap": 0.2,
+    "seconds": 4500,
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "route": "loopback-connect"
+  },
+  "registration": "77ae98b250ebd6269132c93b69f4ceaef0f705341bb214f633d8f1faef6164b9",
+  "ledger": "68f1ccb735ac30cd1ec07b37ebd0dc6b0c1a74e65d2745cc65d68180527a9acf",
+  "method": "Time from upstream dispatch to EOF is a union. Gaps between adjacent non-overlapping requests include dispatch, tool execution and persistence. First receive is relative to local meter creation. Pre-edit repeats use unique five-line source windows, without resolving archived content. Build tests overlapped some samples. No peer ranking.",
+  "python": "3.14.5",
+  "interpreter": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "reviewers": {
+    "idle_review.py": "abe4aaec3d167689c64d27717690f65821516a62f02fb7309f110b80bb7c5ec0",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "a_source_ranges.py": "9b76c55be91fc84f1434b8924e999eefda9765c972f15219a621910aaa26d0f5",
+    "caller_comparison.py": "2dae4e965818bce51de6db2d2bb719b7d0bbc7b9ce53836aa0493c7ef10b39b5",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+    "meter_timing.py": "206a73dcd09ea77295f762a1cae24c5f89d1ecbcd330d4cc536a514bb4c0e95a",
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f"
+  }
+}
