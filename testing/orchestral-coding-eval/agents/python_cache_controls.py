@@ -16,22 +16,6 @@ from exercises import holdout, prepare_python, save, sha, snapshot
 from holdout_batch import GRADER
 
 
-def isolate(root):
-    """Prevent automatic bytecode writes and keep pytest's cache in build output."""
-    env = root / "target/runner-python"
-    (site,) = (env / "lib").glob("python*/site-packages")
-    # Native clients construct clean environments. Configure only the disposable
-    # Python installation, including python -I and both pytest command aliases.
-    with (site / "exercise_cache.pth").open("x") as out:
-        out.write(
-            "import sys, os, shlex; sys.dont_write_bytecode = True; "
-            "os.environ['PYTHONDONTWRITEBYTECODE'] = '1'; "
-            "os.environ['PYTEST_ADDOPTS'] = os.environ.get('PYTEST_ADDOPTS', '')"
-            " + ' -o ' + shlex.quote('cache_dir=' + os.path.join(sys.prefix,"
-            " 'pytest-cache'))\n"
-        )
-
-
 def root_files(root):
     return snapshot(root)[0]
 
@@ -46,9 +30,10 @@ def synthetic(folder, task, command, isolated):
         (root / "test_example.py").write_text(
             "import example\ndef test_value():\n    assert example.VALUE == 23\n"
         )
-        prepare_python(folder, root)
         if isolated:
-            isolate(root)
+            prepare_python(folder, root)
+        else:
+            exercises._copy_python(folder, root)
         before = root_files(root)
         binary = root / "target/runner-python/bin" / command[0]
         trial = subprocess.run(

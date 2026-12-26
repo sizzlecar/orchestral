@@ -28,13 +28,6 @@ def claim(prior, registration):
         print(registration, file=stream)
 
 
-def launch(argv, root, logs, home, timeout):
-    # Only single-turn writable exercises are eligible. The normal wrapper,
-    # workspace recorder, CLI arguments and capture policy all stay in effect.
-    python_cache_controls.isolate(root)
-    return exercises.run_client(argv, root, logs, home, timeout)
-
-
 def artifact(key, initial, path):
     parts = Path(key)
     if (

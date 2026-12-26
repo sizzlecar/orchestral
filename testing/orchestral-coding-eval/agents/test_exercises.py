@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +13,7 @@ from exercises import (
     limits,
     plan,
     practice,
+    prepare_python,
     snapshot,
 )
 
@@ -35,6 +38,36 @@ class ExerciseTest(unittest.TestCase):
             **extra,
         }
         return attempt(task, None, self.output, "unused", CLIENTS[0], "unused", launch)
+
+    def test_runner_isolates_caches_without_hiding_source_changes(self):
+        folder = self.root / "fixture"
+        root = self.root / "space in path"
+        root.mkdir()
+        subprocess.run(
+            [sys.executable, "-I", "-m", "venv", "--without-pip", folder / ".venv"],
+            check=True,
+        )
+        prepare_python(folder, root)
+        before = snapshot(root)[0]
+        runner = root / "target/runner-python"
+        script = """import sys, shlex, os
+assert sys.dont_write_bytecode
+assert shlex.split(os.environ["PYTEST_ADDOPTS"]) == [
+    "-v", "-o", "cache_dir=" + os.path.join(sys.prefix, "pytest-cache")
+]
+import sample
+assert sample.value == 7
+"""
+        (root / "sample.py").write_text("value = 7")
+        for flags in ([], ["-I"]):
+            subprocess.run(
+                [runner / "bin/python", *flags, "-c", script],
+                cwd=root,
+                env={"PYTEST_ADDOPTS": "-v"},
+                check=True,
+            )
+        self.assertEqual(snapshot(root)[0].keys() - before.keys(), {"sample.py"})
+        self.assertFalse(list((folder / ".venv").rglob("exercise_cache.pth")))
 
     def test_resume_with_latest_prompt_and_freeze_each_delivery(self):
         seen = []

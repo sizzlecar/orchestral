@@ -141,7 +141,6 @@ def execute(options):
     recovery = spec.get("continuation")
     repair = spec.get("cache_replacement")
     retained = set()
-    launch = exercises.run_client
     if repair or options.cache_replacement:
         import repair_panel
 
@@ -157,7 +156,6 @@ def execute(options):
             != meta
         ):
             raise ValueError("different repair replacement registration")
-        launch = repair_panel.launch
     elif recovery:
         from observer_continuation import amendment, restore
 
@@ -275,7 +273,6 @@ def execute(options):
                     settings[requests],
                     client,
                     root / f"config-{requests}.yaml",
-                    launch=launch,
                     campaign=guard,
                 )
                 record.update(end_ns=time.monotonic_ns(), load_end=os.getloadavg())

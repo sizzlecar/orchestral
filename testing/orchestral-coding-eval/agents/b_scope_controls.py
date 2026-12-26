@@ -8,8 +8,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import exercises
 import holdout_checks
-import python_cache_controls
 from b_progress import local_rates
 from exercise_receipts import read
 from exercises import save, sha
@@ -74,7 +74,7 @@ def experiment():
             check=True,
             capture_output=True,
         )
-        python_cache_controls.isolate(base)
+        exercises.isolate_python_cache(base)
         python = env / "bin/python"
         clean = {"PATH": os.defpath, "HOME": str(base)}
         subprocess.run(
@@ -132,7 +132,7 @@ def report(root, private, published):
         "local": sha(published),
         "local_private": sha(private),
         "collector": sha(Path(__file__)),
-        "cache_controls": sha(Path(python_cache_controls.__file__)),
+        "cache_controls": sha(Path(exercises.__file__)),
         "python": sys.version.split()[0],
         "outside": scope_counts(root, rows),
         "synthetic": experiment(),

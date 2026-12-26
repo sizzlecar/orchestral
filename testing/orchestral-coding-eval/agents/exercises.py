@@ -196,7 +196,30 @@ def limits(task):
     return (1800, 96, 4096) if task["id"] in {"D17", "D18"} else (600, 32, 4096)
 
 
+def isolate_python_cache(root):
+    """Prevent automatic bytecode writes and keep pytest's cache in build output."""
+    env = root / "target/runner-python"
+    (site,) = (env / "lib").glob("python*/site-packages")
+    # Native clients construct clean environments. Configure only the disposable
+    # Python installation, including python -I and both pytest command aliases.
+    with (site / "exercise_cache.pth").open("x") as out:
+        out.write(
+            "import sys, os, shlex; sys.dont_write_bytecode = True; "
+            "os.environ['PYTHONDONTWRITEBYTECODE'] = '1'; "
+            "opts = os.environ.get('PYTEST_ADDOPTS', ''); "
+            "cache = ' -o ' + shlex.quote('cache_dir=' + os.path.join(sys.prefix,"
+            " 'pytest-cache')); "
+            "os.environ['PYTEST_ADDOPTS'] = opts if opts.endswith(cache) else opts + cache\n"
+        )
+
+
 def prepare_python(folder, root):
+    """Use the same isolated runner for every local B client, before turn one."""
+    _copy_python(folder, root)
+    isolate_python_cache(root)
+
+
+def _copy_python(folder, root):
     # A private copy avoids exposing the grader directory and its hidden tests.
     dest = root / "target/runner-python"
     shutil.copytree(
