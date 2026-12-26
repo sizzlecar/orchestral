@@ -1,0 +1,287 @@
+{
+  "scope": "Historical 155c29a, gpt-6-luna medium. Automated delivery and behavior only. No credit for a newer build. No host pooling.",
+  "method": "Use the longest turn against the per-turn deadline. All-attempt times include failures. Feature turn timings use matched successful rotations only. Quantiles are descriptive. Spark counts reuse the prior aggregate with the disputed rotation withheld. All-attempt Spark timing unavailable in that aggregate.",
+  "driver": "260fdcc89ebc3c06e180120cfb15a344b2f0b8248e6426a636e2416e93871b13",
+  "paired": "7b4e156dab1d35f3a4d3c755f31da16225778a08f824aa1eb4bd3b046bca4c07",
+  "terminal": "2030abbb3141397f113503a4c83a01859cb560639221db90456d50467a40cde2",
+  "local_seconds_per_turn": 600,
+  "local": {
+    "repair": {
+      "orch": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 40843,
+          "p95_ms": 131738
+        },
+        "passed_by_fraction": {
+          "0.25": 32,
+          "0.5": 32,
+          "1": 32
+        }
+      },
+      "pi": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 39410,
+          "p95_ms": 125557
+        },
+        "passed_by_fraction": {
+          "0.25": 34,
+          "0.5": 35,
+          "1": 35
+        }
+      },
+      "opencode": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 55589,
+          "p95_ms": 153523
+        },
+        "passed_by_fraction": {
+          "0.25": 31,
+          "0.5": 32,
+          "1": 32
+        }
+      }
+    },
+    "feature": {
+      "orch": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 141306,
+          "p95_ms": 255358
+        },
+        "passed_by_fraction": {
+          "0.25": 24,
+          "0.5": 38,
+          "1": 39
+        },
+        "passed_over_quarter": {
+          "first_only": 0,
+          "followup_only": 15,
+          "both": 0
+        }
+      },
+      "pi": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 103164,
+          "p95_ms": 211257
+        },
+        "passed_by_fraction": {
+          "0.25": 31,
+          "0.5": 38,
+          "1": 38
+        },
+        "passed_over_quarter": {
+          "first_only": 0,
+          "followup_only": 7,
+          "both": 0
+        }
+      },
+      "opencode": {
+        "valid": 40,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 40,
+          "p50_ms": 89895,
+          "p95_ms": 196450
+        },
+        "passed_by_fraction": {
+          "0.25": 25,
+          "0.5": 30,
+          "1": 30
+        },
+        "passed_over_quarter": {
+          "first_only": 0,
+          "followup_only": 5,
+          "both": 0
+        }
+      }
+    },
+    "combined": {
+      "orch": {
+        "valid": 80,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 80,
+          "p50_ms": 68089,
+          "p95_ms": 227473
+        },
+        "passed_by_fraction": {
+          "0.25": 56,
+          "0.5": 70,
+          "1": 71
+        }
+      },
+      "pi": {
+        "valid": 80,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 80,
+          "p50_ms": 64512,
+          "p95_ms": 195193
+        },
+        "passed_by_fraction": {
+          "0.25": 65,
+          "0.5": 73,
+          "1": 73
+        }
+      },
+      "opencode": {
+        "valid": 80,
+        "pending": 0,
+        "timeout": 0,
+        "all_attempts": {
+          "observed": 80,
+          "p50_ms": 66051,
+          "p95_ms": 194361
+        },
+        "passed_by_fraction": {
+          "0.25": 56,
+          "0.5": 62,
+          "1": 62
+        }
+      }
+    }
+  },
+  "feature_common_success_ms": {
+    "pi": {
+      "common": 37,
+      "tasks": 8,
+      "orch": {
+        "total": {
+          "observed": 37,
+          "p50_ms": 130770,
+          "p95_ms": 265582
+        },
+        "first": {
+          "observed": 37,
+          "p50_ms": 16383,
+          "p95_ms": 24794,
+          "over_quarter": 0
+        },
+        "followup": {
+          "observed": 37,
+          "p50_ms": 110947,
+          "p95_ms": 243896,
+          "over_quarter": 13
+        }
+      },
+      "pi": {
+        "total": {
+          "observed": 37,
+          "p50_ms": 103164,
+          "p95_ms": 211257
+        },
+        "first": {
+          "observed": 37,
+          "p50_ms": 16446,
+          "p95_ms": 29829,
+          "over_quarter": 0
+        },
+        "followup": {
+          "observed": 37,
+          "p50_ms": 81903,
+          "p95_ms": 190609,
+          "over_quarter": 7
+        }
+      }
+    },
+    "opencode": {
+      "common": 29,
+      "tasks": 6,
+      "orch": {
+        "total": {
+          "observed": 29,
+          "p50_ms": 86099,
+          "p95_ms": 206055
+        },
+        "first": {
+          "observed": 29,
+          "p50_ms": 16383,
+          "p95_ms": 23865,
+          "over_quarter": 0
+        },
+        "followup": {
+          "observed": 29,
+          "p50_ms": 70243,
+          "p95_ms": 187720,
+          "over_quarter": 6
+        }
+      },
+      "opencode": {
+        "total": {
+          "observed": 29,
+          "p50_ms": 107949,
+          "p95_ms": 197666
+        },
+        "first": {
+          "observed": 29,
+          "p50_ms": 26536,
+          "p95_ms": 43167,
+          "over_quarter": 0
+        },
+        "followup": {
+          "observed": 29,
+          "p50_ms": 77290,
+          "p95_ms": 162157,
+          "over_quarter": 5
+        }
+      }
+    }
+  },
+  "spark": {
+    "orch": {
+      "valid": 39,
+      "pending": 1,
+      "timeout": 1,
+      "all_attempts": null,
+      "passed_by_fraction": {
+        "0.25": 26,
+        "0.5": 27,
+        "1": 28
+      }
+    },
+    "pi": {
+      "valid": 39,
+      "pending": 1,
+      "timeout": 3,
+      "all_attempts": null,
+      "passed_by_fraction": {
+        "0.25": 29,
+        "0.5": 30,
+        "1": 31
+      }
+    },
+    "opencode": {
+      "valid": 39,
+      "pending": 1,
+      "timeout": 4,
+      "all_attempts": null,
+      "passed_by_fraction": {
+        "0.25": 23,
+        "0.5": 23,
+        "1": 23
+      }
+    }
+  }
+}
