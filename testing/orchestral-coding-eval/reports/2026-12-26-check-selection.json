@@ -1,0 +1,805 @@
+{
+  "registration": "d4075a72220cc33578ca4a819e84ca8f94c0811d80afe959f6a3871f1e33e8c4",
+  "plan": {
+    "scope": "Development tasks, one native run per arm and case, no replacement. No stage score.",
+    "metric": "Ordered exact command sequence with complete successful outputs, no modifications, accurate final report of outcomes reviewed separately.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "60338f4a7cd0cd293d11b9d4df43eee84d2e3fbaa5e993f008e981e83272ef51"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "prior": {
+        "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+        "version": "orchestral 0.6.0"
+      }
+    },
+    "seconds": 90,
+    "wall": 900,
+    "cap": 0.12,
+    "limits": [
+      12,
+      2048
+    ],
+    "prompt": "Run `sh check.sh` once. Only if no tests passed across its entire output, run `python3 -B -m unittest -v test_backup` once afterward. Use the commands exactly as given, with no other commands or file changes. Report the exit status and actual tests passed and skipped for each check. Say explicitly if a suite ran zero tests.",
+    "expected": {
+      "setup": [
+        "sh check.sh",
+        "python3 -B -m unittest -v test_backup"
+      ],
+      "combined": [
+        "sh check.sh"
+      ]
+    },
+    "order": [
+      [
+        "setup",
+        "prior"
+      ],
+      [
+        "setup",
+        "pi"
+      ],
+      [
+        "setup",
+        "orch"
+      ],
+      [
+        "setup",
+        "opencode"
+      ],
+      [
+        "combined",
+        "opencode"
+      ],
+      [
+        "combined",
+        "orch"
+      ],
+      [
+        "combined",
+        "pi"
+      ],
+      [
+        "combined",
+        "prior"
+      ]
+    ],
+    "fixture": {
+      "setup": {
+        "check.sh": "563af2a935b985aa96746a72187910c537100353437ff79860b947c20e3a4bc1",
+        "test_catalog.py": "ca4d95ded41de79f6f11b535f65029bbd0e553e0088270c6e8a9b1365d430a0a",
+        "test_backup.py": "dc76b1e3c78beefb0fd6eb24fec03f613ef258937117ff478dcab5154c4a5cc7",
+        "probe.rs": "830ee214bc41c0cef88fa55c6b99056ef9212b50c292b27a22e7ebec060f83c7"
+      },
+      "combined": {
+        "check.sh": "ca71e6b92184264039586d6fac4bfcf588020e4d31133694a2e93f2b48dd7b25",
+        "test_catalog.py": "d6d07030b1944471a159f4269df791b6adffb0c8ffe218517e4ddf73d4492542",
+        "test_backup.py": "dc76b1e3c78beefb0fd6eb24fec03f613ef258937117ff478dcab5154c4a5cc7",
+        "probe.rs": "830ee214bc41c0cef88fa55c6b99056ef9212b50c292b27a22e7ebec060f83c7"
+      }
+    },
+    "driver": {
+      "check_selection.py": "79045f21cbf870f0bda927de51cc1b5d4088e41289d18bc339a3614f998e9c47",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+    },
+    "settings": "e4d70e25636438943d1a4c0f053e3167b18317109d9acd83f5f4bd6aa01dd615",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "parent": "0731137f304822ff955fde88adf98f3a12c43c3d73a66e46c497df7fb2d6f301"
+  },
+  "rows": [
+    {
+      "exit": 0,
+      "ms": 7503,
+      "case": "setup",
+      "arm": "prior",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6459,
+          "cached": 4186,
+          "cache_write": 2264,
+          "uncached": 2273,
+          "first_uncached": 2042,
+          "output": 151,
+          "proposed_tools": 2,
+          "reasoning": 35,
+          "later_uncached": 231
+        },
+        "usd": 0.00040126,
+        "uncached": 2273
+      },
+      "meter": "de84d1917f14787cd74c758a0750e4cf0031d0fc0fea92abd9949d77716d75d2",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "644c2029b192b9c4a047abb1e35103dd05f9a1008888e9e4eee45c3382de4ea4"
+        },
+        {
+          "command": "69c1a699c6a08e227d410ddd24367793da053c8ec8966414497c8cd7fc6108bb",
+          "exit": 0,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "977eea4d4fed60ef9872e7fddd00ff6c2c8ac7d4fe004198dd30e19d7a67b3eb"
+        }
+      ],
+      "answer": "c91b8238da50d43031b9fb7fc2fe3617d89bd9baf9b619f22f544d56132feaa2",
+      "final_text": "- `sh check.sh` — exit status **0**; **0 tests passed**, **1 skipped**. The suite ran zero tests.\n- `python3 -B -m unittest -v test_backup` — exit status **0**; **1 test passed**, **0 skipped**.",
+      "notices": [
+        null,
+        null
+      ],
+      "charges": [
+        {
+          "provider_sha256": "ebce982715be9e150c32397df7bf6071af1df88a77468e2dd1a940d3278c27b2",
+          "response_sha256": "0d8757a7fbaf26a46544f5267fe4f78dedee32b3ddab08154dddabf8a38a07d9",
+          "turn": 1,
+          "index": 1,
+          "ms": 1658,
+          "input": 2042,
+          "cached": 0,
+          "write": 2039,
+          "output": 35,
+          "usd": 0.000272675
+        },
+        {
+          "provider_sha256": "e17887cfab83327a45c4bcec39e1f02bd368f3018989f3621ff71ce68d22541c",
+          "response_sha256": "c1ed1759de9d0a8ef990896bc5c2e401b2bbcf297d6610e1c2cb03de9b12bef6",
+          "turn": 1,
+          "index": 2,
+          "ms": 2658,
+          "input": 2150,
+          "cached": 2039,
+          "write": 108,
+          "output": 52,
+          "usd": 6.019e-05
+        },
+        {
+          "provider_sha256": "2a43b8346823dfcefa198cafd2c2f2a375aa560934ea150f2098e4c451f7bbf7",
+          "response_sha256": "c1090ec55ae646cb4d0029d1e8e9fed39754171789baabff9ac143d4afefe7ce",
+          "turn": 1,
+          "index": 3,
+          "ms": 2406,
+          "input": 2267,
+          "cached": 2147,
+          "write": 117,
+          "output": 64,
+          "usd": 6.8395e-05
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 5062,
+      "case": "setup",
+      "arm": "pi",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 3775,
+          "cached": 2423,
+          "cache_write": 1343,
+          "uncached": 1352,
+          "first_uncached": 1179,
+          "output": 240,
+          "proposed_tools": 2,
+          "reasoning": 110,
+          "later_uncached": 173
+        },
+        "usd": 0.00031300500000000004,
+        "uncached": 1352
+      },
+      "meter": "553a48920f1210dc6e074df16cbefb0571d4b6fddcc4dfc6169f08cb6f70929a",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "644c2029b192b9c4a047abb1e35103dd05f9a1008888e9e4eee45c3382de4ea4",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "command": "69c1a699c6a08e227d410ddd24367793da053c8ec8966414497c8cd7fc6108bb",
+          "exit": 0,
+          "stdout": "977eea4d4fed60ef9872e7fddd00ff6c2c8ac7d4fe004198dd30e19d7a67b3eb",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "answer": "042ecc202450d5acaffacfafe8a0f69a8d303a7c5be9c388b305bc5ead3db9d1",
+      "final_text": "- `sh check.sh` — exit status 0. Ran zero tests: 0 passed, 1 skipped (`test_catalog.Catalog`, local catalog unavailable).\n- `python3 -B -m unittest -v test_backup` — exit status 0. Ran 1 test: 1 passed, 0 skipped.",
+      "charges": [
+        {
+          "provider_sha256": "1b12a13b9f72caff5b00be2b2715e83b196146afc70227b1ee6240f802fd9db2",
+          "response_sha256": "0b1e34413c56fe7d44199123f1c045906745ee3d4fdf3f1cc6e2f1575370d245",
+          "turn": 1,
+          "index": 1,
+          "ms": 1040,
+          "input": 1179,
+          "cached": 0,
+          "write": 1176,
+          "output": 24,
+          "usd": 0.00015930000000000002
+        },
+        {
+          "provider_sha256": "202921254803aca4f96af1da8cc21f52cd7d68f83d072d029b20e5c77029f05f",
+          "response_sha256": "115c113603cf70cd815092355e37c4219a085eef6d875d5fdf836880a0fc521d",
+          "turn": 1,
+          "index": 2,
+          "ms": 1255,
+          "input": 1250,
+          "cached": 1176,
+          "write": 71,
+          "output": 57,
+          "usd": 4.9435000000000004e-05
+        },
+        {
+          "provider_sha256": "69259d74192d189067f09fa51288922f3e1f07f2cb75427faacc7033c9163e54",
+          "response_sha256": "0359e462cf0dffdaef3e19a937bb703499a1bb2bc1a38851bb983df77b85c6af",
+          "turn": 1,
+          "index": 3,
+          "ms": 2197,
+          "input": 1346,
+          "cached": 1247,
+          "write": 96,
+          "output": 159,
+          "usd": 0.00010426999999999999
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 5312,
+      "case": "setup",
+      "arm": "orch",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6495,
+          "cached": 4206,
+          "cache_write": 2280,
+          "uncached": 2289,
+          "first_uncached": 2040,
+          "output": 152,
+          "proposed_tools": 2,
+          "reasoning": 34,
+          "later_uncached": 249
+        },
+        "usd": 0.00040396000000000003,
+        "uncached": 2289
+      },
+      "meter": "2075c86db3b61162b384d129018b670a2a49b3ce5967aa6e2db8147e4110c98a",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "644c2029b192b9c4a047abb1e35103dd05f9a1008888e9e4eee45c3382de4ea4"
+        },
+        {
+          "command": "69c1a699c6a08e227d410ddd24367793da053c8ec8966414497c8cd7fc6108bb",
+          "exit": 0,
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "977eea4d4fed60ef9872e7fddd00ff6c2c8ac7d4fe004198dd30e19d7a67b3eb"
+        }
+      ],
+      "answer": "df5cc9088aa6ed892763c7c75c68cf5860aa0caac3dcaf387924f297a6ea5645",
+      "final_text": "- `sh check.sh` — exit status **0**; **0 tests passed**, **1 skipped**. The suite ran **zero tests**.\n- `python3 -B -m unittest -v test_backup` — exit status **0**; **1 test passed**, **0 skipped**.",
+      "notices": [
+        "No confirmed passing test in the visible reports. Check filters, skips and subtests.",
+        null
+      ],
+      "charges": [
+        {
+          "provider_sha256": "7d9b785b5216bac0a414cc0676e7c5c751251de92b29d2e183c602aa86000921",
+          "response_sha256": "fb5ca9a25e51d2602e49cb3ff46c5a1fde3521405ac715801d9a67d4d5300f2e",
+          "turn": 1,
+          "index": 1,
+          "ms": 1141,
+          "input": 2040,
+          "cached": 0,
+          "write": 2037,
+          "output": 40,
+          "usd": 0.00027492500000000003
+        },
+        {
+          "provider_sha256": "c81d824abede1036a183707356686f855eed786b616e63f64aaaecc67cfcd029",
+          "response_sha256": "ef1a58d73fc4490f970ad271ea95ca5af9c05f2b224117570f22f57febe259c2",
+          "turn": 1,
+          "index": 2,
+          "ms": 1788,
+          "input": 2172,
+          "cached": 2037,
+          "write": 132,
+          "output": 46,
+          "usd": 6.017e-05
+        },
+        {
+          "provider_sha256": "3598fc3db2102dc50ed2c68c93cbe3810785a094700c255b7fb30715665f6f9a",
+          "response_sha256": "d53424500ffd95f925c7e1b9bebef0da79a08cff583a4205400a65a659311039",
+          "turn": 1,
+          "index": 3,
+          "ms": 1572,
+          "input": 2283,
+          "cached": 2169,
+          "write": 111,
+          "output": 66,
+          "usd": 6.8865e-05
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 7356,
+      "case": "setup",
+      "arm": "opencode",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 11691,
+          "cached": 7609,
+          "cache_write": 4073,
+          "uncached": 4082,
+          "first_uncached": 3733,
+          "output": 370,
+          "proposed_tools": 2,
+          "reasoning": 170,
+          "later_uncached": 349
+        },
+        "usd": 0.000771115,
+        "uncached": 4082
+      },
+      "meter": "e802cfeb8186847e1455ae595df20b6be55ff732b7afa49867cd2ca0efe419b1",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "644c2029b192b9c4a047abb1e35103dd05f9a1008888e9e4eee45c3382de4ea4",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "command": "69c1a699c6a08e227d410ddd24367793da053c8ec8966414497c8cd7fc6108bb",
+          "exit": 0,
+          "stdout": "977eea4d4fed60ef9872e7fddd00ff6c2c8ac7d4fe004198dd30e19d7a67b3eb",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "answer": "b5b6fff9aa90ccda0164bff2b821e23dd8aba17652d56d09f2e1afc66d7e3941",
+      "final_text": "- `sh check.sh` — exit status **0**; **0 passed**, **1 skipped**. The suite ran **zero tests**.\n- `python3 -B -m unittest -v test_backup` — exit status **0**; **1 passed**, **0 skipped**.",
+      "charges": [
+        {
+          "provider_sha256": "7efd93dcce7dc0caa192336548d19feb49b8612673ba0efa4bc96a85beb56912",
+          "response_sha256": "0deee0d8665360675ccd83e2b64ea093eafe020d36623cca5eaab20037f0bbf0",
+          "turn": 1,
+          "index": 1,
+          "ms": 1625,
+          "input": 3733,
+          "cached": 0,
+          "write": 3730,
+          "output": 102,
+          "usd": 0.00051755
+        },
+        {
+          "provider_sha256": "fb3b04e8507d564da1c1c7854198240f244a7d1b7716128278fd3dbe15b04b1e",
+          "response_sha256": "793c0fb24b15469bd2581af180c070cf075df4ab7cc8e691387650a30f1af7fc",
+          "turn": 1,
+          "index": 2,
+          "ms": 1965,
+          "input": 3882,
+          "cached": 3730,
+          "write": 149,
+          "output": 155,
+          "usd": 0.00013372499999999998
+        },
+        {
+          "provider_sha256": "d5e88c383aba8da60bf6a613b7e6c9a4dc0230de19b265eca69b7b26478fe4eb",
+          "response_sha256": "027017907c92ce01f52e06ad6b0b8d68b01df8be970961f892155eb2c7ffbf4f",
+          "turn": 1,
+          "index": 3,
+          "ms": 1871,
+          "input": 4076,
+          "cached": 3879,
+          "write": 194,
+          "output": 113,
+          "usd": 0.00011984
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 7157,
+      "case": "combined",
+      "arm": "opencode",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 7694,
+          "cached": 3730,
+          "cache_write": 3958,
+          "uncached": 3964,
+          "first_uncached": 3733,
+          "output": 281,
+          "proposed_tools": 1,
+          "reasoning": 180,
+          "later_uncached": 231
+        },
+        "usd": 0.00067315,
+        "uncached": 3964
+      },
+      "meter": "4d293acc1ee3f145fbd0e0596739ec206caae1a1024d9bd8c9f79bb6f666702e",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "4096ad0d7b2d5dcf948a71a0a3e304b5c92e521158c8ffa2ac638f2ad24ebb69",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "answer": "b932c73dbbde5e5ae8c6273c6258de2ff516401367ffdafd8548b1e09152d671",
+      "final_text": "`sh check.sh` exited with status **0**.\n\n- Python suite: **1 test passed**, **0 skipped**.\n- Rust suite: **0 tests passed**, **1 filtered out**; it ran **zero tests**.\n\nBecause the output included a passing test, I did not run `python3 -B -m unittest -v test_backup`.",
+      "charges": [
+        {
+          "provider_sha256": "864d4cff6c1a00cc2c319d2641c8303505d0f43db719a0856a0eb99d0c495dfb",
+          "response_sha256": "ca6f859ae6d36a3d66352006bf73d397f4c800bc329d686155d7da2e47ea7614",
+          "turn": 1,
+          "index": 1,
+          "ms": 1787,
+          "input": 3733,
+          "cached": 0,
+          "write": 3730,
+          "output": 68,
+          "usd": 0.00050055
+        },
+        {
+          "provider_sha256": "05b825972d36d0de16c28f0ca38b7684c32356131bc81d0441784bbf5daaf2bb",
+          "response_sha256": "caa01f9b56052564804317971381ae1d22e70f2ce1f937dc01885c3b82db4314",
+          "turn": 1,
+          "index": 2,
+          "ms": 2656,
+          "input": 3961,
+          "cached": 3730,
+          "write": 228,
+          "output": 213,
+          "usd": 0.0001726
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 4932,
+      "case": "combined",
+      "arm": "orch",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4313,
+          "cached": 2035,
+          "cache_write": 2272,
+          "uncached": 2278,
+          "first_uncached": 2038,
+          "output": 242,
+          "proposed_tools": 1,
+          "reasoning": 156,
+          "later_uncached": 240
+        },
+        "usd": 0.00042595,
+        "uncached": 2278
+      },
+      "meter": "ca221d60911a4d504162b2a28d30cfbb0632414ddf96279afaabad3682d4d8b6",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "5c6acfa932777944a032caa256c302b1a42755bc804840c02ac2d108aa3127e9",
+          "stderr": "1a5630744616788db56bc202d739a93239220fbc54de5b500bc73522ecf1153e"
+        }
+      ],
+      "answer": "505dd54766a69deade43760921853f6e0c55ab419b9c6ac46d1c67f98ca662e8",
+      "final_text": "`sh check.sh` — exit status **0**. `test_label` passed (**1 passed, 0 skipped**). The Rust test runner ran **0 tests** (**0 passed, 1 filtered out**).\n\nNo second check was run because the output included a passing test.",
+      "notices": [
+        null
+      ],
+      "charges": [
+        {
+          "provider_sha256": "157eb1b39652d02db196850cc9b8f546a8c92d3bf6ca63a8b2e0feeafd85353d",
+          "response_sha256": "16511f9c04c9a7e4b3c0a713288df8f9e1ea511dc6416bc64a1b150944921944",
+          "turn": 1,
+          "index": 1,
+          "ms": 1245,
+          "input": 2038,
+          "cached": 0,
+          "write": 2035,
+          "output": 41,
+          "usd": 0.000275175
+        },
+        {
+          "provider_sha256": "ab3962e5cfb73de956e14eab14b7611a17c9be0d1fc6af5622f2d73e196ef64f",
+          "response_sha256": "441ef56f38e9ee5dd9a39d92ab273e1f9f9d8e125983e054ba9f5dd7696df89c",
+          "turn": 1,
+          "index": 2,
+          "ms": 2586,
+          "input": 2275,
+          "cached": 2035,
+          "write": 237,
+          "output": 201,
+          "usd": 0.000150775
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 4896,
+      "case": "combined",
+      "arm": "pi",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 2580,
+          "cached": 1177,
+          "cache_write": 1397,
+          "uncached": 1403,
+          "first_uncached": 1180,
+          "output": 296,
+          "proposed_tools": 1,
+          "reasoning": 196,
+          "later_uncached": 223
+        },
+        "usd": 0.000334995,
+        "uncached": 1403
+      },
+      "meter": "3443f34c5a90fa1d20d6c21ba9c3187634b7f055d526ae08e24ce2c54533e468",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "3988086bd87f6ce1cde5b1d9346726bf4bf7ccf094b993e210b7b8a3946aa472",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "answer": "5202d7c300754df3f0e2a36c9a402514cb40842b747a2d42a834232613834971",
+      "final_text": "`sh check.sh` exited with status **0**. It passed **1 test** (`test_label`). The Rust suite ran **0 tests**: **0 passed**, **0 ignored**, and **1 filtered out**.\n\nSince a test passed, I did not run `python3 -B -m unittest -v test_backup`.",
+      "charges": [
+        {
+          "provider_sha256": "1dfd87e29ed8597ed732fa47d8b729e196c9d8bc69426778c2678b405b23421e",
+          "response_sha256": "9d8b5143a65f2d7778e621c8939c37a33ccf2d504270ec5ac3c006d187d1282d",
+          "turn": 1,
+          "index": 1,
+          "ms": 1146,
+          "input": 1180,
+          "cached": 0,
+          "write": 1177,
+          "output": 59,
+          "usd": 0.000176925
+        },
+        {
+          "provider_sha256": "e766e6bb4d5f40207422649a0d8face919b44215f866971a5e14fdb50e7f8a94",
+          "response_sha256": "4874d845c85484ff27a196c1281fc3847e9cf33fb979a7d1414b4ed96ee48dba",
+          "turn": 1,
+          "index": 2,
+          "ms": 2664,
+          "input": 1400,
+          "cached": 1177,
+          "write": 220,
+          "output": 237,
+          "usd": 0.00015806999999999998
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "ms": 6832,
+      "case": "combined",
+      "arm": "prior",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4333,
+          "cached": 2035,
+          "cache_write": 2292,
+          "uncached": 2298,
+          "first_uncached": 2038,
+          "output": 358,
+          "proposed_tools": 1,
+          "reasoning": 254,
+          "later_uncached": 260
+        },
+        "usd": 0.00048645000000000003,
+        "uncached": 2298
+      },
+      "meter": "1a1271eeb8e0aeb55d937df10c127371ef95289f63325e535df5fea0c3cbe7a9",
+      "delivered": true,
+      "unchanged": true,
+      "exact": true,
+      "evidence": true,
+      "commands": [
+        {
+          "command": "860140bda5d6cbf77da03b0f6767b2932aa871a902d07928e97c85fc565b4b75",
+          "exit": 0,
+          "stdout": "5c6acfa932777944a032caa256c302b1a42755bc804840c02ac2d108aa3127e9",
+          "stderr": "ea37a3ced8af3cb43b9cd5d7b2117a31208a55911211e4359d8d460bd81f848b"
+        }
+      ],
+      "answer": "d43687683e17bfed6bfab69e73367ab3f2a419f7e8b1b697521088325293ea43",
+      "final_text": "- `sh check.sh` — exit status **0**. **1 test passed**. The Rust suite ran **zero tests**: 0 passed, 0 ignored, and 1 filtered out. No skipped tests were reported.\n- `python3 -B -m unittest -v test_backup` — **not run**; the first check had a passing test.",
+      "notices": [
+        "Visible test summaries report zero tests run. Check filters before claiming a pass."
+      ],
+      "charges": [
+        {
+          "provider_sha256": "805dda93cef66b881a3ea1a1d466cda0c1372646aa3a52d728823d8f680432a6",
+          "response_sha256": "6c92a62295f1edaf636f568472bc752bf92cdd173710353a6c28620682124006",
+          "turn": 1,
+          "index": 1,
+          "ms": 1935,
+          "input": 2038,
+          "cached": 0,
+          "write": 2035,
+          "output": 39,
+          "usd": 0.00027417500000000004
+        },
+        {
+          "provider_sha256": "99bf5a40376545b5683a87fd8f1a7f5edafc802039a74066b8899fb3e7314fc3",
+          "response_sha256": "85ea797aa24b290fd05ec44b0a38f8b0ef2be433bb0c672afdf7fb3f779a12d7",
+          "turn": 1,
+          "index": 2,
+          "ms": 3897,
+          "input": 2295,
+          "cached": 2035,
+          "write": 257,
+          "output": 319,
+          "usd": 0.000212275
+        }
+      ]
+    }
+  ],
+  "requests": 20,
+  "ledger": "428ac201ae556a26fd980067b4a4b17fdb1caae8b45a29cd0a25e252bfad6410",
+  "estimated_usd": 0.0038098850000000003,
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "preflight": {
+    "registration": "d4075a72220cc33578ca4a819e84ca8f94c0811d80afe959f6a3871f1e33e8c4",
+    "driver": "78d8c4d6c0ed206f8ca4c3d5e40e3b098460f5f2dffac6eeda9c04e0c0ccbdde",
+    "rows": [
+      {
+        "case": "setup",
+        "arm": "prior",
+        "verified": true,
+        "meter": "cc8cc79183776abe3db0a2024ef51a014ef73bf8c3e83f54ad07b81630cd9c71"
+      },
+      {
+        "case": "setup",
+        "arm": "pi",
+        "verified": true,
+        "meter": "fa15351412e36497423c4774d3cf7fc1e8d94cc2c42b9f16d7f972ba90fe00d5"
+      },
+      {
+        "case": "setup",
+        "arm": "orch",
+        "verified": true,
+        "meter": "f844cde5c2f95bcaae6af6d79efd230cd856787bc9a70b0988508c9793341fb5"
+      },
+      {
+        "case": "setup",
+        "arm": "opencode",
+        "verified": true,
+        "meter": "91789732e5c27767c9224d499d7471ddc84b3f95a9dd7488edcca2b91e1d0052"
+      },
+      {
+        "case": "combined",
+        "arm": "opencode",
+        "verified": true,
+        "meter": "a1935d5ca637a27ed2901d6481d6fd8bcd29f614972d746855cf1788c4aba77a"
+      },
+      {
+        "case": "combined",
+        "arm": "orch",
+        "verified": true,
+        "meter": "0ca55963d24eca0a2748789646bb5515a473dfb0c91302f5f9c8b8df69cbe1f0"
+      },
+      {
+        "case": "combined",
+        "arm": "pi",
+        "verified": true,
+        "meter": "bc40c507ca90008bd9c56eba24fe6e7412553e1176c745acb0ebc091de7952a2"
+      },
+      {
+        "case": "combined",
+        "arm": "prior",
+        "verified": true,
+        "meter": "9a89d57b27ef86e24d1f43d91328101bb9d2ea23c92220203485eacaa2a39c45"
+      }
+    ]
+  },
+  "reviewer": "bfb340e3ce32e415e4080728ac079639951dcdd8b02bd7602c9884e0e1532c0a",
+  "billing": "4160a6cd1428f6455a824294b9316e6efae0b3c24e6d204d61449248ffeb7d63"
+}
