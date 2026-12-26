@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Generic Agent
+
+- Prefer a single response with separate foreground calls for independent
+  routine checks. Reserve background overlap for checks expected to save
+  more time than a model round trip. This changes the default instructions.
+  Resume interrupted runs with their original configuration.
+
 ## [0.6.0]
 
 ### Generic Agent

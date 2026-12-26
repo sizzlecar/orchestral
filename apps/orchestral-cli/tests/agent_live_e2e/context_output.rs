@@ -198,6 +198,7 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
                     !additional
                 );
                 assert!(system.contains("Default to foreground with cmd alone"));
+                assert!(system.contains("separate foreground calls in one response"));
                 assert!(system.contains("independent slow checks safe to overlap"));
                 assert!(system.contains("batch write_stdin exit polls for all live checks"));
                 assert!(system.contains("Confirm success before dependent steps"));
@@ -257,6 +258,42 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
         assert!(output.status.success(), "{}", output.stderr_text());
         assert_eq!(server.join().unwrap().len(), 3);
     }
+}
+
+#[test]
+fn one_foreground_batch_returns_both_exits_without_polling() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("foreground-batch");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            session_history::batch_response(&[
+                (
+                    "first",
+                    "exec_command",
+                    json!({"cmd":"printf first; exit 7"}),
+                ),
+                ("second", "exec_command", json!({"cmd":"printf second"})),
+            ])
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.len(), 2, "{results:?}");
+            for (entry, (code, marker)) in results.iter().zip([(7, "first"), (0, "second")]) {
+                let result = &entry["result"];
+                assert_eq!(result["exit_code"], code, "{result}");
+                assert_eq!(result["stdout"], marker, "{result}");
+                assert!(result.get("session_id").is_none(), "{result}");
+            }
+            openai_text_response("The first command failed and the second succeeded.")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "foreground", "Check both commands.", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 2);
 }
 
 #[test]

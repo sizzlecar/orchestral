@@ -438,9 +438,13 @@ poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit
 
 ### Overlapping independent slow checks
 
-The Generic Agent normally runs commands in the foreground. When several slow checks are
-independent and safe to run together, the default instructions ask the model to launch them in
-one response. Each `exec_command` call uses the following option.
+For independent routine checks, including those of unknown duration, the Generic Agent asks the
+model to send separate foreground commands in one response. The Host runs them in order. If
+each exits within the foreground wait, the model receives every exit code together without polling.
+
+When several checks are known to be slow, safe to overlap and likely to save more time than
+another model round trip, the model can launch them together. Each `exec_command` call uses
+the following option.
 
 ```json
 {"session":{"kind":"background","return_after_ms":1}}
