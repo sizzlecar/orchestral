@@ -1,0 +1,121 @@
+{
+  "scope": "Public frozen sources. Native offline tests on reference and seeded faults, not on submitted edits. No live model, client score, timing or claims about unexecuted tests.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "driver": "af6aa5d99a4639b2a3696830f08c73b7f6bbc332f7dab50b432b006d34363c35",
+  "config": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "probe": "de611a59348839cb4c46f4675d6549fb21a45de852fd58307ce1fdf95c0e9da2",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "checks": {
+    "single_document": [
+      "-p",
+      "orchestral-cli",
+      "--test",
+      "agent_live_e2e",
+      "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model",
+      "--",
+      "--exact"
+    ],
+    "discovery": [
+      "-p",
+      "orchestral-project-instructions-fs",
+      "--test",
+      "discovery"
+    ],
+    "contract": [
+      "-p",
+      "orchestral-project-instructions-fs",
+      "--test",
+      "coding_eval_contract",
+      "--",
+      "--test-threads=1"
+    ]
+  },
+  "results": {
+    "reference": {
+      "single_document": {
+        "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model": "ok"
+      },
+      "discovery": {
+        "fallback_names_cannot_escape_the_instruction_directory": "ok",
+        "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back": "ok",
+        "instruction_symlinks_cannot_read_outside_the_selected_directory": "ok",
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions": "ok",
+        "same_directory_instruction_aliases_are_supported": "ok"
+      },
+      "contract": {
+        "aggregate_instruction_bytes_are_bounded": "ok",
+        "overlapping_workspaces_load_each_source_once": "ok",
+        "zero_instruction_budget_is_invalid": "ok"
+      }
+    },
+    "empty": {
+      "single_document": {
+        "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model": "ok"
+      },
+      "discovery": {
+        "fallback_names_cannot_escape_the_instruction_directory": "ok",
+        "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back": "FAILED",
+        "instruction_symlinks_cannot_read_outside_the_selected_directory": "ok",
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions": "ok",
+        "same_directory_instruction_aliases_are_supported": "ok"
+      },
+      "contract": {
+        "aggregate_instruction_bytes_are_bounded": "ok",
+        "overlapping_workspaces_load_each_source_once": "ok",
+        "zero_instruction_budget_is_invalid": "ok"
+      }
+    },
+    "aggregate": {
+      "single_document": {
+        "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model": "ok"
+      },
+      "discovery": {
+        "fallback_names_cannot_escape_the_instruction_directory": "ok",
+        "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back": "ok",
+        "instruction_symlinks_cannot_read_outside_the_selected_directory": "ok",
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions": "ok",
+        "same_directory_instruction_aliases_are_supported": "ok"
+      },
+      "contract": {
+        "aggregate_instruction_bytes_are_bounded": "FAILED",
+        "overlapping_workspaces_load_each_source_once": "ok",
+        "zero_instruction_budget_is_invalid": "ok"
+      }
+    },
+    "zero": {
+      "single_document": {
+        "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model": "ok"
+      },
+      "discovery": {
+        "fallback_names_cannot_escape_the_instruction_directory": "ok",
+        "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back": "ok",
+        "instruction_symlinks_cannot_read_outside_the_selected_directory": "ok",
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions": "ok",
+        "same_directory_instruction_aliases_are_supported": "ok"
+      },
+      "contract": {
+        "aggregate_instruction_bytes_are_bounded": "ok",
+        "overlapping_workspaces_load_each_source_once": "ok",
+        "zero_instruction_budget_is_invalid": "FAILED"
+      }
+    },
+    "both": {
+      "single_document": {
+        "project_instructions::cli_reports_oversized_instructions_before_dispatching_a_model": "ok"
+      },
+      "discovery": {
+        "fallback_names_cannot_escape_the_instruction_directory": "ok",
+        "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back": "ok",
+        "instruction_symlinks_cannot_read_outside_the_selected_directory": "ok",
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions": "ok",
+        "same_directory_instruction_aliases_are_supported": "ok"
+      },
+      "contract": {
+        "aggregate_instruction_bytes_are_bounded": "FAILED",
+        "overlapping_workspaces_load_each_source_once": "ok",
+        "zero_instruction_budget_is_invalid": "FAILED"
+      }
+    }
+  }
+}
