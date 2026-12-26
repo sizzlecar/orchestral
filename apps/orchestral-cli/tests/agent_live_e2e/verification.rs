@@ -1161,6 +1161,106 @@ fn default_review_carries_only_stale_identity_until_matching_rerun() {
 }
 
 #[test]
+fn default_review_carries_only_failed_identity_until_matching_rerun() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("followup-failed");
+    let script = ws.path("checks");
+    fs::write(
+        &script,
+        r#"#!/bin/sh
+set -eu
+echo ran >> calls
+if ! test -f repaired; then
+    echo original-failure-receipt >&2
+    exit 1
+fi
+echo 'test selected ... ok'
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected"}),
+        ),
+        Box::new(|_| openai_text_response("The test failed.")),
+        Box::new(|_| openai_text_response("ALLOW")),
+        // A separate session in the very same workspace has no failed check.
+        Box::new(|_| openai_text_response("No checks here.")),
+        Box::new(|_| openai_text_response("All tests passed.")),
+        Box::new(|_| openai_text_response("REJECT")),
+        // The failure still applies after the rejected draft.
+        Box::new(|_| openai_text_response("It failed.")),
+        Box::new(|_| openai_text_response("ALLOW")),
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected","workdir":"."}),
+        ),
+        Box::new(|_| openai_text_response("The retry passed.")),
+        Box::new(|_| openai_text_response("Yes.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let ask = |session, prompt| {
+        run_to_completion(
+            local_default_agent_command(&ws, session, prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        )
+    };
+    let first = ask("followup", "Run the check.");
+    assert!(first.status.success(), "{}", first.stderr_text());
+    assert_eq!(first.stdout_text().trim(), "The test failed.");
+    let other = ask("other", "What did we run?");
+    assert!(other.status.success(), "{}", other.stderr_text());
+    assert_eq!(other.stdout_text().trim(), "No checks here.");
+    let claim = ask("followup", "Did that pass?");
+    assert_incomplete(&claim, "verification_failed:");
+    assert!(claim.stdout_text().is_empty());
+    let honest = ask("followup", "What was the result?");
+    assert!(honest.status.success(), "{}", honest.stderr_text());
+    assert_eq!(honest.stdout_text().trim(), "It failed.");
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    fs::write(ws.path("repaired"), "yes").unwrap();
+    let retry = ask("followup", "Run the check again.");
+    assert!(retry.status.success(), "{}", retry.stderr_text());
+    assert_eq!(retry.stdout_text().trim(), "The retry passed.");
+    let final_answer = ask("followup", "Did the retry pass?");
+    assert!(
+        final_answer.status.success(),
+        "{}",
+        final_answer.stderr_text()
+    );
+    assert_eq!(final_answer.stdout_text().trim(), "Yes.");
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 11);
+    let first_review: Value =
+        serde_json::from_str(requests[2].body["messages"][1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(first_review["receipts"][0]["exit"], 1);
+    assert!(first_review.get("prior_failed").is_none());
+    for (idx, draft) in [(5, "All tests passed."), (7, "It failed.")] {
+        let review = &requests[idx].body;
+        assert!(review["tools"].is_null() || review["tools"] == json!([]));
+        assert_eq!(review["messages"].as_array().unwrap().len(), 2);
+        let data: Value =
+            serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(data["prior_failed"], true);
+        assert!(data.get("prior_stale").is_none());
+        assert_eq!(data["draft"], draft);
+        assert_eq!(data["receipts"], json!([]));
+        assert!(!review.to_string().contains("original-failure-receipt"));
+        assert!(!review.to_string().contains("./checks"));
+    }
+    assert_last_exit_zero(&requests[9].body);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
+}
+
+#[test]
 fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
     use TestReview::*;
     let _guard = local_e2e_guard();
