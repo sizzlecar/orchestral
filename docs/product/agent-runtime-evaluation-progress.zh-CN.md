@@ -4,6 +4,32 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 从终端接手 Rust 构建时重复编译
+
+**先区分两种等待。** [公开预算题的原始编译记录复核](../../testing/orchestral-coding-eval/reports/2026-12-26-cargo-targets.json)显示，预热为文件系统插件构建了 78 个包，随后清理工作区产物。Orch 6712fd3 运行整套 CLI，OpenCode 和提示词实验版各选一个用例。三次构建的 298 对包名与版本完全相同，其中 47 对也出现在预热中。同名同版本仍可能有不同特性，不能据此判断缓存失效。Cargo 分别报告 71、69、74 秒。Pi 没有构建该目标。原 A 组已在 Cargo 配置中固定编译参数，用同样的配置做本机对照，新旧程序都复用了已编译的测试。下述修复不能消除额外目标的首次编译。
+
+**另一个可复现的等待发生在本地终端和 Agent 交接时。** 从终端导出 `CARGO_PROFILE_DEV_DEBUG=0`、`CARGO_PROFILE_TEST_DEBUG=0` 和 `CARGO_INCREMENTAL=0`。旧程序启动命令时丢掉这些值。分别只设置其中一个也会触发重复编译。[修复 07ca130](https://github.com/sizzlecar/orchestral/commit/07ca130) 基于 6712fd3，按变量名和值检查后纳入命令环境，继续受工具授权约束。七个禁止或异常输入均未进入子进程，包括凭据、包装器、编译参数和外部输出目录。未设置变量时两版均命中缓存。产品分支 `perf/cargo-profile-inheritance` 与 `fix/test-notices` 独立，均未替换候选包。
+
+[42 次本机验证](../../testing/orchestral-coding-eval/reports/2026-12-26-cargo-handoff.json)各用独立新目录，先从终端构建两次，要求第二次命中。再启动 CLI，使用本地固定响应和相同的必测命令，测量 CLI 启动到退出的时间。每组五对交错，另有六组单次对照。测试每次都重新写入执行标记，修改源码后必须写出新值。
+
+| 场景 | 旧版重编 | 修复版重编 | 旧版中位毫秒 | 修复版中位毫秒 |
+|---|---:|---:|---:|---:|
+| 测试，源码未变 | 5/5 | 0/5 | 776 | 275 |
+| 开发构建，源码未变 | 5/5 | 0/5 | 289 | 258 |
+| 测试，源码有修改 | 5/5 | 5/5 | 784 | 734 |
+
+[冻结工作区分别重做一次](../../testing/orchestral-coding-eval/reports/2026-12-26-cargo-workspace-handoff.json)，使用 3cef7ef 的两份独立源码，先各自预热两遍，内联输出上限统一设为 16 KiB。旧版重编 78 个包，生成第二份测试程序，CLI 用时 22.488 秒。新版没有重编，测试程序的路径和摘要保持不变，用时 1.280 秒。两边均成功执行 5 项发现测试。没有付费模型调用，不能据此推断实际三方耗时改善，也未达到正式速度验收的样本量。
+
+[恢复四组](../../testing/orchestral-coding-eval/reports/2026-12-26-cargo-recovery.json)均只执行一次写入。仅设置有效变量且前一运行中断时，需要在原版恢复。CLI 库 13 项、评测脚本 7 项、格式、Clippy 和 Ruff 通过。首次误选二进制入口的零项结果不计入。复算使用 agents 目录，旧版与新版均以相同的 dev 配置构建并提供同一份配置文件。
+
+```sh
+python3 -B cargo_targets.py "$resume" "$trial" targets.json
+python3 -B cargo_handoff.py "$old" "$new" handoff.json
+python3 -B cargo_workspace_handoff.py "$old" "$new" workspace.json
+python3 -B cargo_recovery.py "$old" "$new" recovery.json
+python3 -B -m unittest test_cargo_handoff test_verification_paths
+```
+
 ## 12 月 26 日 · 让模型提醒和必测命令使用相同的 Python 证据
 
 [实验分支 96c9e04](https://github.com/sizzlecar/orchestral/commit/96c9e04) 基于 2a97a0f，未进入 6712fd3。旧版在 Python 通过、Rust 空套件分处两路输出时允许交付，却提醒模型没有执行测试。若提前读到的内容只有标准错误，最后一次轮询也可能给出错误提醒。两项新增回归在修改前失败。现在每个进程记录两路输出各自是否已读，之前返回过内容或丢过数据时，避免单凭最后一段提示空跑。完整的 Python 报告同时用于提醒与必测命令验收。没有新增执行或自动重试。
