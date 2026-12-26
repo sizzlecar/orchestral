@@ -455,6 +455,49 @@ fn verification_withholds_delivery_for_complete_empty_test_reports() {
 }
 
 #[test]
+fn verification_checks_quiet_pytest_reports_without_discarding_a_real_pass() {
+    let _guard = local_e2e_guard();
+    // Reproduce pytest -q output without requiring pytest in the sandbox.
+    for (progress, summary, empty) in [
+        ("s", "1 skipped in 0.01s", true),
+        ("x", "1 xfailed in 0.01s", true),
+        ("s.", "1 passed, 1 skipped in 0.01s", false),
+        ("log: skipped and xfailed", "1 skipped in 0.01s", false),
+    ] {
+        let ws = TestWorkspace::new("verification-pytest");
+        let check =
+            format!("printf '%s' '{progress:<74}[100%]'; echo; printf '%s' '{summary}'; echo");
+        let mut warned = false;
+        let result = verify_and_inspect(
+            &ws,
+            &check,
+            vec![tool("check", "exec_command", json!({"cmd":check}))],
+            |request| {
+                let results = model_tool_result_envelopes(request);
+                let observed = &results.last().unwrap()["result"];
+                assert_completed_exec_result(observed);
+                assert_eq!(
+                    observed["stdout"],
+                    format!("{progress:<74}[100%]\n{summary}\n")
+                );
+                warned = observed.get("test_notice").is_some();
+            },
+        );
+        if empty {
+            assert_incomplete(&result, "verification_empty");
+        } else {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        }
+        assert_eq!(warned, empty, "{check}");
+        assert_eq!(
+            run_payload_count(&ws, "delivery_committed"),
+            usize::from(!empty)
+        );
+        assert_eq!(run_payload_count(&ws, "run_incomplete"), usize::from(empty));
+    }
+}
+
+#[test]
 fn verification_checks_unittest_stderr_without_discarding_a_real_pass() {
     let _guard = local_e2e_guard();
     let divider = "-".repeat(70);

@@ -4,6 +4,7 @@
 use serde_json::Value;
 
 mod node;
+mod pytest;
 mod unittest;
 
 const LIMIT: usize = 64 * 1024;
@@ -74,6 +75,12 @@ impl VerificationCapture {
                     && ((stderr.is_empty() && node::no_pass(stdout))
                         || (stdout.is_empty() && node::no_pass(stderr))),
             );
+        }
+        if stdout.len().saturating_add(stderr.len()) <= LIMIT
+            && ((stderr.is_empty() && pytest::no_pass(stdout))
+                || (stdout.is_empty() && pytest::no_pass(stderr)))
+        {
+            return Some(true);
         }
         let out = unittest::has_summary(stdout);
         let err = unittest::has_summary(stderr);

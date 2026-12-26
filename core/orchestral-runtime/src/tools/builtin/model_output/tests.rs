@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v18"
+        "orchestral.builtin-exec-model-output/v19"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1309,5 +1309,28 @@ fn node_empty_report_warns_only_on_an_intact_successful_command() {
         let mut incomplete = output.clone();
         incomplete[key] = value;
         assert!(exec(&incomplete).get("test_notice").is_none());
+    }
+}
+
+#[test]
+fn pytest_warning_requires_one_complete_successful_command() {
+    let output = completed_command("sx  [100%]\n1 skipped, 1 xfailed in 0.02s\n");
+    assert!(exec(&output)["test_notice"]
+        .as_str()
+        .unwrap()
+        .contains("No confirmed"));
+    assert!(exec_summary(&output, 512).unwrap().contains("No confirmed"));
+    for (key, value) in [
+        ("stdout", json!("s. [100%]\n1 passed, 1 skipped in 0.02s\n")),
+        ("truncated", json!(true)),
+        ("dropped_bytes", json!(1)),
+        ("stdout_continued", json!(true)),
+        ("stderr_continued", json!(true)),
+        ("exit_code", json!(1)),
+        ("stderr", json!("other results")),
+    ] {
+        let mut partial = output.clone();
+        partial[key] = value;
+        assert!(exec(&partial).get("test_notice").is_none());
     }
 }
