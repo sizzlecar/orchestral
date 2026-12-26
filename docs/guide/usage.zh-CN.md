@@ -169,9 +169,10 @@ Ctrl+D 退出，或使用 `/quit` 停止并退出。审批须用 `a`/`d`，或�
 问题结束后恢复之前的草稿；先编辑或移动光标再发送，避免多按一次 Enter 意外提交旧草稿。
 
 CLI 依次发现 `.orchestral/config.yaml`、`.orchestral/config.yml`、
-`configs/orchestral.cli.yaml`、`orchestral.yaml`；都不存在时会生成
-`.orchestral/generated/` 下按内容隔离的配置缓存。默认配置与 CLI 覆盖配置以原子写入发布，
-并发终端不会读到写入中的文件，也不会覆盖其他终端的连接参数。可以用 `--config`、`--backend`、`--profile` 或
+`configs/orchestral.cli.yaml`、`orchestral.yaml`。都不存在时使用内置默认配置。
+每次启动都会校验原配置，在内存中应用本次命令行参数。多个终端可以共用一份只读配置，
+分别连接不同的模型服务。旧版生成的配置文件会保留。
+可以用 `--config`、`--backend`、`--profile` 或
 `--model` 显式选择，例如：
 
 ```bash

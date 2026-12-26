@@ -7,12 +7,10 @@ use serde_yaml::{Mapping, Value as YamlValue};
 
 use crate::google_auth::has_google_credentials;
 
-use super::{
-    ModelOverrides, GENERATED_CONFIG_DIR, GENERATED_CONFIG_FILE, GENERATED_OVERRIDE_CONFIG_SUFFIX,
-};
+use super::ModelOverrides;
 
 /// Resolve relative explicit paths from the invoking shell. Automatic project
-/// discovery and generated defaults belong to the selected workspace.
+/// discovery starts in the selected workspace.
 fn discover_config_path(workspace: &Path) -> Option<PathBuf> {
     [
         ".orchestral/config.yaml",
@@ -25,31 +23,9 @@ fn discover_config_path(workspace: &Path) -> Option<PathBuf> {
     .find(|path| path.exists())
 }
 
-pub(crate) fn prepare_runtime_config_path(
-    explicit: Option<PathBuf>,
-    workspace: &Path,
-    model_overrides: &ModelOverrides,
-    credential_file: Option<&Path>,
-) -> anyhow::Result<PathBuf> {
-    let base = match explicit.or_else(|| discover_config_path(workspace)) {
-        Some(path) => {
-            anyhow::ensure!(path.is_file(), "config file not found: {}", path.display());
-            path
-        }
-        None => super::config_storage::publish(
-            &workspace.join(GENERATED_CONFIG_DIR),
-            &format!(".{GENERATED_CONFIG_FILE}"),
-            &embedded_default_config(credential_file),
-        )?,
-    };
-    if model_overrides.is_empty() {
-        return Ok(base);
-    }
-    write_overridden_runtime_config(&base, model_overrides)
-}
-
-/// Resolve and validate diagnostics without creating files or contacting providers.
-pub(crate) fn inspect_runtime_config(
+/// Read a private snapshot for this invocation. Model overrides may contain
+/// connection details and must never require write access to the source directory.
+pub(crate) fn resolve_runtime_config(
     explicit: Option<PathBuf>,
     workspace: &Path,
     overrides: &ModelOverrides,
@@ -58,6 +34,7 @@ pub(crate) fn inspect_runtime_config(
     let path = explicit.or_else(|| discover_config_path(workspace));
     let raw = match &path {
         Some(path) => {
+            anyhow::ensure!(path.is_file(), "config file not found: {}", path.display());
             fs::read_to_string(path).with_context(|| format!("read config '{}'", path.display()))?
         }
         None => embedded_default_config(credential_file),
@@ -68,7 +45,7 @@ pub(crate) fn inspect_runtime_config(
             path.as_deref().unwrap_or(workspace).display()
         )
     })?;
-    Ok((serde_yaml::from_value(effective)?, path))
+    Ok((effective, path))
 }
 
 /// Listing a project's history must not materialize any configuration files.
@@ -82,29 +59,18 @@ pub(crate) fn read_history_config(
     Ok(serde_yaml::from_str(&embedded_default_config(None))?)
 }
 
-fn apply_overrides(raw: &str, overrides: &ModelOverrides) -> anyhow::Result<YamlValue> {
+fn apply_overrides(raw: &str, overrides: &ModelOverrides) -> anyhow::Result<OrchestralConfig> {
     use orchestral_core::config::validate_config;
-    let mut yaml: YamlValue = serde_yaml::from_str(raw)?;
-    let config: OrchestralConfig = serde_yaml::from_value(yaml.clone())?;
+    let config: OrchestralConfig = serde_yaml::from_str(raw)?;
     validate_config(&config)?;
-    if !overrides.is_empty() {
-        apply_model_overrides_to_yaml(&mut yaml, &config, overrides)?;
-        validate_config(&serde_yaml::from_value(yaml.clone())?)?;
+    if overrides.is_empty() {
+        return Ok(config);
     }
-    Ok(yaml)
-}
-
-fn write_overridden_runtime_config(
-    base_path: &Path,
-    overrides: &ModelOverrides,
-) -> anyhow::Result<PathBuf> {
-    let raw = fs::read_to_string(base_path)
-        .with_context(|| format!("read config '{}'", base_path.display()))?;
-    let yaml = apply_overrides(&raw, overrides)
-        .with_context(|| format!("load config '{}'", base_path.display()))?;
-    let output = serde_yaml::to_string(&yaml).context("serialize model overrides")?;
-    let parent = base_path.parent().unwrap_or_else(|| Path::new("."));
-    super::config_storage::publish(parent, GENERATED_OVERRIDE_CONFIG_SUFFIX, &output)
+    let mut yaml: YamlValue = serde_yaml::from_str(raw)?;
+    apply_model_overrides_to_yaml(&mut yaml, &config, overrides)?;
+    let effective = serde_yaml::from_value(yaml)?;
+    validate_config(&effective)?;
+    Ok(effective)
 }
 
 /// Switching providers must never carry the previous provider's model ID.
@@ -553,38 +519,35 @@ mod tests {
     }
 
     #[test]
-    fn concurrent_generated_configs_preserve_each_process_connection() {
+    fn concurrent_overrides_preserve_each_connection_without_writing_files() {
         let directory = std::env::temp_dir().join(format!("orch-config-{}", uuid::Uuid::new_v4()));
+        fs::create_dir(&directory).unwrap();
+        let source = directory.join("orchestral.yaml");
         let raw = embedded_default_config(None);
-        let ready = std::sync::Arc::new(std::sync::Barrier::new(3));
+        fs::write(&source, &raw).unwrap();
+        let ready = std::sync::Barrier::new(3);
         std::thread::scope(|scope| {
             let workers = (0..3)
                 .map(|index| {
                     let directory = &directory;
-                    let raw = &raw;
-                    let ready = ready.clone();
+                    let ready = &ready;
+                    let source = &source;
                     scope.spawn(move || {
-                        let base = super::super::config_storage::publish(
-                            directory,
-                            ".default.agent.yaml",
-                            raw,
-                        )
-                        .unwrap();
                         let model = format!("model-{index}");
                         let endpoint = format!("http://127.0.0.1:{}/v1", 18000 + index);
-                        let path = write_overridden_runtime_config(
-                            &base,
+                        ready.wait();
+                        let (config, path) = resolve_runtime_config(
+                            None,
+                            directory,
                             &ModelOverrides {
                                 model: Some(model.clone()),
                                 base_url: Some(endpoint.clone()),
                                 ..Default::default()
                             },
+                            None,
                         )
                         .unwrap();
-                        // Every process has finished publishing before any reads.
-                        // A shared override path would expose the last writer here.
-                        ready.wait();
-                        let config = load_config(&path).unwrap();
+                        assert_eq!(path.as_ref(), Some(source));
                         assert_eq!(config.agent.model.as_deref(), Some(model.as_str()));
                         assert_eq!(
                             config
@@ -595,7 +558,6 @@ mod tests {
                                 .as_deref(),
                             Some(endpoint.as_str())
                         );
-                        assert_eq!(fs::read_to_string(base).unwrap(), *raw);
                     })
                 })
                 .collect::<Vec<_>>();
@@ -603,6 +565,8 @@ mod tests {
                 worker.join().unwrap();
             }
         });
+        assert_eq!(fs::read_to_string(source).unwrap(), raw);
+        assert_eq!(fs::read_dir(&directory).unwrap().count(), 1);
         fs::remove_dir_all(directory).unwrap();
     }
 

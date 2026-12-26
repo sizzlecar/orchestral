@@ -23,8 +23,7 @@ use orchestral_core::agent_protocol::{
 };
 use orchestral_core::agent_session::{AgentSessionJournalStore, InMemoryAgentSessionJournalStore};
 use orchestral_core::config::{
-    load_config, BackendSpec, McpTransportSpec, ModelProfile, OrchestralConfig,
-    SessionSummarizerStrategy,
+    BackendSpec, McpTransportSpec, ModelProfile, OrchestralConfig, SessionSummarizerStrategy,
 };
 use orchestral_core::io::BlobStore;
 use orchestral_core::mcp_protocol::{McpServerId, McpTransportFactory};
@@ -80,7 +79,7 @@ use tokio_util::sync::CancellationToken;
 use crate::google_auth::{
     google_adc_is_explicitly_requested, resolve_google_vertex_auth, GoogleCredentialSource,
 };
-use crate::runtime::client::prepare_runtime_config_path;
+use crate::runtime::client::resolve_runtime_config;
 use crate::runtime::ModelOverrides;
 use crate::skill_command::{build_skill_setup, SkillManager};
 
@@ -319,14 +318,12 @@ async fn build_agent_host_with_journals(
     session_timers_enabled: bool,
 ) -> anyhow::Result<AgentHost> {
     let workspaces = CliWorkspaceSet::resolve(options.cwd.as_deref(), &options.add_dirs)?;
-    let config_path = prepare_runtime_config_path(
+    let (mut config, _) = resolve_runtime_config(
         options.config.clone(),
         &workspaces.primary,
         &options.model_overrides,
         options.credential_file.as_deref(),
     )?;
-    let mut config = load_config(&config_path)
-        .with_context(|| format!("load Generic Agent config '{}'", config_path.display()))?;
     if options.config.is_none() && options.cwd.is_some() && local_input_available.is_some() {
         crate::local_sessions::resolve_storage(&mut config, &workspaces.primary)?;
     }

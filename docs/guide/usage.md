@@ -199,10 +199,10 @@ for confirmation before another response is allowed. When a question ends, its p
 is restored; edit it or move the cursor before sending so an extra Enter cannot send it accidentally.
 
 The CLI discovers `.orchestral/config.yaml`, `.orchestral/config.yml`,
-`configs/orchestral.cli.yaml`, then `orchestral.yaml`; if none exists it creates
-an immutable configuration cache under `.orchestral/generated/`. Generated defaults and
-CLI overrides are published atomically and identified by content, so concurrent terminals
-cannot read a partial file or replace another terminal's connection settings.
+`configs/orchestral.cli.yaml`, then `orchestral.yaml`. If none exists, the CLI uses embedded
+defaults. Each invocation validates the source settings and applies any CLI
+overrides in memory. Concurrent terminals can use different connections with
+the same read-only configuration file. Older generated files are left untouched.
 Use `--config`, `--backend`, `--profile`, or `--model` for
 explicit selection. For example:
 

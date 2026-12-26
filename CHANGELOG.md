@@ -4,6 +4,10 @@
 
 ### Generic Agent
 
+- Resolve defaults and model overrides in memory. Concurrent clients can use
+  different endpoints with one read-only configuration file. Existing generated
+  configuration files are left untouched.
+
 - Disable automatic Python bytecode writes and isolate explicit compilation
   by default in sandboxed commands. Separate imports inside one build script
   now see equal-size source updates with unchanged timestamps.

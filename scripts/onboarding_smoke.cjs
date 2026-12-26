@@ -74,6 +74,32 @@ function run(args, cwd, extraEnv = {}) {
     console.log(`PASS ${name}`);
   }
   const prompt = ['--no-mcp', '--no-skills', 'Check this local model connection.'];
+  async function sharedSettings(cwd, readOnly) {
+    const directory = path.join(cwd, 'shared settings');
+    fs.mkdirSync(directory);
+    const config = path.join(directory, 'base.yaml');
+    const source = fs.readFileSync(path.join(__dirname, '../configs/orchestral.cli.yaml'));
+    fs.writeFileSync(config, source);
+    if (readOnly) fs.chmodSync(directory, 0o555);
+    try {
+      const clients = ['east', 'west'].map(name => {
+        const work = path.join(cwd, name);
+        fs.mkdirSync(work);
+        return run(['--config', config, '--base-url', `${base}/${name}/v1`, '--model', 'local-test', ...prompt], work);
+      });
+      for (const result of await Promise.all(clients)) assert.equal(result.code, 0, result.stderr);
+      assert.deepEqual(requests.filter(r => r.body).map(r => r.url).sort(),
+        ['/east/v1/chat/completions', '/west/v1/chat/completions']);
+      assert.deepEqual(fs.readFileSync(config), source);
+      assert.deepEqual(fs.readdirSync(directory), ['base.yaml']);
+    } finally {
+      if (readOnly) fs.chmodSync(directory, 0o700);
+    }
+  }
+  await scenario('connection overrides leave shared settings untouched', cwd => sharedSettings(cwd, false));
+  if (process.platform !== 'win32') {
+    await scenario('read only configuration supports connection overrides', cwd => sharedSettings(cwd, true));
+  }
   await scenario('URL only discovers a model', async cwd => {
     const result = await run(['--base-url', base, ...prompt], cwd);
     assert.equal(result.code, 0, result.stderr);
@@ -81,6 +107,7 @@ function run(args, cwd, extraEnv = {}) {
     assert.deepEqual(requests.map(req => req.url), ['/v1/models', '/v1/chat/completions']);
     assert.ok(requests.every(req => req.auth === undefined));
     assert.ok(!fs.existsSync(path.join(cwd, '.orchestral', 'config.yaml')));
+    assert.ok(!fs.existsSync(path.join(cwd, '.orchestral', 'generated')));
   });
   await scenario('full endpoint and explicit model discover capacity', async cwd => {
     const result = await run(['--base-url', `${base}/proxy/v1/chat/completions`, '--model', 'local-test', ...prompt], cwd);
