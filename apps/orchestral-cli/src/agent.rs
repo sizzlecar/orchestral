@@ -456,6 +456,7 @@ async fn build_agent_host_with_journals(
                     FileAgentJournalStore::open_single_writer(root)
                         .with_context(|| format!("open Agent Journal at '{}'; if resuming, close the other terminal controlling this session", root.display()))?,
                 );
+                crate::local_state::exclude_from_git(&base_journal_root);
                 CliJournalStores {
                     run: store.clone(),
                     session: store.clone(),
@@ -1531,11 +1532,13 @@ fn command_runtime_temp_root(workspace_roots: &BTreeSet<String>) -> anyhow::Resu
 fn build_cli_blob_store(config: &OrchestralConfig) -> anyhow::Result<Arc<dyn BlobStore>> {
     match config.artifacts.backend.trim() {
         "memory" | "in_memory" => Ok(Arc::new(InMemoryBlobStore::default())),
-        "local" | "filesystem" | "fs" => Ok(Arc::new(
-            FileBlobStore::open(&config.artifacts.root_dir).with_context(|| {
-                format!("open Artifact BlobStore at '{}'", config.artifacts.root_dir)
-            })?,
-        )),
+        "local" | "filesystem" | "fs" => {
+            let root = Path::new(&config.artifacts.root_dir);
+            let store = FileBlobStore::open(root)
+                .with_context(|| format!("open Artifact BlobStore at '{}'", root.display()))?;
+            crate::local_state::exclude_from_git(root);
+            Ok(Arc::new(store))
+        }
         mode => bail!("unsupported BlobStore mode for Generic Agent Artifact results: {mode}"),
     }
 }

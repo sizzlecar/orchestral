@@ -176,6 +176,8 @@ orchestral "定位并修复这个问题，运行相关测试。"
 orchestral resume --last
 ```
 
+本地 CLI 会在默认的 `.orchestral/agent-journal` 和 `.orchestral/artifacts` 目录内为生成文件创建 Git 忽略规则。已有的忽略文件会保留。提交前请检查自定义规则和已纳入版本管理的历史文件，Git 忽略规则对已跟踪文件无效。
+
 用 `orchestral doctor` 查看当前配置、模型和可选预设。临时选择模型可直接运行 `orchestral --profile deepseek-chat`，进入会话后用 `/model` 切换。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。
 
 无人值守时使用 `--input-mode none`，单次任务会拒绝需要新审批的操作。默认的 `auto` 仅从终端读取答复。若脚本要通过受信任的管道回答问题或审批，请将任务作为命令行参数传入，并显式使用 `--input-mode interactive`。

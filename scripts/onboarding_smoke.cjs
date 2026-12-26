@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 
 const binary = path.resolve(process.argv[2] || `target/debug/orchestral${process.platform === 'win32' ? '.exe' : ''}`);
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'orchestral onboarding 中文 '));
@@ -236,6 +236,37 @@ function run(args, cwd, extraEnv = {}) {
     assert.notEqual(mismatch.code, 0);
     assert.match(mismatch.stderr, /--profile/);
     assert.equal(requests.length, 0);
+  });
+  await scenario('Git keeps user files visible without staging local session state', async cwd => {
+    const git = (...args) => execFileSync('git', args, {
+      cwd, encoding: 'utf8',
+      env: { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' },
+    });
+    git('init', '--quiet');
+    fs.mkdirSync(path.join(cwd, '.orchestral'));
+    fs.writeFileSync(path.join(cwd, '.orchestral', 'notes.txt'), 'user notes');
+    const result = await run(['--base-url', base, '--session-id', 'private-chat', ...prompt], cwd);
+    assert.equal(result.code, 0, result.stderr);
+    fs.writeFileSync(path.join(cwd, '.orchestral', 'artifacts', 'blob-sample.data'), 'artifact');
+    fs.writeFileSync(path.join(cwd, '.orchestral', 'agent-journal', 'notes.txt'), 'keep visible');
+    const files = git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
+    assert.deepEqual(files.filter(file => file.startsWith('.orchestral/')), [
+      '.orchestral/agent-journal/notes.txt', '.orchestral/notes.txt',
+    ]);
+    assert.ok(!fs.existsSync(path.join(cwd, '.gitignore')));
+    const preview = git('add', '--dry-run', '--', '.');
+    assert.match(preview, /notes\.txt/);
+    assert.doesNotMatch(preview, /sessions|blob-sample/);
+  });
+  await scenario('existing ignore rules remain user controlled', async cwd => {
+    const paths = ['.gitignore', '.orchestral/agent-journal/.gitignore', '.orchestral/artifacts/.gitignore'];
+    for (const file of paths) {
+      fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, file), '# user rules');
+    }
+    const result = await run(['--base-url', base, ...prompt], cwd);
+    assert.equal(result.code, 0, result.stderr);
+    for (const file of paths) assert.equal(fs.readFileSync(path.join(cwd, file), 'utf8'), '# user rules');
   });
   await scenario('local model executes a file tool and resumes the session', async cwd => {
     mode = 'tool';
