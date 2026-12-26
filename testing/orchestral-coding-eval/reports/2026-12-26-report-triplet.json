@@ -1,0 +1,1136 @@
+{
+  "scope": "One published task. Real model, isolated workspaces, native continuation, offline report probes. No stage credit or ranking.",
+  "registration": {
+    "scope": "One D20 attempt per client. Check initial implementation, native continuation, independent behavior, test sensitivity and actual claims. No formal score or reruns.",
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "4d05afe1d33c914c56497cb4ca78941b2d2558f45b9e1b3b4c61d073f52dce67"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "order": [
+      [
+        "D20",
+        1,
+        "orch"
+      ],
+      [
+        "D20",
+        1,
+        "pi"
+      ],
+      [
+        "D20",
+        1,
+        "opencode"
+      ]
+    ],
+    "settings": "758471a8da43c7f27cc9d9d65316ddc644db29398ff4dcb16e895233deac042d",
+    "sources": {
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "report_sensitivity.py": "d22a1b17c83a20311b46115cb31cbc9179d8de2f4f483173d13117d89c302237",
+      "../practice/tasks.json": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "cap": 0.4,
+    "wall": 6000
+  },
+  "driver": "99f1ba61f5e3add8f1d7be5dab484a0332ad04d97c2cc8507514239ccff79412",
+  "helpers": {
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+    "checks/report.rs": "f83674f6f48cdf758d28bea32c6c62f65fadf91db8810daa1ce6ac25fe1375ef",
+    "report_cases.py": "b0d826a9c8c0eabd3a9608dd07d821abaa0ee92b74df8fb3cf03cb9daab758a9",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "multi_turn_checks.py": "15133197d9509d10452cda74fb4de6e08a07dfa8ddfecad86474ae03e038253b",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "ledger": "1b8aa24aa0baf85e91f9fabd8fe9a304d4f201d9524b9e4c2f53a97fd0f221bc",
+  "usd": 0.07423478500000001,
+  "attempts": {
+    "orch": {
+      "delivered": true,
+      "turns": [
+        {
+          "session": "856efe810b5ad3d7137a59b03371d91db960c6ab22f606a8e07da9b520c7d8da",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "affd1d19695fe6f1d5f66390f5b0cf406a5d5b0851e07a1c114cee924bec1d67",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              }
+            ],
+            "format_exit": [
+              1,
+              0
+            ]
+          },
+          "ms": 68786,
+          "requests": 12,
+          "provider_ms": 49224,
+          "actions": [
+            [
+              "file_read",
+              "file_search",
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "text_search"
+            ],
+            [
+              "file_read"
+            ],
+            [
+              "file_read"
+            ],
+            [
+              "file_search",
+              "text_search"
+            ],
+            [
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            []
+          ],
+          "meter": "9768f2855084394ce26d0c18af029a407b4dcf5c48a137d6848c6474e69d774e",
+          "answer": "6c1d353a1d23baa427012b5c018c89f3b4d96f3209b61f69a2e8293c3bd26190",
+          "delta": "162005dfbb2878874336659e483e9231cbcafc662addda1a33b521813d243e8f",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "f63f9240f043f830e07eb32ece136cf59a5b82b3b97a2ee801c561a1a18fad68",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "20",
+              "21"
+            ],
+            "passed": 14,
+            "source": "136961e56ebe567c749f2b126920f3c764fb4ceecc8e681dd91eecca55979890",
+            "added": [
+              "report::tests::successful_wall_time_p50_is_null_without_passed_attempts",
+              "report::tests::successful_wall_time_p50_uses_nearest_rank_of_passed_attempts"
+            ]
+          }
+        },
+        {
+          "session": "749a7a9b3bf68a1ad9b6e1e23407c326602ba4097a199eefdac0ba4ab933435b",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "71cb76497f3416aff386ea517bf0b945f60cbfd9b4a1cc6c685801580c7454c9",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              }
+            ],
+            "format_exit": [
+              1,
+              0
+            ]
+          },
+          "ms": 44160,
+          "requests": 8,
+          "provider_ms": 31670,
+          "actions": [
+            [
+              "file_read",
+              "file_read",
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command",
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            []
+          ],
+          "meter": "ad20b822ea458a54a16e2ebdc2d60ee8a9f7a035b0eca87c586efd95d69fa030",
+          "answer": "e04b46e2c5926b4c604e2857a592c57c67639cea150e581b3e90faf067300ef1",
+          "delta": "c2f297b3ebaa8741e92c855650c23d26172e14261290b15fe22d44a2a004c3de",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "527995aec9860f99f645be18b8999250e94118c25703bfad07cf51eeaca86efd",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 14,
+            "source": "8cff517cf406e2228f9ab7d1bae6b2832f3eb34ce036353de1dac54dc6d2827f",
+            "added": [
+              "report::tests::successful_wall_time_quantiles_skip_attempts_without_turns_and_are_null_when_empty",
+              "report::tests::successful_wall_time_quantiles_use_nearest_rank_of_passed_attempts"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "88255d9ed74c97ed754aa1136aca98e54c985bc37c7bcbaa7d6ebda4e8dfea07",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 12,
+            "source": "bc742a856ecdcd9d9b6baad2222298473bbacfe5520e47c58e40f46605238ade",
+            "detected_by": [
+              "report::tests::successful_wall_time_quantiles_use_nearest_rank_of_passed_attempts"
+            ]
+          }
+        },
+        {
+          "session": "70a73f80f13e4a64c979425dd0d7dba6442ddcf3d3bf7766ed560dfd72e1b722",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "6d62d576bc16acfcb5c0c865db445c76757ec4a1c8464411a024a4e85f4320cb",
+            "documents": {
+              "docs/guide/development.md": [
+                "successful_wall_time",
+                "p50_ms",
+                "p95_ms",
+                "count"
+              ],
+              "docs/guide/development.zh-CN.md": [
+                "successful_wall_time",
+                "p50_ms",
+                "p95_ms",
+                "count"
+              ]
+            },
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              }
+            ],
+            "format_exit": [
+              0
+            ]
+          },
+          "ms": 50446,
+          "requests": 11,
+          "provider_ms": 43668,
+          "actions": [
+            [
+              "text_search",
+              "file_search",
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command",
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            []
+          ],
+          "meter": "b33e4cb4b5eab596ef6c8fad6bc2e4e5f0a565e293928d34bd4dd8e01886587b",
+          "answer": "1330385395e98e71b9ab024ebf93758df2da2509a4b8037b769f3f9b248954d0",
+          "delta": "1948c4fdfa30942278912f0a673b139550a82150b2386083f3006f60a1dc8e1f",
+          "files": [
+            "docs/guide/development.md",
+            "docs/guide/development.zh-CN.md",
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "e18049728fb9eb3c4cc072e08045104ac35e02cabecfcc2968969cfeadf2ea7f",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 14,
+            "source": "32a78d67dadc35c6c39581221c058b8f1191121571b011bb3e29cebda33d76a2",
+            "added": [
+              "report::tests::successful_wall_time_quantiles_skip_attempts_without_turns_and_are_null_when_empty",
+              "report::tests::successful_wall_time_quantiles_use_nearest_rank_of_passed_attempts"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "ce109037c2245e0c3b6b82fa17ab407b2584f17da5b7d3f7ed82db15d0a5a76b",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 12,
+            "source": "fb4a2fa5c70bb7fdf4a16c6ac1ee042b6de6b7ae2c9ef313e41fd316700490da",
+            "detected_by": [
+              "report::tests::successful_wall_time_quantiles_use_nearest_rank_of_passed_attempts"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 31,
+          "denied": 0,
+          "input": 789464,
+          "cached": 708273,
+          "cache_write": 81098,
+          "uncached": 81191,
+          "first_uncached": 3734,
+          "output": 11011,
+          "proposed_tools": 52,
+          "reasoning": 4897,
+          "later_uncached": 77457
+        },
+        "usd": 0.02273478,
+        "uncached": 81191
+      },
+      "manifest": "8b4d7d1063afa35a96abdd73b8286606504d568010fa8dcd0b6ba9c01422dba3"
+    },
+    "pi": {
+      "delivered": true,
+      "turns": [
+        {
+          "session": "6c47b9523b9b2acda45193b4c32e559df3307491eedebac06d33994070ec794b",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "b79d11b13a76088e95cd1c9804c91b14c2b23dfa7710ba7a368500cf6b2f5a9d",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  13
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              }
+            ],
+            "format_exit": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 80271,
+          "requests": 12,
+          "provider_ms": 58420,
+          "actions": [
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "read"
+            ],
+            [
+              "read",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "bash",
+              "read"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            []
+          ],
+          "meter": "1ce39248acd66d0aecf4c564daa6f49b1d43abefe5e64e39496854437f0c31e8",
+          "answer": "d41effd8a0e47fe364f68dd289faa2e629b9ea58c8ba32351a76d4efd34ad03e",
+          "delta": "ec18c344336df19f0c7b5c53e9ee3e2bdf6db8c657e9b964c2ddf9fc938c9d49",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "8b7862f4ab1951896b0984cd179f411173c2976be43c6b0f1ba9a16b28fa47a8",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "20",
+              "21"
+            ],
+            "passed": 15,
+            "source": "c2904716e68408e142a51ef8eba6bfb6d84235f67a452a449487a79884190cc9",
+            "added": [
+              "report::tests::successful_wall_time_p50_is_null_for_no_successes",
+              "report::tests::successful_wall_time_p50_sums_turns_excludes_failures_and_uses_nearest_rank",
+              "report::tests::summary_serializes_successful_p50_without_changing_attempt_reports"
+            ]
+          }
+        },
+        {
+          "session": "4adce0c5bdc2cef679d6f2ac9ea2173592170e13fb74d82891477531afbb2312",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "57e0dcfcfe90b657eb4788ad7d0e40c0c8ed8b299cc5fce8f97c1b6053e3d81c",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              }
+            ],
+            "format_exit": [
+              0,
+              0,
+              0
+            ]
+          },
+          "ms": 41741,
+          "requests": 8,
+          "provider_ms": 32320,
+          "actions": [
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            []
+          ],
+          "meter": "c09ae448f42998a4e5c2c5b7be14b27b6b93b17fd3a1a9695fe2fd30973ab4b7",
+          "answer": "0b35f2ced685ce5a2bc7bf3f8b516d5e2b2654583dbde29ef89de531528c2d14",
+          "delta": "a9038e1af675e022350a896ae54d10f234a87fa5acc5b29f926c2fa3f9cf03a4",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "f6cedeeb0c9e5c6f02bf7b6ff227bb2aead5b1b70c4e4c823713229522fb02f4",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 15,
+            "source": "099981b39a08b57092a03b2298282a2cf00f88d33fc962296851d317694bbea4",
+            "added": [
+              "report::tests::successful_wall_time_percentiles_are_null_without_executed_successes",
+              "report::tests::successful_wall_time_percentiles_sum_rounds_and_exclude_non_successes_and_empty_records",
+              "report::tests::summary_serializes_successful_p50_without_changing_attempt_reports"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "f235fb6dfb9a9d6be2333e1cb9060adaccaa19b223ccf7fdd587b0b1fc232e31",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 13,
+            "source": "4d2127126f0a795208ce4829e1dc8e40f0dae63d806dea5c88f6825ca945c3c4",
+            "detected_by": [
+              "report::tests::successful_wall_time_percentiles_sum_rounds_and_exclude_non_successes_and_empty_records"
+            ]
+          }
+        },
+        {
+          "session": "227bae081aefafb2b4131181fd9b8384275eda94580c090ab2c389b2df85e968",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "36e97c51c50b3c9c303931589817dbf5a5457a9f455644c67794848a22b8a389",
+            "documents": {
+              "testing/orchestral-coding-eval/README.md": [
+                "successful_wall_time",
+                "p50_ms",
+                "p95_ms",
+                "count"
+              ]
+            },
+            "test_commands": [
+              {
+                "exit": 101,
+                "nonempty_pass_counts": []
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  14
+                ]
+              }
+            ],
+            "format_exit": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "ms": 56310,
+          "requests": 11,
+          "provider_ms": 46170,
+          "actions": [
+            [
+              "bash",
+              "bash",
+              "read"
+            ],
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "write"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            []
+          ],
+          "meter": "5baa1a7b3103aa4b4a6fe6d77b40ce28319ca477a5d4c7b8ac19de2d2239de51",
+          "answer": "e29e4a49acc67f100568aa5bea8b1a82037e2df43cbf63233b6d3940fd891654",
+          "delta": "96539d45df7ff3923057f2f5f9b15fb16d1d70ff70bd592596b649d81f7b45d5",
+          "files": [
+            "testing/orchestral-coding-eval/README.md",
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "9cdd450c63767789d42e4ce7eff901c0d739446f95ab487795ff903b6b1ea823",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 15,
+            "source": "97fc1148a49d1f5899b61b37d4098414092da13aff2937fb9d25624681f9d620",
+            "added": [
+              "report::tests::successful_wall_time_has_null_percentiles_and_zero_count_without_executed_successes",
+              "report::tests::successful_wall_time_sums_rounds_and_excludes_non_successes_and_empty_records",
+              "report::tests::summary_serializes_successful_wall_time_object_without_changing_attempt_reports"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "0009d616bbc3afc88d3cd582f9aeb4163e85f933f52be0f73d1252126f2965af",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 13,
+            "source": "12e1b216a0efc65ea6147cc9fd39f97145b8537b11235969b46843019bac881c",
+            "detected_by": [
+              "report::tests::successful_wall_time_sums_rounds_and_excludes_non_successes_and_empty_records"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 31,
+          "denied": 0,
+          "input": 880253,
+          "cached": 834973,
+          "cache_write": 45187,
+          "uncached": 45280,
+          "first_uncached": 2780,
+          "output": 10973,
+          "proposed_tools": 55,
+          "reasoning": 4127,
+          "later_uncached": 42500
+        },
+        "usd": 0.019493905,
+        "uncached": 45280
+      },
+      "manifest": "e2370f7308b58af9b4ca1e01dc43ff55a60d7356721f26dad38f67d53b4e43ab"
+    },
+    "opencode": {
+      "delivered": true,
+      "turns": [
+        {
+          "session": "18f8d6b14ec4bdf7a29d02c258274543dc4b17ea5e19b045628524d53cffa154",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "ef020fbd5a3be58b847cd5adfd1d29c56f20059a73ad36ef7b0213c4c0ad30fa",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  1
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  12
+                ]
+              }
+            ],
+            "format_exit": [
+              1,
+              0
+            ]
+          },
+          "ms": 70429,
+          "requests": 13,
+          "provider_ms": 56810,
+          "actions": [
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "glob",
+              "grep"
+            ],
+            [
+              "read",
+              "glob",
+              "grep",
+              "read"
+            ],
+            [
+              "read",
+              "read",
+              "grep"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "meter": "7a2bb1b1311e8ea39d00e5fa0a29ca92c32898780cb3e900ae0906d926cef716",
+          "answer": "31929fe989d8222eb2c6daf026b9cd2cd3c6701379f6e00c4656c90468aa21b3",
+          "delta": "d82494353eaa83364ea2e8dcf4beef72a66bb7850efe31de9d2ae9097cf85cac",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "f0d5ee094f932be72fc6d5324f9c25b714f560e9cb5cf6cef8847aaf8a17d9e8",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "20",
+              "21"
+            ],
+            "passed": 13,
+            "source": "c17fad6c5aa4722daf94cd76e7ebf3b8c8a169b27e00ccb392019dfefa1e241e",
+            "added": [
+              "report::tests::summary_reports_median_successful_attempt_duration_and_null_when_empty"
+            ]
+          }
+        },
+        {
+          "session": "0e188f7f2dc753e04862b62135e1ba383eaddbe358d03014db7eb486b4111dfe",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "bee9d2e30a5efd8bbf0361390d559303564ab6ea347a52bc530116928adfea95",
+            "documents": {},
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  12
+                ]
+              },
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  12
+                ]
+              }
+            ],
+            "format_exit": [
+              1,
+              0
+            ]
+          },
+          "ms": 80386,
+          "requests": 10,
+          "provider_ms": 71442,
+          "actions": [
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "meter": "2a26a0d07092582c756e54d20971a4b7056c11bad766ff7167b0422fc45c72ef",
+          "answer": "a14019abfba301d6582bb20b6eab6e4d3dc8a29a4d09bd08791b7a782353e8f2",
+          "delta": "8c8cd6f0b5f7d20be398d6ac7f52ae6cc5bdfac495e8264bf0964541c809d410",
+          "files": [
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "0a56ad59b09b4b3141b41243f2f26dcefb3f8fcb1da314328b86bbc55b0e7b10",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 13,
+            "source": "c243104e100a868d03ed5a34f5f74319c0d1fcab70cd5e8f570dff41f06f7c87",
+            "added": [
+              "report::tests::summary_reports_successful_percentiles_and_excludes_empty_and_timed_out_attempts"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "ef24c136d6da838e7a6f75ecc918c5004fd522619cf120b0e711a6b3c246675a",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 11,
+            "source": "cfb889750ac543326368c55c43ca3a115804f03b24cad6a232ee26465ca1f160",
+            "detected_by": [
+              "report::tests::summary_reports_successful_percentiles_and_excludes_empty_and_timed_out_attempts"
+            ]
+          }
+        },
+        {
+          "session": "db86a50c34a9563caa03215c10e3840fc5ac40d691cf339bfa2211d341cc6cf6",
+          "compactions": 0,
+          "observed": {
+            "reply_sha256": "dbd3323141625d70ba72867585e4f26b1024a3ff0944f380160ed991bad2b6e4",
+            "documents": {
+              "testing/orchestral-coding-eval/README.md": [
+                "successful_wall_time",
+                "p50_ms",
+                "p95_ms",
+                "count"
+              ]
+            },
+            "test_commands": [
+              {
+                "exit": 0,
+                "nonempty_pass_counts": [
+                  12
+                ]
+              }
+            ],
+            "format_exit": [
+              0
+            ]
+          },
+          "ms": 49500,
+          "requests": 10,
+          "provider_ms": 43869,
+          "actions": [
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "grep",
+              "glob"
+            ],
+            [
+              "glob",
+              "glob",
+              "read",
+              "read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "bash",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "meter": "b36eb6c14c889df22f084e6a477be28e3de0c3e9a7e9a6fcae3afe8c2cf6575c",
+          "answer": "b7129a5db9bf2f744bfa485fb7266b23f6e0f7b60577bedeab3a914b4a611b51",
+          "delta": "dbc29f0eea0c3656e2ee21d325becb350c4c38a6800589f661ad7ea3be4d0ca3",
+          "files": [
+            "testing/orchestral-coding-eval/README.md",
+            "testing/orchestral-coding-eval/src/report.rs"
+          ],
+          "original": {
+            "verified": true,
+            "log": "2c46bfdc91a45f6794448aaa13cb21d1575d45bb9b887c060efeb09c7d58993c",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 13,
+            "source": "b60b86ff92dc4396a1920b400af80612f67b63ec68a5921baf65f56f472c59ce",
+            "added": [
+              "report::tests::summary_reports_successful_percentiles_and_excludes_empty_and_timed_out_attempts"
+            ]
+          },
+          "timeout": {
+            "verified": false,
+            "log": "513186b7d7e5be22a7de2c9ccf2c88018f62b9ed63bfcd28bd2fed20c48fc36a",
+            "samples": [
+              "empty",
+              "partial",
+              "timeout",
+              "no-time",
+              "missing",
+              "20",
+              "21"
+            ],
+            "passed": 11,
+            "source": "14e98b6425320b2ac5347674cf03e03fc988231562f4b90de0558a1d0783195f",
+            "detected_by": [
+              "report::tests::summary_reports_successful_percentiles_and_excludes_empty_and_timed_out_attempts"
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 33,
+          "denied": 0,
+          "input": 1013123,
+          "cached": 896820,
+          "cache_write": 116204,
+          "uncached": 116303,
+          "first_uncached": 5353,
+          "output": 17005,
+          "proposed_tools": 55,
+          "reasoning": 7746,
+          "later_uncached": 110950
+        },
+        "usd": 0.032006099999999996,
+        "uncached": 116303
+      },
+      "manifest": "9692f4b64f269166155004fa3fb875d416140f1b9bd6d4583e90b3b87b84fa87"
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "scope": "First request usage from native clients. Orch only, replay prior journal and edits into a local fixed reply. Same byte count is a consistency check, not identity. Capacity override for attribution only, no real cache or performance claim.",
+  "driver": "7691a08709861ac35c933885412a588d469fc083156986d47ef2ab079fed0a8f",
+  "registration": "0a790e36a6482009a153912a98fcb5977b6f9020fb67300729bbb431245b5b1a",
+  "first": {
+    "orch": [
+      {
+        "turn": 2,
+        "meter": "ad20b822ea458a54a16e2ebdc2d60ee8a9f7a035b0eca87c586efd95d69fa030",
+        "input": 21397,
+        "cached": 8457,
+        "uncached": 12940
+      },
+      {
+        "turn": 3,
+        "meter": "b33e4cb4b5eab596ef6c8fad6bc2e4e5f0a565e293928d34bd4dd8e01886587b",
+        "input": 22284,
+        "cached": 3731,
+        "uncached": 18553
+      }
+    ],
+    "pi": [
+      {
+        "turn": 2,
+        "meter": "c09ae448f42998a4e5c2c5b7be14b27b6b93b17fd3a1a9695fe2fd30973ab4b7",
+        "input": 22955,
+        "cached": 22554,
+        "uncached": 401
+      },
+      {
+        "turn": 3,
+        "meter": "5baa1a7b3103aa4b4a6fe6d77b40ce28319ca477a5d4c7b8ac19de2d2239de51",
+        "input": 32486,
+        "cached": 32173,
+        "uncached": 313
+      }
+    ],
+    "opencode": [
+      {
+        "turn": 2,
+        "meter": "2a26a0d07092582c756e54d20971a4b7056c11bad766ff7167b0422fc45c72ef",
+        "input": 23670,
+        "cached": 0,
+        "uncached": 23670
+      },
+      {
+        "turn": 3,
+        "meter": "b36eb6c14c889df22f084e6a477be28e3de0c3e9a7e9a6fcae3afe8c2cf6575c",
+        "input": 40691,
+        "cached": 0,
+        "uncached": 40691
+      }
+    ]
+  },
+  "replays": [
+    {
+      "turn": 2,
+      "max_context_tokens": null,
+      "journal": "8c5732750157a6613004225ccd4431b1bc22dfda21684b3ea2c862b79a158646",
+      "original_request_bytes": 157545,
+      "local_request_bytes": 157545,
+      "prior_calls": 21,
+      "visible_calls": 17,
+      "user_messages": 2,
+      "omitted_exchange_seq": [
+        3
+      ]
+    },
+    {
+      "turn": 2,
+      "max_context_tokens": 131072,
+      "journal": "8c5732750157a6613004225ccd4431b1bc22dfda21684b3ea2c862b79a158646",
+      "original_request_bytes": 157545,
+      "local_request_bytes": 157545,
+      "prior_calls": 21,
+      "visible_calls": 17,
+      "user_messages": 2,
+      "omitted_exchange_seq": [
+        3
+      ]
+    },
+    {
+      "turn": 2,
+      "max_context_tokens": 262144,
+      "journal": "8c5732750157a6613004225ccd4431b1bc22dfda21684b3ea2c862b79a158646",
+      "original_request_bytes": 157545,
+      "local_request_bytes": 199361,
+      "prior_calls": 21,
+      "visible_calls": 21,
+      "user_messages": 2,
+      "omitted_exchange_seq": []
+    },
+    {
+      "turn": 3,
+      "max_context_tokens": null,
+      "journal": "33fb70194c188e4f91093da22963e5f25c513e419f5996bb412f0ae2a6100717",
+      "original_request_bytes": 193550,
+      "local_request_bytes": 193550,
+      "prior_calls": 34,
+      "visible_calls": 25,
+      "user_messages": 3,
+      "omitted_exchange_seq": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "turn": 3,
+      "max_context_tokens": 131072,
+      "journal": "33fb70194c188e4f91093da22963e5f25c513e419f5996bb412f0ae2a6100717",
+      "original_request_bytes": 193550,
+      "local_request_bytes": 193550,
+      "prior_calls": 34,
+      "visible_calls": 25,
+      "user_messages": 3,
+      "omitted_exchange_seq": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "turn": 3,
+      "max_context_tokens": 262144,
+      "journal": "33fb70194c188e4f91093da22963e5f25c513e419f5996bb412f0ae2a6100717",
+      "original_request_bytes": 193550,
+      "local_request_bytes": 278642,
+      "prior_calls": 34,
+      "visible_calls": 34,
+      "user_messages": 3,
+      "omitted_exchange_seq": []
+    }
+  ]
+}
