@@ -4,6 +4,19 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 6712fd3 跨进程修复
+
+[三方原生会话、工具、答复、补丁和独立断言](../../testing/orchestral-coding-eval/reports/2026-12-26-release-resume.json)及[按客户端分解的时间](agent-runtime-0.6.0-comparison.zh-CN.md)记录了 `instruction-budget-contract`。提示、范围和判分沿用冻结 A 题。每家一次，未替换。三家均通过 3/3 项独立检查，首轮无写入，第二轮会话和完整用户指令均可核对。三家无需额外求助。37 笔请求合计估算 0.020990255 美元，上限 0.18 美元。原计划预检耗时 32.931 秒，1200 秒总时限不能容纳剩余六轮及每轮 31 秒的清理时间，零尝试、零调用。新目录登记为 1500 秒，单轮时限、模型、请求与费用上限不变。
+
+Orch 和 Pi 的首版修改都在转移所有权后使用原字节数组，编译失败后均自行纠正。Orch 的额外 CLI 验证约占对 Pi 净差的 86%。[20 次下一步对照](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-scope-choice.json)只改变公开入口验证的提示，双方均未原样复现可选整套命令，明确要求时均 5/5 原样提出。未派发工具，估算 0.01723741 美元，上限 0.12 美元。未改变产品提示。两次实验均为 GPT-6 Luna medium，不计入阶段验收。
+
+从评测分支 agents 目录复核。第一条命令需要保留的原预检和正式运行目录，第二条只需仓库内报告和评测环境。
+
+```sh
+python3 -B release_resume.py "$preflight" "$trial" audit.json
+python3 -B -m unittest test_release_resume test_a_receipts test_post_edit_batches test_release_comparison
+```
+
 ## 12 月 26 日 · 6712fd3 的 C 组固定回放达到 60/60
 
 [新增的 C01 至 C06](../../testing/orchestral-coding-eval/reports/2026-12-26-release-commands.json)和[已完成的 C07 至 C12](../../testing/orchestral-coding-eval/reports/2026-12-26-release-replay.json)共 105 份具名单测进程输出，逐项复核，每项 5 次。候选提交、程序、源码、Rust 工具链及冻结清单摘要一致。C03 的 5 个独立工作区并发执行，完整进程各用 34.838–34.868 秒。每次只启动一次，首次 250 毫秒后一次续等即收到完整输出和退出码 7。
