@@ -109,6 +109,10 @@ pub struct GenericModelContextTrace {
     /// Terminal test calls that predate a workspace edit and have no matching rerun.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub stale_test_reports: BTreeSet<ModelToolCallId>,
+    /// Unresolved test identities, including prior turns. No command text,
+    /// output, process handles or cross-Run model call IDs.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub stale_test_commands: BTreeSet<Digest>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -124,6 +128,11 @@ pub struct GenericModelContextTrace {
 
 impl GenericModelContextTrace {
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
+        if self.stale_test_commands.iter().any(|key| !key.is_sha256()) {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid stale test identity".to_owned(),
+            ));
+        }
         if self.planning.as_ref().is_some_and(|planning| {
             !planning.input.validate()
                 || planning.input.raw_estimate_tokens > self.used_input_tokens
@@ -1115,7 +1124,8 @@ fn replay_checkpoint(
                     && observation.tool_calls.is_empty())
                     || !started_context.as_ref().is_some_and(|(context, _)| {
                         (!context.empty_test_reports.is_empty()
-                            || !context.stale_test_reports.is_empty())
+                            || !context.stale_test_reports.is_empty()
+                            || !context.stale_test_commands.is_empty())
                             && context
                                 .empty_test_reports
                                 .is_disjoint(&context.stale_test_reports)
@@ -1524,6 +1534,7 @@ mod tests {
         GenericModelContextTrace {
             empty_test_reports: Default::default(),
             stale_test_reports: Default::default(),
+            stale_test_commands: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -1729,6 +1740,22 @@ mod tests {
             *data.pointer_mut(field).unwrap() = value;
             let events: Vec<GenericCheckpointEvent> = serde_json::from_value(data).unwrap();
             assert!(review_phase(&events).is_err(), "{field}");
+        }
+    }
+
+    #[test]
+    fn prior_stale_review_requires_valid_command_identities() {
+        for (key, valid) in [
+            (Digest::sha256("command"), true),
+            (Digest::new("call-id"), false),
+        ] {
+            let mut events = review_events();
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            context.empty_test_reports.clear();
+            context.stale_test_commands.insert(key);
+            assert_eq!(review_phase(&events).is_ok(), valid);
         }
     }
 

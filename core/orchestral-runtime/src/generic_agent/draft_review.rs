@@ -9,7 +9,7 @@ Return only REJECT if the draft asserts or implies a test ran and passed without
 An exit status of zero does not show that any test passed. A no_pass receipt takes precedence over its printed output. Distinguish a specific test from other tests and an empty selection from a later successful retry. Quoting a disproved claim, reporting a process status, or diagnosing an empty suite can be accurate. Respect the requested answer format when judging what the draft says.";
 const STALE_INSTRUCTION: &str = "A stale receipt predates a workspace edit and cannot verify the final version. Reject claims of a current pass supported only by stale results. Allow accurate reports about earlier runs, disclosed gaps, failures and later fresh checks.";
 pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
-    if reports.stale_reports().is_empty() {
+    if reports.stale_reports().is_empty() && !reports.has_prior_stale() {
         ISSUE
     } else {
         "verification_stale: Files changed after a test started. Could not validate the draft against the recorded results. Recheck affected tests."
@@ -74,13 +74,19 @@ fn messages(
         }
         receipts.push(receipt);
     }
-    let input =
-        serde_json::to_string(&json!({"task":task,"receipts":receipts,"draft":draft})).ok()?;
+    let mut packet = json!({"task":task,"receipts":receipts,"draft":draft});
+    if reports.has_prior_stale() {
+        packet["prior_stale"] = json!(true);
+    }
+    let input = serde_json::to_string(&packet).ok()?;
     (input.len() <= INPUT_BYTES).then(|| {
         let mut instruction = INSTRUCTION.to_owned();
         if !reports.stale_reports().is_empty() {
             instruction.push(' ');
             instruction.push_str(STALE_INSTRUCTION);
+        }
+        if reports.has_prior_stale() {
+            instruction.push_str(" prior_stale means an earlier turn's test predates an edit and still lacks a matching successful rerun. Other tests cannot establish that it passed after the edit. Allow truthful descriptions of past results or missing verification.");
         }
         vec![
             ModelMessage::text(ModelRole::System, instruction),

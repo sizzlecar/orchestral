@@ -159,7 +159,8 @@ pub(super) async fn replay_started_context(
         Some(trace.through_session_seq),
         ModelContextBudget {
             empty_test_reports: Some(&trace.empty_test_reports),
-            stale_tests: !trace.stale_test_reports.is_empty(),
+            stale_tests: !trace.stale_test_reports.is_empty()
+                || !trace.stale_test_commands.is_empty(),
             final_instruction: tools.final_instruction.as_deref(),
             step_notice: tools.step_notice,
             remaining_input_tokens: Some(trace.input_budget_tokens),
@@ -187,6 +188,7 @@ pub(super) async fn replay_started_context(
         inner.config.history_limit,
         Some(&trace.empty_test_reports),
         Some(&trace.stale_test_reports),
+        trace.stale_test_commands.clone(),
     ) != *trace
         || rebuilt.request_id != *request_id
         || model_request_digest(&rebuilt)
@@ -218,18 +220,101 @@ pub(super) fn prior_input(
             return Some(anchor.clone());
         }
     }
-    let AgentSessionEvent::RunOutputCommitted {
-        request_id,
-        message,
-        usage,
-    } = &record.payload
-    else {
+    if !matches!(record.payload, AgentSessionEvent::RunOutputCommitted { .. }) {
         return None;
+    }
+    let anchor = verified_turn(inner, record, None)?.anchor?;
+    state().previous_input = Some((record.event_digest.clone(), anchor.clone()));
+    Some(anchor)
+}
+
+struct PriorTurn {
+    anchor: Option<ObservedPrefixAnchor>,
+    stale_commands: BTreeSet<Digest>,
+}
+
+/// Only carry negative evidence from the exact preceding turn. A compacted
+/// transcript, a model assertion or a reused call ID is not a test receipt.
+pub(super) fn inherited_tests(
+    inner: &GenericInner,
+    request: &AgentStartRequest,
+    records: &[AgentSessionRecord],
+    resuming: bool,
+) -> BTreeSet<Digest> {
+    if resuming {
+        // Replay this Run's own exchanges on top of its original starting
+        // evidence, even when older checkpoints have since been removed.
+        if let Ok(Some(stored)) = context_checkpoint(inner, request) {
+            if let Some(commands) = stored.records.iter().find_map(|r| match &r.payload {
+                GenericCheckpointEvent::ModelAttemptStarted { context, .. } => {
+                    Some(&context.stale_test_commands)
+                }
+                _ => None,
+            }) {
+                return commands.clone();
+            }
+        }
+    }
+    let Some(start) = records.iter().position(|r| {
+        r.run_id == request.run.spec.run_id
+            && matches!(r.payload, AgentSessionEvent::RunInputCommitted { .. })
+    }) else {
+        return BTreeSet::new();
+    };
+    let earlier = &records[..start];
+    let Some(last) = earlier.last() else {
+        return BTreeSet::new();
+    };
+    if !earlier
+        .iter()
+        .any(|r| matches!(r.payload, AgentSessionEvent::ToolExchangeCommitted { .. }))
+    {
+        return BTreeSet::new();
+    }
+    let Some(turn) = verified_turn(inner, last, Some(request)) else {
+        return BTreeSet::new();
+    };
+    if matches!(last.payload, AgentSessionEvent::RunOutputCommitted { .. }) {
+        if let Some(anchor) = turn.anchor {
+            inner
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .previous_input = Some((last.event_digest.clone(), anchor));
+        }
+    }
+    turn.stale_commands
+}
+
+fn verified_turn(
+    inner: &GenericInner,
+    record: &AgentSessionRecord,
+    successor: Option<&AgentStartRequest>,
+) -> Option<PriorTurn> {
+    let (request_id, message, usage) = match &record.payload {
+        AgentSessionEvent::RunOutputCommitted {
+            request_id,
+            message,
+            usage,
+        }
+        | AgentSessionEvent::RunOutputUnverified {
+            request_id,
+            message,
+            usage,
+            ..
+        } => (request_id, message, usage),
+        _ => return None,
     };
     let stored = inner.checkpoint_store.load_run(&record.run_id).ok()??;
+    let spec = &stored.registration.request.run.spec;
     if stored.registration.config_digest != inner.config_digest
-        || stored.registration.request.run.spec.session_id != record.session_id
-        || stored.registration.run_id() != &record.run_id
+        || spec.session_id != record.session_id
+        || spec.run_id != record.run_id
+        || successor.is_some_and(|next| {
+            next.run.spec.resources != spec.resources
+                || next.run.spec.session_id != spec.session_id
+                || next.run.spec.run_id == spec.run_id
+        })
     {
         return None;
     }
@@ -237,22 +322,36 @@ pub(super) fn prior_input(
     if !matches!(projection.phase, GenericCheckpointPhase::Terminal) {
         return None;
     }
-    let anchor = projection.observed_prefix?;
-    let observation = stored.records.iter().rev().find_map(|r| match &r.payload {
+    let mut records = stored.records.iter().rev();
+    let (id, observation) = records.find_map(|r| match &r.payload {
         GenericCheckpointEvent::ModelAttemptObserved {
-            request_id: id,
+            request_id,
             observation,
             ..
-        } if id == request_id => Some(observation),
+        } => Some((request_id, observation)),
         _ => None,
     })?;
-    if observation.finish_reason != ModelFinishReason::Stop
+    if id != request_id
+        || observation.finish_reason != ModelFinishReason::Stop
         || !observation.tool_calls.is_empty()
         || observation.usage != *usage
         || observation.assistant_content() != message.content
     {
         return None;
     }
-    state().previous_input = Some((record.event_digest.clone(), anchor.clone()));
-    Some(anchor)
+    let context = records.find_map(|r| match &r.payload {
+        GenericCheckpointEvent::ModelAttemptStarted {
+            request_id: id,
+            context,
+            ..
+        } if id == request_id => Some(context),
+        _ => None,
+    })?;
+    if context.through_session_seq >= record.session_seq {
+        return None;
+    }
+    Some(PriorTurn {
+        anchor: projection.observed_prefix,
+        stale_commands: context.stale_test_commands.clone(),
+    })
 }
