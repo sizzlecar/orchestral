@@ -28,6 +28,14 @@ When every reported Rust suite is empty or skips all selected tests (including i
 
 For Node.js `node --test`, `--verify` also returns `verification_empty` for a complete, uncolored, flat spec or TAP 13 report with zero tests or only skips and passing TODO entries. Individual results must match the totals on a single stream. Additional logs, nested suites and failure diagnostics may prevent recognition. Node.js may report a file as passing when a name filter selects no tests. To require a particular test, have the command check its execution directly.
 
+For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. The `-qq` option hides the summary, and extra logs can prevent recognition.
+
+To require a passing test body regardless of display format, copy [verify_pytest.py](../../examples/verify_pytest.py) into the project root and run the following in an environment with pytest installed. It runs the suite once, preserves nonzero pytest exit codes and excludes unexpected passes of expected failures (XPASS). To require a specific test, select only that test.
+
+```sh
+orchestral --verify 'python3 -B -m verify_pytest -qq' "Fix the failing test"
+```
+
 Sandboxed commands default to `PYTHONDONTWRITEBYTECODE=1` and a fresh `PYTHONPYCACHEPREFIX` per launch. Ordinary Python imports in separate processes can then see equal-size edits with unchanged timestamps, even inside one build script. Explicit compilation still writes to the temporary cache. If a script compiles a module and then changes it, run verification in a separate command. The Host removes these directories with the Run’s temporary storage. An explicit prefix in the Host environment passed to the command overrides both defaults. Explicit bytecode write settings are respected. Interpreters that ignore the environment and approved host execution are outside this protection. Finish pending Runs with the previous version before upgrading.
 
 ### Your own OpenAI-compatible server

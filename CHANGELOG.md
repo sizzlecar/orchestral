@@ -47,6 +47,11 @@
   Complete, flat Node.js spec and TAP 13 reports with zero tests or only
   skips and passing TODO entries also withhold verification when individual
   results and totals agree.
+  Standard pytest reports with only skips and expected failures also
+  withhold delivery when progress and counts match. For quiet or mixed
+  output, the optional bundled `examples/verify_pytest.py` checks actual
+  test events in a single invocation. Finish pending runs on the previous
+  binary before switching, even without `--verify`.
   Python `unittest` reports with zero tests or only skips and expected
   failures also withhold delivery when progress agrees with the summary.
   This includes verbose method descriptions and quiet reports in which

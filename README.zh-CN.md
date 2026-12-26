@@ -204,6 +204,14 @@ Agent 通过现有工具和审批执行命令。Agent 须在本轮最后一次�
 
 对于 Node.js 内置的 `node --test`，完整的无颜色、无嵌套 `spec` 或 TAP 13 报告若显示测试数为零，或逐项记录与汇总一致且只有跳过和标为 TODO 的通过项，`--verify` 会返回 `verification_empty`。仅检查单路完整报告。额外日志、嵌套套件和失败诊断可能无法识别。按名称筛选时，Node.js 可能把文件本身记为通过。需要核对具体用例时，请让命令自行检查该用例的执行结果。
 
+若 pytest 的逐项进度和汇总一致，且只有跳过或预期失败，`--verify` 会返回 `verification_empty`。支持单一输出流中完整、无颜色的标准报告，包括常见的默认、`-q` 和 `-v` 格式。`-qq` 缺少汇总，额外日志也可能导致报告无法识别。
+
+要独立于显示格式确认至少一个测试体实际通过，可把 [verify_pytest.py](examples/verify_pytest.py) 复制到项目根目录，使用装有 pytest 的环境执行以下命令。它只运行一次测试，保留 pytest 的非零退出码，且不把预期失败项的意外通过（XPASS）作为通过证据。若要求某个指定用例通过，请将 pytest 的选择范围限制到该用例。
+
+```sh
+orchestral --verify 'python3 -B -m verify_pytest -qq' "修复失败的测试"
+```
+
 需要区分部分通过和全部跳过的 Python 子测试时，可从发行压缩包或源码复制 [verify_unittest.py](examples/verify_unittest.py) 到项目根目录，在该目录运行以下命令。
 
 ```bash
