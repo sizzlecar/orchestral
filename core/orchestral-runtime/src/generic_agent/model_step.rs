@@ -204,6 +204,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         inner.config.reserved_output_tokens
                     },
                 ),
+                replay_all_history: None,
                 observed_prefix: observed_prefix.as_ref(),
             },
         );

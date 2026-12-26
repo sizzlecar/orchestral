@@ -232,6 +232,16 @@ impl AgentSessionContextEngine {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<SessionContextProjection, SessionContextError> {
+        self.project_with_history(request, policy, observed_prefix::HistorySource::Ordinary)
+            .await
+    }
+
+    pub(crate) async fn project_with_history(
+        &self,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+        history: observed_prefix::HistorySource<'_>,
+    ) -> Result<SessionContextProjection, SessionContextError> {
         validate_context_request(&request)?;
         let records = self
             .journal
@@ -381,6 +391,37 @@ impl AgentSessionContextEngine {
                 selected.remove(&group.key);
                 // Never skip a recent summary to admit an older one.
                 summary_budget_exhausted |= is_summary;
+            }
+        }
+        // A completed response can prove that the entire history fits even
+        // when its serialized representation is large. This can only add
+        // groups. Never evict the recent tail or change the hard bound.
+        if selected.len() < groups.len()
+            && policy == ContextTokenPolicy::Planning
+            && self.token_meter.supports_observed_prefix_estimation()
+            && groups.values().filter(|group| !group.pinned).count() <= request.history_limit
+        {
+            let all = groups.keys().copied().collect();
+            if let Some(full) =
+                history.accepts(&request, records, historical_token_allowance, || {
+                    self.assemble(&request, &groups, &all)
+                })
+            {
+                if let Ok(
+                    cost @ SelectionCost::Plan(ModelContextEstimate {
+                        accounting: ModelTokenAccounting::Estimated,
+                        ..
+                    }),
+                ) = self.selection_cost(&full, &request.tools, policy)
+                {
+                    if cost.tokens() <= input_budget {
+                        accepted = MeasuredCandidate {
+                            messages: full,
+                            cost,
+                        };
+                        selected = all;
+                    }
+                }
             }
         }
         let MeasuredCandidate { messages, cost } = accepted;

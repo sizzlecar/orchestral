@@ -119,6 +119,10 @@ impl ModelTokenMeter for ObservedPrefixMeter {
         }
     }
 
+    fn supports_observed_prefix_estimation(&self) -> bool {
+        self.inner.supports_observed_prefix_estimation()
+    }
+
     fn meter_descriptor(&self) -> ModelTokenMeterDescriptor {
         self.inner.meter_descriptor()
     }
@@ -193,6 +197,73 @@ impl AgentSessionContextEngine {
             }))
         };
         trace().map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
+    }
+}
+
+/// A prior observation only changes the historical share, never dispatch
+/// accounting. Replay uses the recorded selection and rechecks the complete
+/// request digest instead of depending on another Run's continued availability.
+pub(crate) enum HistorySource<'a> {
+    Ordinary,
+    RecordedFull,
+    Previous(&'a (dyn Fn(&AgentSessionRecord) -> Option<ObservedPrefixAnchor> + Sync)),
+}
+
+impl HistorySource<'_> {
+    pub(super) fn accepts(
+        &self,
+        request: &SessionContextRequest,
+        records: &[AgentSessionRecord],
+        allowance: u64,
+        assemble: impl FnOnce() -> Vec<ModelMessage>,
+    ) -> Option<Vec<ModelMessage>> {
+        let lookup = match self {
+            Self::Ordinary => return None,
+            Self::RecordedFull => return request.through_session_seq.is_some().then(assemble),
+            Self::Previous(lookup) => lookup,
+        };
+        let first = records
+            .iter()
+            .position(|r| r.run_id == request.current_run_id)?;
+        let previous = records.get(first.checked_sub(1)?)?;
+        if records[first..]
+            .iter()
+            .any(|r| r.run_id != request.current_run_id)
+        {
+            return None;
+        }
+        let AgentSessionEvent::RunOutputCommitted {
+            request_id,
+            message,
+            usage: Some(usage),
+        } = &previous.payload
+        else {
+            return None;
+        };
+        let input = usage.input_tokens?;
+        let output = usage.output_tokens?;
+        // Include even the previous system prompt and tools in the allowance.
+        if input == 0 || output == 0 || input.checked_add(output)? > allowance {
+            return None;
+        }
+        let anchor = lookup(previous)?;
+        if !anchor.validate()
+            || anchor.run_id != previous.run_id
+            || anchor.config_digest != request.config_digest
+            || anchor.observed_input_tokens != input
+            || anchor.source_request_id != *request_id
+            || digest(&request.tools).ok()? != anchor.input.tools_digest
+        {
+            return None;
+        }
+        let messages = assemble();
+        let index = anchor.input.messages_len;
+        if messages.get(index)? != message
+            || digest(&messages[..index]).ok()? != anchor.input.messages_digest
+        {
+            return None;
+        }
+        Some(messages)
     }
 }
 

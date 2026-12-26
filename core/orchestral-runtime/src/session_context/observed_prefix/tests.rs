@@ -265,3 +265,95 @@ fn completed_request_after_new_user_can_establish_a_fresh_anchor() {
     append_exchange(&mut messages);
     assert_eq!(estimate(&engine, &fresh, &messages, &tools), 620);
 }
+
+async fn follow_up(
+    input: u64,
+    output: u64,
+    recorded: bool,
+    policy: ContextTokenPolicy,
+    change: &str,
+) -> SessionContextProjection {
+    let engine = new_engine(true);
+    let session_id = AgentSessionId::new("long");
+    let messages = (0..44)
+        .map(|i| ModelMessage::text(ModelRole::User, format!("history {i}")))
+        .collect::<Vec<_>>();
+    let prior = anchor(&engine, &messages, &tools(), input);
+    let mut payloads = messages
+        .into_iter()
+        .map(|message| AgentSessionEvent::RunInputCommitted { message })
+        .collect::<Vec<_>>();
+    payloads.push(AgentSessionEvent::RunOutputCommitted {
+        request_id: prior.source_request_id.clone(),
+        message: ModelMessage::text(ModelRole::Assistant, "done"),
+        usage: Some(orchestral_core::model_protocol::ModelUsage {
+            input_tokens: Some(input),
+            output_tokens: Some(output),
+        }),
+    });
+    payloads.push(AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, "next"),
+    });
+    for (index, payload) in payloads.into_iter().enumerate() {
+        engine
+            .journal
+            .append(AgentSessionEventDraft {
+                session_id: session_id.clone(),
+                event_id: AgentSessionEventId::new(format!("event-{index}")),
+                run_id: if index == 45 {
+                    RunId::new("next")
+                } else {
+                    prior.run_id.clone()
+                },
+                payload,
+            })
+            .await
+            .unwrap();
+    }
+    engine
+        .project_with_history(
+            SessionContextRequest {
+                session_id,
+                current_run_id: RunId::new("next"),
+                through_session_seq: None,
+                system_message: (change == "system")
+                    .then(|| ModelMessage::text(ModelRole::System, "changed")),
+                tools: if change == "tools" { vec![] } else { tools() },
+                history_limit: if change == "limit" { 20 } else { 64 },
+                max_context_tokens: if change == "capacity" { 5200 } else { 16_384 },
+                reserved_output_tokens: 512,
+                config_digest: if change == "config" {
+                    Digest::sha256("other")
+                } else {
+                    prior.config_digest.clone()
+                },
+                allowed_skill_digests: BTreeMap::new(),
+            },
+            policy,
+            HistorySource::Previous(&|_| recorded.then(|| prior.clone())),
+        )
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn completed_history_fits_with_bound_observation_only() {
+    use ContextTokenPolicy::Planning;
+    let old = follow_up(3500, 100, false, Planning, "").await;
+    assert!(!old.deferred_ranges.is_empty());
+    let new = follow_up(3500, 100, true, Planning, "").await;
+    assert!(new.deferred_ranges.is_empty(), "{:?}", new.deferred_ranges);
+    assert_eq!(new.messages.len(), 46);
+    assert_eq!(new.used_input_tokens, 20_000);
+    assert_eq!(new.context_estimate.unwrap().tokens, 5650);
+    for change in ["tools", "system", "limit", "capacity", "config"] {
+        let fallback = follow_up(3500, 100, true, Planning, change).await;
+        assert!(!fallback.deferred_ranges.is_empty(), "{change}");
+    }
+    for (input, output) in [(0, 100), (3500, 0), (4000, 100), (u64::MAX, 1)] {
+        assert!(!follow_up(input, output, true, Planning, "")
+            .await
+            .deferred_ranges
+            .is_empty());
+    }
+}

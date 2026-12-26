@@ -169,6 +169,7 @@ pub(super) struct ModelContextBudget<'a> {
     /// input_capacity_tokens and the cumulative Run budget.
     pub(super) input_compaction_target_tokens: Option<u64>,
     pub(super) reserved_output_tokens: Option<u64>,
+    pub(super) replay_all_history: Option<bool>,
     pub(super) observed_prefix: Option<&'a ObservedPrefixAnchor>,
 }
 
@@ -336,10 +337,20 @@ pub(super) async fn project_model_context(
         } else {
             crate::session_context::ContextTokenPolicy::Planning
         };
+        use crate::session_context::observed_prefix::HistorySource;
+        let previous = |record: &orchestral_core::agent_session::AgentSessionRecord| {
+            super::context_anchor::prior_input(inner, record)
+        };
+        let history = match budget.replay_all_history {
+            Some(true) => HistorySource::RecordedFull,
+            Some(false) => HistorySource::Ordinary,
+            None => HistorySource::Previous(&previous),
+        };
         match context_engine
-            .project_with_policy(
+            .project_with_history(
                 make_request(reserved_output_tokens, active_input_limit),
                 policy,
+                history,
             )
             .await
         {
@@ -609,6 +620,7 @@ pub(super) async fn project_model_messages(
             reserved_output_tokens: recovery
                 .as_ref()
                 .and_then(|recovery| recovery.output_budget_tokens),
+            replay_all_history: None,
             observed_prefix: anchor.as_ref(),
         },
     )

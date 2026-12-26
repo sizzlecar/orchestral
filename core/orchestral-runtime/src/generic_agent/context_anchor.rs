@@ -171,6 +171,7 @@ pub(super) async fn replay_started_context(
                     .saturating_sub(trace.input_budget_tokens)
                     .min(inner.config.reserved_output_tokens),
             ),
+            replay_all_history: Some(trace.deferred_ranges.is_empty()),
             observed_prefix: trace
                 .planning
                 .as_ref()
@@ -190,4 +191,61 @@ pub(super) async fn replay_started_context(
         ));
     }
     Ok(rebuilt)
+}
+
+/// Only an exact, terminal checkpoint can justify retaining more history.
+/// Missing checkpoints (including session-only imports) use normal selection.
+/// Cache a single verified binding, never a second copy of the conversation.
+pub(super) fn prior_input(
+    inner: &GenericInner,
+    record: &orchestral_core::agent_session::AgentSessionRecord,
+) -> Option<ObservedPrefixAnchor> {
+    let state = || {
+        inner
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
+    if let Some((key, anchor)) = &state().previous_input {
+        if key == &record.event_digest {
+            return Some(anchor.clone());
+        }
+    }
+    let AgentSessionEvent::RunOutputCommitted {
+        request_id,
+        message,
+        usage,
+    } = &record.payload
+    else {
+        return None;
+    };
+    let stored = inner.checkpoint_store.load_run(&record.run_id).ok()??;
+    if stored.registration.config_digest != inner.config_digest
+        || stored.registration.request.run.spec.session_id != record.session_id
+        || stored.registration.run_id() != &record.run_id
+    {
+        return None;
+    }
+    let projection = stored.validate().ok()?;
+    if !matches!(projection.phase, GenericCheckpointPhase::Terminal) {
+        return None;
+    }
+    let anchor = projection.observed_prefix?;
+    let observation = stored.records.iter().rev().find_map(|r| match &r.payload {
+        GenericCheckpointEvent::ModelAttemptObserved {
+            request_id: id,
+            observation,
+            ..
+        } if id == request_id => Some(observation),
+        _ => None,
+    })?;
+    if observation.finish_reason != ModelFinishReason::Stop
+        || !observation.tool_calls.is_empty()
+        || observation.usage != *usage
+        || observation.assistant_content() != message.content
+    {
+        return None;
+    }
+    state().previous_input = Some((record.event_digest.clone(), anchor.clone()));
+    Some(anchor)
 }

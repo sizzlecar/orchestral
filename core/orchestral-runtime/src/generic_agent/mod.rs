@@ -311,6 +311,10 @@ struct GenericTools {
 
 #[derive(Default)]
 struct GenericState {
+    previous_input: Option<(
+        Digest,
+        crate::session_context::observed_prefix::ObservedPrefixAnchor,
+    )>,
     runs: BTreeMap<RunId, GenericRun>,
     sessions: BTreeMap<orchestral_core::agent_protocol::wire::AgentSessionId, GenericSession>,
 }
