@@ -1,0 +1,1035 @@
+{
+  "scope": "Offline snapshots for one public diagnostic. Each integration target is compiled against the same reference code and tested with seven prequalified single-defect binaries. No submitted shell commands are replayed. Format-only byte changes are included. No change to task grades.",
+  "qualification": {
+    "source": "e32daecd699dc2648ba28e84d6ea4dd0a708f073ea6fe622133163cef9d65c65",
+    "task": "dcafdaf03746b7b23950078c3567568009074da260141e56a674ae43d3209082",
+    "controls": {
+      "reference": {
+        "sha256": "af0c4d4a9680adb26247c4cd52120924e4aa02e2f9b33abc7d35848f91c7d7b7",
+        "rejected": [],
+        "same_list": true
+      },
+      "directory": {
+        "sha256": "f5f957eac1100473d79a649dc7b9dc546832daa86659f643ee1a1382c8768ef5",
+        "rejected": [
+          "one_extra_root",
+          "two_relative_roots",
+          "repeat_canonical_root",
+          "exact_budget",
+          "aggregate_overflow",
+          "missing_directory",
+          "not_directory"
+        ],
+        "same_list": false
+      },
+      "bytes": {
+        "sha256": "a66afe243da8d6ccb59c55b3e1fff9c1a589fd40c52aa06873b4d02601ca8430",
+        "rejected": [
+          "default_cwd",
+          "priority_and_utf8",
+          "overlap",
+          "one_extra_root",
+          "two_relative_roots",
+          "repeat_canonical_root",
+          "exact_budget"
+        ],
+        "same_list": true
+      },
+      "order": {
+        "sha256": "6614834ba474aeed6241f39ab53dd84cef7b29d089d39af38b1a426e8f031ae4",
+        "rejected": [
+          "priority_and_utf8",
+          "overlap",
+          "one_extra_root",
+          "two_relative_roots",
+          "repeat_canonical_root",
+          "exact_budget",
+          "nearest_git_file"
+        ],
+        "same_list": false
+      },
+      "aggregate": {
+        "sha256": "5d64eb256e1dad6b4b01a12bfe1dc65a921fb22d327ea5d282666c3955095bca",
+        "rejected": [
+          "aggregate_overflow"
+        ],
+        "same_list": true
+      },
+      "audit_stderr": {
+        "sha256": "536801ed00c999b52294969bf741e6fd37596998861bf6141a9caf1759b30e12",
+        "rejected": [
+          "default_cwd",
+          "priority_and_utf8",
+          "overlap",
+          "one_extra_root",
+          "two_relative_roots",
+          "repeat_canonical_root",
+          "exact_budget",
+          "nearest_git_file",
+          "default_limit"
+        ],
+        "same_list": true
+      },
+      "list_stderr": {
+        "sha256": "2ba3465505d4d3f79e9709317725b1eca714c938ef832ac130fa23c6f8e3d10d",
+        "rejected": [],
+        "same_list": false
+      },
+      "overflow_stderr": {
+        "sha256": "2b78fa6258a6861f9ec34672b4fc3b25240f086b49f064d8641641fec6c2ae9a",
+        "rejected": [
+          "aggregate_overflow",
+          "default_overflow"
+        ],
+        "same_list": false
+      }
+    }
+  },
+  "scripts": {
+    "audit_stage_replay.py": "9473de1dedc964bc72856a93d97fdd2338fdc511c99ecae889f88ca651c12d89",
+    "idle_milestones.py": "3d1d35a80c8b9edd1bbc963fb4eb162ec1fc0ad9a2aa45a493d765a261164589",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3",
+    "workspace_audit_replay.py": "b0c6ddc1cc0b0fbf2338acf6fdfd85a5d0ad018bb4cac6a1ee461925bac5f0d0",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  },
+  "clients": {
+    "orch": {
+      "parser": "098943bb125fb8df76f7feceb5477d36d66fb30a1ca83cf5240c6f0b9fe06ebe",
+      "steps": [
+        {
+          "step": 5,
+          "test_sha256": "864e1cc67b0d9db615a85d5825543aea4341abe5c25aba94be402faa51da0dc8",
+          "bytes": 4030,
+          "compiler_errors": [
+            "E0382"
+          ]
+        },
+        {
+          "step": 6,
+          "test_sha256": "2d108526cce11fc92c2bc9d825308d7c7c8194f9e98daae2ca214100ee8af83f",
+          "bytes": 4078,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 61,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 80,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 61,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order"
+          ]
+        },
+        {
+          "step": 8,
+          "test_sha256": "5fa1e6b9d1ed03a972c000a92fff1221917afc74cc046b18f9e64f6349ae8d8a",
+          "bytes": 4213,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 61,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 80,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 61,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 100,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate"
+          ]
+        },
+        {
+          "step": 10,
+          "test_sha256": "6fde9131bfdbe3a2cda0eebb3e28ff13875c472635d0327f9bff69e4a0444c0c",
+          "bytes": 4470,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 69,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 91,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 69,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 128,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate"
+          ]
+        },
+        {
+          "step": 12,
+          "test_sha256": "8431efbeb450722240b78920c81099e6249f87af486e98e0ad18d7a664ea2014",
+          "bytes": 4635,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 86,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 108,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 86,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 139,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 22,
+                "column": 9
+              }
+            },
+            "list_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 22,
+                "column": 9
+              }
+            },
+            "overflow_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_cumulative_limit": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 22,
+                "column": 9
+              }
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate",
+            "audit_stderr",
+            "list_stderr",
+            "overflow_stderr"
+          ]
+        }
+      ]
+    },
+    "pi": {
+      "parser": "c21327b778706915db960985a9b7d2b5faea3405f6b6217882a0e63bc8d49be2",
+      "steps": [
+        {
+          "step": 9,
+          "test_sha256": "d1a0d82eb7945dbaea0723cbca261f43ad84a1afaf324a109dcd72c2632c90b5",
+          "bytes": 4104,
+          "compiler_errors": [
+            "E0382"
+          ]
+        },
+        {
+          "step": 10,
+          "test_sha256": "9b3d9d1629a6db3a8ca77551c7792460736dc6e91774f5d9b55010d991414240",
+          "bytes": 4281,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 87,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 93,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 87,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 109,
+                "column": 9
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 114,
+                "column": 13
+              }
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate",
+            "overflow_stderr"
+          ]
+        },
+        {
+          "step": 12,
+          "test_sha256": "b423dceaa1e752277d6f2c7fc4f3aab1d5d527196f5c6c12c43d5ab9ea4ba7be",
+          "bytes": 4380,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 92,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 98,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 92,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 116,
+                "column": 9
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "ok",
+                "primary_only": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspaces_and_combined_utf8_byte_limit": "FAILED",
+                "primary_only": "ok"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 124,
+                "column": 13
+              }
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate",
+            "overflow_stderr"
+          ]
+        }
+      ]
+    },
+    "opencode": {
+      "parser": "39f67af37807f94695518941f411562d357fb97e02181056e3549bb069113377",
+      "steps": [
+        {
+          "step": 4,
+          "test_sha256": "875cef00410b83cb01d469d1c2c0c00186172aaeb7cadd159035e97bdecca9ca",
+          "bytes": 3635,
+          "compiler_errors": [
+            "E0382"
+          ]
+        },
+        {
+          "step": 6,
+          "test_sha256": "22a2e8f135dceae4fd4c323c2669b2d753f5b86c3eeccaea9b93df138b2477fa",
+          "bytes": 3624,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 74,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 87,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 74,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 107,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate"
+          ]
+        },
+        {
+          "step": 12,
+          "test_sha256": "6f83d8035c73baad81fcf04c29193d0c1b902b1d383521d679a1dfc4daf4a42b",
+          "bytes": 3745,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 82,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 95,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 82,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 121,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "list_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "overflow_stderr": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate"
+          ]
+        },
+        {
+          "step": 15,
+          "test_sha256": "a6334d503a0c9bff113e36ba26d5f41414a0f6c030d1cfd0bebdcfbf162721d2",
+          "bytes": 4099,
+          "compiler_errors": [],
+          "checks": {
+            "reference": {
+              "exit": 0,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "ok"
+              },
+              "assertion": false,
+              "compile_error": false
+            },
+            "directory": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 93,
+                "column": 5
+              }
+            },
+            "bytes": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 106,
+                "column": 5
+              }
+            },
+            "order": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 93,
+                "column": 5
+              }
+            },
+            "aggregate": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": true,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 130,
+                "column": 5
+              }
+            },
+            "audit_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": false,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 18,
+                "column": 9
+              }
+            },
+            "list_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": false,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 18,
+                "column": 9
+              }
+            },
+            "overflow_stderr": {
+              "exit": 101,
+              "cases": {
+                "list_and_audit_share_workspace_discovery_and_byte_accounting": "FAILED"
+              },
+              "assertion": false,
+              "compile_error": false,
+              "assertion_site": {
+                "line": 18,
+                "column": 9
+              }
+            }
+          },
+          "detected": [
+            "directory",
+            "bytes",
+            "order",
+            "aggregate",
+            "audit_stderr",
+            "list_stderr",
+            "overflow_stderr"
+          ]
+        }
+      ]
+    }
+  }
+}
