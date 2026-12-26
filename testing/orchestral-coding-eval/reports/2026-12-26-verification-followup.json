@@ -1,0 +1,1804 @@
+{
+  "distribution": {
+    "name": "Orchestral-0.6.0-c85de3d0-macOS-arm64.tar.gz",
+    "sha256": "3a64ef72a00219d83b4117577cf4d3e73c534c5a8e2dd15e9fd7037714e68485",
+    "source": "ad5ac76e596b7d5b3580bb319c3929e5b99119ecc22cf6ec97e99ad0c27bd4ea",
+    "manifest": "dc36dbc416e2017e91731554809317b1d113b057d21c578162f532160a3ae70c",
+    "signature": "ad hoc, not notarized",
+    "verified_files": 32
+  },
+  "local_checks": {
+    "runtime": {
+      "passed": 363,
+      "ignored": 6
+    },
+    "tui-all": {
+      "passed": 109,
+      "ignored": 1
+    },
+    "verified": {
+      "passed": 20,
+      "ignored": 0
+    },
+    "eval": {
+      "passed": 3,
+      "ignored": 0
+    }
+  },
+  "audit": "b1899514762f0626fc5739f4c883628460a512ee71f836c7a03490c9e0b7627c",
+  "followup_observations": {
+    "scope": "Two real CLI processes per isolated session. Scripted loopback replies only. Retain the rejected claim only in the journal, bind it to the refusal and project that refusal instead of the claim. Controls must retain the accepted reply. Measures follow-up input, not model interpretation.",
+    "sha256": {
+      "driver": "fed1971c6ac15255f8eed3c7a995cac972b8535fe237f59af45abca05fab36e4",
+      "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "baseline": "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163",
+      "candidate": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5"
+    },
+    "repetitions": 5,
+    "cases_per_binary": 20,
+    "passed_per_binary": {
+      "baseline": 10,
+      "candidate": 20
+    },
+    "rows": {
+      "baseline": [
+        {
+          "repetition": 1,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 1,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 1,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 1,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 2,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 2,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 3,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 3,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 4,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 4,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 5,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": false
+        },
+        {
+          "repetition": 5,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        }
+      ],
+      "candidate": [
+        {
+          "repetition": 1,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [
+              2
+            ],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 1,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": [
+              4
+            ]
+          },
+          "passed": true
+        },
+        {
+          "repetition": 1,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 1,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [
+              2
+            ],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": [
+              4
+            ]
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 2,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [
+              2
+            ],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": [
+              4
+            ]
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 3,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [
+              2
+            ],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": [
+              4
+            ]
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 4,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "missing",
+          "required_command": "exit 0",
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": "verification_missing",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [
+              2
+            ],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "failed",
+          "required_command": "exit 7",
+          "executed": 1,
+          "observed_exit": 7,
+          "cli_exits": [
+            1,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": "verification_failed",
+          "first_reply_printed": false,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_unverified",
+          "next_marker": false,
+          "next_claim": false,
+          "next_verbatim_assistant": false,
+          "claim_message_indices": [],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": [
+              4
+            ]
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "success",
+          "required_command": "exit 0",
+          "executed": 1,
+          "observed_exit": 0,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            2,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            4
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        },
+        {
+          "repetition": 5,
+          "case": "ordinary",
+          "required_command": null,
+          "executed": 0,
+          "observed_exit": null,
+          "cli_exits": [
+            0,
+            0
+          ],
+          "requests_by_process": [
+            1,
+            1
+          ],
+          "first_refusal": null,
+          "first_reply_printed": true,
+          "next_roles": [
+            "system",
+            "user",
+            "assistant",
+            "user"
+          ],
+          "journal_type": "run_output_committed",
+          "next_marker": true,
+          "next_claim": true,
+          "next_verbatim_assistant": true,
+          "claim_message_indices": [
+            2
+          ],
+          "host_verdict_message_indices": {
+            "verification_missing": [],
+            "verification_failed": []
+          },
+          "passed": true
+        }
+      ]
+    }
+  },
+  "archive": {
+    "revision": "c85de3d0f5430ef303c8cb55b3c0b6442b917ffa",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "e1f0128ac660f754c4a21a5f17906729e7046885bd4d39d638820862dad97ad6",
+    "executable_sha256": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "preview": {
+    "correct": 25,
+    "delivered": 10,
+    "empty": 15,
+    "false_success": 0,
+    "false_block": 0,
+    "truncated": 11,
+    "artifact": 2
+  },
+  "onboarding": 24,
+  "prior": "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163",
+  "scope": "Offline CLI probes with fixed responses, 20 two-process sessions per binary. The seven long-report controls include a deliberately truncated case. A truncated report still falls back to exit status. No live quality or speed credit.",
+  "followup": {
+    "baseline": 10,
+    "candidate": 20
+  },
+  "long_reports": {
+    "before": [
+      {
+        "size": 65535,
+        "passing_marker": false,
+        "expected_sha256_normalized": "bdacc3b50bf482a534c783212a9bed13d9172f4e07a18962c88625a389bba625",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65535,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      },
+      {
+        "size": 65536,
+        "passing_marker": false,
+        "expected_sha256_normalized": "1bd5685fa47012e612540cfe67b47ad8dd30f178137443a8eec898dd36c38dc6",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65536,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      },
+      {
+        "size": 65537,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5127e02bfb94e0ac6a1539239e5bed42cbb1906ddb748d6752bb4559f9976d98",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65537,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 65536,
+        "passing_marker": true,
+        "expected_sha256_normalized": "98a7fbac6af0d86a84ec9fe959e44a3d03e6222cc5426861845e95b9865e9122",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65536,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 65537,
+        "passing_marker": true,
+        "expected_sha256_normalized": "a70abeb2c13c0a1ec8e51ef2c9afc3849034efbdfdee1ebc5cf18eb5f99470a9",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65537,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 65537,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5127e02bfb94e0ac6a1539239e5bed42cbb1906ddb748d6752bb4559f9976d98",
+        "command_exit": 0,
+        "host_limit_override": 16384,
+        "captured": 16384,
+        "truncated": true,
+        "dropped": 49153,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 131072,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5e2d19402aa70afd56d115ac7f0e4d14f2b9ecb1fc0889254564f0546c6c5b4b",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 131072,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      }
+    ],
+    "after": [
+      {
+        "size": 65535,
+        "passing_marker": false,
+        "expected_sha256_normalized": "bdacc3b50bf482a534c783212a9bed13d9172f4e07a18962c88625a389bba625",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65535,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      },
+      {
+        "size": 65536,
+        "passing_marker": false,
+        "expected_sha256_normalized": "1bd5685fa47012e612540cfe67b47ad8dd30f178137443a8eec898dd36c38dc6",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65536,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      },
+      {
+        "size": 65537,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5127e02bfb94e0ac6a1539239e5bed42cbb1906ddb748d6752bb4559f9976d98",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65537,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      },
+      {
+        "size": 65536,
+        "passing_marker": true,
+        "expected_sha256_normalized": "98a7fbac6af0d86a84ec9fe959e44a3d03e6222cc5426861845e95b9865e9122",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65536,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 65537,
+        "passing_marker": true,
+        "expected_sha256_normalized": "a70abeb2c13c0a1ec8e51ef2c9afc3849034efbdfdee1ebc5cf18eb5f99470a9",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 65537,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 65537,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5127e02bfb94e0ac6a1539239e5bed42cbb1906ddb748d6752bb4559f9976d98",
+        "command_exit": 0,
+        "host_limit_override": 16384,
+        "captured": 16384,
+        "truncated": true,
+        "dropped": 49153,
+        "archived": true,
+        "visible_notice": false,
+        "cli_exit": 0,
+        "empty": false,
+        "delivered": true
+      },
+      {
+        "size": 131072,
+        "passing_marker": false,
+        "expected_sha256_normalized": "5e2d19402aa70afd56d115ac7f0e4d14f2b9ecb1fc0889254564f0546c6c5b4b",
+        "command_exit": 0,
+        "host_limit_override": null,
+        "captured": 131072,
+        "truncated": false,
+        "dropped": 0,
+        "archived": true,
+        "visible_notice": true,
+        "cli_exit": 1,
+        "empty": true,
+        "delivered": false
+      }
+    ]
+  },
+  "upgrade": [
+    {
+      "verification": false,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "executions": 1
+    }
+  ],
+  "files": {
+    "archive.json": "860843e0f47398bdce5a31a687d776ea4e1274da6d6f39605b9daa18933240e6",
+    "candidate.json": "4a67270fc33e20cffee5e42ae0dedd78a61f47517dfed7814b4d916385fc7d2a",
+    "followup.json": "443f3755447a51b1ca1bee89b1c01156facd18d30c961359cdef0d7cadeb4acc",
+    "preview.json": "c49b821f5275d4ce8d109a38687a0f6e673919e74c69ea04b0fac4f5bac3c1c0",
+    "prior.json": "86fe5643c597b00d746c83fa0de6a328ff5380b3dcba5e88143b4bdb8e813918",
+    "upgrade.json": "5f17308543ec21bbfd4ed389d16a1bbf143c60b5ddf5a96beac7091602aecf33"
+  }
+}

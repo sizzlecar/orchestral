@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+from small_output_package import SCRIPTS, review
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -105,6 +107,14 @@ def compare(root):
         assert not keys
         counts[label] = sum(r["passed"] for r in rows)
     assert counts == pairs["passed_per_binary"] == {"baseline": 10, "candidate": 20}
+    preview = read("preview")
+    assert preview["binary"] == cli[1] and preview["config"] == sha(cfg)
+    assert all(preview[key] == sha(root / name) for key, name in SCRIPTS.items())
+    counts_preview = review(preview, True)
+    assert (
+        "24 onboarding scenarios passed"
+        in (root / "results/onboarding.log").read_text()
+    )
     upgrade = read("upgrade")
     assert upgrade["cli"] == cli and upgrade["config"] == sha(cfg)
     assert upgrade["driver"] == sha(root / "upgrade_probe.py")
@@ -116,6 +126,8 @@ def compare(root):
         assert r["restored_with_prior"] == r["interrupted"]
     return {
         "archive": archive,
+        "preview": counts_preview,
+        "onboarding": 24,
         "prior": cli[0],
         "scope": "Offline CLI probes with fixed responses, 20 two-process sessions per binary. The seven long-report controls include a deliberately truncated case. A truncated report still falls back to exit status. No live quality or speed credit.",
         "followup": counts,
