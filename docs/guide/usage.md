@@ -389,7 +389,9 @@ orchestral "Repair the failing project in this workspace, run its tests, and rep
 ```
 
 The built-in file tools include `file_read`, bounded path lookup with `file_search`, and content
-lookup with `text_search`. For changes, `file_edit` replaces exact, unique text matches.
+lookup with `text_search`. If a `file_read` page contains CRLF, the agent receives an edit
+hint alongside the original text. Other pages can have different line endings.
+For changes, `file_edit` requires a unique match including the exact line endings.
 Batch known changes to one file with `edits: [{old_text, new_text}, ...]`; every match
 is resolved against the original file, overlapping matches are rejected, and all
 changes commit together. The single `old_text`/`new_text` form remains supported;
@@ -398,7 +400,7 @@ do not combine it with `edits` in one call.
 as equivalent line boundaries and still match spaces and indentation exactly. Add context
 if multiple matches differ only in line endings. Updates preserve local line endings and
 the final newline state. Finish interrupted runs with the original version before upgrading
-because a change to patch matching can prevent resuming them with the new version.
+because changes to tool results or patch matching can prevent resuming them with the new version.
 `file_write` creates or replaces a
 complete file with the applicable version preconditions. Workspace selectors refer to workspaces
 supplied by the Host. File tools, `exec_command` / `write_stdin`, Artifact/Session reads, and MCP

@@ -70,6 +70,38 @@ fn builtin_model_read_preserves_content_and_canonical_evidence() {
 }
 
 #[test]
+fn read_view_signals_crlf_only_when_present_in_the_returned_text() {
+    let call = invocation("orchestral/file_read/v3");
+    for (text, has_crlf) in [
+        ("one\r\ntwo\r\nthree", true),
+        ("one\ntwo\r\nthree\n", true),
+        ("one\ntwo\nthree\n", false),
+        ("one\\r\\n\ntwo\nthree\r", false),
+    ] {
+        let mut output = read_output();
+        output["content"] = json!(text);
+        output["file_size_bytes"] = json!(text.len());
+        output["scanned_bytes"] = json!(text.len());
+        output["content_digest"] = json!(Digest::sha256(text.as_bytes()));
+        for eof in [true, false] {
+            output["eof"] = json!(eof);
+            let view = file_read(&call, &output);
+            assert_eq!(view["content"], text);
+            assert_eq!(view.get("edit_hint").is_some(), has_crlf);
+            if has_crlf {
+                let hint = view["edit_hint"].as_str().unwrap();
+                assert!(
+                    hint.contains("CRLF")
+                        && hint.contains("file_edit")
+                        && hint.contains("apply_patch")
+                );
+            }
+            assert!(output.get("edit_hint").is_none());
+        }
+    }
+}
+
+#[test]
 fn builtin_model_read_keeps_partial_ranges_truncation_and_workspace() {
     let mut invocation = invocation("orchestral/file_read/v1");
     invocation.arguments["workspace"] = json!("/workspace");
@@ -190,7 +222,7 @@ fn file_snapshot_guidance_distinguishes_line_ranges_from_stored_bytes() {
 fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
-        "orchestral.builtin-file-read-model-output/v6"
+        "orchestral.builtin-file-read-model-output/v7"
     );
     assert_eq!(
         contract("exec")["contract"],

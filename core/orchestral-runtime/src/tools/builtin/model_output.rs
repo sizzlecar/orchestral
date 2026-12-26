@@ -12,7 +12,7 @@ pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 26,
         "text-search" => 10,
-        "file-read" => 6,
+        "file-read" => 7,
         "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
@@ -167,6 +167,17 @@ pub(super) fn file_read_fields(output: &Value) -> Value {
             "truncated_line_numbers",
         ],
     );
+    // A rendered code block can make CRLF indistinguishable from LF.
+    // This observation covers only the supplied page, including mixed files.
+    if output["content"]
+        .as_str()
+        .is_some_and(|text| text.contains("\r\n"))
+    {
+        view.insert(
+            "edit_hint".into(),
+            json!("Contains CRLF. Prefer apply_patch for line edits if available. file_edit matches line endings exactly."),
+        );
+    }
     // The revision identifies a path/metadata snapshot across pages. It is
     // never a write precondition. Keep the actual digest in the journal so
     // the runtime can bind observed reads without offering a replacement
