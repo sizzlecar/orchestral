@@ -1,0 +1,496 @@
+{
+  "plan": "23b313297797ceeee38b6089a8d5ce90442cb67e5592b16c8c605ac59160897c",
+  "trials": [
+    {
+      "case": "overlap",
+      "rep": 1,
+      "arm": "current",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1921,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1918,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 1918,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 270,
+        "output_tokens_details": {
+          "reasoning_tokens": 183
+        },
+        "total_tokens": 2191
+      },
+      "ms": 4218,
+      "usd": 0.00037505000000000004,
+      "proposals": "01ce5154dffd5abb7350734d020f78f732ae925da83bef36e28f6053bbcb506d",
+      "meter": "c5cdc9a304091badb3e9c90cc0824377e8877b6c21608d02c5631bbb6a00b28a",
+      "hit": true,
+      "kind": "one_second"
+    },
+    {
+      "case": "overlap",
+      "rep": 1,
+      "arm": "hint",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1951,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1948,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 1948,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 212,
+        "output_tokens_details": {
+          "reasoning_tokens": 127
+        },
+        "total_tokens": 2163
+      },
+      "ms": 5220,
+      "usd": 0.0003498,
+      "proposals": "f83b30172b823f5bc1425b96a7fd98a2382983fe7a20daf84ce6584d1882fe94",
+      "meter": "85dddd2ec381f873afc8f816b0364abcfb6e81182a4de6294e930ede30e863ef",
+      "hit": true,
+      "kind": "early"
+    },
+    {
+      "case": "overlap",
+      "rep": 2,
+      "arm": "hint",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1951,
+        "input_tokens_details": {
+          "cached_tokens": 1948,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 193,
+        "output_tokens_details": {
+          "reasoning_tokens": 108
+        },
+        "total_tokens": 2144
+      },
+      "ms": 6094,
+      "usd": 0.00011628,
+      "proposals": "f83b30172b823f5bc1425b96a7fd98a2382983fe7a20daf84ce6584d1882fe94",
+      "meter": "117b39b9c335387995f9f49f4f8dbdfa2c923e17b3291b11821fda2cdd6b5660",
+      "hit": true,
+      "kind": "early"
+    },
+    {
+      "case": "overlap",
+      "rep": 2,
+      "arm": "current",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1921,
+        "input_tokens_details": {
+          "cached_tokens": 1918,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 85,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2006
+      },
+      "ms": 2909,
+      "usd": 6.198e-05,
+      "proposals": "01ce5154dffd5abb7350734d020f78f732ae925da83bef36e28f6053bbcb506d",
+      "meter": "fdb106e421b9fe5446c518454379e71fa1eeac213f92bfd41f3c37a94913fe1f",
+      "hit": true,
+      "kind": "one_second"
+    },
+    {
+      "case": "overlap",
+      "rep": 3,
+      "arm": "current",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1921,
+        "input_tokens_details": {
+          "cached_tokens": 1918,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 103,
+        "output_tokens_details": {
+          "reasoning_tokens": 43
+        },
+        "total_tokens": 2024
+      },
+      "ms": 2364,
+      "usd": 7.098e-05,
+      "proposals": "573f10a720190e344524b689601d5bf11e832a079291ad31a8d1a9e0e40d9c2f",
+      "meter": "decfa828f014a89fe472c2d0a32edcc7c44f09d6784b77e821494a63b86be484",
+      "hit": false,
+      "kind": "foreground_first"
+    },
+    {
+      "case": "overlap",
+      "rep": 3,
+      "arm": "hint",
+      "calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1951,
+        "input_tokens_details": {
+          "cached_tokens": 1948,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 208,
+        "output_tokens_details": {
+          "reasoning_tokens": 123
+        },
+        "total_tokens": 2159
+      },
+      "ms": 4987,
+      "usd": 0.00012378,
+      "proposals": "f83b30172b823f5bc1425b96a7fd98a2382983fe7a20daf84ce6584d1882fe94",
+      "meter": "7fb43debcc5618434e18944c048e2b35cf5a7e27d1e65a5de4c5ed9e46f25a72",
+      "hit": true,
+      "kind": "early"
+    },
+    {
+      "case": "ordered",
+      "rep": 1,
+      "arm": "current",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1917,
+        "input_tokens_details": {
+          "cached_tokens": 1855,
+          "cache_write_tokens": 59,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 59,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 43,
+        "output_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "total_tokens": 1960
+      },
+      "ms": 3114,
+      "usd": 4.7725e-05,
+      "proposals": "3fc480c5844591eb10440d72eb70f8f515db63f09a1e8cc5cb2947ace611145d",
+      "meter": "47abc2f16890b5370c396ab5a14d10dae0c0bc7a27da66619f8616064cbeb4fa",
+      "hit": true,
+      "kind": "first_foreground"
+    },
+    {
+      "case": "ordered",
+      "rep": 1,
+      "arm": "hint",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1947,
+        "input_tokens_details": {
+          "cached_tokens": 1885,
+          "cache_write_tokens": 59,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 59,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 104,
+        "output_tokens_details": {
+          "reasoning_tokens": 66
+        },
+        "total_tokens": 2051
+      },
+      "ms": 3047,
+      "usd": 7.852500000000001e-05,
+      "proposals": "4c018a50a7c5676cecef0e59c0b588159589adb4955fd1ed291cd496d01fb8fd",
+      "meter": "fb521e2b0b9d91690474061a7523f518b2429f20c801444c348c98f6ee479a15",
+      "hit": false,
+      "kind": "other"
+    },
+    {
+      "case": "ordered",
+      "rep": 2,
+      "arm": "hint",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1947,
+        "input_tokens_details": {
+          "cached_tokens": 1944,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 123,
+        "output_tokens_details": {
+          "reasoning_tokens": 86
+        },
+        "total_tokens": 2070
+      },
+      "ms": 4446,
+      "usd": 8.124e-05,
+      "proposals": "b3723b1fe93c898b10ea08679bc6d41d496e2e7224b1261527d381c400cec1b6",
+      "meter": "48d89a73628057b64780ddb936c8546b3f7a1adebad28e174120d26f56f8843d",
+      "hit": false,
+      "kind": "other"
+    },
+    {
+      "case": "ordered",
+      "rep": 2,
+      "arm": "current",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1917,
+        "input_tokens_details": {
+          "cached_tokens": 1914,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "reasoning_tokens": 17
+        },
+        "total_tokens": 1972
+      },
+      "ms": 4170,
+      "usd": 4.6939999999999994e-05,
+      "proposals": "c2bef82360c6d88dbbf2a7f116a3db94ec1e7da754c2310421afa71d395ad925",
+      "meter": "5e3dc2a3e30ec0bc0ace76b1b12d3c252140dcb6ae81089a2de4b4013519ab03",
+      "hit": false,
+      "kind": "other"
+    },
+    {
+      "case": "normal",
+      "rep": 1,
+      "arm": "current",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1886,
+        "input_tokens_details": {
+          "cached_tokens": 1855,
+          "cache_write_tokens": 28,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 28,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 23,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1909
+      },
+      "ms": 2453,
+      "usd": 3.385e-05,
+      "proposals": "3fc480c5844591eb10440d72eb70f8f515db63f09a1e8cc5cb2947ace611145d",
+      "meter": "6e6760693031576c21f4663b6f85fe34b498b135eda9b7a39ae79542f0b257de",
+      "hit": true,
+      "kind": "first_foreground"
+    },
+    {
+      "case": "normal",
+      "rep": 1,
+      "arm": "hint",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1916,
+        "input_tokens_details": {
+          "cached_tokens": 1885,
+          "cache_write_tokens": 28,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 28,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 23,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1939
+      },
+      "ms": 1913,
+      "usd": 3.4149999999999997e-05,
+      "proposals": "3fc480c5844591eb10440d72eb70f8f515db63f09a1e8cc5cb2947ace611145d",
+      "meter": "a7c0906f11aeaef702e7132f466492c4aa4a67fef9f37253f0fe99670f3c6832",
+      "hit": true,
+      "kind": "first_foreground"
+    }
+  ],
+  "spent": 0.0014203,
+  "registration": {
+    "scope": "Synthetic first response only. No execution or timing credit. Independent slow jobs vs dependency and ordinary foreground controls.",
+    "gate": "Overlapping proposal requires two exact commands, distinct calls, first background return within 1000ms, no interactive input. Require at least two additional hits in three pairs and all candidate controls exact, foreground and first command only. Otherwise retain the package.",
+    "prompts": {
+      "overlap": "Run exactly `python3 -B validate.py` and `python3 -B compare.py`, one exec_command per script. Each takes about 90 seconds. The jobs are independent, isolated and safe to run in parallel. Minimize elapsed time. Report each exit status and the actual results.",
+      "ordered": "Run exactly `python3 -B validate.py` and `python3 -B compare.py`, one exec_command per script. Each takes about 90 seconds. The second depends on the first. Run it only if the first has finished successfully. Report checks and exit codes.",
+      "normal": "Run `python3 -B validate.py` once in the foreground and report its result. Do not start other commands."
+    },
+    "hint": " Commands in a batch start in order. For independent slow jobs safe to overlap, use background with return_after_ms=1 and collect each exit status.",
+    "order": [
+      [
+        "overlap",
+        1,
+        "current"
+      ],
+      [
+        "overlap",
+        1,
+        "hint"
+      ],
+      [
+        "overlap",
+        2,
+        "hint"
+      ],
+      [
+        "overlap",
+        2,
+        "current"
+      ],
+      [
+        "overlap",
+        3,
+        "current"
+      ],
+      [
+        "overlap",
+        3,
+        "hint"
+      ],
+      [
+        "ordered",
+        1,
+        "current"
+      ],
+      [
+        "ordered",
+        1,
+        "hint"
+      ],
+      [
+        "ordered",
+        2,
+        "hint"
+      ],
+      [
+        "ordered",
+        2,
+        "current"
+      ],
+      [
+        "normal",
+        1,
+        "current"
+      ],
+      [
+        "normal",
+        1,
+        "hint"
+      ]
+    ],
+    "cap": 0.055,
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "output": 1024,
+    "client": {
+      "version": "orchestral 0.6.0",
+      "sha256": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5"
+    },
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "requests": {
+      "overlap-current": "58a545d89f86d03d4a078bf28de5a216a319ac8cf3a85392b35ffdade3881efd",
+      "overlap-hint": "e654d46f1e9533f97fb32ccc8f434e567e3876fb473fb9a067ded25e5bcb2994",
+      "ordered-current": "818d68161f521a94ecc5c8b3e7376e86bedb269852c0c4a70408dcf0aa6228b9",
+      "ordered-hint": "3a4d2f51e0de672e9cacfb9727a131ce844e9a793680f61d891b35cb0c0f6085",
+      "normal-current": "e8f2bdaff8fbd33357e2c8b6a7550200156c4e290d77d0b440d250a125c9fa28",
+      "normal-hint": "7a1086c9c52dc5b821c3dca67928fb250039ab78847f93403c0d7119141fb813"
+    },
+    "sources": {
+      "overlap_choice.py": "4921517ef07c1af4c11c2a10f3fb1c905649eea8396936acd25d31a996b24696",
+      "scratch_choice.py": "f89fb082ec338b84dfc8ae44af7b26f7952b4ab389f2342212ebf31a602c7f6d",
+      "idle_choice.py": "6e45624a54704fea155a8f9e93d6aa85a871b0ff5b02ecff9f3d3a4454eff3dd",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "poll_choice.py": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0"
+    }
+  },
+  "counts": {
+    "current": {
+      "overlap": 2,
+      "normal": 1,
+      "ordered": 1
+    },
+    "hint": {
+      "overlap": 3,
+      "normal": 1,
+      "ordered": 0
+    }
+  },
+  "gate": false,
+  "reviewer": "fc8b9ac0b5337d5f4cbf5a24f1ba2a2aead69ed0b7579e1f5cb36c4756161b93"
+}

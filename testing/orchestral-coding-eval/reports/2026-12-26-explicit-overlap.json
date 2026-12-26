@@ -1,0 +1,334 @@
+{
+  "scope": "Local scripted Responses calls. Each subprocess writes start and end markers. Two independent shell jobs, 1 s and 0.5 s. Same command strings in all arms. Explicit background is Orch-only. No paid model latency or task score. Round zero warms clients.",
+  "measurement": "Default arms measure prior reply sent to next request received. Explicit arms include serving the first reply and all local poll rounds, excluding the final reply. Both use monotonic clocks on this Mac.",
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "prompt": "Run both independent checks. They may run concurrently. Report both results.",
+  "batch": [
+    [
+      "echo start-0 >> starts && sleep 1 && echo end-0 >> starts && echo result-0",
+      "result-0"
+    ],
+    [
+      "echo start-1 >> starts && sleep 0.5 && echo end-1 >> starts && echo result-1",
+      "result-1"
+    ]
+  ],
+  "drivers": {
+    "command_gap.py": "13096507b30b9200252249b8893e0b891209afb633bd88af345895ec4d4e2172",
+    "explicit_overlap.py": "51147a836edea2e69b3a95f643228683693c9940baa01ba95bd49e89ed0da9da",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "edit_capture.py": "03d23a4f51e399949750fe85281a6d157b957717a50b28159f98d6299c212b33",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2"
+  },
+  "rounds": [
+    {
+      "orch": {
+        "gap_ns": [
+          1688238167
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5782062079999999
+      },
+      "pi": {
+        "gap_ns": [
+          1040478958
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1207956083
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "background": {
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "gap_ns": [
+          1747381917
+        ],
+        "polls": 1,
+        "extra_model_rounds": 1
+      },
+      "early": {
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true,
+        "gap_ns": [
+          1132270583
+        ],
+        "polls": 2,
+        "extra_model_rounds": 1
+      }
+    },
+    {
+      "pi": {
+        "gap_ns": [
+          1039523959
+        ],
+        "markers": [
+          "start-1",
+          "start-0",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1201537708
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "background": {
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "gap_ns": [
+          1709100833
+        ],
+        "polls": 1,
+        "extra_model_rounds": 1
+      },
+      "early": {
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true,
+        "gap_ns": [
+          1139168917
+        ],
+        "polls": 2,
+        "extra_model_rounds": 1
+      },
+      "orch": {
+        "gap_ns": [
+          1690197750
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.578568916
+      }
+    },
+    {
+      "opencode": {
+        "gap_ns": [
+          1131641375
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "background": {
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "gap_ns": [
+          1729124291
+        ],
+        "polls": 1,
+        "extra_model_rounds": 1
+      },
+      "early": {
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true,
+        "gap_ns": [
+          1161468916
+        ],
+        "polls": 2,
+        "extra_model_rounds": 1
+      },
+      "orch": {
+        "gap_ns": [
+          1675109334
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5741091249999999
+      },
+      "pi": {
+        "gap_ns": [
+          1036492291
+        ],
+        "markers": [
+          "start-1",
+          "start-0",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      }
+    },
+    {
+      "background": {
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "gap_ns": [
+          1708756833
+        ],
+        "polls": 1,
+        "extra_model_rounds": 1
+      },
+      "early": {
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true,
+        "gap_ns": [
+          1132110416
+        ],
+        "polls": 2,
+        "extra_model_rounds": 1
+      },
+      "orch": {
+        "gap_ns": [
+          1695084167
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5775710840000001
+      },
+      "pi": {
+        "gap_ns": [
+          1040370000
+        ],
+        "markers": [
+          "start-1",
+          "start-0",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1207080709
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      }
+    }
+  ],
+  "summary": {
+    "orch": {
+      "median_ms": 1690.2,
+      "overlap": 0,
+      "polls": 0
+    },
+    "pi": {
+      "median_ms": 1039.52,
+      "overlap": 3,
+      "polls": 0
+    },
+    "opencode": {
+      "median_ms": 1201.54,
+      "overlap": 3,
+      "polls": 0
+    },
+    "background": {
+      "median_ms": 1709.1,
+      "overlap": 0,
+      "polls": 3
+    },
+    "early": {
+      "median_ms": 1139.17,
+      "overlap": 3,
+      "polls": 6
+    }
+  }
+}
