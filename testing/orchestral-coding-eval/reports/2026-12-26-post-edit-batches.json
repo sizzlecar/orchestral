@@ -1,0 +1,2536 @@
+{
+  "driver": "4366022d4960ae08beea7e75d470b5f9087ccc207e36255ac44bbc975722f889",
+  "scope": "Historical full nine-task prefix and one fresh release attempt per client. Post counts follow last explicit edit proposal. Later counts require observed direct named passes. Hidden checks stay in independent verification. Command strings classify proposals only. No score or causal savings.",
+  "history": {
+    "plan": "031ce632918e6ad6bacc3bd6ed9a16dd959415472281db5b73a8a2b2deadac2e",
+    "prefix": "07616468e2f4b75ea9b8dc629b9c06b44d8927070ad63d001501900846ff10ba",
+    "arms": {
+      "orch": {
+        "counts": {
+          "requests": 299,
+          "directory_denials": 18,
+          "post": 74,
+          "post_poll": 1,
+          "post_denials": 2,
+          "post_ms": 216319,
+          "attempts": 45,
+          "edits": 45,
+          "visible": 40,
+          "target": 36,
+          "later": 20,
+          "later_git_prefix": 11,
+          "later_other": 5,
+          "later_test": 3,
+          "later_fmt": 1,
+          "same_text": 2,
+          "same_text_after_denial": 2
+        },
+        "later_or_unconfirmed": [
+          {
+            "task": "retry-backoff-cap",
+            "rep": 3,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4329,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 4,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4393,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 5,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5156,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 1,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4774,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 3,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7434,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 5,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 1,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4995,
+              "later": 1,
+              "later_test": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 3,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4893,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 5,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4636,
+              "later": 1,
+              "later_test": 1
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 1,
+            "edit": 5,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 2433
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 2,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6678,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 4,
+            "edit": 7,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 1,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4310
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 5,
+            "edit": 3,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4512
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 1,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4892,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 2,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5939,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 5,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5430,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 1,
+            "edit": 6,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 1,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4309,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 5,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5336,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 4,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 2,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 2,
+              "post_ms": 8775,
+              "later": 3,
+              "later_fmt": 1,
+              "same_text": 2,
+              "same_text_after_denial": 2,
+              "later_git_prefix": 2
+            },
+            "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+            "answer": "08b1d0da3ad545c08abb1a0bcb42203245ba1d8f32160b5b8ecb00c16542def4",
+            "journal": "5d3aa3a81ae5a00c07e87289ea99c0f45a682bedc64f493bdf47939f703caf23",
+            "tools": [
+              [
+                "file_read"
+              ],
+              [
+                "exec_command",
+                "exec_command"
+              ],
+              [
+                "file_read"
+              ],
+              [
+                "file_edit"
+              ],
+              [
+                "exec_command"
+              ],
+              [
+                "exec_command",
+                "exec_command"
+              ],
+              [
+                "exec_command"
+              ],
+              [
+                "exec_command"
+              ],
+              []
+            ],
+            "request_ms": [
+              1437,
+              3420,
+              1780,
+              3721,
+              2068,
+              2225,
+              2406,
+              2076,
+              4686
+            ],
+            "gap_ms": [
+              76.869,
+              246.202,
+              101.971,
+              114.111,
+              9847.179,
+              1597.719,
+              122.467,
+              252.503
+            ],
+            "commands": [
+              {
+                "start": 2,
+                "end": 2,
+                "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+                "exit": 0,
+                "captured": true,
+                "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              },
+              {
+                "start": 2,
+                "end": 2,
+                "cmd": "18bbfa32e5fbf436967131c8698d15c8b0f0c36309cd0a718c5010ee1bf6129e",
+                "exit": 0,
+                "captured": true,
+                "output": "1d142f28604d42cddbfa9d28f8cc6d9d6a79fe0ab6a9175bab14fb3522478a10",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              },
+              {
+                "start": 5,
+                "end": 5,
+                "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+                "exit": 0,
+                "captured": true,
+                "output": "8f568c2c0edc1bdd5a2ecabf1fa3479b2ff2a46df60d824157ceb667561ff1cc",
+                "stderr": "7faf7d9377a56c2d696e7c96e761c72acfae6a46652119b6c6af781d18c61620",
+                "build_clock": [
+                  "8.81s"
+                ],
+                "reports": [
+                  "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                  "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                  "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+                ],
+                "bind_denials": 0
+              },
+              {
+                "start": 6,
+                "end": null,
+                "cmd": "01322c78221ded1d10a9960902460098d980a9997ea6e9173493f8642895a07d",
+                "exit": null,
+                "captured": false,
+                "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              },
+              {
+                "start": 6,
+                "end": 6,
+                "cmd": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+                "exit": 0,
+                "captured": true,
+                "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              },
+              {
+                "start": 7,
+                "end": null,
+                "cmd": "01322c78221ded1d10a9960902460098d980a9997ea6e9173493f8642895a07d",
+                "exit": null,
+                "captured": false,
+                "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              },
+              {
+                "start": 8,
+                "end": 8,
+                "cmd": "01322c78221ded1d10a9960902460098d980a9997ea6e9173493f8642895a07d",
+                "exit": 0,
+                "captured": true,
+                "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+                "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "build_clock": [],
+                "reports": [],
+                "bind_denials": 0
+              }
+            ]
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 1,
+            "edit": 4,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 2,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 2937
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 2,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4598
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 3,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3388
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 4,
+            "edit": 4,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5342
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 5,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 1,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11587
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 1,
+            "edit": 3,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10061
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 2,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 1,
+              "post_denials": 0,
+              "post_ms": 9805,
+              "later": 2,
+              "later_test": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 3,
+            "edit": 2,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10700,
+              "later": 1,
+              "later_other": 1
+            }
+          }
+        ]
+      },
+      "pi": {
+        "counts": {
+          "requests": 283,
+          "directory_denials": 0,
+          "post": 83,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 205326,
+          "later": 29,
+          "later_git_prefix": 18,
+          "attempts": 45,
+          "edits": 45,
+          "visible": 40,
+          "target": 35,
+          "later_fmt": 8,
+          "later_other": 1,
+          "later_test": 2
+        },
+        "later_or_unconfirmed": [
+          {
+            "task": "retry-backoff-cap",
+            "rep": 1,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7108,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 2,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4474,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 4,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3627,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 1,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3959,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 4,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4921,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 5,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5225,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 2,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4508,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 3,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3539,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 4,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3691,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 5,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3569,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 1,
+            "edit": 2,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 4,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 2604
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 2,
+            "edit": 4,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4071
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 3,
+            "edit": 4,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 1895
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 4,
+            "edit": 3,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6000
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 5,
+            "edit": 6,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3018
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 1,
+            "edit": 3,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11723,
+              "later": 2,
+              "later_fmt": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 3,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5088,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 5,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4532,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 1,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3518,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 2,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4434,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 3,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3631,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 4,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3846,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 1,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9147,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 2,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3854,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 3,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4650,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 4,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4022,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 5,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4123,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 1,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4868
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 2,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11136
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 3,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5462
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 4,
+            "edit": 2,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6169
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 5,
+            "edit": 3,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 2615
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 1,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 7,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4247,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 2,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3920,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 3,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 4978,
+              "later": 1,
+              "later_test": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 4,
+            "edit": 3,
+            "target": 4,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6314,
+              "later": 1,
+              "later_fmt": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 5,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9155,
+              "later": 2,
+              "later_test": 1,
+              "later_fmt": 1
+            }
+          }
+        ]
+      },
+      "opencode": {
+        "counts": {
+          "requests": 380,
+          "directory_denials": 0,
+          "post": 142,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 394233,
+          "later": 45,
+          "later_test": 7,
+          "later_git_prefix": 6,
+          "attempts": 45,
+          "edits": 43,
+          "visible": 40,
+          "target": 35,
+          "same_text": 4,
+          "same_text_after_denial": 0,
+          "later_other": 28,
+          "later_fmt": 4
+        },
+        "later_or_unconfirmed": [
+          {
+            "task": "retry-backoff-cap",
+            "rep": 1,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8449,
+              "later": 2,
+              "later_test": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 2,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 16115,
+              "same_text": 2,
+              "same_text_after_denial": 0,
+              "later": 2,
+              "later_test": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 3,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9398,
+              "later": 2,
+              "later_other": 2
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 4,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8469,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-backoff-cap",
+            "rep": 5,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7657,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 1,
+            "edit": 8,
+            "target": 10,
+            "hidden_only": false,
+            "counts": {
+              "requests": 12,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10363,
+              "later": 1,
+              "later_test": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 2,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10738,
+              "later": 2,
+              "later_test": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 3,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9747,
+              "later": 2,
+              "later_test": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 4,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9297,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-error-classification",
+            "rep": 5,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6564,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 1,
+            "edit": 4,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8966
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 2,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 11,
+              "directory_denials": 0,
+              "post": 6,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 14723,
+              "later": 4,
+              "later_fmt": 1,
+              "later_test": 1,
+              "later_git_prefix": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "retry-invalid-configuration",
+            "rep": 4,
+            "edit": 4,
+            "target": 5,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7946,
+              "later": 2,
+              "later_fmt": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 1,
+            "edit": 4,
+            "target": 8,
+            "hidden_only": false,
+            "counts": {
+              "requests": 11,
+              "directory_denials": 0,
+              "post": 6,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 16177,
+              "later": 2,
+              "later_git_prefix": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 2,
+            "edit": null,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 2,
+              "directory_denials": 0
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 3,
+            "edit": null,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 4,
+              "directory_denials": 0
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 4,
+            "edit": 9,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 12,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6679
+            }
+          },
+          {
+            "task": "instructions-path-validation",
+            "rep": 5,
+            "edit": 4,
+            "target": null,
+            "hidden_only": false,
+            "counts": {
+              "requests": 6,
+              "directory_denials": 0,
+              "post": 1,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 3689
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 1,
+            "edit": 6,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7758,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 2,
+            "edit": 5,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5294,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 3,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10620,
+              "later": 2,
+              "later_fmt": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 4,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7630,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-worktree-boundary",
+            "rep": 5,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8349,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 1,
+            "edit": 4,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 5,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 13073,
+              "later": 2,
+              "later_git_prefix": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 3,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8887,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 4,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7404,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-non-git-scope",
+            "rep": 5,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10485,
+              "later": 2,
+              "later_fmt": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 2,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8291,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 3,
+            "edit": 2,
+            "target": 3,
+            "hidden_only": false,
+            "counts": {
+              "requests": 5,
+              "directory_denials": 0,
+              "post": 2,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 5238,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 4,
+            "edit": 5,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 7647,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-empty-override",
+            "rep": 5,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 6867,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 1,
+            "edit": 4,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 10964
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 2,
+            "edit": 6,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 8181
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 3,
+            "edit": 6,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 12,
+              "directory_denials": 0,
+              "post": 5,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 12726
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 4,
+            "edit": 4,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 5,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 12187
+            }
+          },
+          {
+            "task": "instructions-overlap-dedup",
+            "rep": 5,
+            "edit": 5,
+            "target": null,
+            "hidden_only": true,
+            "counts": {
+              "requests": 10,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11706
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 1,
+            "edit": 4,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11354,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 2,
+            "edit": 4,
+            "target": 10,
+            "hidden_only": false,
+            "counts": {
+              "requests": 12,
+              "directory_denials": 0,
+              "post": 7,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 21299,
+              "same_text": 2,
+              "same_text_after_denial": 0,
+              "later": 1,
+              "later_git_prefix": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 3,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 8,
+              "directory_denials": 0,
+              "post": 3,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 9736,
+              "later": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 4,
+            "edit": 4,
+            "target": 6,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11521,
+              "later": 2,
+              "later_test": 1,
+              "later_other": 1
+            }
+          },
+          {
+            "task": "editor-grapheme-backspace",
+            "rep": 5,
+            "edit": 4,
+            "target": 7,
+            "hidden_only": false,
+            "counts": {
+              "requests": 9,
+              "directory_denials": 0,
+              "post": 4,
+              "post_poll": 0,
+              "post_denials": 0,
+              "post_ms": 11676,
+              "later": 1,
+              "later_other": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "release": {
+    "plan": {
+      "scope": "One shared A repair per client. Check prior workspace denials, Git retries, direct named validation after edit and accurate answer, independent F2P/P2P and scope. No replacements, no stage credit.",
+      "tasks": [
+        "instructions-empty-override"
+      ],
+      "order": [
+        "opencode",
+        "orch",
+        "pi"
+      ],
+      "configs": {
+        "opencode": {
+          "config": "40c3844ff7fe0bbdefc5900753a979ba56351637a38477719a6cff9ec8d5ce9c",
+          "settings": "e4d70e25636438943d1a4c0f053e3167b18317109d9acd83f5f4bd6aa01dd615",
+          "client": {
+            "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+            "version": "1.19.6"
+          },
+          "steps": 12
+        },
+        "orch": {
+          "config": "f8b64082509af6834577aa0614677e6032ccf1e12f60b3cadfd86891f2d95a04",
+          "settings": "e4d70e25636438943d1a4c0f053e3167b18317109d9acd83f5f4bd6aa01dd615",
+          "client": {
+            "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+            "version": "orchestral 0.6.0"
+          },
+          "steps": 12
+        },
+        "pi": {
+          "config": "488e1530388186f3801f6f1ec9c51283bcae75750df03c8096865eb73285a90f",
+          "settings": "e4d70e25636438943d1a4c0f053e3167b18317109d9acd83f5f4bd6aa01dd615",
+          "client": {
+            "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+            "version": "1.11.0"
+          },
+          "steps": null
+        }
+      },
+      "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+      "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+      "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+      "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+      "driver": "2b4edf5f4314fe001d14984771bd01526a6dac5f2ef3ba0d009bcb3e6d9230f3",
+      "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+      "sources": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "limits": [
+        165,
+        12,
+        2048
+      ],
+      "model": "gpt-6-luna",
+      "reasoning": "medium",
+      "budget_usd": 0.18,
+      "wall": 1200,
+      "requests": 36,
+      "route": "direct",
+      "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd"
+    },
+    "registration": "9469c409dcbff776e929ee23fe3b6d86978b9914131a9a0d7fd4aca402ca17de",
+    "rows": [
+      {
+        "task": "instructions-empty-override",
+        "repetition": 1,
+        "status": "passed",
+        "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+        "delivered": true,
+        "inspection_mutation": false,
+        "automated": true,
+        "ms": 37455,
+        "fraction": 0.227,
+        "timeout": false,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 10,
+            "denied": 0,
+            "input": 77018,
+            "cached": 67292,
+            "cache_write": 9696,
+            "uncached": 9726,
+            "first_uncached": 5208,
+            "output": 1784,
+            "proposed_tools": 13,
+            "reasoning": 798,
+            "later_uncached": 4518
+          },
+          "usd": 0.00277992,
+          "uncached": 9726
+        },
+        "arm": "opencode",
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": true,
+        "eligible_for_review": true,
+        "timeline": {
+          "edit": 4,
+          "target": 7,
+          "hidden_only": false,
+          "counts": {
+            "requests": 10,
+            "directory_denials": 0,
+            "post": 5,
+            "post_poll": 0,
+            "post_denials": 0,
+            "post_ms": 13758,
+            "later": 2,
+            "later_fmt": 1,
+            "later_other": 1
+          },
+          "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+          "answer": "4a719de5022249f6829557b365eec93a301b7b2df9c018423cf21d34dfaa5097",
+          "journal": "43565d67a4e4b7094484ef71c58e43a3c7afab38e0319de7cb115570d7b9aa44",
+          "tools": [
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "grep",
+              "glob",
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "request_ms": [
+            2255,
+            2223,
+            3978,
+            2354,
+            3001,
+            2089,
+            1813,
+            4759,
+            2096,
+            1997
+          ],
+          "gap_ms": [
+            14.791,
+            38.606,
+            11.11,
+            9.43,
+            29.114,
+            8.526,
+            7620.357,
+            969.041,
+            10.866
+          ],
+          "commands": [
+            {
+              "start": 2,
+              "end": 2,
+              "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "captured": true,
+              "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "cmd": "bf601e0a9025a0d35c1c2a598d2a353d49b66f33ce935ba111f8df5955806e10",
+              "exit": 0,
+              "captured": true,
+              "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+              "exit": 0,
+              "captured": true,
+              "output": "8917b3b30b49cb027d5497b093d5974b6840d00487017958c0f587ed0dbf4702",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [
+                "6.93s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "cmd": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "exit": 0,
+              "captured": true,
+              "output": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "cmd": "01322c78221ded1d10a9960902460098d980a9997ea6e9173493f8642895a07d",
+              "exit": 0,
+              "captured": true,
+              "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ]
+        },
+        "result": "3e30ffe4ddbf9c4dc30d2c523bb36a358dfcdfaecef1f876d1c1a988b6bb211a"
+      },
+      {
+        "task": "instructions-empty-override",
+        "repetition": 1,
+        "status": "passed",
+        "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+        "delivered": true,
+        "inspection_mutation": false,
+        "automated": true,
+        "ms": 113790,
+        "fraction": 0.6896363636363636,
+        "timeout": false,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 9,
+            "denied": 0,
+            "input": 118926,
+            "cached": 100258,
+            "cache_write": 18607,
+            "uncached": 18668,
+            "first_uncached": 3565,
+            "output": 1970,
+            "proposed_tools": 12,
+            "reasoning": 1261,
+            "later_uncached": 15103
+          },
+          "usd": 0.004319555000000001,
+          "uncached": 18668
+        },
+        "arm": "orch",
+        "request_cap_denial": false,
+        "orch_waits": {
+          "launches": 5,
+          "running_after_launch": 1,
+          "wait_only_exchanges": 1,
+          "completed_wait_calls": 1,
+          "longest_consecutive_one_second_or_less": 0
+        },
+        "verified": true,
+        "eligible_for_review": true,
+        "timeline": {
+          "edit": 3,
+          "target": 4,
+          "hidden_only": false,
+          "counts": {
+            "requests": 9,
+            "directory_denials": 0,
+            "post": 5,
+            "post_poll": 1,
+            "post_denials": 0,
+            "post_ms": 13444,
+            "later": 4,
+            "later_test": 1,
+            "later_other": 2,
+            "later_git_prefix": 1
+          },
+          "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+          "answer": "d06c05b77f3f37cb81fa2fc5dd641564bd0ebd24c5c8830f875be1ea72bfd625",
+          "journal": "ef2d072551f3b4cf4ba5c050483e8f81a6281b31f03a15fcea2183347b802bd8",
+          "tools": [
+            [
+              "exec_command",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "file_search",
+              "text_search",
+              "exec_command"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "write_stdin"
+            ],
+            [
+              "artifact_read"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "request_ms": [
+            2457,
+            3025,
+            6982,
+            2415,
+            3366,
+            2143,
+            2535,
+            2985,
+            4502
+          ],
+          "gap_ms": [
+            157.508,
+            7649.129,
+            80.789,
+            1224.049,
+            60102.021,
+            13583.393,
+            63.549,
+            131.108
+          ],
+          "commands": [
+            {
+              "start": 1,
+              "end": 1,
+              "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+              "exit": 0,
+              "captured": true,
+              "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+              "exit": 101,
+              "captured": true,
+              "output": "ac3fcbc8afed598c6e86cb77b29663de181ec39dc72fce2e4ccd8dc0a4c7a87e",
+              "stderr": "528690b32c83609f8540fe5d1ddc0f79a4f74a8ed3c951923e0b7e77865a5284",
+              "build_clock": [
+                "6.89s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+              "exit": 0,
+              "captured": true,
+              "output": "0e9c6a2123382333b9530976b1170f833390c48d3759e77b83c3e4cb0f7c0fdd",
+              "stderr": "38247d386e2d2fbf539cc317f0ad59767bd766cb2e759f56d55fe95c38cd30af",
+              "build_clock": [
+                "0.43s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "start": 5,
+              "end": 6,
+              "cmd": "3d022d1283b2030ff2dab160890f8f06cf2cec04975eaf7e2dc94aff6111c16d",
+              "exit": 101,
+              "captured": true,
+              "output": "a66e97109a324f132139fbab93cf1f9af2f898e25197be751ead62021e5fea53",
+              "stderr": "dd159c6188b4280161a3e1e31b0cb454b630747f62761321982b20e61427748c",
+              "build_clock": [
+                "1m 10s"
+              ],
+              "reports": [
+                "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.79s"
+              ],
+              "bind_denials": 44
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+              "exit": 0,
+              "captured": true,
+              "output": "48ff79121d5520d0b7c8a44f3dc9ade746d027e8a1ae0d00b10cebecbd0fb750",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ]
+        },
+        "result": "1a550963ab316f97d106cbced81ead6e15270e71238e0d7b9f97c385a565eda2"
+      },
+      {
+        "task": "instructions-empty-override",
+        "repetition": 1,
+        "status": "passed",
+        "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+        "delivered": true,
+        "inspection_mutation": false,
+        "automated": true,
+        "ms": 21061,
+        "fraction": 0.12764242424242425,
+        "timeout": false,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 5,
+            "denied": 0,
+            "input": 21129,
+            "cached": 15911,
+            "cache_write": 5203,
+            "uncached": 5218,
+            "first_uncached": 2659,
+            "output": 1008,
+            "proposed_tools": 5,
+            "reasoning": 676,
+            "later_uncached": 2559
+          },
+          "usd": 0.0013149849999999999,
+          "uncached": 5218
+        },
+        "arm": "pi",
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": true,
+        "eligible_for_review": true,
+        "timeline": {
+          "edit": 2,
+          "target": 3,
+          "hidden_only": false,
+          "counts": {
+            "requests": 5,
+            "directory_denials": 0,
+            "post": 2,
+            "post_poll": 0,
+            "post_denials": 0,
+            "post_ms": 4105,
+            "later": 1,
+            "later_git_prefix": 1
+          },
+          "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+          "answer": "0bb4bbebe443100ba441d1a3d71a45750dd890ba52cf88f7ebcadbf9dbbe3d66",
+          "journal": "21c1dee2e060072d1eb79c51a9c4613f4dae8a54c5318296ede70f3525300cf6",
+          "tools": [
+            [
+              "bash",
+              "read"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "request_ms": [
+            1482,
+            5154,
+            2104,
+            2001,
+            2094
+          ],
+          "gap_ms": [
+            31.005,
+            6.741,
+            7551.406,
+            32.302
+          ],
+          "commands": [
+            {
+              "start": 1,
+              "end": 1,
+              "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "captured": true,
+              "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+              "exit": 0,
+              "captured": true,
+              "output": "88492ea267ff4ad91bba0c75ba70ff2a0a43b92b0f4f091a90a5e6bea248a56d",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [
+                "6.92s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "cmd": "bf601e0a9025a0d35c1c2a598d2a353d49b66f33ce935ba111f8df5955806e10",
+              "exit": 0,
+              "captured": true,
+              "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ]
+        },
+        "result": "830e822e928cf3da37cbf0dde383d139a877d255e7cfec3640928d2412955041"
+      }
+    ],
+    "requests": 24,
+    "estimated_usd": 0.008414459999999999,
+    "rates": [
+      0.1,
+      0.01,
+      0.125,
+      0.5
+    ],
+    "ledger": "9b4e961540541c3d46c01c021424b2464622d22d435267ed4448e20d94097d56",
+    "exit": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "cli": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+  "driver": "f1af6bd619d6739bb6d05e2eaffc35d68d57008ce625252a22fd7482208d2af4",
+  "schema": "27ac9506105666599936b39f38468753814188c9625a8eb5a6ebfc7f79d947ae",
+  "description": "Run a shell command in the workspace sandbox. Wait for exit (up to 60s). Omit session for foreground work. Use write_stdin for a returned session_id. stdout/stderr share a budget, keeping both ends. Avoid output filters that mask failures. Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer.",
+  "system_mentions": [],
+  "operation": "Bind 127.0.0.1:0 and close, no listen or remote connections",
+  "sandbox": "macos_seatbelt",
+  "exit": 17,
+  "bind_denied": true
+}
