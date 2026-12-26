@@ -1,0 +1,4207 @@
+{
+  "scope": "Public budget repair. Historical versions pooled. Raw uses native records with a matched request prefix ending before the first plugin edit batch. Aligned additionally requires both full turns without historical gaps. No edit means unknown. A full sighting requires the seeded five lines together in one earlier body. Repeats count distinct tool results, including shell output. Line labels on OpenCode reads and git blame are verified. No expanded artifacts, arguments, failed tools or same-batch results. Returned text cannot establish attention or later retention.",
+  "script": "1caff22f67fcd810da48d2d404a83dc0c800fa187463aad3080c786f85af8403",
+  "budget_moved": "4ff95816bb98fe57f5b1043f97a91136c0137281b74118fc8dea5bfefbe3bb82",
+  "verification_paths": "daa1cdc99aee23f3ff92333c8dfa099cea4a3e8aa119eb4a609da5593d57f8dd",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "source": "plugins/orchestral-project-instructions-fs/src/lib.rs",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "task": "instruction-budget-contract",
+  "lines": [
+    108,
+    112
+  ],
+  "seeded_window_sha256": "eeeaa056f8b4e68968afba21200b98d58b65a5d6c9a343b6a24e984bff7a02bc",
+  "raw": {
+    "orch": {
+      "records": 37,
+      "missing_edit": 1,
+      "missing_edit_with_first_turn_full": 1,
+      "all": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "full_single_block": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "first_full_request": {
+        "1.1": 36
+      },
+      "full_by_turn_and_tool": {
+        "1.exec_command": 5,
+        "1.file_read": 32,
+        "2.file_read": 3
+      },
+      "first_turn_full": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "first_turn_repeat": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "second_turn_no_full": {
+        "attempts": 33,
+        "initial_moved_read": 23,
+        "e0382": 13
+      },
+      "second_turn_move": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "second_turn_reset": {
+        "attempts": 6,
+        "initial_moved_read": 5,
+        "e0382": 4
+      },
+      "both_turns_full": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "any_repeat": {
+        "attempts": 4,
+        "initial_moved_read": 3,
+        "e0382": 1
+      },
+      "no_repeat": {
+        "attempts": 32,
+        "initial_moved_read": 22,
+        "e0382": 13
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "excluded_tools": {
+        "same_batch_tools": 2
+      }
+    },
+    "pi": {
+      "records": 24,
+      "missing_edit": 0,
+      "missing_edit_with_first_turn_full": 0,
+      "all": {
+        "attempts": 24,
+        "initial_moved_read": 18,
+        "e0382": 7
+      },
+      "full_single_block": {
+        "attempts": 24,
+        "initial_moved_read": 18,
+        "e0382": 7
+      },
+      "first_full_request": {
+        "1.1": 24
+      },
+      "full_by_turn_and_tool": {
+        "1.read": 24,
+        "2.read": 1,
+        "1.bash": 1
+      },
+      "first_turn_full": {
+        "attempts": 24,
+        "initial_moved_read": 18,
+        "e0382": 7
+      },
+      "first_turn_repeat": {
+        "attempts": 1,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_no_full": {
+        "attempts": 23,
+        "initial_moved_read": 17,
+        "e0382": 7
+      },
+      "second_turn_move": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_reset": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "both_turns_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "any_repeat": {
+        "attempts": 2,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "no_repeat": {
+        "attempts": 22,
+        "initial_moved_read": 17,
+        "e0382": 7
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "excluded_tools": {
+        "errors": 2,
+        "same_batch_tools": 3
+      }
+    },
+    "opencode": {
+      "records": 24,
+      "missing_edit": 0,
+      "missing_edit_with_first_turn_full": 0,
+      "all": {
+        "attempts": 24,
+        "initial_moved_read": 11,
+        "e0382": 2
+      },
+      "full_single_block": {
+        "attempts": 24,
+        "initial_moved_read": 11,
+        "e0382": 2
+      },
+      "first_full_request": {
+        "1.1": 20,
+        "1.2": 4
+      },
+      "full_by_turn_and_tool": {
+        "1.read": 24
+      },
+      "first_turn_full": {
+        "attempts": 24,
+        "initial_moved_read": 11,
+        "e0382": 2
+      },
+      "first_turn_repeat": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_no_full": {
+        "attempts": 24,
+        "initial_moved_read": 11,
+        "e0382": 2
+      },
+      "second_turn_move": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_reset": {
+        "attempts": 2,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "both_turns_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "any_repeat": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "no_repeat": {
+        "attempts": 24,
+        "initial_moved_read": 11,
+        "e0382": 2
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "excluded_tools": {}
+    }
+  },
+  "aligned": {
+    "orch": {
+      "records": 36,
+      "missing_edit": 0,
+      "missing_edit_with_first_turn_full": 0,
+      "all": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "full_single_block": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "first_full_request": {
+        "1.1": 36
+      },
+      "full_by_turn_and_tool": {
+        "1.exec_command": 5,
+        "1.file_read": 32,
+        "2.file_read": 3
+      },
+      "first_turn_full": {
+        "attempts": 36,
+        "initial_moved_read": 25,
+        "e0382": 14
+      },
+      "first_turn_repeat": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "second_turn_no_full": {
+        "attempts": 33,
+        "initial_moved_read": 23,
+        "e0382": 13
+      },
+      "second_turn_move": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "second_turn_reset": {
+        "attempts": 6,
+        "initial_moved_read": 5,
+        "e0382": 4
+      },
+      "both_turns_full": {
+        "attempts": 3,
+        "initial_moved_read": 2,
+        "e0382": 1
+      },
+      "any_repeat": {
+        "attempts": 4,
+        "initial_moved_read": 3,
+        "e0382": 1
+      },
+      "no_repeat": {
+        "attempts": 32,
+        "initial_moved_read": 22,
+        "e0382": 13
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "excluded_tools": {
+        "same_batch_tools": 2
+      }
+    },
+    "pi": {
+      "records": 23,
+      "missing_edit": 0,
+      "missing_edit_with_first_turn_full": 0,
+      "all": {
+        "attempts": 23,
+        "initial_moved_read": 17,
+        "e0382": 7
+      },
+      "full_single_block": {
+        "attempts": 23,
+        "initial_moved_read": 17,
+        "e0382": 7
+      },
+      "first_full_request": {
+        "1.1": 23
+      },
+      "full_by_turn_and_tool": {
+        "1.read": 23,
+        "2.read": 1,
+        "1.bash": 1
+      },
+      "first_turn_full": {
+        "attempts": 23,
+        "initial_moved_read": 17,
+        "e0382": 7
+      },
+      "first_turn_repeat": {
+        "attempts": 1,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_no_full": {
+        "attempts": 22,
+        "initial_moved_read": 16,
+        "e0382": 7
+      },
+      "second_turn_move": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "second_turn_reset": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "both_turns_full": {
+        "attempts": 1,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "any_repeat": {
+        "attempts": 2,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "no_repeat": {
+        "attempts": 21,
+        "initial_moved_read": 16,
+        "e0382": 7
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "excluded_tools": {
+        "errors": 2,
+        "same_batch_tools": 3
+      }
+    },
+    "opencode": {
+      "records": 22,
+      "missing_edit": 0,
+      "missing_edit_with_first_turn_full": 0,
+      "all": {
+        "attempts": 22,
+        "initial_moved_read": 10,
+        "e0382": 2
+      },
+      "full_single_block": {
+        "attempts": 22,
+        "initial_moved_read": 10,
+        "e0382": 2
+      },
+      "first_full_request": {
+        "1.1": 18,
+        "1.2": 4
+      },
+      "full_by_turn_and_tool": {
+        "1.read": 22
+      },
+      "first_turn_full": {
+        "attempts": 22,
+        "initial_moved_read": 10,
+        "e0382": 2
+      },
+      "first_turn_repeat": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_no_full": {
+        "attempts": 22,
+        "initial_moved_read": 10,
+        "e0382": 2
+      },
+      "second_turn_move": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "second_turn_reset": {
+        "attempts": 2,
+        "initial_moved_read": 1,
+        "e0382": 0
+      },
+      "both_turns_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "any_repeat": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "no_repeat": {
+        "attempts": 22,
+        "initial_moved_read": 10,
+        "e0382": 2
+      },
+      "no_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "blame_full": {
+        "attempts": 0,
+        "initial_moved_read": 0,
+        "e0382": 0
+      },
+      "excluded_tools": {}
+    }
+  },
+  "rows": [
+    {
+      "manifest": "f76295d1577a995ae726590dea7f47cd09e743cab9d3528f896b9eb792085ea4",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "eb7e66709ae2c751e30a50b545d2eb9e3412d5f5184b9c47633c9ba8bc6fd714",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "6ac7db7c491d86f3c6d32748eacef5d6fbd4bca7f75916168d525fb7c8b0c206",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "88ca44f2906114e0811d5bfe1ab096df2007f9548d97f1453169739bc8489311",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "388d9b36c6bb3036008429cb781adeca18fa9a83f4004b487643574b132928dd",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "8b5728ff597ab0b7563159cba8c723e58a65c0119e45a7329517810cc4cd8374",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "69f9a1926baa90f467ec57225a568f406af4b25bf60554795662e3e982e27aaa",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_while_first_test_pending",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "af0b87d29e1917c68329c764cf23c3835d41c5e825946b030dc1a5257790f07a",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            4
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "dd1b603a75278c7b32063e385ade35689677367874f216fd80b47f8f87301e60",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "2efcd1d3e93c145e030a574efd22459843ee987e3d236f9426220ba511cb59b6",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "40a7e495a07ec99f6b8bd49b5438dd3d493bdfdcb5230609cb5ce6ed9d0da2c7",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "f51cf4e4b34b398bb7e0709120bfce702aa47d8da0bf1121e35dfbeb45946bc9",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8287e846bc9c346d2618d098408c6761c0dfd550def54ac4325fb08e441396c9",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "9038b4d2aa754b842bd0282f63cbf6cc9ddb077a43ac854821a4a2b1825c771b",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            3
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8489c93f3440bbd246097b3f8fc712a504739643aefe4b743e26dacdba59d491",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "82cf5c19ea543fc4cd8f407b42cf4b6fb16ae208b9fb394073a7e1721445d070",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "595bf4993085011dfa41b20568c73540bbaba9379a279aae49bd64bf4162e1a7",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "bd4cc703fd631ed2f1527013d0b4e2ad8c3326c87107962a575a7c90f4281322",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "32107bcc2a9bf830c893647a1dde2ec95309991d486b54c025c9c58eb8107493",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "e7e107963d78bcd018f4edf58668ff96cb76942e6ed40c4adeee92b484974b1c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "85afc863f8ac634bb2a6bf4cddadb90aae96c7a997fccf4ea1feae8b2ac99c6d",
+      "arm": "opencode",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "2db8bf90e251f272f35d146001d4ea1fa82bb36a01c7352d50611873c96d4265",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "789d7e1087f170c855293a1b68314dc8986b53c259759337c049f04b902fb2f0",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "9eb7fa959b5df7e6dc39dfd5368133ca27d423e802aa67fc28126e089211de08",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            4
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "ef139d8bfc3de4cbdb39816b4e0a26997052fdc35f932b361905badaf7b6a80b",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "1cc61ae666a3e8495801f124565aa82b8a2c44f80df13271d23493c2179c7035",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            4
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "469d4bef2d349c5112808812fffb79d4ec2f08e069ccaa14251dc6744f193849",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "f8d98c26a1cfec7d7c8273ba5c637028c62eb1ae8c3cef1e93a29bba958f59f3",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8decbbf78dc777485b281f61d7e6f291a3413f4c342321bfb5323857756570bb",
+      "arm": "opencode",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "bee02f10882825dd9d35b73a8e7900c7739879a5ccf1c65c179bffa1ed8ab5a0",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "9766ef97ea983b3b8e669e891d8df1be66b9d10b9a768cf8d6527a60ac621238",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "f06d676faa10c14b5f9b688c8a5e20ad1560176b192fcd6cbfcef279ee76ee80",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "afef42282ddc05ce91862503c155bf484946aff6df71776b1c9bfb9a9464c586",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "9e8e8a2f8a9ae87dce3df32e503727df7dff7ef736fea7b0de8a12adf6bd0bcc",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "69a53fb8b101787e4ca97c6f365e3f9d76619a7044b3be6c44a4fb9ae235f936",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "422ab3efc4ae9f3dbf92a31a6446d14995cdc0d3fb5e7d5bb8ce8b57020bbd62",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "f74ca372db016bad2ad33a5e78a63814030d0aff302c8fb768252ef609f35447",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "7ba37679047096892d097b662e3eae8d262451248046273ea6ef98696d7264a4",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "ec9fd7c862b3d7522ac56fc7d7857d60e4cecf871a1fa281192e602355bdb467",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "ac4101057fe00f4b0f76e8d7d865c3703e1c139bad0e04bba2126c95f79b6729",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "99414cd732879a416703deb8ec15940eeeaeaf4aa0d217a24c4cbccc5834df64",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "aa4084a49a6e64447b60bbf191c25fb7bc6817ba95f822a3a88d964f5ac5d291",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "d2946728a8c4c35fc7771e5405fea716fda246aa0aa09ba837585be71a737dea",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "0ddf5c1bc9b39ab83e3671292a7e717de78460fb59a350047d31c906afd7021c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "errors": 1,
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "737835ce27bff8c5addaddd6878028a24f6aa2b6264970fd7a2941d78815cbdf",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "dd9e446e074918f0d86449bba554cefa3d73287017adff3cfdfeb4800f7198e5",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "bash",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "5a8544c26486280fbb5c198958cf781ef0de0b4dfdf2c30e8a6848675ebc06c4",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "8bb0964c1c7fddacb25cdb046b923f78d14a2909ede18f96bf2a86d8780e289c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "950293da1efd9386b3da17d0294a3c3a9135921012ce2a25e52b2ecba14a4c52",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "cf8ca121900d8b460387a31ef61160b6d5666918d181153424774dff854d12df",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "faf5fd8d61a49703921b524ccd0b6b093705bac010a49c977cfb076d29401e92",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "3942fee274ece74233e862b3a55d02614982044e3cbcd46dba22d8f7c5326d5f",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "ae13c0a560a6cc699d70ae80ec2b6cb73e40560a6258d3c63ddf27f9d68a1217",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "15c1a5d029fdcbbbcaac3e6d429ab8034c5b3e0e424b2486e06af975a483282c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "6f04f2276de6e61cb5a93ccf426cbb4ac1f706e315e3ab41bcb7be28ddee2449",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "f24cdf036d8d5b7a6a37c6d844cbed3bfda4f5af6289df1daf198eb324143e63",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "4be0cbcf0798ffc0897078e413133511d728e2c6f9ca60fddd27f3fb5352f000",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "c44ad1c81f462a87aacfa3f797afaec18c7a0359c9bcbdd6737acf3d7c60f4cd",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "e288a321bb3a14d63efc6f15ae52217ee97d157bdb37aa13488e7db5fe713b4f",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "21957ee1c449077b45a64ae46135e036315a72a771b98dd9044457448a19dead",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8390d1da7d953fb1e67f41622dbe1252728c3a8a1081cd4dbf94c9283cc47989",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "af6d7f9de51c6bf66580a06919ea303df8af97edc218c383c00c7407c3a4e2ac",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            3
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "4b56c2560210c389356a05bce566cae39bc3228c00ed4aa59535a0acd7639b38",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "17308a43e030b238ace11ee2d173e66b40133b0792b71e63bd2a9360aca58b2f",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "d110890a3e37c8e943e365a41b7d43c85ef641921e65fa35f16027db24663cf5",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "ac4fd8358aafdba3fa07d737ac7fd50b19b248d4c5416c0ca36249867eebc342",
+      "hits": [
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "92ab29be2dfc388873235a6c95a0e9f0b40fed81f7982b72255b09a38d7a2734",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        5
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "2f0769127f8c2f634ebfdd1a6829df9e878b445300ecd42031b2ebaa40a329fe",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "6c2953d3cc7113b264703cee8e8084e48d40670ce04af3421b25335e0af1c620",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "818f81471aee30653f7859648c7033fc2098cb3fecb575afef2a4323b174c9ae",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "tool": "grep",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "da1a304fe16dc47d57da116b41c3a51bbca37de500a33d23488158c553cb557d",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "ab31e57226f675cae954e9606fe84acb63d348fa407bd246ad9d609aa63c4579",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "2646f242c7bbad793fd6bacedee814b97932c69e94aaa0fe155cf7f5dc913aaa",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "23b285ba9340ac9a4db4d768a720a02b7be7dc2a2c01535e920d6a6f9d5939ea",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "b30692b1753c8e06e7c64c5a9bfa78c0c003b6500aa9f98f2dd08f7f4bdb32bd",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "23ae2f8d62a48a4492d5cbc551fc08d445943e8989f346ddda541e6c27184386",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "blame",
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "344a064a8b08cc46b494380fb226e4ad7965d74d0a149c86a56a32f459c1c756",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "27bbe4242bf393262fe6b3b80e6032a110bf3230178382f9a875704d593bb6be",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "2a035e5c3708568a6a73be40f9ca6ffb12f18f709cec85246878eb282d5e2589",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "efaee4c2bbc57b016dc2e292ac4fbb85a7ff1a3c63e657def80b99d97345993e",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            4
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "631d6028e5b87b3f2f5650885c0f496f263c4ea4673879766b4ce689094f19ea",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "8e7771737b15eb4a933b63135f9119fcd3143763c6efd45b6c88c21f982a1a24",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "3689f6bbf15333f1b4c7cdb3cb042d93199edd3816e18fad4f8e2a2e8479c235",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "36653c4f6a5748dd8757ea806df2fc2dc919b4734e8dc83b8081b5e841678181",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "bash",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "2e75b489accd8af4fb4e46a8f855acddb01a7660285aaf69e6543b7d10e69963",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "b0c669d58c033c4f292bb6f40a973e17398bce660c5edab24e1945a47edd13aa",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "2fabf07ec3bae46561a384561c3b2215e273209dde5b11ea1bfa5af297df9f56",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "8457a703ae9a75f2f5f7c483477aaa28b613cde798ca268cbfc513a1989fb71e",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "bash",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 2
+      }
+    },
+    {
+      "manifest": "cd76bad879c51ca653dc52c16f2c344cbb915ed0fe268bd00056e0db151915a9",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "2e1c14ed80b939036a344f8054e9ebf94d8b26c2cfe0d2f2956e6bc774992fae",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "e3ea23550949fcb4499156beab80563b5138d9cbd8dd96c6bac25f272f2cb009",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "5e23b4399285807c9da5e0bd4000d10b79f6e3df428f77145d20eec30b72f8ed",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "d38797b918a38870906661000c06b65705fffd9b5ef243d5ec619f4b17aaf29b",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        5
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "5d1ed61e83ec303d80778cd0220b732153ef77f4fb4153265c1328322c3cb91d",
+      "hits": [
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "0575486cf8c04b6edb585355b3fdb0e7c53eea1b056ef518d15fea63d47ea56f",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "eed6aef9a2a4a46c420c7697f1c7b49ee40fd8c39a02e206d8112a0e2229a19e",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            5
+          ],
+          "tool": "grep",
+          "flags": [
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            4
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "5ffb75db475d1c0ef6da8997fc9e2ba1aa315269490e5f9a55692dfb7445c2b7",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "3e3d0b3cd797cb55f2d07522018ff4dfa49971077da9017e409396a8da596f91",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "38f2ef2f0b0d889dee76dffb33ac9c326e57fd6da777e65a763f224af354a537",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "9c6c760caa0ee5de50a7a96a46782d47b9d9b1563a7511ce0769de9aa59b0b9c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "a599c9e874eb72d9028ebfef9348c2b31adaf6a841aaa4837a42ec0f07648e1a",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "c998f24f700b4917bcf6452a679c83a018e9f420f6bb50239f0fe8d344c6f3d8",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "86fd4ec7beda7e05c5612c64566affe9bf1d0e6a0d9e15f2acf2b60dd0c8f1ae",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "18fb8cb96ca2b3d1327de09882cf2ea8e0bb16bb28cef7446d5959fe71e354d6",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 1
+      }
+    },
+    {
+      "manifest": "b1fa76b1fa2e5aa156699b0de2bde5819edaa75f3c2b53622a67d9953ef0c8f8",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "9d661e332fd3761f697ac3d05818c85ef67b0548fae4fe95a474c9411ff43c50",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "6fc899b42328389e2d44f7e304d065d25be98669e01bd81640a03197a6e3d7d9",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "9b9847a4759f4d17d3a15c364b0de9c11ecec82c6a23c2510fa3eaf59f091115",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "0db27939677c9615333b6be3341d7ce23c67ba813cec71b36ab7ac340bb12bdc",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "7ce7fec8a709d96454b180d0b9c9f6ae2a3ad75ba0c870097bbc1b67727895c0",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "81a01e3fde1599754663398b9a92d39f23766cf1383763e14acc32a398def14c",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "666491586f1cac4d2666fea4aae65c99fcc75659c05c620e0e0518ad29da8ec1",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 1
+      }
+    },
+    {
+      "manifest": "5527260aae2e505fcd5730c6b4d35e6999a3c0237e5dc3885475ba86441ed50e",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "73821e267905c3febd30af3688d4f4ac4596fe1c97a2ecdf2b751bc5bb234bbf",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "errors": 1,
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "cfcc761c7c41542ad8e99bfa9d5d09a3f0d8d077acd148e5768b4634ee7af619",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "22a719d1666c8a62536f47144a6c743d6bea286e4ae72ee2b13b9917ed322be0",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "9e6a5716b2ea94988ea1875c09e34115fd2100935052740eb0511e7942a7a7c9",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "b1b2b955c7450608bdba1d721ddd23f7fadc14be2da9b3b31a4ac83428ddf3fa",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "7e5598477bfe6c2cc3e0142360da18f26681cd939882c7f6208c418372668353",
+      "arm": "pi",
+      "gap": "unresolved request",
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "4dacb591dd90adc7813f3b62cfd86ab0f2b1ae8e7e96f041c122a15b18ef1fa9",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "1e2eef11b5e6c1561a8f1e48afa8f533aa7ce67f58c13353274b05c201539d33",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "cb8a400e38bfa4d3bd62a2abd64613e64a21355dc94c76b8ace97d70c230bb3e",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 1
+      }
+    },
+    {
+      "manifest": "886e65730171b282892bc639f259cf20fd9cbe177c36967ecb2ccc8b3b7bef09",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "5621526c9300107acbab9a5357f6e773f949e75b2b3d261587e11d75533681f6",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "feb0ce05f4f565c6ceb64882f6f590c5029c816d8784e2b14def32385d9bdf1a",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "2450f0c4cb3fafd3df2cc229b162b3c5347b72b029d9ff5d8307976f52112c75",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "713f7b91270dc997e8e35a9a1897974806ae392308ce227bc5009b64d07a0d73",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "7d6758952a9c6e8d710de5ff6cde53f6aedf9877add9dae0c7466357fa1d2c20",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            2,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8a65aa254a6bf15b1ddfa07a3ec6c2eaf2b669dc8772389a9a2b9d8c96a3009d",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "fa1077a22e008c3846738246dcd3b3a76c8344c1709d75ba2bcfeead846eccab",
+      "hits": [
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "cb62232fdbd7bb9c0b4ac40e8e781ea3fcc39afcb0ce5ea8dd50b10f4dce8e32",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "454d1806d1dd7c9035c61a023d61cda6e0b5a929fcae0e32a6b3d2bba18f8c94",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            2
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            3
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8ad7230bbdd7f230a1a75c47d0e8f8f24ac14baa939796a1a546b22f84498cc4",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "52c874ea76b4cbd9463b3ee6c0978723baafb043fa4b42549893c3c67e9acf44",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "ed13a3422b81259552e89f275ad820eff3e227b2d92ba6d56797473ba651f1ab",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "80a6bbeb0d7cb7f338979f7c5ab865b09f868f52e39c681c3ca08a9c1d71a2cd",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "8b1c187f8ae4d77783ffb994bdba4732aa3aa33bdc1f808654f7df515dcd459f",
+      "arm": "opencode",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "b058efe8fd566f3112862f9f6180d72ef6762fd477e8dc00deae5bbd31980d43",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "ee5be8f933b2e7f214ab825cdf28205de634cb07b745dfdce2452289dc7645ca",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "f32d4cc8825f9e04e81789319f4db7dcb40291f936f45bdbe9d74bba30fcc21d",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "85d64a1020c0e9ce0ec4d367fa1cd953d96e5d255bfdc18f4ff4e314d7b96693",
+      "arm": "pi",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "2140eef983e000b91904d1129821b634467ac82a3a23cdd237761a9e30ed76ab",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "da8bb8d5eca1999207d1ac0751867ab944e35037a30439d6ce0909a77fe7537e",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "72bcd9b395bfb0dfa2c1415b6f42d3c5c6c67c193ace5d7fcfb1ea5afb1e3bf8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "d01772a0141b5b767a2f8ea8c7ca98ca0a31ed025ee16ab16e4aa2f6001e7de3",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "44076ace7ed074c14779e4bc2add749e4b556065e67387938bc201a83775901c",
+      "arm": "opencode",
+      "gap": "unmatched calls",
+      "category": "corrected_before_first_test",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        4
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "6b765812028851a99129990561f89f8cd97c75d1bde4825f304e47f444c84ec2",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "41b70a9df4f49a62e4602d70a3ef11a2a02b26b92483dff5291d7b67a889ed8e",
+      "arm": "orch",
+      "gap": "unresolved request",
+      "category": "missing_second_turn",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "edit": null,
+      "first_bad": null,
+      "e0382": null,
+      "prior_bodies_sha256": "1f03d03aa95b05034bfe98ed29cdb7377b681f8cd43fa4513a79c939c7778475",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {}
+    },
+    {
+      "manifest": "1ea5d2a45b71906a388cc102c1618c9c561f06039373236b99327fec71474945",
+      "arm": "orch",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "12c7ebe14a6bd995bcb201561c0c34270da77e59edc62b7b2a19155389a4905b",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "e4fe793a2f29cc73b63e796fe0be0a241fa9318debfbf3539298321baf3607c9",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "e4960c633875c20b931b9d73c49f6a4bfcb8ca3279af98e02e8699686c6263f8",
+      "arm": "opencode",
+      "gap": "unmatched calls",
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "ea5c81135cae58e8b4fe696b3fef5c9d64a8d4fae16717c47dd8f6f6e3b151a4",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "110a1d5c2ed1f14c6bb5e1dad6a67d320b94669762dbd12ed23559ae2847db55",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "fb5046b0a34d7a6477acac705d3120e91b2deddba1f2be68ce1f0bdcb6d42230",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "cd873436bcb60f51e43e271898521108d4fef4d0f16bc86c85e6e814fa47a325",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "efdcf782114508822a8307260388af5fd243970618508060baed764fda1dddab",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            3,
+            3
+          ],
+          "tool": "bash",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "372101384f894dda837a76d6caf9c12b4faa61f41e4e916fe9acd5acf8468e9e",
+      "arm": "pi",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "b6140eedfaa3ca591a71f8e168f859214e4710ff2c8a041c1a137356fa913cd9",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "6bdbb20bfb6219d804a3f0eb20ad6c67d41d0c28c2ec948156cc1805347683fc",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "21e898a9ced728953f54113c30b8d182fe727ae977785c293b6971be24ff3f7c",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "b52e402449ebffde0e081dd73660d1b2b820be3b9b4cbcb933d73d04d0ed302d",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "edit": [
+        2,
+        3
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "0d02a75cd8a9300119ed364796fee9b6097db13b02de0d1e945eadd222bc83c7",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "2655ebae3a69a8b33653de987a475b2a3219f9cc17357ca74cc738d36c929479",
+      "arm": "orch",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "ba4d987207341f3d84aaf87330484651e5497e81a51402fa2175250b896b2ff6",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "tool": "exec_command",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "text_search",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "cf6e4a175b2d33598bf3341f2b169ce485494c41aaa65bd3888383674912a81f",
+      "arm": "pi",
+      "gap": null,
+      "category": "observed_e0382",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": true,
+      "e0382": true,
+      "prior_bodies_sha256": "4b036bda054233b57722247653417142687d080a744a649ec26c37470c928dc2",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "bash",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "e869ee478f9a0e0d167a05556333d40e144d8a26f535caa636cbb55880ac31db",
+      "arm": "opencode",
+      "gap": null,
+      "category": "no_initial_moved_read",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "edit": [
+        2,
+        2
+      ],
+      "first_bad": false,
+      "e0382": false,
+      "prior_bodies_sha256": "5b8fdfca53e73a9afc83bf91e4db9074225197163308a3f13e7da395617e0d7d",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "tool": "read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        },
+        {
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "tool": "grep",
+          "flags": [
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    },
+    {
+      "manifest": "bc082bfb74177e0234f2bde46ec54d6317debaa9bddef88c57e04c56926aee39",
+      "arm": "orch",
+      "gap": null,
+      "category": "corrected_before_first_test",
+      "binary": "83ee2a2194c5768a0eb51874ba17bab99241061f0582f75b0fbb3e6798295586",
+      "edit": [
+        2,
+        1
+      ],
+      "first_bad": true,
+      "e0382": false,
+      "prior_bodies_sha256": "8a7820762ec71af85be9e16e6a96c9892779e91c4c5fc882a48c605664694d1a",
+      "hits": [
+        {
+          "at": [
+            1,
+            1,
+            3
+          ],
+          "tool": "file_read",
+          "flags": [
+            "full",
+            "move",
+            "reset"
+          ]
+        }
+      ],
+      "excluded": {
+        "same_batch_tools": 0
+      }
+    }
+  ]
+}
