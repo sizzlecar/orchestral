@@ -2,6 +2,16 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 识别初始化与测试方法同时跳过
+
+[修复 7184549](https://github.com/sizzlecar/orchestral/commit/7184549ec2742007b5733c63941a13285593456a) 单独推送至 `fix/unittest-fixture-counts`，[CI](https://github.com/sizzlecar/orchestral/actions/runs/51892075257) 独立于下方的 6660a30 试用包。Python 的初始化跳过会计入跳过总数，却不增加已启动的测试方法数。旧版在两种记录混合时回退到退出码 0。新版在详细报告有完整名称时分开核对两种计数。
+
+[原始报告和交付决定](../../testing/orchestral-coding-eval/reports/2026-12-26-fixture-counts.json)来自两版 Python 各 9 个场景。用独立写入确认执行结果。沙箱无法启动本机另装的 Python 3.13，因此在沙箱外运行并将同一份标准错误逐字节回放给试用包与修复版开发构建，模型使用本地固定响应。3.13.9 误放行从 4 个降至 1 个，均无误拦截。剩余误放行为简略输出。3.9.6 仍有 4 个误放行和 1 个误拦截。另在独立目录运行随包事件脚本，18 次退出码均符合写入证据。没有自动重跑用户命令。
+
+[直接执行和升级](../../testing/orchestral-coding-eval/reports/2026-12-26-fixture-recovery.json)覆盖两版 CLI 各 15 次真实 Python 3.9 调用，各有 1 个部分通过的子测试被误拦截。4 个恢复场景的副作用各执行一次，已中断的运行须用原版本恢复。运行时 13 项、CLI 4 项、离线回执 6 项通过，运行时 Clippy、格式检查和新增脚本 Ruff 通过。未调用付费模型，不计入正式验收。
+
+复核时在 `testing/orchestral-coding-eval/agents` 下执行 `python3 -B -m unittest test_fixture_counts test_notice_probe test_fragment_package`。在 macOS 上重放可用 `python3.13 -B fixture_counts.py <解包后的程序> <修复后的程序> <输出文件>`，系统 Python 为 3.9.6，两个程序均使用绝对路径。
+
 ## 12 月 26 日 · 6660a30 首次抽测 B 组终端
 
 [客户端、验收与费用](../../testing/orchestral-coding-eval/reports/2026-12-26-terminal-sample.json)及[请求时间](../../testing/orchestral-coding-eval/reports/2026-12-26-terminal-sample-timing.json)对应一次三方抽测。以原资格清单摘要和原题位名计算散列，固定最小值，选中大规模文本编辑题。保留原首轮位置 12、13、14，顺序执行。其余位置未运行。登记摘要 `4de24476`，无补跑。

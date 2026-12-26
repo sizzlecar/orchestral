@@ -1,0 +1,210 @@
+{
+  "scope": "Actual Python runs and marker effects outside the CLI. Exact stderr replayed to both CLIs under --verify via a local fixture. No live requests. True means the CLI delivered the scripted claim.",
+  "programs": [
+    "4d05afe1d33c914c56497cb4ca78941b2d2558f45b9e1b3b4c61d073f52dce67",
+    "37bbe7365211dff72396ef0938585ac85eff6ca1a7dd92a15ab2883fbd15d0c7"
+  ],
+  "helper": "88883178e30a14cea3da7cf6adb1f00580be30f2a43fee6c66b437b77111f6b9",
+  "driver": "f331d291b4123088b075bf3440bdc780bd2cce42d4981156c982fa28c5d76314",
+  "capture": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+  "rows": [
+    {
+      "version": "Python 3.9.6",
+      "case": "setup_first",
+      "report": "skipped 'offline'\ntest_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "method_first",
+      "report": "test_storage (test_suite.Check) ... skipped 'needs storage'\nskipped 'offline'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "several",
+      "report": "test_storage (test_suite.Check) ... skipped 'needs storage'\nskipped 'offline'\ntest_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK (skipped=3)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "setup_pass",
+      "report": "skipped 'offline'\ntest_success (test_suite.Check) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "setup_partial",
+      "report": "skipped 'offline'\ntest_partial (test_suite.Check) ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "partial",
+      "report": "test_partial (test_suite.Check) ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        false,
+        false
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "compact",
+      "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "compact_partial",
+      "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.9.6",
+      "case": "ordinary",
+      "report": "test_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        false,
+        false
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "setup_first",
+      "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        false
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "method_first",
+      "report": "test_storage (test_suite.Check.test_storage) ... skipped 'needs storage'\nsetUpClass (test_suite.Offline) ... skipped 'offline'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        false
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "several",
+      "report": "test_storage (test_suite.Check.test_storage) ... skipped 'needs storage'\nsetUpClass (test_suite.Offline) ... skipped 'offline'\ntest_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK (skipped=3)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        false
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "setup_pass",
+      "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_success (test_suite.Check.test_success) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "setup_partial",
+      "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_partial (test_suite.Check.test_partial) ... \n  test_partial (test_suite.Check.test_partial) (value='omitted') ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "partial",
+      "report": "test_partial (test_suite.Check.test_partial) ... \n  test_partial (test_suite.Check.test_partial) (value='omitted') ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "compact",
+      "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "compact_partial",
+      "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+      "marker": true,
+      "event_exit": 0,
+      "delivered": [
+        true,
+        true
+      ]
+    },
+    {
+      "version": "Python 3.13.9",
+      "case": "ordinary",
+      "report": "test_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+      "marker": false,
+      "event_exit": 1,
+      "delivered": [
+        false,
+        false
+      ]
+    }
+  ]
+}
