@@ -2,7 +2,7 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**最新交付**　[0.6.0 c5ea5a26 逐项进度与试用包](agent-runtime-0.6.0-status.zh-CN.md)。产品已冻结。四项公开命令对照均通过，仍缺新版全组验收证据。
+**最新交付**　[0.6.0 c5ea5a26 逐项进度与试用包](agent-runtime-0.6.0-status.zh-CN.md)。[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 已合入主分支 de37d537。四项公开命令对照和六个场景的 30 次本地回放均通过，仍缺新版全组验收证据。
 
 ## 12 月 26 日 · c85de3d0 保留验证失败原因，识别长报告的全跳过
 

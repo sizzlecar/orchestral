@@ -2,7 +2,9 @@
 
 2026 年 12 月 26 日 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · [产品 c5ea5a26](https://github.com/sizzlecar/orchestral/commit/c5ea5a2642ccaf9094323b86a407ea5be29ded8b) · [产品 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)
 
-**本轮冻结产品改动。** 20 点 39 分交付 Apple Silicon 试用包，产品分支为 `perf/python-stdlib-imports`。交付时未合并主分支，未打正式发布标签，未替换在用服务。[产品提交 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230) 六项通过。[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 单独检查合并结果。正式发布走 Release 工作流。对比评测按代表题收尾，不再启动 960 次完整矩阵。
+**交付和合并。** 北京时间 20 点 39 分交付 Apple Silicon 试用包。20 点 57 分，[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 通过合并提交 [de37d537](https://github.com/sizzlecar/orchestral/commit/de37d5379e9559aeca45ce56db61e4bc4c96afa8) 进入 `main`。候选和合并提交的 Git 目录树均为 `0debb46f905547af49966e4745b9d0f9ebaead27`。未替换在用服务。
+
+[产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)和[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)各六项通过。[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)另记。准备公开稳定版时，附注标签触发 Release 草稿，公开后触发 crates.io 和 Homebrew 分发。这些步骤独立于本机交付。
 
 ## 整体目标
 
