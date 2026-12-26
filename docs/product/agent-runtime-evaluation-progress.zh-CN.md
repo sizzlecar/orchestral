@@ -4,6 +4,20 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 会话追加实验未达到发布门槛
+
+[实验代码](https://github.com/sizzlecar/orchestral/commit/046f04a)独立保留，候选包仍为 6712fd3。[三轮离线原始计时](../../testing/orchestral-coding-eval/reports/2026-12-26-session-stream.json)使用同一个基线程序。固定三份公开任务的真实会话，按顺序为本次两轮指令预算、空白项目指令复测和历史恢复草稿首轮，分别 15、7、16 条记录。每次在独立目录逐条追加，核对每次回执和落盘字节，并重新加载最终历史。每对先后顺序交替，首对预热，保留其余十对。按三份会话共 38 次追加的总耗时取中位数，含文件和目录同步，不计额外读取和断言。
+
+| 方案 | 基线毫秒 | 实验毫秒 | 降低 |
+|---|---:|---:|---:|
+| 对整份编码做往返检查 | 384.39 | 348.90 | 9.23% |
+| 对新记录做往返检查 | 399.15 | 348.74 | 12.63% |
+| 再要求首次读取的前缀与规范编码逐字节一致 | 391.81 | 355.66 | 9.23% |
+
+最终实现保留一个最多 512 KiB 的活动会话快照，每次仍读取磁盘。文件变化、会话切换、重复事件及重启均完整校验。新增记录单独编码，整份快照仍原子替换。最终版本十对均更快，但降幅不足 10%。三次基线有波动，不能把差别直接归因于追加的保护。两轮指令预算这份会话的 15 次追加从 157.00 降到 138.05 毫秒，无法解释整题几十秒的差距。停止该方向，不以中间版本代替最终结果。
+
+在实验分支使用 `cargo test --release --offline --locked -p orchestral-agent-journal-fs`，18 项通过。将 `ORCH_APPEND_TRACES` 和 `ORCH_PROJECTION_TRACES` 指向同一份私有路径数组，再加 `-- --ignored`，三项均通过。全仓格式检查和该包严格 Clippy 通过。基线使用 6712fd3 加相同的 `replay_session_stream` 测试体，实验使用 046f04a。两份优化构建交错执行 `--exact --ignored replay_session_stream --nocapture`。复核统计可在评测分支 agents 目录运行 `python3 -B session_stream_review.py ../reports/2026-12-26-session-stream.json`。未调用付费模型。
+
 ## 12 月 26 日 · 6712fd3 跨进程修复
 
 [三方原生会话、工具、答复、补丁和独立断言](../../testing/orchestral-coding-eval/reports/2026-12-26-release-resume.json)及[按客户端分解的时间](agent-runtime-0.6.0-comparison.zh-CN.md)记录了 `instruction-budget-contract`。提示、范围和判分沿用冻结 A 题。每家一次，未替换。三家均通过 3/3 项独立检查，首轮无写入，第二轮会话和完整用户指令均可核对。三家无需额外求助。37 笔请求合计估算 0.020990255 美元，上限 0.18 美元。原计划预检耗时 32.931 秒，1200 秒总时限不能容纳剩余六轮及每轮 31 秒的清理时间，零尝试、零调用。新目录登记为 1500 秒，单轮时限、模型、请求与费用上限不变。
