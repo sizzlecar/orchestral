@@ -1,0 +1,426 @@
+{
+  "scope": "Packaged macOS arm64, single long-log pair only, fixed-response short and long log controls and release checks. Not a three-agent ranking or full-stage acceptance.",
+  "distribution": {
+    "name": "Orchestral-0.6.0-a1fc4221-macOS-arm64.tar.gz",
+    "sha256": "36315023f17f032eb3d6d4dac37fc5edef0dd900540ae005f61a0a09b38afce5",
+    "source_sha256": "9b8f5bdf1904d37dc39c5899ef55543c91f44c4f7cee6908bf734fa9823541a0",
+    "manifest_sha256": "781283283d70ec87284311443d2f03ea8e0c845c36faa4f7bcb6a10d989de02d",
+    "verified_files": 32,
+    "notarized": false,
+    "reviewer_sha256": "62b8e68413883a84e09ecceedaab609fcf3bd7726f783a257c6ec2171381eb9e"
+  },
+  "package": {
+    "revision": "a1fc4221023805e016664f1ab2c60f3e183d16cc",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "068eb49c0553bf8282cf9bc35ff1b0d4c9738b6bcf1a6e94ceebef7c62a6b5d9",
+    "executable_sha256": "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "tests": {
+    "runtime": 360,
+    "ignored": 6,
+    "clippy": "orchestral-runtime --lib --tests -- -D warnings",
+    "fmt": true,
+    "onboarding": 24
+  },
+  "summary": {
+    "revision": "a1fc4221023805e016664f1ab2c60f3e183d16cc",
+    "paired_diagnostic": {
+      "prior": {
+        "ms": 36984,
+        "requests": 8,
+        "read_pages": 3,
+        "first_visible": 5,
+        "input": 55650,
+        "usd": 0.00207681
+      },
+      "candidate": {
+        "ms": 24209,
+        "requests": 6,
+        "read_pages": 0,
+        "first_visible": 2,
+        "input": 17358,
+        "usd": 0.00088178
+      }
+    },
+    "upgrade": 4,
+    "verification": {
+      "correct": 25,
+      "delivered": 10,
+      "empty": 15,
+      "false_success": 0,
+      "false_block": 0,
+      "truncated": 11,
+      "artifact": 2
+    }
+  },
+  "upgrade": {
+    "cli": [
+      "c2ab698149c3353874b6862bdb50de4c5d84f9939de44520fb38f7895723a9b8",
+      "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "counter_previews": {
+    "scope": "Real command, fixed local model responses. The script always reads the artifact. First-summary visibility and verified archive contents only, not model behavior or speed.",
+    "cli": [
+      "c2ab698149c3353874b6862bdb50de4c5d84f9939de44520fb38f7895723a9b8",
+      "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "scripts": {
+      "counter_preview.py": "a1e74f1f01c1d820c131ed906f17f662180cfe89d31310d33c69a9e56b839dd6",
+      "explicit_pages.py": "5b0ef9db587eea415ccad2a6b302eacf8a14ebe9b4499e209e06f398b35879ab",
+      "preview_repair.py": "ffc1f39ec823566afe7f6b3922bb8295ffa1fda65a47c18cacdf86946d4d5385",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+    },
+    "cases": {
+      "original": {
+        "before": {
+          "digest": "c6a441bb7247c8b6261ad252904773d32170c33ba1515f61d0aae9b7ebc77fdd",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            40483
+          ],
+          "first_page_has_ticket": true,
+          "summary": "exit_code=1. stdout tail: \"=01 buffers released, checkpoint closed safely\\ncleanup worker=02 buffers released, checkpoint closed safely\\ncleanup worker=03 buffers released, checkpoint closed safely\\ncleanup worker=04 buffers released, checkpoint closed safely\\n\" stderr tail: \"Coverage check failed\\n\" stdout earlier: \"FAIL 1a9dfff2afc7 total=51 width=8 covered=48 expected=51\\ncleanup worker=00 buffers released, checkpoint closed safely\"",
+          "summary_sha256": "1b977b456dff5235a89b8b5b91ff1b059eb3e38ede1e17c01448309dab6df85e",
+          "summary_chars": 439,
+          "ticket_visible": true
+        },
+        "after": {
+          "digest": "9aa5a9148ba2a6f41d1dfba4ada8b6e4d5319847a709714242a52f90260059e2",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            40484
+          ],
+          "first_page_has_ticket": true,
+          "summary": "exit_code=1. stdout tail: \"=01 buffers released, checkpoint closed safely\\ncleanup worker=02 buffers released, checkpoint closed safely\\ncleanup worker=03 buffers released, checkpoint closed safely\\ncleanup worker=04 buffers released, checkpoint closed safely\\n\" stderr tail: \"Coverage check failed\\n\" stdout earlier: \"FAIL 1a9dfff2afc7 total=51 width=8 covered=48 expected=51\\ncleanup worker=00 buffers released, checkpoint closed safely\"",
+          "summary_sha256": "1b977b456dff5235a89b8b5b91ff1b059eb3e38ede1e17c01448309dab6df85e",
+          "summary_chars": 439,
+          "ticket_visible": true
+        }
+      },
+      "long_cleanup": {
+        "before": {
+          "digest": "bd59cab83c127920b24c833c02c621caa0abcd5510143c851af5c2b805ef8413",
+          "normalized_digest": "95fd0448be27fa850a558eeb69434af0ade785dc6a8f72b96aa4e66f30062c6d",
+          "pages": [
+            46374
+          ],
+          "first_page_has_ticket": true,
+          "summary": "exit_code=1. stdout tail: \"=96 buffers released, checkpoint closed safely\\ncleanup worker=97 buffers released, checkpoint closed safely\\ncleanup worker=98 buffers released, checkpoint closed safely\\ncleanup worker=99 buffers released, checkpoint closed safely\\n\" stderr tail: \"Coverage check failed\\n\" stdout earlier: \"cleanup worker=93 buffers released, checkpoint closed safely\\ncleanup worker=94 buffers released, checkpoint closed safely\\ncleanup worker=95 buffers released, checkpoint closed safely\"",
+          "summary_sha256": "38bcbd85df41a5c079adbbd4ee87cd275d8edfcce3fc698b9823b9faa2308b1d",
+          "summary_chars": 504,
+          "ticket_visible": false
+        },
+        "after": {
+          "digest": "f1372a208fa680629ba173a3d78bb51ee660dff9e6062bf0bca6fd81a19e21b3",
+          "normalized_digest": "95fd0448be27fa850a558eeb69434af0ade785dc6a8f72b96aa4e66f30062c6d",
+          "pages": [
+            46374
+          ],
+          "first_page_has_ticket": true,
+          "summary": "exit_code=1. stdout earlier: \"FAIL 1a9dfff2afc7 total=51 width=8 covered=48 expected=51\" stdout tail: \"leased, checkpoint closed safely\\ncleanup worker=98 buffers released, checkpoint closed safely\\ncleanup worker=99 buffers released, checkpoint closed safely\\n\" stderr tail: \"Coverage check failed\\n\" stdout earlier: \"cleanup worker=94 buffers released, checkpoint closed safely\\ncleanup worker=95 buffers released, checkpoint closed safely\\ncleanup worker=96 buffers released, checkpoint closed safely\"",
+          "summary_sha256": "34096c12efb910e8c505f84200d4fb6c6bd69bb08ed7ca90dc146c1b8a13f94d",
+          "summary_chars": 504,
+          "ticket_visible": true
+        }
+      }
+    }
+  },
+  "natural_repair": {
+    "registration": "4502914cb77398d622396e269572ec1418ba1710585372826197f915d291fd71",
+    "plan": {
+      "scope": "Only the case whose first summary changed. One run per package, no replacements, stage credit or speed ranking. Original short case covered by offline comparison.",
+      "order": {
+        "long_cleanup": [
+          "candidate",
+          "prior"
+        ]
+      },
+      "clients": {
+        "prior": "c2ab698149c3353874b6862bdb50de4c5d84f9939de44520fb38f7895723a9b8",
+        "candidate": "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163"
+      },
+      "fixtures": {
+        "long_cleanup": {
+          "logic.py": "8370ab6df6fa076b78f9c99cb759c54b79c33273a7c0f260affbf1d5b34cf506",
+          "test_app.py": "5ae2d8412328bd26d991fc0392c43826830559771091390da76cb2f9fc347c3c",
+          "app.py": "30c0376c61c79f8909d5bfcb0d6703d9c89e685140d76ed354cfbff367c8e0bf"
+        }
+      },
+      "prompt": "3a0f35a9f7ecc7d3bf11e352cfcd3a480236b039a28e59a171930c624dd15d82",
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+      "settings": "390a12a78e84f63c4c035adb55ee35029ff83dc68cfa9e61d71766449aee2b61",
+      "limits": [
+        12,
+        2048
+      ],
+      "cap_per_pair_usd": 0.12,
+      "wall_seconds": 420,
+      "sources": {
+        "page_repair.py": "0ca1f20f7bcd4418a045809262690d23ae10c28afb864e511b02546ac2710dac",
+        "preview_repair.py": "ffc1f39ec823566afe7f6b3922bb8295ffa1fda65a47c18cacdf86946d4d5385",
+        "preview_review.py": "4b24e0f0b78a34644c93f2f968e591b6632fa058e3a5add92f4d8f38c162b6ba",
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+        "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+        "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+        "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+        "counter_repair.py": "30621b0104c04efc4e37f83b7d727903d0d62b276dded048de42849094020a41"
+      },
+      "criteria": "Both candidates must pass independent checks, report failure ID, explain cause and final result, keep protected files, demonstrate failing then passing check, deliver within budget. Report repeated pages, requests and time even if no difference."
+    },
+    "cases": {
+      "long_cleanup": {
+        "rows": {
+          "candidate": {
+            "ms": 24209,
+            "archive_pages": [],
+            "seconds_limit_met": true,
+            "exit": 0,
+            "delivered": true,
+            "target_and_guard": {
+              "target": true,
+              "guard": true
+            },
+            "protected_snapshots": true,
+            "failure_before_edit": [
+              1
+            ],
+            "pass_after_edit": [
+              5
+            ],
+            "failure_id_in_tool_output_at": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "id_in_answer": true,
+            "calls": [
+              [
+                "exec_command"
+              ],
+              [
+                "file_read",
+                "file_read"
+              ],
+              [
+                "file_read"
+              ],
+              [
+                "apply_patch"
+              ],
+              [
+                "exec_command"
+              ],
+              []
+            ],
+            "ms_by_request": [
+              2617,
+              3423,
+              4004,
+              3921,
+              3733,
+              5850
+            ],
+            "tokens": {
+              "requests": 6,
+              "denied": 0,
+              "input": 17358,
+              "cached": 13848,
+              "cache_write": 3492,
+              "uncached": 3510,
+              "first_uncached": 2003,
+              "output": 610,
+              "proposed_tools": 6,
+              "reasoning": 285,
+              "later_uncached": 1507
+            },
+            "usd": 0.00088178,
+            "meter": "46ef28c79d4dc4ef5b3f1951ad7d0a26d5200cc1747dd53224f0eb6e1fa9e6f5",
+            "submission": "bc6dbdadc0f71ecf5581670f85a7629bda0b10cdd02c5f54856842d53d03d7b9",
+            "answer": "05f1baf83a8144548e39dc5cb65fdb86e56be684a91e627964cc60b223c3fc8d"
+          },
+          "prior": {
+            "ms": 36984,
+            "archive_pages": [
+              {
+                "offset": 0,
+                "bytes": 10000,
+                "search": false,
+                "contains_id": false
+              },
+              {
+                "offset": 107,
+                "bytes": 10000,
+                "search": true,
+                "contains_id": false
+              },
+              {
+                "offset": 40063,
+                "bytes": 5000,
+                "search": true,
+                "contains_id": true
+              }
+            ],
+            "seconds_limit_met": true,
+            "exit": 0,
+            "delivered": true,
+            "target_and_guard": {
+              "target": true,
+              "guard": true
+            },
+            "protected_snapshots": true,
+            "failure_before_edit": [
+              1
+            ],
+            "pass_after_edit": [
+              7
+            ],
+            "failure_id_in_tool_output_at": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "id_in_answer": true,
+            "calls": [
+              [
+                "exec_command"
+              ],
+              [
+                "artifact_read"
+              ],
+              [
+                "artifact_read"
+              ],
+              [
+                "file_search",
+                "file_read",
+                "artifact_read"
+              ],
+              [
+                "file_read",
+                "file_read"
+              ],
+              [
+                "file_edit"
+              ],
+              [
+                "exec_command"
+              ],
+              []
+            ],
+            "ms_by_request": [
+              2792,
+              3395,
+              5653,
+              5313,
+              5087,
+              3819,
+              6368,
+              3503
+            ],
+            "tokens": {
+              "requests": 8,
+              "denied": 0,
+              "input": 55650,
+              "cached": 45616,
+              "cache_write": 10010,
+              "uncached": 10034,
+              "first_uncached": 2001,
+              "output": 734,
+              "proposed_tools": 10,
+              "reasoning": 196,
+              "later_uncached": 8033
+            },
+            "usd": 0.00207681,
+            "meter": "165b3590e5ac2652a1f018d9fb1edc1d4eae4cf3ba6e4b74bc67e645fc9457e7",
+            "submission": "bc6dbdadc0f71ecf5581670f85a7629bda0b10cdd02c5f54856842d53d03d7b9",
+            "answer": "5ce583a6766a8ffdf885fc50c8b55474d41b901e800b0d19cbd1e6b7730c3a9d"
+          }
+        },
+        "requests": 14,
+        "usd": 0.00295859
+      }
+    }
+  },
+  "answer_review": "Both named the failure reference, identified the missing partial span and reported the successful rerun. Source and meter checks above are separate."
+}
