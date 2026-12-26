@@ -95,7 +95,7 @@ impl Evidence {
                     .into()
             }
             Self::EmptyTests => {
-                "verification_empty: command exited 0 but test reports show zero tests run. Check the filter, target and ignored tests".into()
+                "verification_empty: command exited 0 without a confirmed passing test. Check filters, skipped cases and subtest results".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")

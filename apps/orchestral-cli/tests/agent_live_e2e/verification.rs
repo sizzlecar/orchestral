@@ -455,6 +455,40 @@ fn verification_withholds_delivery_for_complete_empty_test_reports() {
 }
 
 #[test]
+fn verification_checks_unittest_stderr_without_discarding_a_real_pass() {
+    let _guard = local_e2e_guard();
+    let divider = "-".repeat(70);
+    let skipped = format!("ss\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=2)\n");
+    let mixed = format!("s.\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=1)\n");
+    for (stderr, expected) in [
+        (skipped.clone(), false),
+        (skipped.repeat(32), false),
+        (mixed, true),
+    ] {
+        let ws = TestWorkspace::new("verification-unittest");
+        ws.rewrite_config(|config| {
+            config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+        });
+        fs::write(ws.path("report"), stderr).unwrap();
+        let check = "cat report >&2";
+        let result = verify(
+            &ws,
+            check,
+            vec![tool("check", "exec_command", json!({"cmd":check}))],
+        );
+        if expected {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        } else {
+            assert_incomplete(&result, "verification_empty");
+        }
+        assert_eq!(
+            run_payload_count(&ws, "delivery_committed"),
+            usize::from(expected)
+        );
+    }
+}
+
+#[test]
 fn verification_preserves_a_real_test_before_an_empty_terminal_poll() {
     let _guard = local_e2e_guard();
     for prior in [false, true] {

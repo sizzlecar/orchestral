@@ -3,6 +3,8 @@
 
 use serde_json::Value;
 
+mod unittest;
+
 const LIMIT: usize = 64 * 1024;
 
 /// Bounded, Run-local observation of the required command across polls.
@@ -52,10 +54,28 @@ impl VerificationCapture {
         if self.incomplete {
             return false;
         }
-        // Redirection may put Cargo progress and test output on the same
-        // stream. Require complete, paired reports on each stream.
+        // unittest normally writes to stderr, where Cargo diagnostics would
+        // otherwise be ignored. Never discard a second runner's result.
+        let stdout_unittest = unittest::has_summary(&self.stdout);
+        // Only tolerate unstructured Cargo stderr beside libtest output.
+        // With unittest, both streams must be accounted for.
+        let streams = [
+            (&self.stdout, stdout_unittest, false),
+            (
+                &self.stderr,
+                unittest::has_summary(&self.stderr),
+                !stdout_unittest,
+            ),
+        ];
         let mut empty = false;
-        for (stream, progress) in [(&self.stdout, false), (&self.stderr, true)] {
+        for (stream, is_python, progress) in streams {
+            if is_python {
+                if !unittest::no_confirmed_pass(stream) {
+                    return false;
+                }
+                empty = true;
+                continue;
+            }
             let mut lines = stream.lines().filter(|line| !line.trim().is_empty());
             if !progress {
                 // Only skip compiler diagnostics in a complete Cargo preamble.
@@ -221,6 +241,92 @@ mod tests {
 
     const SKIPPED: &str = "running 1 test\ntest service::ready ... ignored, needs credentials\n\ntest result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 2 filtered out; finished in 0.00s\n";
     const TERSE: &str = "running 2 tests\nii\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 1 filtered out; finished in 0.00s\n";
+
+    const PY_SKIP: &str = "ss\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK (skipped=2)\n";
+    const PY_PASS: &str = ".\n----------------------------------------------------------------------\nRan 1 test in 0.021s\n\nOK\n";
+    const PY_ZERO: &str = "\n----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nOK\n";
+
+    #[test]
+    fn unittest_no_pass_requires_complete_progress_and_counts() {
+        for report in [
+            PY_ZERO.to_owned(),
+            format!("runner: warning: cache unavailable\n{PY_ZERO}"),
+            format!("driver3.2: error: access denied\n{PY_SKIP}"),
+            PY_SKIP.to_owned(),
+            PY_SKIP.replace("ss\n", "test_a (suite.Tests) ... skipped 'offline'\ntest_b (suite.Tests.test_b) ... skipped 'no fixture'\n\n"),
+            PY_SKIP.replace("ss\n", "s\n").replace("2 tests", "1 test").replace("skipped=2", "skipped=1"),
+            PY_SKIP.replace('\n', "\r\n"),
+            format!("{PY_ZERO}{PY_SKIP}"),
+        ] {
+            for split in 0..=report.len() {
+                let mut capture = VerificationCapture::default();
+                capture.observe(&output("", &report[..split]));
+                capture.observe(&output("", &report[split..]));
+                assert!(capture.empty_tests(), "split={split} {report:?}");
+            }
+            let mut capture = VerificationCapture::default();
+            capture.observe_artifact(&serde_json::to_vec(&output(&report, "")).unwrap());
+            assert!(capture.empty_tests());
+        }
+    }
+
+    #[test]
+    fn unittest_and_rust_empty_reports_on_different_streams() {
+        for value in [
+            output(EMPTY, PY_SKIP),
+            output(PY_SKIP, EMPTY),
+            output(PY_ZERO, PY_SKIP),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&value);
+            assert!(capture.empty_tests());
+        }
+        let mut capture = VerificationCapture::default();
+        capture.observe(&output(PY_SKIP, "non-test command succeeded"));
+        assert!(!capture.empty_tests());
+    }
+
+    #[test]
+    fn unittest_real_runs_or_ambiguous_evidence_are_not_empty() {
+        for report in [
+            PY_PASS.to_owned(),
+            format!("runner: warning: cache unavailable\n{PY_PASS}"),
+            format!("runner: passed: check\n{PY_SKIP}"),
+            format!("suite: error: cache unavailable\n{PY_PASS}{PY_SKIP}"),
+            format!("{PY_PASS}{PY_SKIP}"),
+            format!("{PY_ZERO}{PY_PASS}"),
+            PY_SKIP
+                .replace("ss\n", ".s\n")
+                .replace("skipped=2", "skipped=1"),
+            PY_SKIP.replace("ss\n", ""),
+            PY_SKIP.replace("ss\n", "s\n"),
+            PY_SKIP.replace(
+                "ss\n",
+                "test_mixed (Tests) ... \n  test_mixed (Tests) (i=1) ... skipped 'part'\n",
+            ),
+            PY_SKIP.replace("0.001s", "seconds"),
+            PY_SKIP.replace("skipped=2", "skipped=1"),
+            PY_SKIP.replace("skipped=2", "skipped=02"),
+            PY_ZERO.replace("OK", "FAILED"),
+            PY_ZERO.replace("0 tests", "2 tests"),
+            format!("other check succeeded\n{PY_ZERO}"),
+            format!("{PY_ZERO}unfinished\n"),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output("", &report));
+            assert!(!capture.empty_tests(), "{report}");
+        }
+        for value in [
+            output(EMPTY, PY_PASS),
+            output(PY_SKIP, PASS),
+            output(PY_PASS, PY_SKIP),
+            output("other check succeeded", PY_ZERO),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&value);
+            assert!(!capture.empty_tests());
+        }
+    }
 
     #[test]
     fn ignored_tests_only_are_not_evidence_of_execution() {
