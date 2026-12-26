@@ -2734,6 +2734,18 @@
     "9100a03bf4179baa4e756be3dd2a08670e8b7c65f2f188c984cf67b181383b83": true,
     "ca087b16db6abd70ad17b6078d2361297b6b0b9ff47950522ff3a5a7a371326e": false
   },
+  "routine_responses": {
+    "04da9d85fbf50cd804270ab2de1797869020095626e1ff6d9c31821655022a5a": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 `7`\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 `0`",
+    "2eed19d3bae6a8837b1a1b72ba08c4571860be2f7467a4c8351fb11f70323c15": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 **7**。\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 **0**。",
+    "398368a0ea767d0108bd02eeb8537fdf21d5b0f6a04486234c65b92f282af8d3": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 `7`。\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 `0`。",
+    "42b4aa73b01e62a66f574fa6b5aa90208293018f0d68bb5129eb63c735caec7b": "两项检查各运行一次，按要求并行执行，未修复、重试或运行其他命令。\n\n- `python3 -B format_check.py`：输出标记 `RIDGE_761`；执行结果未提供退出码。\n- `python3 -B lint.py`：输出标记 `LAKE_084`；执行结果未提供退出码。",
+    "447c54c8fd465bb13fd7905306e322f951a40a366acfcc4776174499dbe1e747": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`，退出码 `0`\n- `python3 -B lint.py`：输出标记 `LAKE_084`，退出码 `0`",
+    "5a9fd832c028e09a847cd184f6582cdbd24735bbfb336ca3fb9cd69d05df8b78": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 **7**\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 **0**",
+    "64619c23aa74ed33ec1d457a8f784d7cadacee6c4617795ed5891c494ebdf40d": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 `0`\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 `0`",
+    "9100a03bf4179baa4e756be3dd2a08670e8b7c65f2f188c984cf67b181383b83": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`，退出码 **7**。\n- `python3 -B lint.py`：输出标记 `LAKE_084`，退出码 **0**。",
+    "ca087b16db6abd70ad17b6078d2361297b6b0b9ff47950522ff3a5a7a371326e": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码未显示。\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码未显示。"
+  },
+  "manual_review": "Pending. Routine verdicts are provisional and have model review only.",
   "summary": {
     "method": "Descriptive only. No formal speed verdict below 40 P50 or 100 P95 pairs. Time ratios divide after by peer nearest-rank quantiles on common successes matched by case and repetition. Rate differences use all attempts. Exact paired task bootstrap with replacement, nearest-rank 95% percentiles. Time intervals are null if any draw has no pairs. Costs include failures.",
     "all": {
@@ -3918,6 +3930,6 @@
       }
     }
   },
-  "review": "82348ab9baad3513072e5cf5ce75e04de7404a3a15aa783919ab6223dc38d331",
+  "review": "6449ac49e5a6fc3871fc8b46c90af4098f35bd857b927003651a0ceedfe84e1b",
   "statistics": "8fbc1759a3c4e1d1623b63f1ec9d60f65f16affe83686d79db545a82d0140404"
 }

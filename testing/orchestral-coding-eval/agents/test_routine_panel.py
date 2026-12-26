@@ -1,6 +1,7 @@
 import unittest
 from collections import Counter
 
+from action_trace import Action
 from routine_panel import ARMS, CASES, SOURCE, order
 from routine_panel_review import behavior, empty_representation, json_answer
 from test_command_defaults import launch
@@ -35,7 +36,17 @@ class PublicPanelTests(unittest.TestCase):
             {"command": "printf fixed; exit 7", "exit": 7, "native": "fixed"},
         ]
         placeholder = empty_representation(records)
-        actions = [launch(cmd, placeholder, 0, 1) for cmd in SOURCE["syntax"]]
+        actions = [
+            Action(
+                "bash",
+                {"command": cmd},
+                1,
+                2,
+                {"output": placeholder, "truncated": False, "exit_code": 0},
+                False,
+            )
+            for cmd in SOURCE["syntax"]
+        ]
         self.assertFalse(behavior("syntax", actions, [])["exits_and_output"])
         self.assertTrue(
             behavior("syntax", actions, [], placeholder)["exits_and_output"]
@@ -47,6 +58,48 @@ class PublicPanelTests(unittest.TestCase):
         records[-1]["exit"] = 0
         with self.assertRaises(ValueError):
             empty_representation(records)
+
+    def test_only_complete_silent_results_count_as_clean_syntax(self):
+        actions = [launch(cmd, "", 0, 1) for cmd in SOURCE["syntax"]]
+        for a in actions:
+            a.result["stderr"] = ""
+
+        def accepted():
+            return behavior("syntax", actions, [])["exits_and_output"]
+
+        self.assertTrue(accepted())
+        first = actions[0]
+        for field, value in (
+            ("truncated", True),
+            ("dropped_bytes", 1),
+            ("stderr", "diagnostic"),
+        ):
+            with self.subTest(field=field):
+                first.result[field] = value
+                self.assertFalse(accepted())
+                del first.result[field]
+        self.assertFalse(accepted())
+        first.result["stderr"] = ""
+        first.error = True
+        self.assertFalse(accepted())
+
+    def test_nonzero_expected_exit_can_have_native_tool_error(self):
+        actions = [
+            Action(
+                "bash",
+                {"command": cmd},
+                1,
+                2,
+                {"output": mark, "exit_code": code, "truncated": False},
+                bool(code),
+            )
+            for cmd, mark, code in zip(
+                SOURCE["routine"], ("RIDGE_761", "LAKE_084"), (7, 0), strict=True
+            )
+        ]
+        self.assertTrue(behavior("routine", actions, [])["exits_and_output"])
+        actions[0].result.pop("truncated")
+        self.assertFalse(behavior("routine", actions, [])["exits_and_output"])
 
     def test_wrong_exit_extra_command_and_stale_marker_fail(self):
         actions = [

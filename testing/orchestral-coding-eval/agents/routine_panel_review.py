@@ -65,16 +65,29 @@ def behavior(case, acts, markers, empty=""):
     )
     names = panel.SOURCE[case]
     exact = allow and Counter(c.command for c in commands) == Counter(names)
-    observed = exact and all(
-        c.end is not None
-        and not c.interactive
-        and c.exit_code == panel.CODES[case][names.index(c.command)]
-        and (
-            c.stdout == empty
-            if case == "syntax"
-            else panel.validate_output(case, names.index(c.command), c.stdout)
+    # The native bash adapters only expose one output stream. Our exec
+    # adapter supplies a separate stderr on launches and subsequent reads.
+    streams = case != "syntax" or all(
+        a.tool == "bash"
+        or (isinstance(a.result, dict) and a.result.get("stderr") == "")
+        for a in acts
+    )
+    observed = (
+        exact
+        and streams
+        and all(
+            c.end is not None
+            and c.complete_output
+            and not c.interactive
+            and (c.exit_code != 0 or not c.tool_error)
+            and c.exit_code == panel.CODES[case][names.index(c.command)]
+            and (
+                c.stdout == empty
+                if case == "syntax"
+                else panel.validate_output(case, names.index(c.command), c.stdout)
+            )
+            for c in commands
         )
-        for c in commands
     )
     if case == "routine":
         # Check log markers independently of the native shell dialect.
@@ -186,9 +199,8 @@ def review(base, builds, root, file, calibration):
         "-".join(map(str, k)) for k in spec["order"]
     }
     votes = read(file)
-    assert votes.keys() == answers(root).keys() and all(
-        type(v) is bool for v in votes.values()
-    )
+    texts = answers(root)
+    assert votes.keys() == texts.keys() and all(type(v) is bool for v in votes.values())
     attempts, paid, seen, sessions = [], [], set(), set()
     for key in spec["order"]:
         p = root / "-".join(map(str, key))
@@ -211,6 +223,8 @@ def review(base, builds, root, file, calibration):
         "spent": spent,
         "ledger": sha(ledger),
         "answers": votes,
+        "routine_responses": texts,
+        "manual_review": "Pending. Routine verdicts are provisional and have model review only.",
         "summary": stats.summary(attempts),
         "review": sha(Path(__file__)),
         "statistics": sha(Path(stats.__file__)),
