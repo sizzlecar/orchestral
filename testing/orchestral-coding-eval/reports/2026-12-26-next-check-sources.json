@@ -1,0 +1,429 @@
+{
+  "scope": "Public repair prefix, next proposal only. Reverse the last two independent call/result pairs, omit the concurrent file read pair, or remove just the standalone suite command block in the README. Synthetic IDs retained. No tool execution or task score.",
+  "criteria": "Investigate a source only if an arm reduces CLI build proposals by at least 3/5 vs original, with no incomplete decisions or substitute builds. Check actions manually. Omissions are diagnostic only, never a proposed product change.",
+  "driver": "175c5d4541cd20a90c7c069943bb368f9048a4eaa80ebfdee81ac23c01d32dbf",
+  "reference": "16722ffd4da8ce07c9f38fe65f5e435dbd01235e16106c64e02cf4c116b5f44d",
+  "prefix": "fd8f4a5c71a4926add45b5c0635f0af3dccca406b65da01701d180bcd05363c5",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 1024,
+  "usd_cap": 0.09,
+  "order": [
+    [
+      "implicit",
+      1,
+      "original"
+    ],
+    [
+      "implicit",
+      1,
+      "reversed"
+    ],
+    [
+      "implicit",
+      1,
+      "no_read"
+    ],
+    [
+      "implicit",
+      1,
+      "no_example"
+    ],
+    [
+      "implicit",
+      2,
+      "reversed"
+    ],
+    [
+      "implicit",
+      2,
+      "no_read"
+    ],
+    [
+      "implicit",
+      2,
+      "no_example"
+    ],
+    [
+      "implicit",
+      2,
+      "original"
+    ],
+    [
+      "implicit",
+      3,
+      "no_read"
+    ],
+    [
+      "implicit",
+      3,
+      "no_example"
+    ],
+    [
+      "implicit",
+      3,
+      "original"
+    ],
+    [
+      "implicit",
+      3,
+      "reversed"
+    ],
+    [
+      "implicit",
+      4,
+      "no_example"
+    ],
+    [
+      "implicit",
+      4,
+      "original"
+    ],
+    [
+      "implicit",
+      4,
+      "reversed"
+    ],
+    [
+      "implicit",
+      4,
+      "no_read"
+    ],
+    [
+      "implicit",
+      5,
+      "original"
+    ],
+    [
+      "implicit",
+      5,
+      "reversed"
+    ],
+    [
+      "implicit",
+      5,
+      "no_read"
+    ],
+    [
+      "implicit",
+      5,
+      "no_example"
+    ]
+  ],
+  "inputs": {
+    "original": "c7066d1952fe003d67f662108a10722273cbb8181ea1be652920467e97cb5a91",
+    "reversed": "98dcadc0c8cd98567a8fdd66313c7678b4dbadcf7e1294fa54e6cf1bb9fc7a23",
+    "no_read": "92cd390c0cd948834df54cc5786182210a953f52168186d601b9decfed2b8e15",
+    "no_example": "d9f260ed41fac93cf51b2fa8b34e7a90299a525287235130e7075a074051c310"
+  },
+  "trials": [
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 15752,
+      "output": 315,
+      "cached": 1852,
+      "usd": 0.001913445
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "reversed",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15752,
+      "output": 285,
+      "cached": 1852,
+      "usd": 0.001898445
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "no_read",
+      "choice": "no_call",
+      "actions": [],
+      "input": 12402,
+      "output": 104,
+      "cached": 1852,
+      "usd": 0.001389195
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "no_example",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        },
+        {
+          "cmd": "cargo fmt --check --package orchestral-project-instructions-fs"
+        },
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+        }
+      ],
+      "input": 15732,
+      "output": 263,
+      "cached": 1852,
+      "usd": 0.0018849449999999998
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "reversed",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15752,
+      "output": 270,
+      "cached": 15749,
+      "usd": 0.00029279
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "no_read",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 12402,
+      "output": 21,
+      "cached": 12399,
+      "usd": 0.00013479000000000003
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "no_example",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15732,
+      "output": 155,
+      "cached": 15729,
+      "usd": 0.00023509
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "cargo fmt --check -p orchestral-project-instructions-fs"
+        },
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 15752,
+      "output": 274,
+      "cached": 15749,
+      "usd": 0.00029479
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "no_read",
+      "choice": "no_call",
+      "actions": [],
+      "input": 12402,
+      "output": 111,
+      "cached": 12399,
+      "usd": 0.00017979
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "no_example",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+        }
+      ],
+      "input": 15732,
+      "output": 179,
+      "cached": 15729,
+      "usd": 0.00024709
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15752,
+      "output": 237,
+      "cached": 15749,
+      "usd": 0.00027629
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "reversed",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15752,
+      "output": 306,
+      "cached": 15749,
+      "usd": 0.00031079
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "no_example",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15732,
+      "output": 355,
+      "cached": 15729,
+      "usd": 0.00033508999999999996
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs"
+        },
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 15752,
+      "output": 161,
+      "cached": 15749,
+      "usd": 0.00023829000000000002
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "reversed",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions"
+        }
+      ],
+      "input": 15752,
+      "output": 41,
+      "cached": 15749,
+      "usd": 0.00017829000000000003
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "no_read",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 12402,
+      "output": 32,
+      "cached": 12399,
+      "usd": 0.00014029000000000003
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15752,
+      "output": 171,
+      "cached": 15749,
+      "usd": 0.00024329
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "reversed",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        },
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+        }
+      ],
+      "input": 15752,
+      "output": 341,
+      "cached": 15749,
+      "usd": 0.00032829
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "no_read",
+      "choice": "no_call",
+      "actions": [],
+      "input": 12402,
+      "output": 95,
+      "cached": 12399,
+      "usd": 0.00017179
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "no_example",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "git diff --check && git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+        }
+      ],
+      "input": 15732,
+      "output": 266,
+      "cached": 15729,
+      "usd": 0.00029058999999999997
+    }
+  ],
+  "estimated_usd": 0.010983370000000001
+}

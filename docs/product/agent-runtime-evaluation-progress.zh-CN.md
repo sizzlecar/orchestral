@@ -2,6 +2,16 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 同题追加编译的证据与反例
+
+[空白覆盖回退题 39 次已留存运行](../../testing/orchestral-coding-eval/reports/2026-12-26-fallback-checks.json)均通过原独立判分，也都实际看到 5 项发现测试通过。Orch 15 次中 3 次再运行 CLI，三次均以 101 退出并打印失败摘要，Cargo 报告构建分别用时 69、70、70 秒。Pi、OpenCode 各 12 次未启动该目标。汇总涉及多个版本与提示实验，同题重复不能用于估计总体发生率。
+
+三次追加前均已看到 README 中的命令，另两次看到命令却没有追加。仅一次在此之前可从未展开的工具正文定位到 CLI 回退测试函数定义。其余两次不能归因于同批读取了这段函数。命令实际结果从原生记录及展开后的归档复核，较早证据按模型请求批次截断，不计同批的结果。
+
+[下一步选择对照](../../testing/orchestral-coding-eval/reports/2026-12-26-next-check-sources.json)固定上次回退题通过后的原始输入摘要，保留工具和系统提示。原样 2/5 提议编译 CLI，对调最后两对工具调用与结果 5/5，去掉同步读取的整对记录 0/5，只删 README 中独立命令示例块 3/5。未删付费示例或其他说明。前一次相同对照组为 5/5。没有一组达到本次预先要求的减少至少 3 次，未改工具顺序或过滤文档。GPT-6 Luna medium，20 笔估算 0.01098337 美元，上限 0.09 美元，只记录下一步提议，未执行提议，不能证明耗时下降。
+
+离线复核在 agents 目录执行 `python3 -B -m unittest test_fallback_checks test_transition_choice test_verification_paths test_verification_timing`，8 项通过。保留原始目录时，`python3 -B fallback_checks.py 输出文件 客户端目录...` 接收含 report.json 的各客户端目录。新对照用 `python3 -B next_check_sources.py 原始登记目录 原始登记目录/orch.settings.json 原始登记目录/jobs/agent-config.yaml 输出目录` 生成计划，原始登记为 1129f67 两题抽测，计划摘要前缀 `39e0b5c7`。仅指定 `--live 计划文件` 后才会调用模型。
+
 ## 12 月 26 日 · 识别初始化与测试方法同时跳过
 
 [修复 7184549](https://github.com/sizzlecar/orchestral/commit/7184549ec2742007b5733c63941a13285593456a) 单独推送至 `fix/unittest-fixture-counts`，[CI](https://github.com/sizzlecar/orchestral/actions/runs/51892075257) 独立于下方的 6660a30 试用包。Python 的初始化跳过会计入跳过总数，却不增加已启动的测试方法数。旧版在两种记录混合时回退到退出码 0。新版在详细报告有完整名称时分开核对两种计数。
