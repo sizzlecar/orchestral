@@ -142,7 +142,11 @@ class MeterReviewTest(unittest.TestCase):
         rows = report["attempts"]
         self.assertEqual(
             Counter((r["stratum"], r["arm"]) for r in rows),
-            Counter((s, a) for s in ("repair", "feature") for a in ("orch", "pi", "opencode")),
+            Counter(
+                (s, a)
+                for s in ("repair", "feature")
+                for a in ("orch", "pi", "opencode")
+            ),
         )
         self.assertEqual(sum(row["requests"] for row in rows), 67)
         for row in rows:
@@ -157,3 +161,51 @@ class MeterReviewTest(unittest.TestCase):
             else:
                 self.assertIs(row["inspection_mutated"], False)
                 self.assertEqual(row["prompts_on_first_request"], [True, True])
+
+    def test_isolated_repair_reuses_clients_and_has_distinct_receipts(self):
+        from pathlib import Path
+
+        from holdout_batch import GRADER
+        from release_blind_review import REG, REPAIR_REG, reconcile_public
+
+        reports = Path(__file__).parent.parent / "reports"
+        old = json.loads((reports / "2026-12-26-release-blind.json").read_text())
+        new = json.loads((reports / "2026-12-26-isolated-repair.json").read_text())
+        reconcile_public(new)
+        self.assertEqual(old["registration"], REG)
+        self.assertEqual(new["previous_registration"], REG)
+        self.assertEqual(new["registration"], REPAIR_REG)
+        for k in (
+            "clients",
+            "reference",
+            "holdout",
+            "revision",
+            "model",
+            "effort",
+            "per_turn",
+        ):
+            self.assertEqual(old[k], new[k], k)
+        self.assertEqual(new["drivers"]["holdout_checks.py"], GRADER)
+        self.assertEqual(new["graded_with"]["holdout_checks.py"], GRADER)
+        self.assertEqual(new["cap"], 0.18)
+        self.assertEqual(new["seconds"], 2100)
+        attempts = new["attempts"]
+        self.assertEqual(
+            [a["arm"] for a in attempts],
+            [a["arm"] for a in old["attempts"] if a["stratum"] == "repair"],
+        )
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(sum(r["requests"] for r in attempts), 22)
+        for a in attempts:
+            self.assertEqual(a["stratum"], "repair")
+            self.assertEqual(a["attempted_turns"], 1)
+            self.assertTrue(
+                a["delivery"] and a["behavior"] and a["within_limits_and_behavior"]
+            )
+            self.assertFalse(a["scope_rejection"] or a["timeout"] or a["out_of_scope"])
+            self.assertEqual(a["prompts_on_first_request"], [True])
+        for key in ("provider_sha256", "response_sha256"):
+            ids = [
+                c[key] for r in (old, new) for a in r["attempts"] for c in a["charges"]
+            ]
+            self.assertEqual(len(set(ids)), len(ids))

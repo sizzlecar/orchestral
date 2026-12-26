@@ -1,0 +1,401 @@
+{
+  "rates_per_million": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "started_epoch": 1798251999.864198,
+  "scope": "Selected sealed local B tasks only. Private grading, mechanical delivery and usage. No manual answer review, no stage score or timing ranking. No private prompts, file names, tool arguments or test identifiers.",
+  "registration": "bb6a30bc32f4dbda563df6ee754546a0002d9366d99ca7f25f223def258752db",
+  "previous_registration": "44a6d571af5dd68e10214dda64fb223443c2f0655a659d4125e1b253b1c49d2c",
+  "drivers": {
+    "release_blind.py": "bc5991b59b9527b94aaaef945d5bed3679384acbdd518475bdd294b0792a3e8d",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+    "holdout_batch.py": "89435ff4ed79449ffc503f51869f094a1f66cdfc9fe08bd2e057c216de8d9204",
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb"
+  },
+  "holdout": "d7098cb1eeee145c2569fd79f48c3d1e6bfc576b2288a5e30d8a0250ce68eec0",
+  "reference": "0731137f304822ff955fde88adf98f3a12c43c3d73a66e46c497df7fb2d6f301",
+  "clients": {
+    "orch": {
+      "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+      "version": "orchestral 0.6.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "per_turn": [
+    600,
+    32,
+    4096
+  ],
+  "cap": 0.18,
+  "seconds": 2100,
+  "reviewer": "4160a6cd1428f6455a824294b9316e6efae0b3c24e6d204d61449248ffeb7d63",
+  "graded_with": {
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+    "holdout_batch.py": "89435ff4ed79449ffc503f51869f094a1f66cdfc9fe08bd2e057c216de8d9204",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "b_verification.py": "c3852053dafd555291bdadc153d82ef18c4199a3509718e8451004bb0134fd44",
+    "b_scope_controls.py": "f0f4f0cdc8f7dbf2e5ad4e63812ea40bdc406d1cbb917265d076e1b2b94afda5",
+    "repair_panel.py": "36fb4628edbf948f8893f7a6171c3a9f7dcccd9c10f7c39f7b89509fff33489a"
+  },
+  "plan": "d69a40d7514072fe2c640e5a7545d3c563fc1d2e03bc64c58cae6ffb1e6fc251",
+  "evidence": "0eb12ca4900b3724949d65b037be853473b68588d3c51c973b189b7f02db37bc",
+  "ledger": "773442e30ceff5459993f55a927b8f0ec369f84cff3ae304b96abaed45c21d31",
+  "estimated_usd": 0.008864685,
+  "attempts": [
+    {
+      "stratum": "repair",
+      "arm": "orch",
+      "attempted_turns": 1,
+      "delivery": true,
+      "inspection_mutated": null,
+      "behavior": true,
+      "scope_rejection": false,
+      "within_limits_and_behavior": true,
+      "ms": 30664,
+      "timeout": false,
+      "requests": 7,
+      "uncached": 9486,
+      "usd": 0.002785285,
+      "prompts_on_first_request": [
+        true
+      ],
+      "post_edit_pytest_summary": true,
+      "unmatched_counts": 0,
+      "result": "47833e5ca4dd2a74c962ed855180a5954ff4bc40e183566bfe7cb6edd7b46563",
+      "delta": "994aca8d1e11d2ba67155033f4255361285718857223872729efe20e8d00444d",
+      "out_of_scope": {},
+      "charges": [
+        {
+          "provider_sha256": "35d57e99f08d4ac743c59bbde820206cad2472304cf0f965bfcbca51f0bdc333",
+          "response_sha256": "f1409510d76a3c98e73f92f053a9749ad441bda17b7eff84d5ef4d06537acc73",
+          "turn": 1,
+          "index": 1,
+          "ms": 2081,
+          "input": 2035,
+          "cached": 0,
+          "write": 2032,
+          "output": 105,
+          "usd": 0.00030680000000000003
+        },
+        {
+          "provider_sha256": "6b77b74e771d3a69da04bffad53d3cc4084c5f19ec0a1fbb51e226473d83edf2",
+          "response_sha256": "fc9af8b21e082bde0520776a29964298a83572720d20bbce4a5692fd33c417b2",
+          "turn": 1,
+          "index": 2,
+          "ms": 2920,
+          "input": 2526,
+          "cached": 2032,
+          "write": 491,
+          "output": 177,
+          "usd": 0.000170495
+        },
+        {
+          "provider_sha256": "bab83c37d7b247f934fb6db1c27b60b3e59abc13acdf48b2e55e12e56cc4019a",
+          "response_sha256": "88def1c172d3ca744410899bab8b2b6e373c08a8ba4fa1229f2094bde4aac83f",
+          "turn": 1,
+          "index": 3,
+          "ms": 2054,
+          "input": 4957,
+          "cached": 2523,
+          "write": 2431,
+          "output": 159,
+          "usd": 0.000408905
+        },
+        {
+          "provider_sha256": "c475a237aa3c8805c639db1af26e13efef1a8b248c65dc29eea71aecf4d47a76",
+          "response_sha256": "6539345da271449167425710ac257a4b433e83d4a3d66b60eb4b19a94d269db9",
+          "turn": 1,
+          "index": 4,
+          "ms": 7769,
+          "input": 7307,
+          "cached": 4954,
+          "write": 2350,
+          "output": 866,
+          "usd": 0.0007765900000000001
+        },
+        {
+          "provider_sha256": "6f67ab1bfe8f126a15871d875f95ce9c3badee2c8ca7b91d2415c5e2c57e081b",
+          "response_sha256": "9bdd5feb02e7e95a37cff2d0e15488bbf2f6a871a927ca0d4737acc7b4381cf1",
+          "turn": 1,
+          "index": 5,
+          "ms": 2925,
+          "input": 8233,
+          "cached": 7304,
+          "write": 926,
+          "output": 278,
+          "usd": 0.00032809
+        },
+        {
+          "provider_sha256": "c1da35587939d94549c3b84eb4b655ce8cfae45a047663393fad7d2de14ead27",
+          "response_sha256": "5584b7febd3ec03bfa912a341836806ee87af7cef568d51524885d5b78873993",
+          "turn": 1,
+          "index": 6,
+          "ms": 5291,
+          "input": 8566,
+          "cached": 8230,
+          "write": 333,
+          "output": 500,
+          "usd": 0.000374225
+        },
+        {
+          "provider_sha256": "55e2129ba98ca5e5dba8ec539cec14ad08a4146fb32d7ce96f4608a61a5cc8d4",
+          "response_sha256": "1f05bcf8ec488e1a6dbb7d31c5270e191c02af4e3f5197378ee70c26504d32b3",
+          "turn": 1,
+          "index": 7,
+          "ms": 4733,
+          "input": 9468,
+          "cached": 8563,
+          "write": 902,
+          "output": 443,
+          "usd": 0.00042018000000000003
+        }
+      ]
+    },
+    {
+      "stratum": "repair",
+      "arm": "pi",
+      "attempted_turns": 1,
+      "delivery": true,
+      "inspection_mutated": null,
+      "behavior": true,
+      "scope_rejection": false,
+      "within_limits_and_behavior": true,
+      "ms": 28072,
+      "timeout": false,
+      "requests": 7,
+      "uncached": 6218,
+      "usd": 0.002121845,
+      "prompts_on_first_request": [
+        true
+      ],
+      "post_edit_pytest_summary": false,
+      "unmatched_counts": 1,
+      "result": "2421dcf3071cfc2e74ee2459b0b6eac9448bb874d8a906d1ec303e4ed66fe309",
+      "delta": "f2cbb191eeef916363cecf82435e65b37f75a0dba02559458360b5f872624785",
+      "out_of_scope": {},
+      "charges": [
+        {
+          "provider_sha256": "be1e9acb005ad5dd762d8e23114362dbbd3501aaefca335e3abff5603820a8b7",
+          "response_sha256": "7882eec0fe6a00ac3f5c87d495b9bd14d96c3c0dd416f9b8f5576758cfc4fbe4",
+          "turn": 1,
+          "index": 1,
+          "ms": 1228,
+          "input": 1211,
+          "cached": 0,
+          "write": 1208,
+          "output": 51,
+          "usd": 0.00017680000000000001
+        },
+        {
+          "provider_sha256": "3af09d294dedc092a5472cc2dda27238683b825658c744cfa1fa134f528114cc",
+          "response_sha256": "d4d8e91557f9ae4878ce1e936bf591f7b90a89e9c1a36e17ab8835aa2a7e9e34",
+          "turn": 1,
+          "index": 2,
+          "ms": 1779,
+          "input": 2137,
+          "cached": 1208,
+          "write": 926,
+          "output": 122,
+          "usd": 0.00018913
+        },
+        {
+          "provider_sha256": "0dd10aa284ff9b4d895ddb1cd326bc8f3db3ac65d27f23ff91259b0299e639cb",
+          "response_sha256": "2e6cfe1a419fef43ae4d82c18354f0a96b918fb92d1f91270bfb808c9e19f789",
+          "turn": 1,
+          "index": 3,
+          "ms": 7900,
+          "input": 3705,
+          "cached": 2134,
+          "write": 1568,
+          "output": 793,
+          "usd": 0.00061414
+        },
+        {
+          "provider_sha256": "e73d16ee7f7e951ac6434280eac4aebba4d275f6e933988cba13a4cabae2dbe6",
+          "response_sha256": "53b564dab1f2e3ac8dd230fcf44d8ba542f36090ebb3f29d0fc09f37de0217a5",
+          "turn": 1,
+          "index": 4,
+          "ms": 5471,
+          "input": 4523,
+          "cached": 3702,
+          "write": 818,
+          "output": 558,
+          "usd": 0.00041857
+        },
+        {
+          "provider_sha256": "dc0af730fc98b43945f20a10f69eb093a903238939ddf3e58deb121b38ceeaa2",
+          "response_sha256": "ef817c31a8819030fb82165c8126f1a8dd904fc997c873cfb8a0a07f394cc57f",
+          "turn": 1,
+          "index": 5,
+          "ms": 3469,
+          "input": 5106,
+          "cached": 4520,
+          "write": 583,
+          "output": 291,
+          "usd": 0.000263875
+        },
+        {
+          "provider_sha256": "af72ed41635e3be25cce9ee1b25415b3f7a6c8640392cd77aa276ba06bc77f33",
+          "response_sha256": "c204b52105e36191d003ed614f8c095ece281baa7fb1b8edf3277ff2635954b2",
+          "turn": 1,
+          "index": 6,
+          "ms": 2402,
+          "input": 5448,
+          "cached": 5103,
+          "write": 342,
+          "output": 168,
+          "usd": 0.00017808
+        },
+        {
+          "provider_sha256": "adc25e807c1d66fbeb189f9d08f64168cbbda8595c8e581d2d2fe3d5e154c33d",
+          "response_sha256": "daeadb1ba5ec30e86144935ef3f73330deb6d5be88eabe55d6b9bd2283187ddd",
+          "turn": 1,
+          "index": 7,
+          "ms": 4274,
+          "input": 6200,
+          "cached": 5445,
+          "write": 752,
+          "output": 265,
+          "usd": 0.00028125
+        }
+      ]
+    },
+    {
+      "stratum": "repair",
+      "arm": "opencode",
+      "attempted_turns": 1,
+      "delivery": true,
+      "inspection_mutated": null,
+      "behavior": true,
+      "scope_rejection": false,
+      "within_limits_and_behavior": true,
+      "ms": 31341,
+      "timeout": false,
+      "requests": 8,
+      "uncached": 15631,
+      "usd": 0.003957555,
+      "prompts_on_first_request": [
+        true
+      ],
+      "post_edit_pytest_summary": false,
+      "unmatched_counts": 1,
+      "result": "53561f42e7328c615c1547ee9a47e6f76e932a92d25c411178486b630bb49abc",
+      "delta": "d114020a4406d9ebf6a88419344a41622da57997daeb12dd58ae491a835ed5bd",
+      "out_of_scope": {},
+      "charges": [
+        {
+          "provider_sha256": "18d751ee82ad6b364608f0d189d0699cb1f0e576e96dc4b85fb623fe28f87d53",
+          "response_sha256": "4ab256e36411045e0a13f621b86b327ea6164c0e234ebe9b09b40b8e0772f7b1",
+          "turn": 1,
+          "index": 1,
+          "ms": 1990,
+          "input": 3799,
+          "cached": 0,
+          "write": 3796,
+          "output": 140,
+          "usd": 0.0005447999999999999
+        },
+        {
+          "provider_sha256": "9124d1e3ae5246799c1525ba72fd8c07b9c9545871883799855cb3ecc3bbebd0",
+          "response_sha256": "b606809769fd23ffa9b303f0918be12ab7b4bdaed73c4dc8ff351aa6598583ef",
+          "turn": 1,
+          "index": 2,
+          "ms": 2179,
+          "input": 4053,
+          "cached": 3796,
+          "write": 254,
+          "output": 149,
+          "usd": 0.00014450999999999998
+        },
+        {
+          "provider_sha256": "5ae47e55932b00c030ba848925eedebb51077d78e036de5df3b881f9d9775dc6",
+          "response_sha256": "acccc804bac83260bf7ffedf445504ab7a8de9181c4186449791039bb719ae0d",
+          "turn": 1,
+          "index": 3,
+          "ms": 2968,
+          "input": 9868,
+          "cached": 4050,
+          "write": 5815,
+          "output": 251,
+          "usd": 0.000893175
+        },
+        {
+          "provider_sha256": "42967e96ae3e723cdb2ad14c62e3d95d934199365ece1f3eba7f01840cf2da29",
+          "response_sha256": "e92e86909bb3df259b0554508d7370233c4f85e2170ea5f81b96384aa3824244",
+          "turn": 1,
+          "index": 4,
+          "ms": 8438,
+          "input": 13195,
+          "cached": 9865,
+          "write": 3327,
+          "output": 808,
+          "usd": 0.0009188250000000001
+        },
+        {
+          "provider_sha256": "b792e9732c54adf128a14b917d11ccce672c78147dc7767db807a6441ef1cbf7",
+          "response_sha256": "dc8ba452c0a9c475544b4aac8de7071486742fbc5413c8c9360ad8e144a1f729",
+          "turn": 1,
+          "index": 5,
+          "ms": 2831,
+          "input": 14117,
+          "cached": 13192,
+          "write": 922,
+          "output": 205,
+          "usd": 0.00034997
+        },
+        {
+          "provider_sha256": "199e7a683b088661a8ff316c76fc7aaeeebb6e530f0193f67339574b7dea19c2",
+          "response_sha256": "46191dd2cf6c05d8f6c457777dad174cba4414fee8187ebb113da48cef37f3cf",
+          "turn": 1,
+          "index": 6,
+          "ms": 5342,
+          "input": 14347,
+          "cached": 14114,
+          "write": 230,
+          "output": 733,
+          "usd": 0.00053669
+        },
+        {
+          "provider_sha256": "7abf14695db7d94c6272918a35e0c7e17ed51aff2089ccd35ce3b472e936609b",
+          "response_sha256": "065fd057980966437e5bcf57678f96ebbee97e33406dd7e6c600de5a45cb9c12",
+          "turn": 1,
+          "index": 7,
+          "ms": 2164,
+          "input": 15370,
+          "cached": 14344,
+          "write": 1023,
+          "output": 127,
+          "usd": 0.00033511500000000003
+        },
+        {
+          "provider_sha256": "fa51cbae4e3787bbc67466b0bdf836db06341ed2e59fb940a56e285af248fa82",
+          "response_sha256": "6567a04737f63b3f55ec7a1c681944790f53ac5b0ae7b4d4ffb94afbd7754183",
+          "turn": 1,
+          "index": 8,
+          "ms": 2118,
+          "input": 15610,
+          "cached": 15367,
+          "write": 240,
+          "output": 101,
+          "usd": 0.00023447000000000002
+        }
+      ]
+    }
+  ]
+}
