@@ -646,3 +646,114 @@ fn repeated_empty_suites_are_compact_only_in_the_model_view() {
     assert_eq!(canonical["stdout"], original);
     assert!(canonical.get("stdout_suffix").is_none());
 }
+
+/// Only the fourth model response differs. Count dispatches from committed
+/// effects, independently of the rejection messages presented to the model.
+fn run_read_retry(
+    workspace: &TestWorkspace,
+    fourth: FixtureHttpHandler,
+    expected_path: &str,
+    expected_text: &str,
+) -> Vec<Value> {
+    workspace.disable_exec();
+    let mut steps: Vec<FixtureHttpHandler> = Vec::new();
+    for id in ["first", "second", "third"] {
+        steps.push(Box::new(move |_| {
+            openai_tool_response(id, "file_read", json!({"path":"missing.txt"}))
+        }));
+    }
+    steps.push(fourth);
+    steps.push(Box::new(|_| openai_text_response("Recovered")));
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(workspace, "read-retry", "Inspect the files", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), "Recovered");
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 5);
+    let previous = model_tool_result_envelopes(&requests[3].body);
+    assert_eq!(previous.len(), 3);
+    for result in previous {
+        assert_eq!(result["is_error"], true);
+        assert_eq!(result["result"]["code"], "workspace_path_unavailable");
+    }
+
+    let mut unavailable = 0;
+    let mut completed = 0;
+    for records in effect_journals(workspace) {
+        let effect = replay_tool_effect(&records[0].key, &records)
+            .unwrap()
+            .unwrap();
+        let path = &effect.prepared.invocation.arguments["path"];
+        match &effect.phase {
+            ToolEffectPhase::Committed {
+                outcome:
+                    ToolOutcome::Failed {
+                        code,
+                        retryable: false,
+                        ..
+                    },
+                ..
+            } => {
+                assert_eq!(code, "workspace_path_unavailable");
+                assert_eq!(path, "missing.txt");
+                unavailable += 1;
+            }
+            _ => {
+                assert_eq!(path, expected_path);
+                assert_eq!(committed_output(&effect)["content"], expected_text);
+                completed += 1;
+            }
+        }
+    }
+    assert_eq!((unavailable, completed), (3, 1));
+    model_tool_result_envelopes(&requests[4].body)
+}
+
+#[test]
+fn repeated_read_retries_the_same_path_when_the_missing_file_appears() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("read-retry-appeared");
+    let path = workspace.path("missing.txt");
+    let results = run_read_retry(
+        &workspace,
+        Box::new(move |_| {
+            // Another process creates the file after the third failed read,
+            // before the model returns the identical fourth request.
+            assert!(!path.exists());
+            fs::write(&path, "now available").unwrap();
+            openai_tool_response("fourth", "file_read", json!({"path":"missing.txt"}))
+        }),
+        "missing.txt",
+        "now available",
+    );
+    assert_eq!(results.len(), 4);
+    assert_eq!(results[3]["is_error"], false);
+    assert_eq!(results[3]["result"]["content"], "now available");
+}
+
+#[test]
+fn repeated_read_skips_only_the_unchanged_failure_in_a_mixed_batch() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("read-retry-mixed");
+    fs::write(workspace.path("available.txt"), "independent content").unwrap();
+    let results = run_read_retry(
+        &workspace,
+        Box::new(|_| {
+            session_history::batch_response(&[
+                ("repeated", "file_read", json!({"path":"missing.txt"})),
+                ("valid", "file_read", json!({"path":"available.txt"})),
+            ])
+        }),
+        "available.txt",
+        "independent content",
+    );
+    assert_eq!(results.len(), 5);
+    assert_eq!(results[3]["is_error"], true);
+    assert_eq!(results[3]["result"]["code"], "batch_interrupted");
+    assert_eq!(results[4]["is_error"], false);
+    assert_eq!(results[4]["result"]["content"], "independent content");
+}
