@@ -4,6 +4,14 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 缓存隔离后的单题盲测
+
+[三方再次独立作答](../../testing/orchestral-coding-eval/reports/2026-12-26-isolated-repair.json)，[逐项时间和费用](agent-runtime-0.6.0-comparison.zh-CN.md#两道保留题的结果)。按原抽样重做一题，每家一次。原三份因文件范围被拒的结果保留。新尝试均无范围外文件，均通过独立行为验证。没有人工查看任务、补丁和回答。未扩大 B 组覆盖面，不用于产品调优或正式速度判定。
+
+登记 `bb6a30bc32f4dbda563df6ee754546a0002d9366d99ca7f25f223def258752db`，驱动 `e7e4489`。与首次登记比对题号、执行顺序、三份程序、配置、判分器、单轮预算和模型，使用 GPT-6 Luna medium，每家限 600 秒、32 笔、单笔最多 4,096 输出 token。整组上限 2,100 秒、0.18 美元。22 笔分别对应 22 次预留和 22 次结算，合计估算 0.008864685 美元。两次离线独立判分的公开报告逐字节一致。
+
+评测分支的 agents 目录中可用 `python3 -B -m unittest test_release_blind` 复核公开回执。有原登记和隔离复测目录时，执行 `python3 -B release_blind_review.py "$isolated" "$holdout" audit.json --prior "$original"`，无需再次调用模型。
+
 ## 12 月 26 日 · Python 验收命令的误放行和误拦截
 
 [运行时修复 7a61b95](https://github.com/sizzlecar/orchestral/commit/7a61b95) 在独立分支，未进入 6712fd3。只影响显式指定的 `--verify`。对完整的 Python unittest 零测试报告、逐项跳过且与总数相符的报告，退出码 0 也会暂缓交付。Rust 输出在 stdout 时也会检查 stderr 中是否有 Python 的通过记录。安静模式只有跳过总数、格式不明或两路输出合计超过 64 KiB 时仍按退出码处理。
@@ -17,6 +25,8 @@
 [85 份历史轨迹](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-paths.json)来自同一道公开预算题和同一模型。包含 13 个 Orch 程序版本及各一个 Pi 和 OpenCode 版本。两次基础设施错误和两次超时无法完整对齐。可对齐的 81 次中，77 次通过、3 次 Agent 错误、1 次超时。Orch 有 10/36、Pi 有 4/23、OpenCode 有 9/22 提议运行 CLI 包的测试。
 
 23 次提议里，19 次指定了单文件超限用例，20 次在此前轮次已经收到用例名、输入和相关断言。只有一次在首批测试中就提议运行 CLI，恰好是最近的提示词实验。统计排除了同轮工具返回和未展开的归档，只能说明哪些内容在此前已返回，无法证明模型如何使用它们。暂不删除相邻用例提示。重点检查额外构建能否检出尚未覆盖的故障。历史数据不计作候选版新成绩。
+
+补充核对文档里的完整 CLI 测试命令。以提议前一轮为截止，没有提议的取完整轨迹。81 次中，3 次在读取或命令输出正文出现过该字符串，3 次仅在其余工具返回中出现。前者均有提议，后者均没有。23 次提议中 20 次未观察到该完整命令。不同截止点及多版本混合使这项统计不能用于推断提示的因果作用。
 
 ## 12 月 26 日 · 验证命令能否发现原故障
 
