@@ -2,6 +2,18 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 只读配置启动修复与新试用包
+
+[3f5bb92](https://github.com/sizzlecar/orchestral/commit/3f5bb92a620e7b3ca7f306242e0e8531694e1223) 已单独推送。[解包验收记录](../../testing/orchestral-coding-eval/reports/2026-12-26-settings-package.json)绑定 Apple Silicon 压缩包 `70dc16ea`、程序 `26e9d177` 和源码归档，另见[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51897933432)。未合并、发布标签或替换服务。
+
+**启动问题。** 在同一份配置上并发指定两个模型地址，8604175 把两份有效配置写入源目录。只读目录中首次连接前就因写入被拒而退出。3f5bb92 将 Agent、配置诊断及技能管理改为在内存中读取并校验本次配置，默认值也无需写盘。既有配置和历史文件不清理，会话记录仍按原路径写入。目标是消除连接前的错误及意外文件，不宣称提速。
+
+**同场景复核。** 在源码目录执行 `node scripts/onboarding_smoke.cjs /path/to/orchestral`。可写和只读目录均启动两个进程，共用一份配置，连接不同的本地地址。核对两条实际请求路径、源文件字节、目录清单和凭据隔离。开发构建的 22 个场景连续三次通过。解包程序另跑一次 22/22。配置、模型及诊断单测 8 项通过，格式与 CLI 库 Clippy 通过。
+
+**续聊和验证。** 8604175 与 3f5bb92 之间双向切换，组合正常结束和写入后中断、启用和不启用必测命令。固定工具输出上限后，8/8 次接续均成功，独立计数文件每次只写入一次。与更早版本的中断兼容性不能据此推断。26 次跨进程前缀对照与旧记录相符。可选 Python 事件检查的 27 次执行中，配置目录保持原状，测试判定和之前一致。默认简略测试报告的局限仍见下节。
+
+这是本地固定模型验证。没有重跑完整矩阵或把旧程序的三方通过率、稳定性和速度转入本版。后续优先从同一失败任务的原始操作中找出可以避免的重复工作，保留最终检查。
+
 ## 12 月 26 日 · 8604175 试用包和验证顺序
 
 [Apple Silicon 试用包验收记录](../../testing/orchestral-coding-eval/reports/2026-12-26-retention-package.json)对应 [8604175](https://github.com/sizzlecar/orchestral/commit/8604175f95d7fd3c7ee08be3bb753b4e771a3bb6)，[CI](https://github.com/sizzlecar/orchestral/actions/runs/51896033931) 6/6 通过。源码归档单独编译，解包后核对 7 份随附文件和 17 个内嵌资源。首次使用检查 20/20。逐项重放下节的 26 次历史对照，所有结果与开发构建相同。升级、回退共四次，每次写入一次，两个中断任务均由原程序完成。没有重跑完整模型矩阵。
