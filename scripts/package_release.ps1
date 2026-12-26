@@ -19,10 +19,11 @@ $output = Join-Path $metadata.target_directory 'release-artifacts'
 $staging = Join-Path ([IO.Path]::GetTempPath()) ('orchestral-package-' + [Guid]::NewGuid().ToString('N'))
 try {
     $package = Join-Path $staging $name
-    New-Item -ItemType Directory -Force (Join-Path $package 'configs'), $output | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $package 'configs'), (Join-Path $package 'examples'), $output | Out-Null
     Copy-Item $binary (Join-Path $package 'orchestral.exe')
     Copy-Item LICENSE, README.md, README.zh-CN.md, CHANGELOG.md, RELEASING.md $package
     Copy-Item configs/orchestral.cli.yaml (Join-Path $package 'configs')
+    Copy-Item examples/verify_unittest.py (Join-Path $package 'examples')
     $archive = Join-Path $output "$name.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     if (Test-Path $archive) { Remove-Item $archive }

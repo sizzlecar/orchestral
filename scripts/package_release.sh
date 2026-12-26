@@ -22,10 +22,11 @@ ARCHIVE="orchestral-v${VERSION}-${TARGET}"
 OUTPUT="${TARGET_DIRECTORY}/release-artifacts"
 STAGING="$(mktemp -d "${TMPDIR:-/tmp}/orchestral-package.XXXXXX")"
 trap 'rm -rf "${STAGING}"' EXIT
-mkdir -p "${STAGING}/${ARCHIVE}/configs" "${OUTPUT}"
+mkdir -p "${STAGING}/${ARCHIVE}/configs" "${STAGING}/${ARCHIVE}/examples" "${OUTPUT}"
 cp "${BINARY}" "${STAGING}/${ARCHIVE}/orchestral"
 cp LICENSE README.md README.zh-CN.md CHANGELOG.md RELEASING.md "${STAGING}/${ARCHIVE}/"
 cp configs/orchestral.cli.yaml "${STAGING}/${ARCHIVE}/configs/"
+cp examples/verify_unittest.py "${STAGING}/${ARCHIVE}/examples/"
 COPYFILE_DISABLE=1 tar -czf "${OUTPUT}/${ARCHIVE}.tar.gz" -C "${STAGING}" "${ARCHIVE}"
 (cd "${OUTPUT}" && LC_ALL=C shasum -a 256 "${ARCHIVE}.tar.gz" > "${ARCHIVE}.tar.gz.sha256")
 echo "Packaged ${OUTPUT}/${ARCHIVE}.tar.gz"

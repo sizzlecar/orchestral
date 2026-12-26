@@ -190,7 +190,7 @@ For unattended runs, use `--input-mode none`. Headless execution denies operatio
 
 If the Host denies an approval request, the Generic Agent skips the rest of that tool batch. For the rest of the Run it can inspect data using dedicated read-only tools and report the limitation. A new Run in the same session uses the normal Host policy again.
 
-Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment. If these variables are exported, finish interrupted runs with their original binary before upgrading.
+Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment.
 
 To require a verification command for a local built-in Agent task, supply it explicitly.
 
@@ -202,7 +202,7 @@ The Agent uses the existing tools and approvals. The Agent must start the exact 
 
 A complete report without a confirmed passing test can also leave the Run incomplete with `verification_empty`. This covers empty or entirely ignored standard Rust suites and Python `unittest` reports with zero tests or matching skip progress for every test. Python 3.9 can report a mix of passed and skipped subtests as a skipped method. If this leaves the Run incomplete, put the required check in a separate test method. A quiet skip count by itself is ambiguous. A partial log, an unfamiliar format, or more than 64 KiB of combined output falls back to exit status. To require a specific case, make your command fail if that case is missing or skipped. Finish interrupted runs with the binary that started them before upgrading. This also applies to runs without `--verify` because command output now tracks earlier stderr.
 
-For Python suites that use subtests, copy [verify_unittest.py](examples/verify_unittest.py) from the source tree to your project root and run the following from that directory.
+For Python suites that use subtests, copy [verify_unittest.py](examples/verify_unittest.py) from the release archive or source tree to your project root and run the following from that directory.
 
 ```bash
 orchestral --verify 'python3 -B -m verify_unittest discover' "Fix the failing test"

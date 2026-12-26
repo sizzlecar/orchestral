@@ -21,7 +21,7 @@
   their existing budgets. This changes the recovery contract for affected
   sessions. Finish pending runs with the previous binary before switching.
 
-- Preserve supported Cargo development and test debug settings and the incremental build switch in local Agent commands. If these are exported, finish interrupted runs on the original binary before upgrading.
+- Preserve supported Cargo development and test debug settings and the incremental build switch in local Agent commands.
 - Set `agent.project_references` in a project-specific configuration to include
   selected workspace documents as reference data on each request. This is
   off by default. The Host takes a bounded snapshot at startup.
@@ -34,7 +34,7 @@
   progress also withhold delivery. Python 3.9 can display a mix of passed
   and skipped subtests as one skipped method.
   For a specific test, use a command that fails when the test is missing or skipped.
-  The optional source example `examples/verify_unittest.py` checks passing
+  The optional bundled example `examples/verify_unittest.py` checks passing
   test and subtest events directly.
 - Track earlier stderr in command polls and account for Python reports
   before warning about empty Rust tests. Finish interrupted Runs with

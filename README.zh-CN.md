@@ -182,7 +182,7 @@ orchestral resume --last
 
 Host 拒绝审批后，Generic Agent 会跳过同批未执行的工具。本轮只保留专用只读检查和答复能力，不能继续执行命令、修改文件或启动工作流。同一会话中用户发起的下一轮任务重新按原权限策略执行。
 
-从同一终端启动 Orchestral 时，本地 Agent 命令会继承 `CARGO_INCREMENTAL`、`CARGO_PROFILE_DEV_DEBUG` 和 `CARGO_PROFILE_TEST_DEBUG` 的受支持值，方便 Cargo 复用兼容的构建产物。如果设置了这些变量，升级前请用原版完成已中断的运行。
+从同一终端启动 Orchestral 时，本地 Agent 命令会继承 `CARGO_INCREMENTAL`、`CARGO_PROFILE_DEV_DEBUG` 和 `CARGO_PROFILE_TEST_DEBUG` 的受支持值，方便 Cargo 复用兼容的构建产物。
 
 本地内置 Agent 可以指定本轮交付前必须成功执行的验收命令。
 
@@ -194,7 +194,7 @@ Agent 通过现有工具和审批执行命令。Agent 须在本轮最后一次�
 
 如果完整报告无法确认有测试通过，运行也会以 `verification_empty` 标记为未完成。支持标准 Rust 测试的空套件和全部忽略，以及 Python `unittest` 的零测试和带逐项跳过记录的全部跳过。Python 3.9 可能把部分通过、部分跳过的子测试显示为整个方法跳过。如果因此被拦截，可将必须通过的检查单独写成一个测试方法。安静模式下，只有跳过总数不足以判断全部跳过。日志不完整、格式无法识别或两路输出合计超过 64 KiB 时，仍按退出码判断。必须执行某个用例时，请让验收命令在该用例缺失或跳过时返回非零状态。新版命令输出会记录之前是否已经返回过标准错误。升级前请使用原程序完成已中断的运行，包括未指定 `--verify` 的运行。
 
-需要区分部分通过和全部跳过的 Python 子测试时，可从源码复制 [verify_unittest.py](examples/verify_unittest.py) 到项目根目录，在该目录运行以下命令。
+需要区分部分通过和全部跳过的 Python 子测试时，可从发行压缩包或源码复制 [verify_unittest.py](examples/verify_unittest.py) 到项目根目录，在该目录运行以下命令。
 
 ```bash
 orchestral --verify 'python3 -B -m verify_unittest discover' "修复失败用例"

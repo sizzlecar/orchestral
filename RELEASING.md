@@ -79,7 +79,7 @@ bash scripts/package_release.sh aarch64-apple-darwin
 On Windows, run `./scripts/package_release.ps1` from PowerShell. Archives and matching
 `.sha256` files are written to `release-artifacts/` inside the Cargo target directory. The script
 checks `--version`, root help, and `serve --help` without model calls. It includes the executable,
-license, README translations, changelog, release instructions, and default configuration. Linux archives need glibc
+license, README translations, changelog, release instructions, default configuration, and optional Python unittest example. Linux archives need glibc
 2.35+; sandboxed commands additionally need bubblewrap and usable unprivileged namespaces.
 macOS binaries are not Developer ID notarized. Windows binaries are not Authenticode signed.
 Native Windows shell commands require exact Host approval; WSL provides the Linux sandbox path.
