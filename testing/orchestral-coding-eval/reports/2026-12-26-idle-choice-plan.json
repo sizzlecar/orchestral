@@ -1,0 +1,94 @@
+{
+  "scope": "DevIdle first proposed batch only. Same upstream provider, opaque continuation, system, tools and visible history. Workspace and local account redacted. Source byte lengths are consistency checks, not recorded body hashes. No task or peer credit.",
+  "decision": "Compare each forced tool to auto. Require 3/3 completed, applied and changed meter_timing.py, no fewer API, CLI, added passing test or documentation markers, no decrease in total passed independent checks. Require >=20% lower median upstream time and reasoning tokens, faster in at least 2/3 matched blocks. Candidate for full representative trial only, no production change on this evidence alone.",
+  "missing": "No retry. Missing timings or accounting prevent selection. A refused tool, narrower scope or shell substitution cannot count as a speed gain.",
+  "source": "5a3144082e74ce201841de83778a7edf08a2449cfe857aef25a8ac2fc57a9653",
+  "source_cli": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db",
+  "replay_cli": "fd278e34858f2505a20ed3ad62c55fafb48770f37fd339ec1d4badd8aafe9a1a",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "route": "loopback-connect",
+  "cap": 0.08,
+  "output": 4096,
+  "order": [
+    [
+      1,
+      "auto"
+    ],
+    [
+      1,
+      "file_edit"
+    ],
+    [
+      1,
+      "apply_patch"
+    ],
+    [
+      2,
+      "file_edit"
+    ],
+    [
+      2,
+      "apply_patch"
+    ],
+    [
+      2,
+      "auto"
+    ],
+    [
+      3,
+      "apply_patch"
+    ],
+    [
+      3,
+      "auto"
+    ],
+    [
+      3,
+      "file_edit"
+    ]
+  ],
+  "byte_counts": [
+    [
+      10840,
+      10840
+    ],
+    [
+      15160,
+      15160
+    ],
+    [
+      28883,
+      28883
+    ],
+    [
+      60133,
+      60133
+    ],
+    [
+      74193,
+      74193
+    ]
+  ],
+  "requests": {
+    "auto": "4dd941d06b03a3f29dad4bc9522807ee719ce829f399bf9539e70d4ce812a4d2",
+    "file_edit": "c4cc7d8cb48114c5d2e927b45f1864361ff556752e0681f68329ea5199ec7ab0",
+    "apply_patch": "68ea8a27840879735118a31532e4cf52f79b896fe753492c9e3ba54f4e3e2a66"
+  },
+  "files": {
+    "idle_choice.py": "ba7e50e61e1556caa8bb46d1c3bf61eaaee21a37b77a07c317bb69335d98f975",
+    "idle_input.py": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+    "idle_apply.py": "c4c3cfc89ff9823400272b80e64c8b9b2e5fb82e337be6d23317b5eeb0f59675",
+    "idle_coverage.py": "e5c123d584aefff2f5063ed8e19db20840acf8ffb3a69995a353a40e22a6d745",
+    "idle_trial.py": "9a4e44b56f5b1a52319cc6edc3beec2d33c1883bdb49fbd26fc3582ce0a4861a",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134",
+    "poll_choice.py": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+    "edit_capture.py": "03d23a4f51e399949750fe85281a6d157b957717a50b28159f98d6299c212b33",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3",
+    "checks/idle/check.py": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+    "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529"
+  }
+}
