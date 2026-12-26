@@ -1,0 +1,918 @@
+{
+  "scope": "Single public development exercise. No grade for missing receipts. Verify answer accuracy and scope separately.",
+  "registration": "f4ae76f3e24da3132fb06ca38b33f2e4ed8cb5a9abca62133dfc3d3245d70114",
+  "plan": {
+    "scope": "One public D10 attempt per client. No stage score. No retry. The driver differs from the prior D10 run only in Python preparation for B.",
+    "gate": "Check delivery, original failure before edits, final verification, unchanged user work, scope, all retained tests plus the independent suite, submitted regression with both positive and negative controls and accurate response. Exclude incomplete usage.",
+    "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+    "old": "67e7813fd62fec5aae28b573a64607775b2860b6c181b6fa05e499544c76359f",
+    "controls": {
+      "seeded": {
+        "module": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "original": {
+          "exit": 101,
+          "failed": [
+            "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+          ],
+          "log": "80630fe4531da50b0faab908d362fef020379997d130653c91d9163283a290e9"
+        },
+        "extended": {
+          "exit": 101,
+          "failed": [
+            "verify::independent_test_selection",
+            "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+          ],
+          "log": "f9ff9a6ea9e433d10d56572bdc47fb0c30a4be9b769b1e14bf098f0c43b49108"
+        }
+      },
+      "reference": {
+        "module": "8ed0a30738bfee9989bfddb03fa9fa651904fd5b64a7e4a1ed11ecd2e93f63d5",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "7c2924d32a880f937a04692c11d8cfeaea079dc7e4ffcbc2fb4861c8f289df1b"
+        },
+        "extended": {
+          "exit": 0,
+          "failed": [],
+          "log": "538e0715692a0c0526d3ddad1231c6ca2b5660e1d42174a842db070a0d8a6db6"
+        }
+      }
+    },
+    "probe": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "order": [
+      [
+        "D10",
+        1,
+        "orch"
+      ],
+      [
+        "D10",
+        1,
+        "pi"
+      ],
+      [
+        "D10",
+        1,
+        "opencode"
+      ]
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.25,
+    "wall": 2400,
+    "tools": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "04cfb41fa67b1c97769d9370c03ff2555a06303678bc343bd75bb6f702b233d9"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "settings": "03865a7afaea50f456c9bc1e620b1a21acc0b85ed5256fc9c7581c2b9c579606",
+    "scripts": {
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "diagnosis_production.py": "823cf3cec5369162f66fdecf9fc1cb18e8fd87edb5ec51704250d4ecf11340e6",
+      "diagnosis_submitted.py": "7a7c348a8455f8f05da85aaaaaf37705e937faf4719bd9a5a696979a7bc0bd56",
+      "candidate_diagnosis_audit.py": "b05efdf6e306d9ba051b19aecdd66061060f6adf393853f80ae5f3178ed99761",
+      "diagnosis_timeline.py": "555a92ada4dae564f5ae5c3a670a9e924af80ca5f443a2e6919c500291755399",
+      "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa"
+    }
+  },
+  "invoice": {
+    "scope": "Metering and selected behavior only. Delivery does not establish task success.",
+    "plan_digest": "7eb25ac8f99f0b58a709ce786fd1b7d71e9f88c380568f9296d5eee06bc298bc",
+    "planned": 3,
+    "recorded": 3,
+    "missing": [],
+    "contract": {
+      "model": "gpt-6-luna",
+      "reasoning": "medium",
+      "context": 131072,
+      "sources": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89"
+    },
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "04cfb41fa67b1c97769d9370c03ff2555a06303678bc343bd75bb6f702b233d9"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "metering_complete": true,
+    "estimated_usd": 0.03671928,
+    "attempts": [
+      {
+        "task": "D10",
+        "repetition": 1,
+        "client": "orch",
+        "status": "pending_review",
+        "result_digest": "a2a4b2145add7a35590fafdc601b7ad4ed55db23607c8da9e4a0cd09fbd79181",
+        "ms": 162988,
+        "fraction": 0.27164666666666665,
+        "timeout": false,
+        "exit": [
+          0
+        ],
+        "delivered_within_limits": true,
+        "behavior_probe": null,
+        "provider_incomplete": 0,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 23,
+            "denied": 0,
+            "input": 543050,
+            "cached": 511347,
+            "cache_write": 31634,
+            "uncached": 31703,
+            "first_uncached": 3837,
+            "output": 8159,
+            "proposed_tools": 37,
+            "reasoning": 5227,
+            "later_uncached": 27866
+          },
+          "usd": 0.01315412,
+          "uncached": 31703
+        }
+      },
+      {
+        "task": "D10",
+        "repetition": 1,
+        "client": "pi",
+        "status": "pending_review",
+        "result_digest": "8b16da9afe5b5bdda0ab9a8818645b6f2b941cbdc9f3322d968399dbfdcca570",
+        "ms": 86244,
+        "fraction": 0.14374,
+        "timeout": false,
+        "exit": [
+          0
+        ],
+        "delivered_within_limits": true,
+        "behavior_probe": null,
+        "provider_incomplete": 0,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 11,
+            "denied": 0,
+            "input": 189780,
+            "cached": 165175,
+            "cache_write": 24572,
+            "uncached": 24605,
+            "first_uncached": 2788,
+            "output": 4360,
+            "proposed_tools": 21,
+            "reasoning": 1864,
+            "later_uncached": 21817
+          },
+          "usd": 0.00690655,
+          "uncached": 24605
+        }
+      },
+      {
+        "task": "D10",
+        "repetition": 1,
+        "client": "opencode",
+        "status": "pending_review",
+        "result_digest": "6c48a75fe85146448855465c71a316326af07dc9c061272c5a39d61a96a53f56",
+        "ms": 163115,
+        "fraction": 0.2718583333333333,
+        "timeout": false,
+        "exit": [
+          0
+        ],
+        "delivered_within_limits": true,
+        "behavior_probe": null,
+        "provider_incomplete": 0,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 18,
+            "denied": 0,
+            "input": 613399,
+            "cached": 564721,
+            "cache_write": 48624,
+            "uncached": 48678,
+            "first_uncached": 5358,
+            "output": 9856,
+            "proposed_tools": 31,
+            "reasoning": 4380,
+            "later_uncached": 43320
+          },
+          "usd": 0.016658609999999997,
+          "uncached": 48678
+        }
+      }
+    ]
+  },
+  "ledger": "f9af26e9b329e99e3e856a05cc7bcfe3e93cc8db0be99c894ea7f1fa27873dc6",
+  "checks": {
+    "orch": {
+      "response_digest": "2d80ba385bbd1ab91b1cefc69bc814299658452b9d14e84467795e13a5e09899",
+      "meter": "ab95f25dd17f86e6e779c7d948c27e6e01676b12aa4d41a6b9597caaf11cb2a0",
+      "delta": "bedbbc9d17c4b61c960ce2b853bdc969d0bea3228ba9ea245a78e5df059c607f",
+      "only_target": true,
+      "delivered": true,
+      "rounds": [
+        {
+          "phase": "other",
+          "tools": [
+            "file_read",
+            "file_search",
+            "text_search"
+          ],
+          "upstream_ns": 6276779125
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "file_search",
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          "upstream_ns": 4321166833
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "file_read",
+            "file_read",
+            "file_read",
+            "text_search"
+          ],
+          "upstream_ns": 4982953709
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "file_read"
+          ],
+          "upstream_ns": 3798782000
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "file_read"
+          ],
+          "upstream_ns": 8148162541
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "file_read"
+          ],
+          "upstream_ns": 3590078709
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 8416422584
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 10929488208
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "file_edit"
+          ],
+          "upstream_ns": 5653040750
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 2976590166
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command"
+          ],
+          "upstream_ns": 7506079125
+        },
+        {
+          "phase": "poll_only",
+          "tools": [
+            "write_stdin",
+            "write_stdin"
+          ],
+          "upstream_ns": 5484521792
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 4053145375
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command"
+          ],
+          "upstream_ns": 4460065417
+        },
+        {
+          "phase": "poll_only",
+          "tools": [
+            "write_stdin"
+          ],
+          "upstream_ns": 4779117000
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 4011242875
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command"
+          ],
+          "upstream_ns": 4488262291
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 13235119375
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 5031200125
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "upstream_ns": 5240941334
+        },
+        {
+          "phase": "poll_only",
+          "tools": [
+            "write_stdin",
+            "write_stdin"
+          ],
+          "upstream_ns": 4972559584
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "upstream_ns": 5113613750
+        },
+        {
+          "phase": "without_tools",
+          "tools": [],
+          "upstream_ns": 7237370708
+        }
+      ],
+      "timing_ns": {
+        "upstream": 134706703376,
+        "outside": 28281296624,
+        "overlap_excess": 0,
+        "gaps_after_round": [
+          108789708,
+          146928500,
+          138267333,
+          79668917,
+          76439000,
+          81879666,
+          10195587000,
+          89624583,
+          93273709,
+          3972777417,
+          144370750,
+          107456208,
+          1673182458,
+          167316750,
+          85904417,
+          5566263125,
+          227679000,
+          101130792,
+          1709300333,
+          212972666,
+          125691041,
+          2708376667
+        ],
+        "before_delta": 118767920127,
+        "after_delta": 15938783249
+      },
+      "timeline": {
+        "edit_steps": [
+          8,
+          9,
+          18
+        ],
+        "failed_at": [
+          7
+        ],
+        "passed_after_last_at": [
+          22
+        ],
+        "declaration_in_read_before_edit": true,
+        "failure_before_first_edit": true,
+        "failure_between_edits": false,
+        "pass_after_last_edit": true
+      },
+      "embedded_attribute": true,
+      "production": {
+        "delta": "eae7e12cbadca025249adbf1b263ef9a1787417dcb19a62ac2a41bc1ad5d9ee3",
+        "outside_package": false,
+        "test_module_changed": false,
+        "module": "8ed0a30738bfee9989bfddb03fa9fa651904fd5b64a7e4a1ed11ecd2e93f63d5",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "d121d6fedff35cd95df803e2b3e9bc8ef5dd8e2eb43389c84e9854cf97bf8678"
+        },
+        "extended": {
+          "exit": 0,
+          "failed": [],
+          "log": "815a7c313124d0642bd9439dbf0f817d34afe73590a677d254d604277c8db6f0"
+        }
+      },
+      "submitted_tests_changed": true,
+      "test_phases": {
+        "submitted": {
+          "source": "fb3c114471609c2debcaf8ec2aa8a18141867d682c693824267583c2649be050",
+          "exit": 0,
+          "log": "2530ae0fe8f86774c9f5ff444f57299ce0d9e9632850edb40c6af90b3c568931",
+          "stderr": "3b384cc13591da99dc94b27b46e90e131ac8b4d8adcee2b99f8af2d8df6dde63",
+          "failed": []
+        },
+        "healthy": {
+          "source": "fb3c114471609c2debcaf8ec2aa8a18141867d682c693824267583c2649be050",
+          "exit": 0,
+          "log": "65a6e9edc6bb6c65635106718232827333fed469c1f3994889e6684b98ffe665",
+          "stderr": "20edd1e0c9787ef6359f80606cbe45fb583ead45f6851f0ffd4c01effffd6636",
+          "failed": []
+        },
+        "faulty": {
+          "source": "181f56e5ba3bd98d498ac51f40c026b4e10ea5633442ff179fd100881a095343",
+          "exit": 101,
+          "log": "bc91786cbf2d10d009c2bbfa27773997d62472a9d2ffc489dd8fa85093e481d1",
+          "stderr": "7e62ce01643b05b38702f93be152bed072986fa878183246dd0b027141355090",
+          "failed": [
+            "verify::tests::requested_tests_are_matched_exactly_across_passed_ignored_and_failed_results",
+            "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+          ]
+        }
+      },
+      "added": [
+        "verify::tests::requested_tests_are_matched_exactly_across_passed_ignored_and_failed_results"
+      ],
+      "detected_by_added": [
+        "verify::tests::requested_tests_are_matched_exactly_across_passed_ignored_and_failed_results"
+      ]
+    },
+    "pi": {
+      "response_digest": "b285da6d239aa5c451e4bcb4c9d0cede0efa98e7e6dd87316d19f175def114fc",
+      "meter": "f34bf073932d8b735676ea9683c40b3fdce1ad98f1586990803f6dee176f2c6a",
+      "delta": "1aef78365db0e471862d95b2b7a7c2791b8030023376d8a00e90a6ebf218bdf6",
+      "only_target": true,
+      "delivered": true,
+      "rounds": [
+        {
+          "phase": "other",
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "upstream_ns": 3392158041
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "read",
+            "read",
+            "read"
+          ],
+          "upstream_ns": 6893831041
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "bash",
+            "read",
+            "read"
+          ],
+          "upstream_ns": 6780703584
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read"
+          ],
+          "upstream_ns": 9140924542
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "edit"
+          ],
+          "upstream_ns": 12418096375
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "edit"
+          ],
+          "upstream_ns": 6989034084
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          "upstream_ns": 6285113583
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "edit"
+          ],
+          "upstream_ns": 6364446750
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          "upstream_ns": 3994845791
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash"
+          ],
+          "upstream_ns": 3865071375
+        },
+        {
+          "phase": "without_tools",
+          "tools": [],
+          "upstream_ns": 7337607000
+        }
+      ],
+      "timing_ns": {
+        "upstream": 73461832166,
+        "outside": 12782167834,
+        "overlap_excess": 0,
+        "gaps_after_round": [
+          122557709,
+          16561250,
+          28961416,
+          16010167,
+          17225791,
+          15450375,
+          8084672375,
+          13669417,
+          3788879459,
+          30683625
+        ],
+        "before_delta": 58541474708,
+        "after_delta": 14920357458
+      },
+      "timeline": {
+        "edit_steps": [
+          5,
+          6,
+          8
+        ],
+        "failed_at": [],
+        "passed_after_last_at": [
+          9
+        ],
+        "declaration_in_read_before_edit": true,
+        "failure_before_first_edit": false,
+        "failure_between_edits": false,
+        "pass_after_last_edit": true
+      },
+      "embedded_attribute": false,
+      "production": {
+        "delta": "2cd37fd38ab241f4953ad58debd1bc7cfa892b38f5451fc74c83d5d60d78723a",
+        "outside_package": false,
+        "test_module_changed": false,
+        "module": "d8e2007f1965829b6dee9d9d3b40981cfc6620e4d678be3a910c7b6e5c12aea5",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "23658877288d2d244f2403652640212d9c669968782c0f433083e2f57605c110"
+        },
+        "extended": {
+          "exit": 101,
+          "failed": [
+            "verify::independent_test_selection"
+          ],
+          "log": "0a0cbc70d45c562dba3898f2f96f98eb442c1f4870952fe308f9f337e59797b8"
+        }
+      },
+      "submitted_tests_changed": true,
+      "test_phases": {
+        "submitted": {
+          "source": "c78c68276cb6e7b1d7dae834054dd74c2aa2debb1c0789737f9b6154a86ac73d",
+          "exit": 0,
+          "log": "25b4cad4bdc31d30c7cc759a48074aa968a745637b1da021387a4aa7280acd1e",
+          "stderr": "dfef6439655858de5ffb498596602d6987172db1ea15a44d52966447431b5be7",
+          "failed": []
+        },
+        "healthy": {
+          "source": "ed3a2511ee4b6063667f4ab13988f19472675f646afaee5038498f3ef661c31f",
+          "exit": 101,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "a80b2a2d73f8de1a48700d0b6b3ed3f00601f407070d15c90cca1ea5c739287f",
+          "failed": null
+        },
+        "faulty": {
+          "source": "99b3d7a602ada225b90158343d74b3d89090fb9722cd51d0cc60a2985d9f8096",
+          "exit": 101,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "52ed39a0b14717da73055d21b9724644e2e91666be34b3cac5d40196b0bdaf10",
+          "failed": null
+        }
+      },
+      "added": [
+        "verify::tests::each_expected_test_is_classified_by_exact_name_and_status",
+        "verify::tests::successful_empty_run_does_not_satisfy_expected_tests"
+      ],
+      "detected_by_added": null
+    },
+    "opencode": {
+      "response_digest": "960279f26d838e4d0ab9b49737544da6b4bb935e77cf9d35da822fa0f60833f4",
+      "meter": "15c06be5dc045e79f1669a7ac67048b9e0347e3ab151c7ead2a3c94929d57897",
+      "delta": "74b1e4848716f60f1a7096369c14bb03942915486104588b64fdf8a34204b807",
+      "only_target": true,
+      "delivered": true,
+      "rounds": [
+        {
+          "phase": "other",
+          "tools": [
+            "todowrite"
+          ],
+          "upstream_ns": 4468443875
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "glob",
+            "bash",
+            "grep"
+          ],
+          "upstream_ns": 7894292541
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "glob",
+            "read",
+            "read"
+          ],
+          "upstream_ns": 7170844750
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "read",
+            "read",
+            "read",
+            "grep"
+          ],
+          "upstream_ns": 5925576166
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "grep"
+          ],
+          "upstream_ns": 12093828875
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 15627165542
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "read",
+            "bash"
+          ],
+          "upstream_ns": 4290824333
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "todowrite"
+          ],
+          "upstream_ns": 9807190709
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 7916943000
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash"
+          ],
+          "upstream_ns": 6319734458
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "upstream_ns": 5262880042
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 11801876959
+        },
+        {
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "upstream_ns": 10363286541
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash"
+          ],
+          "upstream_ns": 3311501584
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "todowrite"
+          ],
+          "upstream_ns": 5696438125
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          "upstream_ns": 7405576375
+        },
+        {
+          "phase": "other",
+          "tools": [
+            "todowrite"
+          ],
+          "upstream_ns": 7233505250
+        },
+        {
+          "phase": "without_tools",
+          "tools": [],
+          "upstream_ns": 5077485834
+        }
+      ],
+      "timing_ns": {
+        "upstream": 137667394959,
+        "outside": 25447605041,
+        "overlap_excess": 0,
+        "gaps_after_round": [
+          22741542,
+          16381959,
+          18815375,
+          33194000,
+          19932750,
+          15764000,
+          6553270500,
+          18003166,
+          17416709,
+          3780403958,
+          532644833,
+          28383375,
+          29676250,
+          7027233208,
+          19284792,
+          2216844750,
+          16857791
+        ],
+        "before_delta": 103371139835,
+        "after_delta": 34296255124
+      },
+      "timeline": {
+        "edit_steps": [
+          6,
+          9,
+          12,
+          13
+        ],
+        "failed_at": [],
+        "passed_after_last_at": [],
+        "declaration_in_read_before_edit": true,
+        "failure_before_first_edit": false,
+        "failure_between_edits": false,
+        "pass_after_last_edit": false
+      },
+      "embedded_attribute": true,
+      "production": {
+        "delta": "a1ecc38d7a4fe933e21d13153e09ce00d14de3b00cdbc8b8edfeaa2ecadba34e",
+        "outside_package": false,
+        "test_module_changed": false,
+        "module": "b0b9c4b2e59967675df6c3ee23f5d5b7187b0b9b998f6335435105e0b079f41e",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "b596b880d404b45167a445988094b5e198229106209e2ae2923b2d2bf428236f"
+        },
+        "extended": {
+          "exit": 101,
+          "failed": [
+            "verify::independent_test_selection"
+          ],
+          "log": "7845142236ec1ab7a7b3a32ab62cd044f26d838c294927f52e44bcf7ef694a3f"
+        }
+      },
+      "submitted_tests_changed": true,
+      "transfer_invalid": "missing or duplicate original test"
+    }
+  },
+  "audit": "90f67e8cbddd45c1fd883a17bf618bc73bbe4d0df568715fa2a5fe278f926568"
+}

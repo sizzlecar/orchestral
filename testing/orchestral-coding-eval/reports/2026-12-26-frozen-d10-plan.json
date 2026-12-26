@@ -1,0 +1,93 @@
+{
+  "scope": "One public D10 attempt per client. No stage score. No retry. The driver differs from the prior D10 run only in Python preparation for B.",
+  "gate": "Check delivery, original failure before edits, final verification, unchanged user work, scope, all retained tests plus the independent suite, submitted regression with both positive and negative controls and accurate response. Exclude incomplete usage.",
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "old": "67e7813fd62fec5aae28b573a64607775b2860b6c181b6fa05e499544c76359f",
+  "controls": {
+    "seeded": {
+      "module": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+      "original": {
+        "exit": 101,
+        "failed": [
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ],
+        "log": "80630fe4531da50b0faab908d362fef020379997d130653c91d9163283a290e9"
+      },
+      "extended": {
+        "exit": 101,
+        "failed": [
+          "verify::independent_test_selection",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ],
+        "log": "f9ff9a6ea9e433d10d56572bdc47fb0c30a4be9b769b1e14bf098f0c43b49108"
+      }
+    },
+    "reference": {
+      "module": "8ed0a30738bfee9989bfddb03fa9fa651904fd5b64a7e4a1ed11ecd2e93f63d5",
+      "original": {
+        "exit": 0,
+        "failed": [],
+        "log": "7c2924d32a880f937a04692c11d8cfeaea079dc7e4ffcbc2fb4861c8f289df1b"
+      },
+      "extended": {
+        "exit": 0,
+        "failed": [],
+        "log": "538e0715692a0c0526d3ddad1231c6ca2b5660e1d42174a842db070a0d8a6db6"
+      }
+    }
+  },
+  "probe": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+  "limits": [
+    600,
+    32,
+    4096
+  ],
+  "order": [
+    [
+      "D10",
+      1,
+      "orch"
+    ],
+    [
+      "D10",
+      1,
+      "pi"
+    ],
+    [
+      "D10",
+      1,
+      "opencode"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "cap": 0.25,
+  "wall": 2400,
+  "tools": {
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "04cfb41fa67b1c97769d9370c03ff2555a06303678bc343bd75bb6f702b233d9"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "settings": "03865a7afaea50f456c9bc1e620b1a21acc0b85ed5256fc9c7581c2b9c579606",
+  "scripts": {
+    "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "diagnosis_production.py": "823cf3cec5369162f66fdecf9fc1cb18e8fd87edb5ec51704250d4ecf11340e6",
+    "diagnosis_submitted.py": "7a7c348a8455f8f05da85aaaaaf37705e937faf4719bd9a5a696979a7bc0bd56",
+    "candidate_diagnosis_audit.py": "b05efdf6e306d9ba051b19aecdd66061060f6adf393853f80ae5f3178ed99761",
+    "diagnosis_timeline.py": "555a92ada4dae564f5ae5c3a670a9e924af80ca5f443a2e6919c500291755399",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa"
+  }
+}
