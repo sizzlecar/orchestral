@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import exercises
+import scratch_residue
 from exercise_receipts import read
 from exercises import HERE, Campaign, attempt, save, sha, tally
 from meter import check_upstream
@@ -57,9 +58,31 @@ def design(root, cli, revision=None):
     return options, config, plan, old
 
 
-def run(root, cli, identity=None, *, revision=None):
-    out = root / ("policy" if revision else "candidate")
+def run(root, cli, identity=None, *, revision=None, archive=None):
+    out = root / ("recovery" if archive else "policy" if revision else "candidate")
+    if archive:
+        manifest = read(archive)
+        assert revision is None and sha(cli) == manifest["executable_sha256"]
+        assert sha(archive.parent.parent / manifest["archive"]) == manifest["sha256"]
+        revision = manifest["revision"]
     options, config, plan, old = design(root, cli, revision)
+    if archive:
+        plan["checks"].update(
+            {
+                k: sha(HERE / k)
+                for k in (
+                    "scratch_residue.py",
+                    "workspace_audit_followup.py",
+                    "scratch_recovery_review.py",
+                )
+            }
+        )
+        plan["followup"].update(
+            scope="Single packaged Orch diagnostic after two previous unattended failures. No retries or peer comparison.",
+            baseline=sha(root / "policy/plan.json"),
+            archive=manifest,
+            added_gate="Workspace inventory must only show submitted sources/tests, including no scratch left under hidden project paths. Independently report evidence of per-Run temporary storage. Do not credit error recovery without a failure and subsequent successful private reproduction.",
+        )
     settings = out / "settings.json"
     if identity is None:
         out.mkdir()
@@ -76,6 +99,17 @@ def run(root, cli, identity=None, *, revision=None):
     campaign.admit(600, 1, 1)
     check_upstream(options["connect_port"])
 
+    baseline = {}
+    capture = exercises.capture
+
+    def record(root, initial, previous, output, readonly):
+        if archive:
+            save(
+                out / "inventory.json",
+                scratch_residue.compare(baseline, scratch_residue.snapshot(root)),
+            )
+        return capture(root, initial, previous, output, readonly)
+
     def start(task, root, folder):
         prompts = prepare(task, root, folder)
         assert {
@@ -83,9 +117,14 @@ def run(root, cli, identity=None, *, revision=None):
             for k in root.rglob("*")
             if k.is_file() and ".git" not in k.parts
         } == old["files"]
+        if archive:
+            baseline.update(scratch_residue.snapshot(root))
         return prompts
 
-    with patch.object(exercises, "prepare", start):
+    with (
+        patch.object(exercises, "prepare", start),
+        patch.object(exercises, "capture", record),
+    ):
         result = attempt(
             TASK, None, out / OUT, settings, "orch", config, campaign=campaign
         )
@@ -100,10 +139,16 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     os.umask(0o077)
     root, cli, *rest = sys.argv[1:]
+    archive = (
+        Path(rest.pop(0)).resolve(strict=True)
+        if rest and rest[0].endswith("archive.json")
+        else None
+    )
     revision = rest.pop(0) if rest and len(rest[0]) == 40 else None
     run(
         Path(root).resolve(strict=True),
         Path(cli).resolve(strict=True),
         *rest,
         revision=revision,
+        archive=archive,
     )
