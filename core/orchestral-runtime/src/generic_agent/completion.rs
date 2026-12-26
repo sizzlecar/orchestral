@@ -45,7 +45,13 @@ pub(super) fn try_emit_delivery(
             content: vec![Content::text(response.clone())],
         },
     };
-    supporting_event_ids.push(output_event_id);
+    // A draft withheld by the default command guard must not appear as
+    // ordinary output, even briefly or before a queued Steer. The partial
+    // delivery and Session journal retain it with the Host verdict.
+    let withhold = verification_issue.is_some() && inner.config.verification.is_none();
+    if !withhold {
+        supporting_event_ids.push(output_event_id);
+    }
     let usage = agent_usage(inner, usage, tool_calls);
     let provenance = provenance(inner, supporting_event_ids);
     let (suffix, payload) = if let Some(reason) = verification_issue {
@@ -111,6 +117,9 @@ pub(super) fn try_emit_delivery(
         return DeliveryCommit::TerminationPending;
     }
     if !run.queued_steers.is_empty() {
+        if withhold {
+            return DeliveryCommit::SteerPending;
+        }
         // This response precedes the pending input even though the Run must
         // continue. Commit it before InputCommitted can advance the turn.
         if let Err(failure) =
@@ -140,21 +149,19 @@ pub(super) fn try_emit_delivery(
     {
         return DeliveryCommit::TerminationPending;
     }
-    if let Err(failure) =
-        checkpoint_provider_events(inner, run, run_id, &[output.clone(), terminal.clone()])
-    {
+    let events = [output, terminal];
+    let events = &events[usize::from(withhold)..];
+    if let Err(failure) = checkpoint_provider_events(inner, run, run_id, events) {
         poison_run_after_checkpoint_failure(run, failure);
         return DeliveryCommit::CheckpointFailed;
     }
-    run.durable_events.push(output.clone());
-    run.durable_events.push(terminal.clone());
     run.terminal = true;
-    let _ = run
-        .sender
-        .send(Ok(AgentProviderStreamItem::Event(Box::new(output))));
-    let _ = run
-        .sender
-        .send(Ok(AgentProviderStreamItem::Event(Box::new(terminal))));
+    for event in events {
+        run.durable_events.push(event.clone());
+        let _ = run
+            .sender
+            .send(Ok(AgentProviderStreamItem::Event(Box::new(event.clone()))));
+    }
     DeliveryCommit::Committed
 }
 
