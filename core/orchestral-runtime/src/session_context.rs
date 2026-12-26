@@ -1517,7 +1517,7 @@ impl DeterministicExtractiveSessionSummarizer {
             ));
         }
         let config = serde_json::json!({
-            "contract": "deterministic-extractive-session-summary/v9",
+            "contract": "deterministic-extractive-session-summary/v10",
             "max_summary_chars": max_summary_chars,
         });
         let bytes = serde_jcs::to_vec(&config).map_err(|error| {
@@ -1530,7 +1530,7 @@ impl DeterministicExtractiveSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "deterministic-extractive".to_owned(),
                 model: None,
-                version: "9".to_owned(),
+                version: "10".to_owned(),
                 config_digest: Digest::sha256(bytes),
             },
         })
