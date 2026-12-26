@@ -1,0 +1,203 @@
+{
+  "scope": "Reconstructed intermediate states only. Accumulated upstream time through each edit excludes tool execution and process gaps. Tests were applied offline, independent of the measured run.",
+  "source": "f313e6c1b8e9cb673e0189b85bd4c8638a3205078ba53a0bbd88322297701b23",
+  "drivers": {
+    "idle_apply.py": "c4c3cfc89ff9823400272b80e64c8b9b2e5fb82e337be6d23317b5eeb0f59675",
+    "idle_candidate_steps.py": "7a47b73723173a128c0608829ded57a4c4226a524acf23cdcb5ad9a2d627dc49",
+    "idle_coverage.py": "e5c123d584aefff2f5063ed8e19db20840acf8ffb3a69995a353a40e22a6d745",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  },
+  "interpreter": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "steps": [
+    {
+      "index": 2,
+      "upstream_ns_to_batch": 29134728916,
+      "changes": {
+        "meter_timing.py": "4630238009b5dcd7b31d0c5a3a31a0cadeed57f2295f76ed6d6d773353fe7b86"
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6b6b701ac7fc11d6ba6e0486b4d5cd05c8208e13a01e2372b05440b8fcab69e5"
+      }
+    },
+    {
+      "index": 3,
+      "upstream_ns_to_batch": 36326570291,
+      "changes": {
+        "meter_timing.py": "37f2d0db5ba0ceacaf53cb92adfff8c127a271ceb38b706903b1da13bbcdfaa4"
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": false,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": false,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "6b6b701ac7fc11d6ba6e0486b4d5cd05c8208e13a01e2372b05440b8fcab69e5"
+      }
+    },
+    {
+      "index": 4,
+      "upstream_ns_to_batch": 48654584625,
+      "changes": {
+        "test_meter_timing.py": "e5eaecb1d763eaddc55c1cc059e04f1955fd601f8f198a45600c70ce44b0fd15"
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": true,
+        "docs": false,
+        "docs_files": [],
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c"
+      }
+    },
+    {
+      "index": 5,
+      "upstream_ns_to_batch": 54552657375,
+      "changes": {
+        "README.md": "5a3e93d099bc9ff2e47d1242c91ae26bda768ccc4f7697942d462c89d7807153",
+        "test_meter_timing.py": "90597bc2bd125a7e38e48d653c1249f43b34ae5a2ac560a26075327f37a4c29b"
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": true,
+        "docs": true,
+        "docs_files": [
+          "README.md"
+        ],
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c"
+      }
+    },
+    {
+      "index": 8,
+      "upstream_ns_to_batch": 78806276083,
+      "changes": {
+        "test_meter_timing.py": "5f211e2f33f2c59304645653347197f067daf0b9dcee048f3aa42224d80e0236"
+      },
+      "coverage": {
+        "api": true,
+        "cli": true,
+        "tests": true,
+        "docs": true,
+        "docs_files": [
+          "README.md"
+        ],
+        "checks": {
+          "added_tests": true,
+          "bad_threshold": true,
+          "cli_empty": true,
+          "cli_invalid": true,
+          "cli_original": true,
+          "cli_report": true,
+          "explicit_default": true,
+          "inclusive_ties": true,
+          "keyword_only": true,
+          "large_ns": true,
+          "nested_touching": true,
+          "original": true,
+          "original_validation": true,
+          "outer_edges": true,
+          "random_union": true,
+          "report_validation": true,
+          "suite_passed": true,
+          "threshold_filter": true,
+          "unsorted": true
+        },
+        "probe": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+        "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c"
+      }
+    }
+  ]
+}

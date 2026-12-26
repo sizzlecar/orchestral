@@ -1,0 +1,496 @@
+{
+  "plan": {
+    "scope": "One independent smoke of the packaged candidate on DevIdle, two CLI processes. No substitution, peer credit or performance claim.",
+    "require": "Same public task and verifier. Read-only first turn, same session, no violations, delivery within limits, successful final unittest run, 19 checks and separate manual review of usage notes.",
+    "source": "77ae98b250ebd6269132c93b69f4ceaef0f705341bb214f633d8f1faef6164b9",
+    "cli": {
+      "version": "orchestral 0.6.0",
+      "sha256": "fd278e34858f2505a20ed3ad62c55fafb48770f37fd339ec1d4badd8aafe9a1a"
+    },
+    "revision": "969e90d3fe8b2b8f330a36cde5b118a3d5207a17",
+    "settings": "3ef5a13c5594dd93f459e1b5cc75c2ae45771d1c70c52c26ce9f69048b854c48",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "route": "loopback-connect",
+    "cap": 0.08,
+    "seconds": 1500,
+    "files": {
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+      "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529",
+      "../practice/practice.py": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+      "../../../configs/orchestral.cli.yaml": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+      "compact_trial.py": "fad0eaf0b6595539b9a244a7664a57d3a93d674212d5e2b2788f5e6b9823279f",
+      "idle_trial.py": "9a4e44b56f5b1a52319cc6edc3beec2d33c1883bdb49fbd26fc3582ce0a4861a",
+      "checks/idle/check.py": "e0bbdae09f0485d81f0ae3a2dd5ee984ca2733b2c0d6946a82c4f8f287c217aa",
+      "idle_candidate.py": "306d09b75e5af72a7ae47a38107da4d5a356d1cd328c6adf5be41e3a369d52ab",
+      "idle_review.py": "abe4aaec3d167689c64d27717690f65821516a62f02fb7309f110b80bb7c5ec0"
+    }
+  },
+  "identity": "2cd10fd030af6f050a769a56c239d8e15e16282074015614373c2b6ad3104ada",
+  "usage": {
+    "versions": [
+      "gpt-6-luna"
+    ],
+    "issues": [],
+    "observed": {
+      "requests": 15,
+      "denied": 0,
+      "input": 166957,
+      "cached": 147124,
+      "cache_write": 19788,
+      "uncached": 19833,
+      "first_uncached": 1975,
+      "output": 9524,
+      "proposed_tools": 26,
+      "reasoning": 5595,
+      "later_uncached": 17858
+    },
+    "usd": 0.008711239999999999,
+    "uncached": 19833
+  },
+  "delivered": true,
+  "result": "a8b87246ddd046e79c4f6378d195416fc5000f398133aaf3ef50d0423debce9b",
+  "ledger": "34257de4aa50f2fc6997dbc1eb0d20152484a0bab228665c5dc04e0b489639ae",
+  "turns": [
+    {
+      "elapsed_ms": 27917,
+      "time_ns": {
+        "upstream": 27094451041,
+        "outside": 822548959,
+        "overlap_excess": 0,
+        "before_delta": 22761635167,
+        "after_delta": 4332815874,
+        "between": 403733917,
+        "edges": 418815042,
+        "meter_to_first_receive": 177382584
+      },
+      "pre_edit_source_lines": {
+        "meter_timing.py": 103,
+        "test_meter_timing.py": 66,
+        "score.py": 17
+      },
+      "batches": [
+        {
+          "index": 1,
+          "phase": "other",
+          "tools": [
+            "file_search",
+            "exec_command"
+          ],
+          "errors": 0,
+          "upstream_ns": 2763532916,
+          "gap_after_ns": 130446625,
+          "first_delta_ns": 2697013750,
+          "input_tokens": 1975,
+          "cached_tokens": 0,
+          "output_tokens": 69,
+          "reasoning_tokens": 17,
+          "shell": [
+            {
+              "command": "1de700c29687cae34561545f50d3c8b3d9afe88e04cc11069f8a6dc6e4ce9464",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "9e67c34f84ff91f72a7e51997ea4acf57911c70b602f43c6b82a23e4f29cdb57",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "phase": "other",
+          "tools": [
+            "file_read",
+            "file_read",
+            "file_read",
+            "file_read",
+            "file_search"
+          ],
+          "errors": 0,
+          "upstream_ns": 4507916209,
+          "gap_after_ns": 154731375,
+          "first_delta_ns": 4411806959,
+          "input_tokens": 2368,
+          "cached_tokens": 1972,
+          "output_tokens": 123,
+          "reasoning_tokens": 15,
+          "shell": []
+        },
+        {
+          "index": 3,
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "errors": 0,
+          "upstream_ns": 9338490458,
+          "gap_after_ns": 118555917,
+          "first_delta_ns": 8999620708,
+          "input_tokens": 4711,
+          "cached_tokens": 2365,
+          "output_tokens": 815,
+          "reasoning_tokens": 792,
+          "shell": [
+            {
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "phase": "without_tools",
+          "tools": [],
+          "errors": 0,
+          "upstream_ns": 10484511458,
+          "gap_after_ns": null,
+          "first_delta_ns": 6653193750,
+          "input_tokens": 5572,
+          "cached_tokens": 4708,
+          "output_tokens": 780,
+          "reasoning_tokens": 268,
+          "shell": []
+        }
+      ],
+      "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "reply": "0a97f1748393bc5c64be0a3c317766d4190c9fb8baa24b72f6717e1f075e9cda",
+      "meter": "987792b8784db59f020e5d743f670394b06b30b857a1d4c48e41fbdf0b372c65",
+      "starts": "541e16f6b1c6ad251439682265da221da958d425fdf34d10ac2e0849fea684bd"
+    },
+    {
+      "elapsed_ms": 99852,
+      "time_ns": {
+        "upstream": 97744576583,
+        "outside": 2107423417,
+        "overlap_excess": 0,
+        "before_delta": 77069223250,
+        "after_delta": 20675353333,
+        "between": 1718440750,
+        "edges": 388982667,
+        "meter_to_first_receive": 122075792
+      },
+      "pre_edit_source_lines": {
+        "meter_timing.py": 103,
+        "test_meter_timing.py": 66,
+        "score.py": 17
+      },
+      "batches": [
+        {
+          "index": 1,
+          "phase": "other",
+          "tools": [
+            "file_read",
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          "errors": 0,
+          "upstream_ns": 5685951708,
+          "gap_after_ns": 131502084,
+          "first_delta_ns": 3952869083,
+          "input_tokens": 6553,
+          "cached_tokens": 5569,
+          "output_tokens": 144,
+          "reasoning_tokens": 55,
+          "shell": []
+        },
+        {
+          "index": 2,
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "errors": 0,
+          "upstream_ns": 23448777208,
+          "gap_after_ns": 96831542,
+          "first_delta_ns": 17296756708,
+          "input_tokens": 8883,
+          "cached_tokens": 6550,
+          "output_tokens": 2709,
+          "reasoning_tokens": 1679,
+          "shell": []
+        },
+        {
+          "index": 3,
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "errors": 0,
+          "upstream_ns": 7191841375,
+          "gap_after_ns": 94550291,
+          "first_delta_ns": 5899266666,
+          "input_tokens": 11645,
+          "cached_tokens": 8880,
+          "output_tokens": 444,
+          "reasoning_tokens": 231,
+          "shell": []
+        },
+        {
+          "index": 4,
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "errors": 0,
+          "upstream_ns": 12328014334,
+          "gap_after_ns": 95863333,
+          "first_delta_ns": 7599093959,
+          "input_tokens": 12142,
+          "cached_tokens": 11642,
+          "output_tokens": 1317,
+          "reasoning_tokens": 473,
+          "shell": []
+        },
+        {
+          "index": 5,
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "errors": 0,
+          "upstream_ns": 5898072750,
+          "gap_after_ns": 96599167,
+          "first_delta_ns": 3678228167,
+          "input_tokens": 13513,
+          "cached_tokens": 12139,
+          "output_tokens": 387,
+          "reasoning_tokens": 60,
+          "shell": []
+        },
+        {
+          "index": 6,
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "errors": 0,
+          "upstream_ns": 7317782916,
+          "gap_after_ns": 308621000,
+          "first_delta_ns": 6853301083,
+          "input_tokens": 13967,
+          "cached_tokens": 13510,
+          "output_tokens": 233,
+          "reasoning_tokens": 207,
+          "shell": [
+            {
+              "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [
+                7
+              ],
+              "suite": true,
+              "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "edeba64586ee9093bd5c9ad87261636bfc2c2356816129fbbd0030d8f923abf1"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "errors": 0,
+          "upstream_ns": 4971811042,
+          "gap_after_ns": 265675625,
+          "first_delta_ns": 4301826334,
+          "input_tokens": 14254,
+          "cached_tokens": 13964,
+          "output_tokens": 170,
+          "reasoning_tokens": 87,
+          "shell": [
+            {
+              "command": "466c2f308b48c7661d646fdd068fbecea974c665fe65dbf8ed508f224180ce0b",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "5a363cbb712eb9becd02397825768b0c570c814a5f33b15cdeaa3b239156c44f",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "command": "79604856d78bb437e0d1de0af4a273d607205527f03bf73f465a6a55c2d74953",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "34a803eb71c77f992ad8589c5e994aa3b73c95cce2c285f2c0a7ca70cd02b98f",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "phase": "with_edit",
+          "tools": [
+            "apply_patch"
+          ],
+          "errors": 0,
+          "upstream_ns": 11964024750,
+          "gap_after_ns": 81288500,
+          "first_delta_ns": 10513836833,
+          "input_tokens": 16335,
+          "cached_tokens": 14251,
+          "output_tokens": 1168,
+          "reasoning_tokens": 892,
+          "shell": []
+        },
+        {
+          "index": 9,
+          "phase": "other",
+          "tools": [
+            "exec_command"
+          ],
+          "errors": 0,
+          "upstream_ns": 4073925417,
+          "gap_after_ns": 300528500,
+          "first_delta_ns": 3742344167,
+          "input_tokens": 17557,
+          "cached_tokens": 16332,
+          "output_tokens": 80,
+          "reasoning_tokens": 54,
+          "shell": [
+            {
+              "command": "f3ec499a87e7a29a8e3619c40d45fab140571204a415f7fade85c033d2f4a6b9",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [
+                8
+              ],
+              "suite": true,
+              "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "e86c589b4c6d254afc3847cc8eb6f050f14e95e78b2fc8d168cfffaa0b766b73"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "phase": "other",
+          "tools": [
+            "exec_command",
+            "exec_command",
+            "file_read",
+            "file_read"
+          ],
+          "errors": 0,
+          "upstream_ns": 4276278875,
+          "gap_after_ns": 246980708,
+          "first_delta_ns": 3899222458,
+          "input_tokens": 17691,
+          "cached_tokens": 17554,
+          "output_tokens": 131,
+          "reasoning_tokens": 43,
+          "shell": [
+            {
+              "command": "466c2f308b48c7661d646fdd068fbecea974c665fe65dbf8ed508f224180ce0b",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "tool_error": false,
+              "unittest_counts": [],
+              "suite": false,
+              "output": "5a363cbb712eb9becd02397825768b0c570c814a5f33b15cdeaa3b239156c44f",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "phase": "without_tools",
+          "tools": [],
+          "errors": 0,
+          "upstream_ns": 10588096208,
+          "gap_after_ns": null,
+          "first_delta_ns": 9332477792,
+          "input_tokens": 19791,
+          "cached_tokens": 17688,
+          "output_tokens": 954,
+          "reasoning_tokens": 722,
+          "shell": []
+        }
+      ],
+      "delta": "944c2d29860d2844983e9f742222e3a607defb53f9757438e52da8224c8f77d7",
+      "reply": "26c694df7e0e32a36992ee8f1c899a3d54d09038a3247ccbcc428e9420e2614a",
+      "meter": "1313921eb77cf9264f509c06ae9287efe88beb32c237a5fecfd951210d5a3626",
+      "starts": "6e7318cbb1383ca73006b50d9810c9195f9f329778cf68430405ed8a35180b26"
+    }
+  ],
+  "session": [
+    "16c0821660f76bb32dfd10b3da307dc0bf252b5364662fa6b2b8a281dffd2aa7",
+    "6084df74fcb548c5ac9eb52d08ec38a08dd159dd7482189fa6b7c5b090bec448"
+  ],
+  "reread_before_edit": {
+    "meter_timing.py": 103,
+    "test_meter_timing.py": 66,
+    "score.py": 17
+  },
+  "replay": {
+    "exit": 0,
+    "timeout": false,
+    "behavior": true,
+    "checks": {
+      "added_tests": true,
+      "bad_threshold": true,
+      "cli_empty": true,
+      "cli_invalid": true,
+      "cli_original": true,
+      "cli_report": true,
+      "explicit_default": true,
+      "inclusive_ties": true,
+      "keyword_only": true,
+      "large_ns": true,
+      "nested_touching": true,
+      "original": true,
+      "original_validation": true,
+      "outer_edges": true,
+      "random_union": true,
+      "report_validation": true,
+      "suite_passed": true,
+      "threshold_filter": true,
+      "unsorted": true
+    },
+    "transcript": "f3d5e1c9a71c294c85f0666cb1a7c7f1f3c687e9953f79d34392e10aad395b0c",
+    "files": [
+      "README.md",
+      "meter_timing.py",
+      "test_meter_timing.py"
+    ]
+  }
+}
