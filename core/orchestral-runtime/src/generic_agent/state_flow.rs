@@ -519,8 +519,10 @@ pub(super) fn commit_model_attempt(
 pub(super) fn model_context_trace(
     projection: &SessionContextProjection,
     history_limit: usize,
+    empty_test_reports: Option<&BTreeSet<ModelToolCallId>>,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
+        empty_test_reports: empty_test_reports.cloned().unwrap_or_default(),
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),
         deferred_ranges: projection.deferred_ranges.clone(),

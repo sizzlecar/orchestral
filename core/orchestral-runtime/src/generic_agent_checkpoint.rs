@@ -102,6 +102,10 @@ pub struct GenericModelObservation {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GenericModelContextTrace {
+    /// Terminal calls whose complete reports showed no passing tests.
+    /// Replay the exact request even if the original artifact is no longer available.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub empty_test_reports: BTreeSet<ModelToolCallId>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -1363,6 +1367,7 @@ mod tests {
 
     fn context_trace() -> GenericModelContextTrace {
         GenericModelContextTrace {
+            empty_test_reports: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,

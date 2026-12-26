@@ -1,7 +1,31 @@
-//! Factor literal libtest line wrappers only in the model request. Each
-//! observation carries all current names, in order, even after compaction.
-use orchestral_core::model_protocol::{ModelContent, ModelMessage};
+//! Render test observations in model requests without modifying the original evidence.
+use orchestral_core::model_protocol::{ModelContent, ModelMessage, ModelToolCallId};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
+
+pub(super) fn attach_notices(
+    assistant: &ModelMessage,
+    tool: &mut ModelMessage,
+    reports: &BTreeSet<ModelToolCallId>,
+) {
+    for item in &mut tool.content {
+        if let ModelContent::ToolResult {
+            call_id,
+            result: Value::Object(fields),
+            is_error: false,
+        } = item
+        {
+            if reports.contains(call_id) && assistant.content.iter().any(|part| matches!(
+                part,
+                ModelContent::ToolCall {call_id: id, name, ..} if id == call_id && matches!(name.as_str(),"exec_command"|"write_stdin")
+            )) {
+                fields.entry("test_notice").or_insert_with(|| json!(
+                    "No confirmed passing tests in this command's complete report. Check selection and skips before claiming a pass."
+                ));
+            }
+        }
+    }
+}
 
 pub(super) fn project(assistant: &ModelMessage, tool: &mut ModelMessage) {
     for item in &mut tool.content {

@@ -186,6 +186,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             tool_call_count,
             output_recovery,
         );
+        let empty_test_reports = reports
+            .as_ref()
+            .map(test_reports::CommandEvidence::empty_reports);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -194,6 +197,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             None,
             ModelContextBudget {
+                empty_test_reports,
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools.step_notice,
                 remaining_input_tokens: remaining_input,
@@ -268,7 +272,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 return;
             }
         };
-        let context_trace = model_context_trace(&model_context, inner.config.history_limit);
+        let context_trace = model_context_trace(
+            &model_context,
+            inner.config.history_limit,
+            empty_test_reports,
+        );
         model_messages = model_context.messages;
         let model_request = round_tools.request(
             &request,
