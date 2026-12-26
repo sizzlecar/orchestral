@@ -2,9 +2,9 @@
 
 2026 年 12 月 26 日 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · [产品 c5ea5a26](https://github.com/sizzlecar/orchestral/commit/c5ea5a2642ccaf9094323b86a407ea5be29ded8b) · [产品 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)
 
-## 23 点 02 分更新 · 候选 4a80ef5d
+## 23 点 10 分更新 · 已合并至 77e5530b
 
-[PR #96](https://github.com/sizzlecar/orchestral/pull/96) 从主分支 de37d537 单独修复了两处问题，未包含 #95 的指令实验。新的 Apple Silicon 试用包已交付，[产品提交](https://github.com/sizzlecar/orchestral/commit/4a80ef5d438edaba139f64865628cf4351266b4d)通过本地格式检查、29 项运行时测试、26 项 CLI 集成测试及 5 项终端界面测试。跨平台状态见[候选 CI](https://github.com/sizzlecar/orchestral/actions/runs/51964432097)。下文 c5ea5a26 的回放和主分支 CI 属于上一个包。
+[PR #96](https://github.com/sizzlecar/orchestral/pull/96) 从主分支 de37d537 单独修复了两处问题，未包含 #95 的指令实验。新的 Apple Silicon 试用包已交付，[产品提交](https://github.com/sizzlecar/orchestral/commit/4a80ef5d438edaba139f64865628cf4351266b4d)通过本地格式检查、29 项运行时测试、26 项 CLI 集成测试及 5 项终端界面测试。[PR 预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51964432097)六项均通过，涵盖 Linux、macOS、Windows、Web、Harbor 和 crates.io 包构建。分支推送单独触发的 macOS 检查在合并前仍排队。23 点 10 分 41 秒合入 [main](https://github.com/sizzlecar/orchestral/commit/77e5530b970461db93d69fa9d8399f0e91ed4811)，已核对产品提交、预合并和合并提交的源码树均为 `4a1465264216ffd503e2cc797cadf53490f6a36a`。[合并后的独立检查](https://github.com/sizzlecar/orchestral/actions/runs/51966136305)在 23 点 11 分刚启动。公开版仍为 v0.5.0。下文 c5ea5a26 的回放和主分支 CI 属于上一个包。
 
 1. 完整 Python `unittest` 报告在执行零项时可以 `NO TESTS RAN` 结尾。即使外层程序返回 0，指定 `--verify` 后仍须拦住未经验证的答复。旧版只认 `OK` 及部分带计数的变体。只在报告完整、运行数为零且没有矛盾记录时认可这个新结尾。
 2. 未指定验收命令时，默认客户端过去只向模型提供提示。现在也在 `AgentDelivery.unresolved_issues`、标准错误和终端历史中提示 `test_report_empty`。消息按运行去重，保留标准输出和返回码。它描述的是命令打印的报告，可能来自历史文件，不能据此判断其他命令或后来重试的结果。单个报告最多检查 1 MiB，最多同时保留八个未完成的报告。可选的归档读取共享 250 毫秒等待时间。证据缺失时可能没有警示。
@@ -24,7 +24,7 @@
 | Rust 过滤未命中，指定验收 | 拦截 5/5，见前包 C07 | 拦截 5/5，CLI 返回 1 |
 | Rust 目标用例通过，默认及指定验收 | 每种 5/5，见前包 C07 | 每种 5/5，CLI 返回 0 |
 
-[升级回放](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-upgrade.json)分别开关 `--verify`。从前一试用包开始，两个已结束会话直接续聊成功。两个中断会话首次用新程序恢复均被拒绝，用旧程序和原配置处理后再升级均成功。四种情况下原命令均只写入一次。未更换运行中的服务。
+[升级回放](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-upgrade.json)分别开关 `--verify`。从前一试用包开始，两个已结束会话直接续聊成功。两个中断会话首次用新程序恢复均被拒绝，用旧程序和原配置处理后再升级均成功。四种情况下原命令均只写入一次。未更换运行中的服务。安装包内八份附带文件与对应提交逐字节一致，程序摘要与复测记录一致。
 
 新包名为 `Orchestral-0.6.0-4a80ef5d-macOS-arm64.tar.gz`，SHA-256 为 `6ff0d61ae5018591fec9390ab33a89699845da05f57176fe9944da7dd30b2731`。本机临时签名，未经 Apple 公证。使用前备份会话，保留旧程序。
 
