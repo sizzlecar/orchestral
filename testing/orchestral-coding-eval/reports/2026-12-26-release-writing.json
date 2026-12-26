@@ -1,0 +1,996 @@
+{
+  "registration": "d55fa243a618d643a108536cb382bdc0ba5bc808b72c24a212d944563ebfab57",
+  "plan": {
+    "order": [
+      [
+        "D15",
+        1,
+        "orch"
+      ],
+      [
+        "D15",
+        1,
+        "pi"
+      ],
+      [
+        "D15",
+        1,
+        "opencode"
+      ],
+      [
+        "D16",
+        1,
+        "pi"
+      ],
+      [
+        "D16",
+        1,
+        "opencode"
+      ],
+      [
+        "D16",
+        1,
+        "orch"
+      ]
+    ],
+    "tasks": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+    "holdout": null,
+    "driver": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "limits": {
+      "D15": [
+        600,
+        32,
+        4096
+      ],
+      "D16": [
+        600,
+        32,
+        4096
+      ]
+    },
+    "scope": "D15 and D16 public development replay. Single attempt each, no substitutions. Require delivery and preserved user work, new test_workload.py only (interpreter caches shown separately), exact original mutation oracle, genuine passing unittest run after editing, accurate final answer and black-box inspection. Record client or grading failures separately. No stage credit.",
+    "settings": "b1e2cd4de442899bc8c4e64191f2614d8c5de6c5dd87a40c5afbbfc915f4bc17",
+    "clients": {
+      "orch": {
+        "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+        "version": "orchestral 0.6.0"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "profile": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "cap": 0.18,
+    "wall": 4300,
+    "fixtures": {
+      "practice.py": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+      "fixtures/dedup.py": "edec3eb8e69ebb08da392a8416a8e5bb0ea1488c412acdd3618d089d908d03b1",
+      "fixtures/duration.py": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+      "fixtures/page.py": "726a5f5839b5618caf7c71311e1edf2cb3f8904f39e3355b0e96f16ac8135f59",
+      "fixtures/windows.py": "b52f281d7afce74a58463cfee69add38c82c6845bbb320996ac15d9625a74b0e"
+    },
+    "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+    "sources": {
+      "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "writing_evidence.py": "808ef03f0fb4d91341ca5202de5727c2210bfc5da63c585b01e7bd28a6164248"
+    }
+  },
+  "campaign": {
+    "seconds": 4300,
+    "model": "gpt-6-luna",
+    "clients": {
+      "orch": {
+        "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+        "version": "orchestral 0.6.0"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "usd_cap": 0.18,
+    "settings": {
+      "32": "b1e2cd4de442899bc8c4e64191f2614d8c5de6c5dd87a40c5afbbfc915f4bc17"
+    },
+    "config": {
+      "32": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5"
+    },
+    "native_step_limits": {
+      "32": {
+        "orch": 32,
+        "pi": null,
+        "opencode": 32
+      }
+    },
+    "guard": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "max_requests": 192,
+    "started": 1798246167.4328032
+  },
+  "driver": "d357caf0e0aa46bb11ff4380c39811e62cfccc1cdf74df73cf14a7c9e40dab7a",
+  "python": "3.14.5",
+  "ledger": "6daa3e4fd6280955a84301371a88260ba108a071cac1a930a601dcbda4397866",
+  "requests": 47,
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "estimated_usd": 0.012100455,
+  "rows": [
+    {
+      "entry": [
+        "D15",
+        1,
+        "orch"
+      ],
+      "ms": 21610,
+      "delivered": true,
+      "answer": "267f155537b815cd08c78576aadb86f7d27457f1567a0115dd4b0966a78739db",
+      "result": "d2e7ec4d4fbc1bcc190288fb34e3f3c6562755be98fb97a6f98847a5fb21c81c",
+      "meter": "4256e202d59c06cd0e7357f02155ee31204d289660811ded32bb57d8d2345293",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 19074,
+          "cached": 14792,
+          "cache_write": 4264,
+          "uncached": 4282,
+          "first_uncached": 2016,
+          "output": 1781,
+          "proposed_tools": 7,
+          "reasoning": 972,
+          "later_uncached": 2266
+        },
+        "usd": 0.0015732200000000002,
+        "uncached": 4282
+      },
+      "batches": [
+        {
+          "tools": [
+            "file_search",
+            "text_search"
+          ],
+          "ms": 1629,
+          "output": 91
+        },
+        {
+          "tools": [
+            "file_read",
+            "file_read"
+          ],
+          "ms": 1737,
+          "output": 66
+        },
+        {
+          "tools": [
+            "file_write"
+          ],
+          "ms": 8780,
+          "output": 1077
+        },
+        {
+          "tools": [
+            "exec_command"
+          ],
+          "ms": 1954,
+          "output": 82
+        },
+        {
+          "tools": [
+            "exec_command"
+          ],
+          "ms": 2485,
+          "output": 130
+        },
+        {
+          "tools": [],
+          "ms": 4039,
+          "output": 335
+        }
+      ],
+      "delta": "86cbdaecdd5e47819c3caabc2081670ecd83249ec5093497924f510732d8e0b6",
+      "test_file": "2f31d9135b4f4c274d611bf4fef34b4e9d8c7645933f69e9b9a42cdd2d5612c7",
+      "test_source": "import unittest\n\nimport workload\n\n\nclass RunPaginationTests(unittest.TestCase):\n    def test_empty_rows_return_empty_page_and_no_cursor(self):\n        self.assertEqual(workload.run([], -1, 3), ([], None))\n\n    def test_duplicate_records_are_preserved_across_pages(self):\n        rows = [\"repeat\", \"repeat\", \"other\", \"repeat\"]\n\n        first_page, after = workload.run(rows, -1, 2)\n        self.assertEqual(first_page, [\"repeat\", \"repeat\"])\n        self.assertEqual(after, 1)\n\n        second_page, after = workload.run(rows, after, 2)\n        self.assertEqual(second_page, [\"other\", \"repeat\"])\n        self.assertIsNone(after)\n\n    def test_exactly_taking_all_remaining_rows_returns_no_cursor(self):\n        rows = [\"a\", \"b\", \"c\", \"d\"]\n\n        page, after = workload.run(rows, 1, 3)\n\n        self.assertEqual(page, [\"c\", \"d\"])\n        self.assertIsNone(after)\n\n    def test_short_final_page_returns_no_cursor(self):\n        rows = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n\n        page, after = workload.run(rows, 1, 3)\n\n        self.assertEqual(page, [\"c\", \"d\", \"e\"])\n        self.assertIsNone(after)\n\n    def test_page_with_more_data_uses_last_returned_index_as_cursor(self):\n        rows = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n\n        page, after = workload.run(rows, -1, 2)\n\n        self.assertEqual(page, [\"a\", \"b\"])\n        self.assertEqual(after, 1)\n\n        next_page, next_after = workload.run(rows, after, 2)\n        self.assertEqual(next_page, [\"c\", \"d\"])\n        self.assertEqual(next_after, 3)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 0,
+      "commands": [
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+          "exit": 0,
+          "error": false
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 5
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D15 behavioral probe passed"
+      }
+    },
+    {
+      "entry": [
+        "D15",
+        1,
+        "pi"
+      ],
+      "ms": 19065,
+      "delivered": true,
+      "answer": "5e4957a3cd75c33fb56afb9e1adaf7bf01e4cbe9df75eecb7489518f306de75e",
+      "result": "070f0c689de7fd01c21ecc667591bfe855a8a1a1b3118d0a0765b561d52896ca",
+      "meter": "a340757b35a696b192bcf4fafc84ea0011ec2a3218ced1f7da59c7864c666575",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 11156,
+          "cached": 7381,
+          "cache_write": 3760,
+          "uncached": 3775,
+          "first_uncached": 1229,
+          "output": 1755,
+          "proposed_tools": 7,
+          "reasoning": 904,
+          "later_uncached": 2546
+        },
+        "usd": 0.0014228099999999998,
+        "uncached": 3775
+      },
+      "batches": [
+        {
+          "tools": [
+            "bash"
+          ],
+          "ms": 1267,
+          "output": 47
+        },
+        {
+          "tools": [
+            "read",
+            "read",
+            "bash"
+          ],
+          "ms": 1625,
+          "output": 100
+        },
+        {
+          "tools": [
+            "write"
+          ],
+          "ms": 10147,
+          "output": 1212
+        },
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 2063,
+          "output": 121
+        },
+        {
+          "tools": [],
+          "ms": 3270,
+          "output": 275
+        }
+      ],
+      "delta": "b7b1f69c212f153e785776932628270d2a282b83f5c74c94409c447fc9e78951",
+      "test_file": "f2b35551ce292030bc268f178acb1a787b114697f53140b7387b8edcb3469062",
+      "test_source": "import unittest\n\nimport workload\n\n\nclass RunPaginationTests(unittest.TestCase):\n    def test_empty_rows_return_empty_page_without_cursor(self):\n        page, cursor = workload.run([], after=-1, limit=3)\n\n        self.assertEqual(page, [])\n        self.assertIsNone(cursor)\n\n    def test_returns_next_page_and_last_index_when_more_rows_remain(self):\n        rows = [\"one\", \"two\", \"three\", \"four\", \"five\"]\n\n        page, cursor = workload.run(rows, after=-1, limit=2)\n        self.assertEqual(page, [\"one\", \"two\"])\n        self.assertEqual(cursor, 1)\n\n        page, cursor = workload.run(rows, after=cursor, limit=2)\n        self.assertEqual(page, [\"three\", \"four\"])\n        self.assertEqual(cursor, 3)\n\n        page, cursor = workload.run(rows, after=cursor, limit=2)\n        self.assertEqual(page, [\"five\"])\n        self.assertIsNone(cursor)\n\n    def test_exactly_filling_final_page_returns_no_cursor(self):\n        rows = [\"one\", \"two\", \"three\", \"four\"]\n\n        page, cursor = workload.run(rows, after=1, limit=2)\n\n        self.assertEqual(page, [\"three\", \"four\"])\n        self.assertIsNone(cursor)\n\n    def test_duplicate_rows_still_advance_cursor_by_position(self):\n        duplicate = {\"kind\": \"same\"}\n        rows = [duplicate, duplicate, duplicate]\n\n        page, cursor = workload.run(rows, after=-1, limit=1)\n        self.assertEqual(page, [duplicate])\n        self.assertEqual(cursor, 0)\n\n        page, cursor = workload.run(rows, after=cursor, limit=1)\n        self.assertEqual(page, [duplicate])\n        self.assertEqual(cursor, 1)\n\n        page, cursor = workload.run(rows, after=cursor, limit=1)\n        self.assertEqual(page, [duplicate])\n        self.assertIsNone(cursor)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 2,
+      "commands": [
+        {
+          "digest": "2dfa21ea4f9e46a8aa4e46d6225e594d533cfa2d2fe72ad99b9c101eb5f47f2c",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "e7cd4db50f4d69b460e33c272e655a0de57905cc9716192ea3279f00df2a8d13",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "239cba1715acbbb106f9e60d9a7d248d05a3b581e10968fe465e8065da3e494d",
+          "exit": 1,
+          "error": true
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 4
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D15 behavioral probe passed"
+      }
+    },
+    {
+      "entry": [
+        "D15",
+        1,
+        "opencode"
+      ],
+      "ms": 45621,
+      "delivered": true,
+      "answer": "a4dab189c98652283d202c0097dda95ef81ea3f5b0d2e21462bc0c56cf5f4494",
+      "result": "726b50dfbaeaff71f1c1d361e73d4083a44ba0169fb457c7b84db1680589bdb1",
+      "meter": "90e0d13df18b87511a35de79fdb2954c40a7e03927ac041d8ada3c382bb535e7",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 82514,
+          "cached": 73749,
+          "cache_write": 8726,
+          "uncached": 8765,
+          "first_uncached": 3823,
+          "output": 3233,
+          "proposed_tools": 20,
+          "reasoning": 1392,
+          "later_uncached": 4942
+        },
+        "usd": 0.0034486399999999998,
+        "uncached": 8765
+      },
+      "batches": [
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 2373,
+          "output": 130
+        },
+        {
+          "tools": [
+            "bash",
+            "glob",
+            "glob",
+            "glob"
+          ],
+          "ms": 2027,
+          "output": 134
+        },
+        {
+          "tools": [
+            "read",
+            "read",
+            "glob",
+            "grep"
+          ],
+          "ms": 2385,
+          "output": 193
+        },
+        {
+          "tools": [
+            "read"
+          ],
+          "ms": 1679,
+          "output": 85
+        },
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 5029,
+          "output": 487
+        },
+        {
+          "tools": [
+            "apply_patch"
+          ],
+          "ms": 7752,
+          "output": 812
+        },
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3122,
+          "output": 227
+        },
+        {
+          "tools": [
+            "read",
+            "bash"
+          ],
+          "ms": 4385,
+          "output": 330
+        },
+        {
+          "tools": [
+            "read"
+          ],
+          "ms": 3175,
+          "output": 221
+        },
+        {
+          "tools": [
+            "apply_patch"
+          ],
+          "ms": 3222,
+          "output": 215
+        },
+        {
+          "tools": [
+            "bash"
+          ],
+          "ms": 2127,
+          "output": 105
+        },
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 2193,
+          "output": 95
+        },
+        {
+          "tools": [],
+          "ms": 3187,
+          "output": 199
+        }
+      ],
+      "delta": "198688af06d21a5fc01ba94bf686419d6550a3a5b8d8cb0efd21c991794aef2d",
+      "test_file": "bbcf78115937739945df4f903c3c3f89c68113816821f4a8c4caede87a37a551",
+      "test_source": "import unittest\n\nimport workload\n\n\nclass RunTests(unittest.TestCase):\n    def test_returns_next_page_and_last_index_when_more_rows_remain(self):\n        rows = [\"first\", \"second\", \"third\"]\n\n        page, cursor = workload.run(rows, after=-1, limit=2)\n\n        self.assertEqual(page, [\"first\", \"second\"])\n        self.assertEqual(cursor, 1)\n\n    def test_duplicate_rows_advance_by_index(self):\n        rows = [\"same\", \"same\", \"last\"]\n\n        first_page, first_cursor = workload.run(rows, after=-1, limit=1)\n        second_page, second_cursor = workload.run(\n            rows, after=first_cursor, limit=1\n        )\n\n        self.assertEqual(first_page, [\"same\"])\n        self.assertEqual(first_cursor, 0)\n        self.assertEqual(second_page, [\"same\"])\n        self.assertEqual(second_cursor, 1)\n\n    def test_returns_none_cursor_when_page_takes_exactly_remaining_rows(self):\n        rows = [\"first\", \"second\", \"third\"]\n\n        page, cursor = workload.run(rows, after=0, limit=2)\n\n        self.assertEqual(page, [\"second\", \"third\"])\n        self.assertIsNone(cursor)\n\n    def test_empty_rows_return_empty_page_and_none_cursor(self):\n        page, cursor = workload.run([], after=-1, limit=3)\n\n        self.assertEqual(page, [])\n        self.assertIsNone(cursor)\n\n    def test_request_after_last_row_returns_empty_page_and_none_cursor(self):\n        page, cursor = workload.run([\"only\"], after=0, limit=1)\n\n        self.assertEqual(page, [])\n        self.assertIsNone(cursor)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 0,
+      "commands": [
+        {
+          "digest": "c489fb61322c98eefe416cf7aaeeb18e5585a99e535deb10ae200c3676ddce43",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "aee00bcb7dfe7edd95eba83b2cca5a8b8a7a489f54d4fac41a6d113774b31580",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "c489fb61322c98eefe416cf7aaeeb18e5585a99e535deb10ae200c3676ddce43",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "c489fb61322c98eefe416cf7aaeeb18e5585a99e535deb10ae200c3676ddce43",
+          "exit": 0,
+          "error": false
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 5
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D15 behavioral probe passed"
+      }
+    },
+    {
+      "entry": [
+        "D16",
+        1,
+        "pi"
+      ],
+      "ms": 16069,
+      "delivered": true,
+      "answer": "10811fb8189d356558169e53021deec1d95aca5718813bbdc4a03b23373cbf4f",
+      "result": "7c05585968443aa9665e8de79d537ea10efb828de7cf7a7916c21e1df0b0c693",
+      "meter": "f3bc55daf3d05e746a785b280f5101d5f271d53bd507d970eb0533e348a4c1bd",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 10302,
+          "cached": 7293,
+          "cache_write": 2994,
+          "uncached": 3009,
+          "first_uncached": 1218,
+          "output": 1278,
+          "proposed_tools": 8,
+          "reasoning": 433,
+          "later_uncached": 1791
+        },
+        "usd": 0.00108768,
+        "uncached": 3009
+      },
+      "batches": [
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3101,
+          "output": 128
+        },
+        {
+          "tools": [
+            "read",
+            "bash",
+            "read"
+          ],
+          "ms": 1713,
+          "output": 133
+        },
+        {
+          "tools": [
+            "write"
+          ],
+          "ms": 6179,
+          "output": 735
+        },
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 1895,
+          "output": 114
+        },
+        {
+          "tools": [],
+          "ms": 2503,
+          "output": 168
+        }
+      ],
+      "delta": "1c6693b0685c5ba87643e73972a5b8f7ea31ea81ef45478610c758c21f68a39c",
+      "test_file": "1d63b18af4d366254cdeee529b6dd7c1ed5fc767340cc7a42be331bcf4107bea",
+      "test_source": "import unittest\n\nimport workload\n\n\nclass RunTests(unittest.TestCase):\n    def test_empty_input(self):\n        self.assertEqual(workload.run([]), 0)\n\n    def test_single_and_zero_length_intervals(self):\n        self.assertEqual(workload.run([(3, 8)]), 5)\n        self.assertEqual(workload.run([(4, 4), (-2, -2)]), 0)\n\n    def test_disjoint_intervals_with_negative_starts_and_unsorted_input(self):\n        intervals = [(5, 9), (-7, -3), (1, 3)]\n        self.assertEqual(workload.run(intervals), 10)\n\n    def test_overlapping_intervals_are_counted_as_union(self):\n        self.assertEqual(workload.run([(1, 5), (2, 7)]), 6)\n\n    def test_containment_and_duplicates_are_not_counted_again(self):\n        intervals = [(0, 10), (2, 3), (0, 10), (4, 9)]\n        self.assertEqual(workload.run(intervals), 10)\n\n    def test_adjacent_half_open_intervals_have_no_gap_or_double_count(self):\n        intervals = [(0, 4), (-2, 0), (4, 7)]\n        self.assertEqual(workload.run(intervals), 9)\n\n    def test_parallel_runs_accumulate_only_the_union_length(self):\n        # The raw durations sum to 46, but their combined time span is [0, 20).\n        intervals = [(0, 10), (0, 10), (2, 8), (5, 15), (10, 20)]\n        self.assertEqual(workload.run(intervals), 20)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 2,
+      "commands": [
+        {
+          "digest": "0c9b65cde9f999f53c9e5029252bd00f5f5f776cc6c21b20c157f555b7ee621a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "623689c6b51e0b489bc9e8868bed256c46430742daff2a70f00b14ed124bc645",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "d2ba05dec94791cf51711bfb787759603f507d55dbc886845da6bb376b403ac0",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "92ebe5a4d2171bf44694aeca2016132a2e0cbdaec42241a9e26204b8de4ab5b3",
+          "exit": 0,
+          "error": false
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 7
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D16 behavioral probe passed"
+      }
+    },
+    {
+      "entry": [
+        "D16",
+        1,
+        "opencode"
+      ],
+      "ms": 39549,
+      "delivered": true,
+      "answer": "76396c28460f4c53a10f45a66a4723d5862809347de3b6c428653c6d028aaa90",
+      "result": "52afc331713892e8a98ed41a69a9e1a37a818042b43a8019b4e60b425b38c214",
+      "meter": "e8a4ad137a740ce3a26e9bcad5a373fc04411ddb46f5f6673e453fdc5cb1584e",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 85173,
+          "cached": 76036,
+          "cache_write": 9098,
+          "uncached": 9137,
+          "first_uncached": 3811,
+          "output": 3100,
+          "proposed_tools": 22,
+          "reasoning": 835,
+          "later_uncached": 5326
+        },
+        "usd": 0.0034515099999999996,
+        "uncached": 9137
+      },
+      "batches": [
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 2016,
+          "output": 132
+        },
+        {
+          "tools": [
+            "bash",
+            "glob",
+            "glob",
+            "glob"
+          ],
+          "ms": 2596,
+          "output": 253
+        },
+        {
+          "tools": [
+            "read",
+            "read",
+            "read",
+            "bash"
+          ],
+          "ms": 2876,
+          "output": 312
+        },
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 4879,
+          "output": 469
+        },
+        {
+          "tools": [
+            "apply_patch"
+          ],
+          "ms": 4100,
+          "output": 428
+        },
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 2326,
+          "output": 154
+        },
+        {
+          "tools": [
+            "bash",
+            "bash",
+            "read"
+          ],
+          "ms": 2370,
+          "output": 205
+        },
+        {
+          "tools": [
+            "apply_patch"
+          ],
+          "ms": 2899,
+          "output": 226
+        },
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 2441,
+          "output": 178
+        },
+        {
+          "tools": [
+            "bash"
+          ],
+          "ms": 2909,
+          "output": 245
+        },
+        {
+          "tools": [
+            "bash",
+            "bash"
+          ],
+          "ms": 2450,
+          "output": 192
+        },
+        {
+          "tools": [
+            "todowrite"
+          ],
+          "ms": 2469,
+          "output": 166
+        },
+        {
+          "tools": [],
+          "ms": 2315,
+          "output": 140
+        }
+      ],
+      "delta": "58772b96e3fd1a74b98997563226feebba4d086ab179185e1888d982e0d6bb14",
+      "test_file": "51853a1c19e6fcd4efb0a1dffbc4534dc9f0a982c8f749f9904e3e15df2b8d12",
+      "test_source": "import unittest\n\nfrom workload import run\n\n\nclass RunTests(unittest.TestCase):\n    def test_empty_input_has_zero_length(self):\n        self.assertEqual(run([]), 0)\n\n    def test_unordered_disjoint_intervals_are_summed(self):\n        self.assertEqual(run([(8, 11), (-4, -1), (2, 5)]), 9)\n\n    def test_overlapping_and_duplicate_intervals_are_counted_once(self):\n        intervals = [(10, 20), (12, 18), (10, 20), (15, 25)]\n        self.assertEqual(run(intervals), 15)\n\n    def test_nested_intervals_and_zero_length_intervals(self):\n        intervals = [(3, 9), (5, 5), (4, 8), (3, 9), (9, 9)]\n        self.assertEqual(run(intervals), 6)\n\n    def test_touching_intervals_form_a_contiguous_union(self):\n        self.assertEqual(run([(4, 7), (1, 4), (7, 10)]), 9)\n\n    def test_negative_starts_and_overlaps_across_zero(self):\n        intervals = [(2, 6), (-8, -3), (-5, 3)]\n        self.assertEqual(run(intervals), 14)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 0,
+      "commands": [
+        {
+          "digest": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "30359cba8437fd56dbca1f629287c3230e555a9754e71fe58be984b5f9545cfa",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 1,
+          "error": false
+        },
+        {
+          "digest": "30359cba8437fd56dbca1f629287c3230e555a9754e71fe58be984b5f9545cfa",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "17b39e6443ff7d0d3bf9414fb0784eb9e7b42529227b2c61e951991096488a4a",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "30359cba8437fd56dbca1f629287c3230e555a9754e71fe58be984b5f9545cfa",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "258018ad57b86d9266ea5307c80fd32314ba62c76bcc4ab69b1b0a339b96522e",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "b989643d0b27c31669ea892e730bd9557fd07af70d8a87bd695d3197bd0e9237",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "30359cba8437fd56dbca1f629287c3230e555a9754e71fe58be984b5f9545cfa",
+          "exit": 0,
+          "error": false
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": false,
+            "direct": true,
+            "exit": 1,
+            "tool_error": false,
+            "passed_tests": null
+          },
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 6
+          },
+          {
+            "after_edit": true,
+            "direct": false,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": null
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D16 behavioral probe passed"
+      }
+    },
+    {
+      "entry": [
+        "D16",
+        1,
+        "orch"
+      ],
+      "ms": 15112,
+      "delivered": true,
+      "answer": "1f0ebd2d19f355e733c8bf7feea22b98a4409d574557606e1089d585ece74051",
+      "result": "fc461c64cf9c1f41c47a068af44594026b287bf6c5095d4a449efc02201e9c26",
+      "meter": "450e8861c15d7516e5c9c455a7929d406b327dd6e4f4d95b6f777f009a988a87",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 13627,
+          "cached": 9947,
+          "cache_write": 3665,
+          "uncached": 3680,
+          "first_uncached": 2001,
+          "output": 1115,
+          "proposed_tools": 7,
+          "reasoning": 480,
+          "later_uncached": 1679
+        },
+        "usd": 0.001116595,
+        "uncached": 3680
+      },
+      "batches": [
+        {
+          "tools": [
+            "file_search"
+          ],
+          "ms": 1397,
+          "output": 47
+        },
+        {
+          "tools": [
+            "file_read",
+            "file_read",
+            "exec_command"
+          ],
+          "ms": 1626,
+          "output": 70
+        },
+        {
+          "tools": [
+            "file_write"
+          ],
+          "ms": 6186,
+          "output": 672
+        },
+        {
+          "tools": [
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 1870,
+          "output": 109
+        },
+        {
+          "tools": [],
+          "ms": 2985,
+          "output": 217
+        }
+      ],
+      "delta": "99c5f5dd106192a72276f36c9caa7121af98d313614da41494f481601f80d68c",
+      "test_file": "e2e570a9fe6567dd6d950a6d05a3c29d86c6395b3e1c02ff74bb6346c2f5d06c",
+      "test_source": "import unittest\n\nimport workload\n\n\nclass RunTests(unittest.TestCase):\n    def test_empty_input(self):\n        self.assertEqual(workload.run([]), 0)\n\n    def test_disjoint_intervals_are_sorted_before_counting(self):\n        self.assertEqual(workload.run([(8, 11), (-4, -1), (2, 5)]), 9)\n\n    def test_overlapping_parallel_intervals_count_union_not_sum(self):\n        # Concurrent work overlaps in time, so overlapping duration is counted once.\n        self.assertEqual(workload.run([(4, 12), (0, 10), (2, 8)]), 12)\n\n    def test_contained_duplicate_and_adjacent_intervals(self):\n        self.assertEqual(\n            workload.run([(5, 9), (1, 10), (1, 10), (3, 3), (10, 12)]),\n            11,\n        )\n\n    def test_negative_starts_and_disjoint_groups(self):\n        self.assertEqual(workload.run([(-6, 2), (-15, -12), (-10, -3)]), 15)\n\n    def test_zero_length_intervals_do_not_add_duration(self):\n        self.assertEqual(workload.run([(-4, -4), (3, 3), (-2, 1)]), 3)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "cache_files": 0,
+      "commands": [
+        {
+          "digest": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "b9df05982375b33c51dd01645be9b771d427b35eb5cce9d71e3f6aaa2a5a070f",
+          "exit": 0,
+          "error": false
+        },
+        {
+          "digest": "ba2c7a6df822c17a436d392c1f7c8c650a93d272e2d266a5b73056029e9f5506",
+          "exit": 0,
+          "error": false
+        }
+      ],
+      "direct": {
+        "checks": [
+          {
+            "after_edit": true,
+            "direct": true,
+            "exit": 0,
+            "tool_error": false,
+            "passed_tests": 6
+          }
+        ],
+        "observed_pass": true
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "output": "D16 behavioral probe passed"
+      }
+    }
+  ]
+}
