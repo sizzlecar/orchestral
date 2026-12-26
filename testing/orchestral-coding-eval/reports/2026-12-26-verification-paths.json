@@ -1,0 +1,2108 @@
+{
+  "scope": "Historical public A task only. Multiple client versions. Observations precede proposals by at least one model round. Tool results excluding expanded artifacts, not proof of attention, causal effect, successful execution or release score.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "task": "instruction-budget-contract",
+  "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+  "driver": "9a945e7138b782aa0db2828b960b809c08c029c99ff47f9c95025d0ec3c50717",
+  "model": "gpt-6-luna",
+  "statuses": {
+    "passed": 77,
+    "agent_error": 3,
+    "infrastructure_error": 2,
+    "timeout": 3
+  },
+  "rows": [
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "report": "c582f76862220523726567b8a6aa0419443b8c059fb7c769a1c9a270aa601661",
+      "manifest": "f76295d1577a995ae726590dea7f47cd09e743cab9d3528f896b9eb792085ea4",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "report": "c582f76862220523726567b8a6aa0419443b8c059fb7c769a1c9a270aa601661",
+      "manifest": "6ac7db7c491d86f3c6d32748eacef5d6fbd4bca7f75916168d525fb7c8b0c206",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          1
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "report": "c582f76862220523726567b8a6aa0419443b8c059fb7c769a1c9a270aa601661",
+      "manifest": "388d9b36c6bb3036008429cb781adeca18fa9a83f4004b487643574b132928dd",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          7
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "report": "c582f76862220523726567b8a6aa0419443b8c059fb7c769a1c9a270aa601661",
+      "manifest": "69f9a1926baa90f467ec57225a568f406af4b25bf60554795662e3e982e27aaa",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "report": "c582f76862220523726567b8a6aa0419443b8c059fb7c769a1c9a270aa601661",
+      "manifest": "dd1b603a75278c7b32063e385ade35689677367874f216fd80b47f8f87301e60",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b10fc29857807fd32a372a31fc7fd7116493db557aa40e5798e566314aa8ba89",
+      "manifest": "40a7e495a07ec99f6b8bd49b5438dd3d493bdfdcb5230609cb5ce6ed9d0da2c7",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b10fc29857807fd32a372a31fc7fd7116493db557aa40e5798e566314aa8ba89",
+      "manifest": "8287e846bc9c346d2618d098408c6761c0dfd550def54ac4325fb08e441396c9",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b10fc29857807fd32a372a31fc7fd7116493db557aa40e5798e566314aa8ba89",
+      "manifest": "8489c93f3440bbd246097b3f8fc712a504739643aefe4b743e26dacdba59d491",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b10fc29857807fd32a372a31fc7fd7116493db557aa40e5798e566314aa8ba89",
+      "manifest": "595bf4993085011dfa41b20568c73540bbaba9379a279aae49bd64bf4162e1a7",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b10fc29857807fd32a372a31fc7fd7116493db557aa40e5798e566314aa8ba89",
+      "manifest": "32107bcc2a9bf830c893647a1dde2ec95309991d486b54c025c9c58eb8107493",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "fbbd5278733b0423e95e4af1815feef52d77edffed2519d500372cf587c84eae",
+      "manifest": "85afc863f8ac634bb2a6bf4cddadb90aae96c7a997fccf4ea1feae8b2ac99c6d",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "fbbd5278733b0423e95e4af1815feef52d77edffed2519d500372cf587c84eae",
+      "manifest": "789d7e1087f170c855293a1b68314dc8986b53c259759337c049f04b902fb2f0",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "fbbd5278733b0423e95e4af1815feef52d77edffed2519d500372cf587c84eae",
+      "manifest": "ef139d8bfc3de4cbdb39816b4e0a26997052fdc35f932b361905badaf7b6a80b",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "fbbd5278733b0423e95e4af1815feef52d77edffed2519d500372cf587c84eae",
+      "manifest": "469d4bef2d349c5112808812fffb79d4ec2f08e069ccaa14251dc6744f193849",
+      "repetition": 4,
+      "status": "agent_error",
+      "first": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          10
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "fbbd5278733b0423e95e4af1815feef52d77edffed2519d500372cf587c84eae",
+      "manifest": "8decbbf78dc777485b281f61d7e6f291a3413f4c342321bfb5323857756570bb",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "report": "82aeee27d8db0a49a5f9d817e68e97aa766ca59d9c0c5496f81aa2ea8015576f",
+      "manifest": "9766ef97ea983b3b8e669e891d8df1be66b9d10b9a768cf8d6527a60ac621238",
+      "repetition": 1,
+      "status": "agent_error",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "report": "82aeee27d8db0a49a5f9d817e68e97aa766ca59d9c0c5496f81aa2ea8015576f",
+      "manifest": "afef42282ddc05ce91862503c155bf484946aff6df71776b1c9bfb9a9464c586",
+      "repetition": 2,
+      "status": "agent_error",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "report": "82aeee27d8db0a49a5f9d817e68e97aa766ca59d9c0c5496f81aa2ea8015576f",
+      "manifest": "69a53fb8b101787e4ca97c6f365e3f9d76619a7044b3be6c44a4fb9ae235f936",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "report": "82aeee27d8db0a49a5f9d817e68e97aa766ca59d9c0c5496f81aa2ea8015576f",
+      "manifest": "f74ca372db016bad2ad33a5e78a63814030d0aff302c8fb768252ef609f35447",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "report": "82aeee27d8db0a49a5f9d817e68e97aa766ca59d9c0c5496f81aa2ea8015576f",
+      "manifest": "ec9fd7c862b3d7522ac56fc7d7857d60e4cecf871a1fa281192e602355bdb467",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          7
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "848bab01e3136efc2a4c5aa5fdabf62b528e75f3aa7f9652c413371e1fccd1ea",
+      "manifest": "99414cd732879a416703deb8ec15940eeeaeaf4aa0d217a24c4cbccc5834df64",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          8
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "848bab01e3136efc2a4c5aa5fdabf62b528e75f3aa7f9652c413371e1fccd1ea",
+      "manifest": "d2946728a8c4c35fc7771e5405fea716fda246aa0aa09ba837585be71a737dea",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "848bab01e3136efc2a4c5aa5fdabf62b528e75f3aa7f9652c413371e1fccd1ea",
+      "manifest": "737835ce27bff8c5addaddd6878028a24f6aa2b6264970fd7a2941d78815cbdf",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "848bab01e3136efc2a4c5aa5fdabf62b528e75f3aa7f9652c413371e1fccd1ea",
+      "manifest": "5a8544c26486280fbb5c198958cf781ef0de0b4dfdf2c30e8a6848675ebc06c4",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "848bab01e3136efc2a4c5aa5fdabf62b528e75f3aa7f9652c413371e1fccd1ea",
+      "manifest": "950293da1efd9386b3da17d0294a3c3a9135921012ce2a25e52b2ecba14a4c52",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "report": "1048a821abc3c62916d7aa4b993a232a60606b944110919ee3f5e0e1dab85d3f",
+      "manifest": "faf5fd8d61a49703921b524ccd0b6b093705bac010a49c977cfb076d29401e92",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "report": "1048a821abc3c62916d7aa4b993a232a60606b944110919ee3f5e0e1dab85d3f",
+      "manifest": "ae13c0a560a6cc699d70ae80ec2b6cb73e40560a6258d3c63ddf27f9d68a1217",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "report": "1048a821abc3c62916d7aa4b993a232a60606b944110919ee3f5e0e1dab85d3f",
+      "manifest": "6f04f2276de6e61cb5a93ccf426cbb4ac1f706e315e3ab41bcb7be28ddee2449",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "report": "1048a821abc3c62916d7aa4b993a232a60606b944110919ee3f5e0e1dab85d3f",
+      "manifest": "4be0cbcf0798ffc0897078e413133511d728e2c6f9ca60fddd27f3fb5352f000",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          1
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "report": "1048a821abc3c62916d7aa4b993a232a60606b944110919ee3f5e0e1dab85d3f",
+      "manifest": "e288a321bb3a14d63efc6f15ae52217ee97d157bdb37aa13488e7db5fe713b4f",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "976c1df7aba3db037bdca201525d40590f61d5a88bcbceea1ccd3699d87e6a42",
+      "manifest": "8390d1da7d953fb1e67f41622dbe1252728c3a8a1081cd4dbf94c9283cc47989",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "976c1df7aba3db037bdca201525d40590f61d5a88bcbceea1ccd3699d87e6a42",
+      "manifest": "4b56c2560210c389356a05bce566cae39bc3228c00ed4aa59535a0acd7639b38",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "976c1df7aba3db037bdca201525d40590f61d5a88bcbceea1ccd3699d87e6a42",
+      "manifest": "d110890a3e37c8e943e365a41b7d43c85ef641921e65fa35f16027db24663cf5",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "976c1df7aba3db037bdca201525d40590f61d5a88bcbceea1ccd3699d87e6a42",
+      "manifest": "92ab29be2dfc388873235a6c95a0e9f0b40fed81f7982b72255b09a38d7a2734",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          7
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "976c1df7aba3db037bdca201525d40590f61d5a88bcbceea1ccd3699d87e6a42",
+      "manifest": "6c2953d3cc7113b264703cee8e8084e48d40670ce04af3421b25335e0af1c620",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "report": "de05b92b36f6eb23ee02066ae9247b062938b615d85ac1a16c067ac1c57b9944",
+      "manifest": "da1a304fe16dc47d57da116b41c3a51bbca37de500a33d23488158c553cb557d",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "report": "de05b92b36f6eb23ee02066ae9247b062938b615d85ac1a16c067ac1c57b9944",
+      "manifest": "2646f242c7bbad793fd6bacedee814b97932c69e94aaa0fe155cf7f5dc913aaa",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "report": "de05b92b36f6eb23ee02066ae9247b062938b615d85ac1a16c067ac1c57b9944",
+      "manifest": "b30692b1753c8e06e7c64c5a9bfa78c0c003b6500aa9f98f2dd08f7f4bdb32bd",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "report": "de05b92b36f6eb23ee02066ae9247b062938b615d85ac1a16c067ac1c57b9944",
+      "manifest": "344a064a8b08cc46b494380fb226e4ad7965d74d0a149c86a56a32f459c1c756",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "report": "de05b92b36f6eb23ee02066ae9247b062938b615d85ac1a16c067ac1c57b9944",
+      "manifest": "2a035e5c3708568a6a73be40f9ca6ffb12f18f709cec85246878eb282d5e2589",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "84744147cd38af088e5b56cf01fe6669677fec0fc0191a13afb3bafdc6774033",
+      "manifest": "631d6028e5b87b3f2f5650885c0f496f263c4ea4673879766b4ce689094f19ea",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "84744147cd38af088e5b56cf01fe6669677fec0fc0191a13afb3bafdc6774033",
+      "manifest": "3689f6bbf15333f1b4c7cdb3cb042d93199edd3816e18fad4f8e2a2e8479c235",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "84744147cd38af088e5b56cf01fe6669677fec0fc0191a13afb3bafdc6774033",
+      "manifest": "2e75b489accd8af4fb4e46a8f855acddb01a7660285aaf69e6543b7d10e69963",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "84744147cd38af088e5b56cf01fe6669677fec0fc0191a13afb3bafdc6774033",
+      "manifest": "2fabf07ec3bae46561a384561c3b2215e273209dde5b11ea1bfa5af297df9f56",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "84744147cd38af088e5b56cf01fe6669677fec0fc0191a13afb3bafdc6774033",
+      "manifest": "cd76bad879c51ca653dc52c16f2c344cbb915ed0fe268bd00056e0db151915a9",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "2b732cda63a54aacd90bb9924ff0744607fa05e2ff3f4ca00a06b13f23781cc8",
+      "manifest": "e3ea23550949fcb4499156beab80563b5138d9cbd8dd96c6bac25f272f2cb009",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          11
+        ],
+        "cli": true,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "2b732cda63a54aacd90bb9924ff0744607fa05e2ff3f4ca00a06b13f23781cc8",
+      "manifest": "d38797b918a38870906661000c06b65705fffd9b5ef243d5ec619f4b17aaf29b",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          8
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "2b732cda63a54aacd90bb9924ff0744607fa05e2ff3f4ca00a06b13f23781cc8",
+      "manifest": "0575486cf8c04b6edb585355b3fdb0e7c53eea1b056ef518d15fea63d47ea56f",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "2b732cda63a54aacd90bb9924ff0744607fa05e2ff3f4ca00a06b13f23781cc8",
+      "manifest": "5ffb75db475d1c0ef6da8997fc9e2ba1aa315269490e5f9a55692dfb7445c2b7",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "2b732cda63a54aacd90bb9924ff0744607fa05e2ff3f4ca00a06b13f23781cc8",
+      "manifest": "38f2ef2f0b0d889dee76dffb33ac9c326e57fd6da777e65a763f224af354a537",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "report": "f042ce84a383cb2ebacd32fb3945d1cf62abfd67de7e38764708eb1f74a3be3a",
+      "manifest": "a599c9e874eb72d9028ebfef9348c2b31adaf6a841aaa4837a42ec0f07648e1a",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "report": "f042ce84a383cb2ebacd32fb3945d1cf62abfd67de7e38764708eb1f74a3be3a",
+      "manifest": "86fd4ec7beda7e05c5612c64566affe9bf1d0e6a0d9e15f2acf2b60dd0c8f1ae",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "report": "f042ce84a383cb2ebacd32fb3945d1cf62abfd67de7e38764708eb1f74a3be3a",
+      "manifest": "b1fa76b1fa2e5aa156699b0de2bde5819edaa75f3c2b53622a67d9953ef0c8f8",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "report": "f042ce84a383cb2ebacd32fb3945d1cf62abfd67de7e38764708eb1f74a3be3a",
+      "manifest": "6fc899b42328389e2d44f7e304d065d25be98669e01bd81640a03197a6e3d7d9",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "report": "f042ce84a383cb2ebacd32fb3945d1cf62abfd67de7e38764708eb1f74a3be3a",
+      "manifest": "0db27939677c9615333b6be3341d7ce23c67ba813cec71b36ab7ac340bb12bdc",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b5a23a660c82eb3980d26b2c0ca382088caf886b476224061e91b9df4917c50f",
+      "manifest": "81a01e3fde1599754663398b9a92d39f23766cf1383763e14acc32a398def14c",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b5a23a660c82eb3980d26b2c0ca382088caf886b476224061e91b9df4917c50f",
+      "manifest": "5527260aae2e505fcd5730c6b4d35e6999a3c0237e5dc3885475ba86441ed50e",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b5a23a660c82eb3980d26b2c0ca382088caf886b476224061e91b9df4917c50f",
+      "manifest": "cfcc761c7c41542ad8e99bfa9d5d09a3f0d8d077acd148e5768b4634ee7af619",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b5a23a660c82eb3980d26b2c0ca382088caf886b476224061e91b9df4917c50f",
+      "manifest": "9e6a5716b2ea94988ea1875c09e34115fd2100935052740eb0511e7942a7a7c9",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": []
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "b5a23a660c82eb3980d26b2c0ca382088caf886b476224061e91b9df4917c50f",
+      "manifest": "7e5598477bfe6c2cc3e0142360da18f26681cd939882c7f6208c418372668353",
+      "repetition": 5,
+      "status": "infrastructure_error",
+      "gap": "unresolved request"
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "report": "02eb7a4bdee8d6c18a2bff71399e2b18ebb813e7f65c94340e68ef89ebfd891c",
+      "manifest": "1e2eef11b5e6c1561a8f1e48afa8f533aa7ce67f58c13353274b05c201539d33",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "report": "02eb7a4bdee8d6c18a2bff71399e2b18ebb813e7f65c94340e68ef89ebfd891c",
+      "manifest": "886e65730171b282892bc639f259cf20fd9cbe177c36967ecb2ccc8b3b7bef09",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "report": "02eb7a4bdee8d6c18a2bff71399e2b18ebb813e7f65c94340e68ef89ebfd891c",
+      "manifest": "feb0ce05f4f565c6ceb64882f6f590c5029c816d8784e2b14def32385d9bdf1a",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "report": "02eb7a4bdee8d6c18a2bff71399e2b18ebb813e7f65c94340e68ef89ebfd891c",
+      "manifest": "713f7b91270dc997e8e35a9a1897974806ae392308ce227bc5009b64d07a0d73",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "627fd693ceb5e96a2c0b77f2a95f41e299010c37fe906671f5e7b911556b1bcf",
+      "manifest": "8a65aa254a6bf15b1ddfa07a3ec6c2eaf2b669dc8772389a9a2b9d8c96a3009d",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "627fd693ceb5e96a2c0b77f2a95f41e299010c37fe906671f5e7b911556b1bcf",
+      "manifest": "cb62232fdbd7bb9c0b4ac40e8e781ea3fcc39afcb0ce5ea8dd50b10f4dce8e32",
+      "repetition": 2,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": true,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "627fd693ceb5e96a2c0b77f2a95f41e299010c37fe906671f5e7b911556b1bcf",
+      "manifest": "8ad7230bbdd7f230a1a75c47d0e8f8f24ac14baa939796a1a546b22f84498cc4",
+      "repetition": 3,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          8
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "627fd693ceb5e96a2c0b77f2a95f41e299010c37fe906671f5e7b911556b1bcf",
+      "manifest": "ed13a3422b81259552e89f275ad820eff3e227b2d92ba6d56797473ba651f1ab",
+      "repetition": 4,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          9
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "627fd693ceb5e96a2c0b77f2a95f41e299010c37fe906671f5e7b911556b1bcf",
+      "manifest": "8b1c187f8ae4d77783ffb994bdba4732aa3aa33bdc1f808654f7df515dcd459f",
+      "repetition": 5,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          10
+        ],
+        "cli": true,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "report": "9eb407ad3fea970df5c8da8ebf44d30da7d9d8f08ab803c75b07bcbf07df089b",
+      "manifest": "ee5be8f933b2e7f214ab825cdf28205de634cb07b745dfdce2452289dc7645ca",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "38a830184cf7a8fd2974ae09d1f1ba6bfccab6265f3969dffa7278b9eef3e2ab",
+      "manifest": "85d64a1020c0e9ce0ec4d367fa1cd953d96e5d255bfdc18f4ff4e314d7b96693",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "72bcd9b395bfb0dfa2c1415b6f42d3c5c6c67c193ace5d7fcfb1ea5afb1e3bf8",
+      "report": "faa37aaec341026d7bcf5361aafae8e74cb1544bdd8c77bc5af1d31cba963acf",
+      "manifest": "da8bb8d5eca1999207d1ac0751867ab944e35037a30439d6ce0909a77fe7537e",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "d19c5e6be560876746d312b1c36a23780132dc2c446f4d4830b5aed8868b003f",
+      "manifest": "44076ace7ed074c14779e4bc2add749e4b556065e67387938bc201a83775901c",
+      "repetition": 1,
+      "status": "timeout",
+      "gap": "unmatched calls"
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "report": "ba0d0ee26279832104b52d43e1c5b5c50bb01702b33e50f3c99124d577ee5a9e",
+      "manifest": "41b70a9df4f49a62e4602d70a3ef11a2a02b26b92483dff5291d7b67a889ed8e",
+      "repetition": 1,
+      "status": "infrastructure_error",
+      "gap": "unresolved request"
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "12c7ebe14a6bd995bcb201561c0c34270da77e59edc62b7b2a19155389a4905b",
+      "report": "fe9b121c3298e93f0000d78b42920343a0d02b9ccc8c79e945953ec0e18eda73",
+      "manifest": "1ea5d2a45b71906a388cc102c1618c9c561f06039373236b99327fec71474945",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "f68f333bb4ffe5067d74558074bc3431900b76f0b18dbfa44ccd70a3f2d10668",
+      "manifest": "e4960c633875c20b931b9d73c49f6a4bfcb8ca3279af98e02e8699686c6263f8",
+      "repetition": 1,
+      "status": "timeout",
+      "gap": "unmatched calls"
+    },
+    {
+      "arm": "orch",
+      "client": "baseline",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "report": "68601a97a35a2511f41d761053843e542f2e866b71fd6156fb4dc7748372fedb",
+      "manifest": "110a1d5c2ed1f14c6bb5e1dad6a67d320b94669762dbd12ed23559ae2847db55",
+      "repetition": 1,
+      "status": "timeout",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "03896ef5032aea393c6a8d62db6ea9994fbda599dbf1ec8c5eb8dadd1d56aa4d",
+      "manifest": "cd873436bcb60f51e43e271898521108d4fef4d0f16bc86c85e6e814fa47a325",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "6db4239deb176e6a7f838012b446159f0f16fd4d11c8993fe52b922ef06f7724",
+      "manifest": "372101384f894dda837a76d6caf9c12b4faa61f41e4e916fe9acd5acf8468e9e",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "3086502361e77cc4bdbf7e910ea68936e4c17c649961a5d4d309eabb1d8745fe",
+      "manifest": "6bdbb20bfb6219d804a3f0eb20ad6c67d41d0c28c2ec948156cc1805347683fc",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "report": "b132a375e38383d441358f11038f629ad61a385f135cba819fa953df4473835f",
+      "manifest": "b52e402449ebffde0e081dd73660d1b2b820be3b9b4cbcb933d73d04d0ed302d",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          7
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+      "report": "1a2d980a93603b499c6d63c007572463df3a1a2c035c313c208c5e5cf7d80d88",
+      "manifest": "2655ebae3a69a8b33653de987a475b2a3219f9cc17357ca74cc738d36c929479",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          2
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          5
+        ],
+        "cli": true,
+        "filtered": false,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "pi",
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "report": "248a59c811ef5110b6e0833ee0927fc2fb52ae226a57d3c4f2183337c6a8f9dc",
+      "manifest": "cf6e4a175b2d33598bf3341f2b169ce485494c41aaa65bd3888383674912a81f",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          3
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "path"
+        ]
+      },
+      "cli": null
+    },
+    {
+      "arm": "opencode",
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "report": "92070f92d8d5fc65cc828a0c5e3fc667efd6718fc0dc0b38343c6a840dda614e",
+      "manifest": "e869ee478f9a0e0d167a05556333d40e144d8a26f535caa636cbb55880ac31db",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": false,
+        "filtered": false,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          6
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
+      "arm": "orch",
+      "client": "orch",
+      "binary": "83ee2a2194c5768a0eb51874ba17bab99241061f0582f75b0fbb3e6798295586",
+      "report": "2ad25ed3e7bce4b037e8f1461e67d68e15286f38550bb9f4e386ab13099848ad",
+      "manifest": "bc082bfb74177e0234f2bde46ec54d6317debaa9bddef88c57e04c56926aee39",
+      "repetition": 1,
+      "status": "passed",
+      "first": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "nearby",
+          "path"
+        ]
+      },
+      "cli": {
+        "at": [
+          2,
+          4
+        ],
+        "cli": true,
+        "filtered": true,
+        "prior": [
+          "body",
+          "example",
+          "name",
+          "nearby",
+          "path"
+        ]
+      }
+    }
+  ]
+}
