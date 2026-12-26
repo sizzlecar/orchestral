@@ -549,9 +549,9 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
 
     fn planning_contract(&self) -> Value {
         let contract = if self.create_parents {
-            "orchestral.apply-patch-planner/v7"
+            "orchestral.apply-patch-planner/v9"
         } else {
-            "orchestral.apply-patch-planner/v6"
+            "orchestral.apply-patch-planner/v8"
         };
         json!({ "contract": contract, "workspaces": self.workspaces.contract() })
     }

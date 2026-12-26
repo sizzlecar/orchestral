@@ -1069,6 +1069,36 @@ async fn replay_complete_update_batches_in_fresh_workspaces() {
 }
 
 #[tokio::test]
+async fn mixed_endings_preflight_and_write_are_consistent() {
+    let workspace = TestWorkspace::new("mixed-endings");
+    let first = workspace.path("first.txt");
+    let second = workspace.path("second.txt");
+    std::fs::write(&first, b"header\r\nold\r\n").unwrap();
+    std::fs::write(&second, b"old\r\nmiddle\nold\nend").unwrap();
+    let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+    let patch = concat!(
+        "*** Begin Patch\n*** Update File: first.txt\n@@\n-old\n+new\n",
+        "*** Update File: second.txt\n@@\n-old\n+new\n*** End Patch"
+    );
+
+    let result = invoke(&runtime, &bounds, "ambiguous-batch", patch).await;
+    assert!(matches!(
+        result,
+        GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { ref code, .. },
+            cached: false,
+        } if code == "patch_conflict"
+    ));
+    assert_eq!(std::fs::read(&first).unwrap(), b"header\r\nold\r\n");
+    assert_eq!(std::fs::read(&second).unwrap(), b"old\r\nmiddle\nold\nend");
+
+    let anchored = patch.replace("second.txt\n@@\n", "second.txt\n@@\n middle\n");
+    completed(&invoke(&runtime, &bounds, "anchored-batch", &anchored).await);
+    assert_eq!(std::fs::read(&first).unwrap(), b"header\r\nnew\r\n");
+    assert_eq!(std::fs::read(&second).unwrap(), b"old\r\nmiddle\nnew\nend");
+}
+
+#[tokio::test]
 async fn invalid_or_conflicting_batch_changes_zero_files() {
     let workspace = TestWorkspace::new("preflight");
     std::fs::write(workspace.path("stable.txt"), "stable\n").unwrap();

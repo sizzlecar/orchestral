@@ -67,6 +67,8 @@ impl PatchPath {
 pub(super) struct UpdateHunk {
     before: Vec<String>,
     after: Vec<String>,
+    // Unchanged lines bound the replacement blocks, even if their text repeats.
+    context: Vec<(usize, usize)>,
     context_only: bool,
 }
 
@@ -100,12 +102,12 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
     if input.contains('\0') {
         return Err(PatchParseError::new("patch contains a NUL byte"));
     }
-    if input.contains('\r') && !input.contains("\r\n") {
+    let normalized = input.replace("\r\n", "\n");
+    if normalized.contains('\r') {
         return Err(PatchParseError::new(
             "patch contains an unsupported bare carriage return",
         ));
     }
-    let normalized = input.replace("\r\n", "\n");
     let mut lines = normalized.split('\n').collect::<Vec<_>>();
     if lines.last() == Some(&"") {
         lines.pop();
@@ -156,6 +158,7 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
                 cursor += 1;
                 let mut before = Vec::new();
                 let mut after = Vec::new();
+                let mut context = Vec::new();
                 let mut changed = false;
                 while cursor < end
                     && !is_file_header(lines[cursor])
@@ -163,7 +166,9 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
                 {
                     let line = lines[cursor];
                     cursor += 1;
-                    if let Some(line) = line.strip_prefix(' ') {
+                    if line.is_empty() || line.starts_with(' ') {
+                        context.push((before.len(), after.len()));
+                        let line = line.strip_prefix(' ').unwrap_or_default();
                         before.push(line.to_owned());
                         after.push(line.to_owned());
                     } else if let Some(line) = line.strip_prefix('-') {
@@ -172,9 +177,6 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
                     } else if let Some(line) = line.strip_prefix('+') {
                         after.push(line.to_owned());
                         changed = true;
-                    } else if line.is_empty() {
-                        before.push(String::new());
-                        after.push(String::new());
                     } else {
                         return Err(PatchParseError::new(format!(
                             "Update File '{}' contains a hunk line without ' ', '+', or '-'",
@@ -191,6 +193,7 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
                 hunks.push(UpdateHunk {
                     before,
                     after,
+                    context,
                     context_only: !changed,
                 });
             }
@@ -240,12 +243,12 @@ pub(super) fn apply_update_hunks(
     } else {
         apply_sequential(original, &mut lines, hunks)?;
     }
-    if lines.is_empty() {
-        return Ok(String::new());
-    }
-    let mut updated = lines.join("\n");
-    if trailing_newline {
-        updated.push('\n');
+    let mut updated = String::with_capacity(original.len());
+    for (i, line) in lines.iter().enumerate() {
+        updated.push_str(line.text);
+        if i + 1 < lines.len() || trailing_newline {
+            updated.push_str(if line.crlf { "\r\n" } else { "\n" });
+        }
     }
     if updated == original {
         return Err(PatchParseError::new(
@@ -257,11 +260,13 @@ pub(super) fn apply_update_hunks(
 
 // Keep the established sequential semantics for edits without context-only
 // hunks, including updates that depend on text inserted by a previous edit.
-fn apply_sequential(
-    original: &str,
-    lines: &mut Vec<String>,
-    hunks: &[UpdateHunk],
+fn apply_sequential<'a>(
+    original: &'a str,
+    lines: &mut Vec<SourceLine<'a>>,
+    hunks: &'a [UpdateHunk],
 ) -> Result<(), PatchParseError> {
+    // A delete-all followed by a separate insertion still updates the original file.
+    let original_crlf = lines.first().is_some_and(|line| line.crlf);
     for (index, hunk) in hunks.iter().enumerate() {
         let positions = matching_positions(lines, &hunk.before);
         let position = match positions.as_slice() {
@@ -291,7 +296,9 @@ fn apply_sequential(
                 )));
             }
         };
-        lines.splice(position..position + hunk.before.len(), hunk.after.clone());
+        let span = position..position + hunk.before.len();
+        let replacement = hunk.replacement(&lines[span.clone()], original_crlf);
+        lines.splice(span, replacement);
     }
     Ok(())
 }
@@ -299,12 +306,12 @@ fn apply_sequential(
 // A repeated span may be located by real edits on both sides. Require every
 // other hunk to be individually unique in the original file. The ordinary
 // sequential path has already failed, so this cannot retarget a valid edit.
-fn bracketed_update(
-    original: &str,
-    staged: &[String],
-    hunks: &[UpdateHunk],
+fn bracketed_update<'a>(
+    original: &'a str,
+    staged: &[SourceLine<'_>],
+    hunks: &'a [UpdateHunk],
     ambiguous: usize,
-) -> Option<Vec<String>> {
+) -> Option<Vec<SourceLine<'a>>> {
     if ambiguous == 0 || ambiguous + 1 == hunks.len() {
         return None;
     }
@@ -336,7 +343,10 @@ fn bracketed_update(
             let overlap = needle.len() - 1;
             let around = staged
                 .get(left.saturating_sub(overlap)..(staged_end + overlap).min(staged.len()))?;
-            if around.windows(needle.len()).any(|span| span == needle) {
+            if around
+                .windows(needle.len())
+                .any(|span| same_text(span, needle))
+            {
                 return None;
             }
         }
@@ -347,7 +357,10 @@ fn bracketed_update(
 // A context-only hunk constrains the whole update. All original spans must
 // occur in order, without overlap. Every valid placement lies between the
 // earliest forward match and the latest backward match for each hunk.
-fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>, PatchParseError> {
+fn apply_ordered<'a>(
+    lines: Vec<SourceLine<'a>>,
+    hunks: &'a [UpdateHunk],
+) -> Result<Vec<SourceLine<'a>>, PatchParseError> {
     let mut starts = Vec::with_capacity(hunks.len());
     let mut cursor = 0;
     for (index, hunk) in hunks.iter().enumerate() {
@@ -359,7 +372,7 @@ fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>
         }
         let offset = lines[cursor..]
             .windows(hunk.before.len())
-            .position(|span| span == hunk.before)
+            .position(|span| same_text(span, &hunk.before))
             .ok_or_else(|| {
                 PatchParseError::new(format!(
                     "update hunk {} did not match in order in the original file",
@@ -374,7 +387,7 @@ fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>
     for (index, (hunk, &start)) in hunks.iter().zip(&starts).enumerate().rev() {
         let last = lines[start..cursor]
             .windows(hunk.before.len())
-            .rposition(|span| span == hunk.before)
+            .rposition(|span| same_text(span, &hunk.before))
             .ok_or_else(|| PatchParseError::new("inconsistent ordered hunk placement"))?;
         if last != 0 {
             return Err(PatchParseError::new(format!(
@@ -386,19 +399,16 @@ fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>
         cursor = start;
     }
     let mut result = Vec::with_capacity(lines.len());
-    let mut remaining = lines.into_iter();
     cursor = 0;
     for (hunk, start) in hunks.iter().zip(starts) {
         if hunk.context_only {
             continue;
         }
-        result.extend(remaining.by_ref().take(start - cursor));
-        // Every original span is nonempty, and placement was validated above.
-        remaining.nth(hunk.before.len() - 1);
-        result.extend_from_slice(&hunk.after);
+        result.extend_from_slice(&lines[cursor..start]);
         cursor = start + hunk.before.len();
+        result.extend(hunk.replacement(&lines[start..cursor], lines[start].crlf));
     }
-    result.extend(remaining);
+    result.extend_from_slice(&lines[cursor..]);
     Ok(result)
 }
 
@@ -437,18 +447,69 @@ fn is_file_header(line: &str) -> bool {
     line.starts_with(ADD_FILE) || line.starts_with(UPDATE_FILE) || line.starts_with(DELETE_FILE)
 }
 
-fn split_lines(content: &str) -> Vec<String> {
-    if content.is_empty() {
-        return Vec::new();
-    }
-    let mut lines = content.split('\n').map(str::to_owned).collect::<Vec<_>>();
-    if content.ends_with('\n') {
-        lines.pop();
-    }
-    lines
+#[derive(Clone, Copy)]
+struct SourceLine<'a> {
+    text: &'a str,
+    crlf: bool,
 }
 
-fn matching_positions(lines: &[String], needle: &[String]) -> Vec<usize> {
+// Keep separators out of matching, including uniqueness checks. An unterminated
+// last line inherits the local separator in case a later edit extends the file.
+fn split_lines(content: &str) -> Vec<SourceLine<'_>> {
+    let mut crlf = false;
+    content
+        .split_inclusive('\n')
+        .map(|raw| {
+            let text = if let Some(body) = raw.strip_suffix('\n') {
+                crlf = body.ends_with('\r');
+                body.strip_suffix('\r').unwrap_or(body)
+            } else {
+                raw
+            };
+            SourceLine { text, crlf }
+        })
+        .collect()
+}
+
+fn same_text(lines: &[SourceLine<'_>], needle: &[String]) -> bool {
+    lines
+        .iter()
+        .map(|l| l.text)
+        .eq(needle.iter().map(String::as_str))
+}
+
+impl UpdateHunk {
+    fn replacement<'a>(
+        &'a self,
+        source: &[SourceLine<'a>],
+        empty_crlf: bool,
+    ) -> Vec<SourceLine<'a>> {
+        let mut output = Vec::with_capacity(self.after.len());
+        let mut from = 0;
+        // Process one changed block up to each unchanged line, then the tail.
+        for (old, new) in self
+            .context
+            .iter()
+            .copied()
+            .chain(std::iter::once((source.len(), self.after.len())))
+        {
+            for (offset, text) in self.after[output.len()..new].iter().enumerate() {
+                // Match replaced lines by position. Extra lines inherit the
+                // preceding separator, or the first one for a leading insertion.
+                let index = (from + offset).min(old.saturating_sub(1));
+                let crlf = source.get(index).map_or(empty_crlf, |line| line.crlf);
+                output.push(SourceLine { text, crlf });
+            }
+            if let Some(context) = source.get(old) {
+                output.push(*context);
+                from = old + 1;
+            }
+        }
+        output
+    }
+}
+
+fn matching_positions(lines: &[SourceLine<'_>], needle: &[String]) -> Vec<usize> {
     if needle.is_empty() {
         return if lines.is_empty() {
             vec![0]
@@ -461,7 +522,7 @@ fn matching_positions(lines: &[String], needle: &[String]) -> Vec<usize> {
     }
     // Two witnesses suffice to reject ambiguity, even for very repetitive inputs.
     (0..=lines.len() - needle.len())
-        .filter(|start| lines[*start..*start + needle.len()] == *needle)
+        .filter(|start| same_text(&lines[*start..*start + needle.len()], needle))
         .take(2)
         .collect()
 }
@@ -469,6 +530,78 @@ fn matching_positions(lines: &[String], needle: &[String]) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::{apply_update_hunks, parse_patch, PatchOperation};
+
+    fn update(text: &str, diff: &str) -> Result<String, super::PatchParseError> {
+        let patch = format!("*** Begin Patch\n*** Update File: f\n@@\n{diff}\n*** End Patch");
+        let parsed = parse_patch(&patch)?;
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            unreachable!()
+        };
+        apply_update_hunks(text, hunks)
+    }
+
+    #[test]
+    fn mixed_endings_do_not_make_repeated_text_unique() {
+        for text in ["x\r\nx\n", "x\nx\r\n", "x\r\nx"] {
+            let err = update(text, "-x\n+y").unwrap_err().to_string();
+            assert!(err.contains("more than one location"), "{err}");
+        }
+    }
+
+    #[test]
+    fn patch_preserves_each_line_ending_and_the_original_eof() {
+        for eol in ["\r\n", "\n"] {
+            for last in [eol, ""] {
+                let old = format!("first{eol}last{last}");
+                let new = format!("first{eol}second{eol}third{last}");
+                assert_eq!(update(&old, " first\n-last\n+second\n+third").unwrap(), new);
+            }
+        }
+        assert_eq!(
+            update("a\nb\r\nc\nd\r\n", " a\n-b\n+B\n+extra\n c").unwrap(),
+            "a\nB\r\nextra\r\nc\nd\r\n"
+        );
+        assert_eq!(
+            update("a\r\nb\nc\r\nd\n", " a\n+b2\n b\n-c\n+C\n d").unwrap(),
+            "a\r\nb2\r\nb\nC\r\nd\n"
+        );
+        assert_eq!(update("x\r\n", "-x").unwrap(), "");
+        assert_eq!(update("x\r\n", "-x\n@@\n+y").unwrap(), "y\r\n");
+        assert!(update("x\r\n", "-x\n@@\n+x").is_err());
+        assert_eq!(update("", "+hello").unwrap(), "hello");
+        assert!(update("x\r\n", "-x\n+x").is_err());
+        assert!(update("\r\n", "-\n+").is_err());
+    }
+
+    #[test]
+    fn ordered_and_sequential_edits_share_logical_line_matching() {
+        let old = "b\r\na\nb\r\nc\nb\r\n";
+        assert_eq!(
+            update(old, " a\n@@\n-b\n+B\n@@\n c").unwrap(),
+            "b\r\na\nB\r\nc\nb\r\n"
+        );
+        assert_eq!(
+            update(old, "-a\n+A\n@@\n-b\n+B\n@@\n-c\n+C").unwrap(),
+            "b\r\nA\nB\r\nC\nb\r\n"
+        );
+        assert_eq!(
+            update("a\r\nb\r\n", "-a\n+x\n@@\n-x\n+y").unwrap(),
+            "y\r\nb\r\n"
+        );
+    }
+
+    #[test]
+    fn patch_transport_newlines_are_independent_of_source_newlines() {
+        let crlf = "*** Begin Patch\r\n*** Update File: f\r\n@@\r\n-x\r\n+y\r\n*** End Patch";
+        let parsed = parse_patch(crlf).unwrap();
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            unreachable!()
+        };
+        assert_eq!(apply_update_hunks("x\n", hunks).unwrap(), "y\n");
+        assert_eq!(apply_update_hunks("x\r\n", hunks).unwrap(), "y\r\n");
+        assert!(parse_patch(&crlf.replace("+y", "+y\rz")).is_err());
+        assert!(parse_patch(&crlf.replace("+y", "+y\r")).is_err());
+    }
 
     #[test]
     fn anchored_updates_match_exactly_one_of_all_possible_placements() {
