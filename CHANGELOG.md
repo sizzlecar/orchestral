@@ -21,6 +21,7 @@
   their existing budgets. This changes the recovery contract for affected
   sessions. Finish pending runs with the previous binary before switching.
 
+- Preserve supported Cargo development and test debug settings and the incremental build switch in local Agent commands. If these are exported, finish interrupted runs on the original binary before upgrading.
 - Set `agent.project_references` in a project-specific configuration to include
   selected workspace documents as reference data on each request. This is
   off by default. The Host takes a bounded snapshot at startup.

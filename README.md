@@ -190,6 +190,8 @@ For unattended runs, use `--input-mode none`. Headless execution denies operatio
 
 If the Host denies an approval request, the Generic Agent skips the rest of that tool batch. For the rest of the Run it can inspect data using dedicated read-only tools and report the limitation. A new Run in the same session uses the normal Host policy again.
 
+Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment. If these variables are exported, finish interrupted runs with their original binary before upgrading.
+
 To require a verification command for a local built-in Agent task, supply it explicitly.
 
 ```sh
