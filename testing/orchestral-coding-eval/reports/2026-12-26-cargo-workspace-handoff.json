@@ -1,0 +1,42 @@
+{
+  "driver": "3ce4724b09b5c0071c11194367f9c8adbb3597d6191e5e700d499336c8eee197",
+  "helper": "924339423d95010b76d7e5d925544229a7a4a0814ce3844d20d8e201ac3a6182",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "check": "cargo test --offline --locked -p orchestral-project-instructions-fs --test discovery",
+  "scope": "Two independent archives. Each warmed twice by the terminal with exported settings. Same five discovery tests, no model calls. One trial per CLI, not a stage score.",
+  "rows": [
+    {
+      "source": "f536fa0452c964fe80bb1f6e7e0fd7076fbbdaf9516c7d063eaa538f36398215",
+      "config": "d9a200e5e5f9a8c263463a694ebf11c8e8883b184970c9b999daf0eee62ef1c1",
+      "binary": "0b243a7464b7d810a2038f0efff5e719bf372708edc85c5a9f583272160c6ff6",
+      "ms": 22488,
+      "before": {
+        "discovery-f8e524c1920dd709": "b82d73cbd5e30ede07383b6d17e100104a00ec7ac4d09099aeb9ab8e21533841"
+      },
+      "after": {
+        "discovery-f8e524c1920dd709": "b82d73cbd5e30ede07383b6d17e100104a00ec7ac4d09099aeb9ab8e21533841",
+        "discovery-bce6fcf4d6d0ad09": "6386ccc04b90c7f240ab6a9727a99f0dc8ca929f994e62d571f910bf0f677bb0"
+      },
+      "warm": 78,
+      "compiled": 78,
+      "test_status": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "cargo": "Finished `test` profile [unoptimized + debuginfo] target(s) in 20.82s"
+    },
+    {
+      "source": "f536fa0452c964fe80bb1f6e7e0fd7076fbbdaf9516c7d063eaa538f36398215",
+      "config": "d9a200e5e5f9a8c263463a694ebf11c8e8883b184970c9b999daf0eee62ef1c1",
+      "binary": "e79d434e394f182a36c707110c2a185d102da1aac4b7d9af097d6e6f5fe1dce9",
+      "ms": 1280,
+      "before": {
+        "discovery-f8e524c1920dd709": "204f08b5b1fc71deaa8f170ecbf5ca6983a3fc1526fd18853bf72af541d63259"
+      },
+      "after": {
+        "discovery-f8e524c1920dd709": "204f08b5b1fc71deaa8f170ecbf5ca6983a3fc1526fd18853bf72af541d63259"
+      },
+      "warm": 78,
+      "compiled": 0,
+      "test_status": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "cargo": "Finished `test` profile [unoptimized] target(s) in 0.11s"
+    }
+  ]
+}

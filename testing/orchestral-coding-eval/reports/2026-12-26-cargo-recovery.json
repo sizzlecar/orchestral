@@ -1,0 +1,79 @@
+{
+  "driver": "49f6793ca0a2e9eaab38486f46044189b2e68d3b96e8892a88c712f12acf8d24",
+  "helper": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+  "binaries": [
+    "0b243a7464b7d810a2038f0efff5e719bf372708edc85c5a9f583272160c6ff6",
+    "e79d434e394f182a36c707110c2a185d102da1aac4b7d9af097d6e6f5fe1dce9"
+  ],
+  "cases": [
+    {
+      "exports": {},
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "exports": {},
+      "interrupted": true,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "exports": {
+        "CARGO_PROFILE_DEV_DEBUG": "0",
+        "CARGO_PROFILE_TEST_DEBUG": "0",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_BUILD_JOBS": "4",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "exports": {
+        "CARGO_PROFILE_DEV_DEBUG": "0",
+        "CARGO_PROFILE_TEST_DEBUG": "0",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_BUILD_JOBS": "4",
+        "CARGO_NET_OFFLINE": "true"
+      },
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    }
+  ]
+}

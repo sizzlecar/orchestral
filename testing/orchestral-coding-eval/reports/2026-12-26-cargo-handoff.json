@@ -1,0 +1,484 @@
+{
+  "scope": "Two offline CLI builds, one fixed tool call and final answer. Host runs each command twice in a fresh root before the CLI. Only CLI time measured. No benchmark scores.",
+  "command_settings": {
+    "warm": {
+      "CARGO_PROFILE_DEV_DEBUG": "0",
+      "CARGO_PROFILE_TEST_DEBUG": "0",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_BUILD_JOBS": "4",
+      "CARGO_NET_OFFLINE": "true"
+    },
+    "edit": {
+      "CARGO_PROFILE_DEV_DEBUG": "0",
+      "CARGO_PROFILE_TEST_DEBUG": "0",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_BUILD_JOBS": "4",
+      "CARGO_NET_OFFLINE": "true"
+    },
+    "inherit_defaults": {},
+    "CARGO_PROFILE_DEV_DEBUG": {
+      "CARGO_PROFILE_DEV_DEBUG": "0"
+    },
+    "CARGO_PROFILE_TEST_DEBUG": {
+      "CARGO_PROFILE_TEST_DEBUG": "0"
+    },
+    "CARGO_INCREMENTAL": {
+      "CARGO_INCREMENTAL": "0"
+    },
+    "CARGO_BUILD_JOBS": {
+      "CARGO_BUILD_JOBS": "4"
+    },
+    "CARGO_NET_OFFLINE": {
+      "CARGO_NET_OFFLINE": "true"
+    }
+  },
+  "binaries": [
+    "0b243a7464b7d810a2038f0efff5e719bf372708edc85c5a9f583272160c6ff6",
+    "e79d434e394f182a36c707110c2a185d102da1aac4b7d9af097d6e6f5fe1dce9"
+  ],
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "924339423d95010b76d7e5d925544229a7a4a0814ce3844d20d8e201ac3a6182",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "excluded": [
+    [
+      "CARGO_INCREMENTAL",
+      "CARGO_PROFILE_DEV_DEBUG",
+      "CARGO_PROFILE_TEST_DEBUG",
+      "CARGO_REGISTRY_TOKEN",
+      "CARGO_TARGET_DIR",
+      "RUSTC_WRAPPER",
+      "RUSTFLAGS"
+    ],
+    [
+      "CARGO_INCREMENTAL",
+      "CARGO_PROFILE_DEV_DEBUG",
+      "CARGO_PROFILE_TEST_DEBUG",
+      "CARGO_REGISTRY_TOKEN",
+      "CARGO_TARGET_DIR",
+      "RUSTC_WRAPPER",
+      "RUSTFLAGS"
+    ]
+  ],
+  "rows": [
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 770,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 275,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 258,
+      "compiled": false,
+      "finished": "Finished `dev` profile [unoptimized] target(s) in 0.00s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 289,
+      "compiled": true,
+      "finished": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 784,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 750,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.10s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 1,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 281,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 1,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 781,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 1,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 303,
+      "compiled": true,
+      "finished": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "ran": false
+    },
+    {
+      "arm": 1,
+      "round": 1,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 251,
+      "compiled": false,
+      "finished": "Finished `dev` profile [unoptimized] target(s) in 0.00s",
+      "ran": false
+    },
+    {
+      "arm": 1,
+      "round": 1,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 738,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.10s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 1,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 878,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 2,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 835,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 2,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 288,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 2,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 274,
+      "compiled": false,
+      "finished": "Finished `dev` profile [unoptimized] target(s) in 0.00s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 2,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 288,
+      "compiled": true,
+      "finished": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 2,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 765,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 2,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 734,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 3,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 273,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 3,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 776,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 3,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 279,
+      "compiled": true,
+      "finished": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "ran": false
+    },
+    {
+      "arm": 1,
+      "round": 3,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 265,
+      "compiled": false,
+      "finished": "Finished `dev` profile [unoptimized] target(s) in 0.00s",
+      "ran": false
+    },
+    {
+      "arm": 1,
+      "round": 3,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 720,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 3,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 759,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 4,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 771,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 4,
+      "case": "warm",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 274,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 4,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 258,
+      "compiled": false,
+      "finished": "Finished `dev` profile [unoptimized] target(s) in 0.00s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 4,
+      "case": "warm",
+      "command": "cargo build --offline --locked",
+      "ms": 289,
+      "compiled": true,
+      "finished": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+      "ran": false
+    },
+    {
+      "arm": 0,
+      "round": 4,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 988,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 4,
+      "case": "edit",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 709,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.10s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "inherit_defaults",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 280,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "inherit_defaults",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 279,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "CARGO_PROFILE_DEV_DEBUG",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 264,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "CARGO_PROFILE_DEV_DEBUG",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 765,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "CARGO_PROFILE_TEST_DEBUG",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 1173,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "CARGO_PROFILE_TEST_DEBUG",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 260,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "CARGO_INCREMENTAL",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 276,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "CARGO_INCREMENTAL",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 767,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "CARGO_BUILD_JOBS",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 267,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "CARGO_BUILD_JOBS",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 252,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 1,
+      "round": 0,
+      "case": "CARGO_NET_OFFLINE",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 268,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "arm": 0,
+      "round": 0,
+      "case": "CARGO_NET_OFFLINE",
+      "command": "cargo test --offline --locked --lib",
+      "ms": 269,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s",
+      "ran": true
+    }
+  ]
+}
