@@ -1671,6 +1671,82 @@ done
     }
 
     #[tokio::test]
+    async fn same_command_must_still_cover_the_original_passing_cases_after_edits() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":SUITE}));
+        let pass = report(0, BOTH_PASSED, false);
+        let other = BOTH_PASSED.replace("test_add", "test_added");
+        let fewer = BOTH_PASSED
+            .lines()
+            .skip(1)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .replace("Ran 2 tests", "Ran 1 test")
+            + "\n";
+        for output in [other.as_str(), fewer.as_str(), ""] {
+            let mut evidence = CommandEvidence::default();
+            evidence.observe(&rt, &run("before"), &pass).await;
+            evidence.edited();
+            evidence
+                .observe(&rt, &run("after"), &report(0, output, false))
+                .await;
+            assert!(evidence.needs_review(), "{output}");
+            assert!(evidence.failed_reports().is_empty());
+            assert_eq!(
+                evidence.stale_reports(),
+                &BTreeSet::from([ModelToolCallId::new("before")])
+            );
+            assert_eq!(
+                evidence.history().stale,
+                BTreeSet::from([list_identity(SUITE)])
+            );
+            assert!(evidence.history().fresh.is_empty());
+            evidence.observe(&rt, &run("restored"), &pass).await;
+            assert!(!evidence.needs_review());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_same_command_recheck_may_add_cases_but_not_replace_them_in_either_poll_order() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":PACKAGE}));
+        let initial = cargo_pass(COMPLETE, MAIN_LOG, false);
+        let more = COMPLETE
+            .replace("running 3", "running 4")
+            .replace("3 passed", "4 passed")
+            .replace("test other", "test extra ... ok\ntest other");
+        let reorder = COMPLETE
+            .replace("limits::high", "temp")
+            .replace("limits::low", "limits::high")
+            .replace("temp", "limits::low");
+        let substitute = COMPLETE.replace("limits::high", "limits::sibling");
+        for late in [true, false] {
+            for (log, review) in [(&substitute, true), (&more, false), (&reorder, false)] {
+                let mut evidence = CommandEvidence::default();
+                let poll = call("old", WRITE_STDIN_ID, json!({"session_id":17}));
+                evidence
+                    .observe(&rt, &run("start"), &result("", Some(17), false))
+                    .await;
+                if !late {
+                    evidence.observe(&rt, &poll, &initial).await;
+                }
+                evidence.edited();
+                evidence
+                    .observe(&rt, &run("fresh"), &cargo_pass(log, MAIN_LOG, false))
+                    .await;
+                if late {
+                    evidence.observe(&rt, &poll, &initial).await;
+                }
+                assert!(!evidence.unsettled());
+                assert_eq!(evidence.needs_review(), review, "late={late} {log}");
+                assert_eq!(evidence.stale_reports().len(), usize::from(review));
+                evidence.observe(&rt, &run("restored"), &initial).await;
+                assert!(!evidence.needs_review());
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn package_refreshes_the_entire_previous_selection_after_an_edit() {
         let rt = runtime();
         let mut evidence = CommandEvidence::default();
