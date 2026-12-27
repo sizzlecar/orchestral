@@ -34,6 +34,15 @@ pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
     }
 }
 
+pub(super) fn step_limit_issue(reports: &CommandEvidence) -> String {
+    let reason = if reports.failures_only_from_edits() {
+        "verification_failed: Previously failing tests passed before the last edit. Recheck them on the current version."
+    } else {
+        issue(reports)
+    };
+    format!("{reason} No model steps remained to review the draft.")
+}
+
 // Reasoning tokens share the generation limit with the short verdict.
 // Keep a separate ceiling, even on Runs with a larger ordinary output cap.
 pub(super) const OUTPUT_CAP: u64 = 2048;

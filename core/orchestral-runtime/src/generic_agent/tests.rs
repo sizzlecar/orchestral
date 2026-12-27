@@ -685,7 +685,9 @@ mod context_planning_tests {
         }];
         let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None, false);
         assert_eq!(regular.definitions.as_ref(), tools);
-        assert!(regular.step_notice(false).is_none());
+        assert!(regular
+            .step_notice(false, &test_reports::TestHistory::default())
+            .is_none());
         let mode = RoundTools::new(
             &provider.inner,
             &request,
@@ -903,17 +905,44 @@ mod context_planning_tests {
                 skill_read_definition(),
             ];
             let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None, false);
+            let history = test_reports::TestHistory::default();
             // Grouping independent observations would consume this entire
             // call budget before the suggested edit and check rounds.
             assert!(
                 RoundTools::new(&provider.inner, &req, &defs, 1, 0, None, false)
-                    .step_notice(false)
+                    .step_notice(false, &history)
                     .is_none()
             );
-            assert!(view(1).step_notice(false).is_some());
-            assert!(view(1).step_notice(true).unwrap().contains("answer now"));
-            assert!(!view(1).step_notice(false).unwrap().contains("review step"));
-            assert!(view(2).step_notice(false).is_none());
+            assert!(view(1).step_notice(false, &history).is_some());
+            assert!(view(1)
+                .step_notice(true, &history)
+                .unwrap()
+                .contains("answer now"));
+            assert!(!view(1)
+                .step_notice(false, &history)
+                .unwrap()
+                .contains("review step"));
+            assert!(view(2).step_notice(false, &history).is_none());
+            let mut current = history.clone();
+            current.fresh.insert(Digest::sha256("suite"));
+            let advice = view(1).step_notice(false, &current).unwrap();
+            assert!(advice.contains("invalidate recorded tests"));
+            assert!(advice.contains("Finish required work"));
+            assert!(view(1)
+                .step_notice(true, &current)
+                .unwrap()
+                .contains("answer now"));
+            assert!(view(2).step_notice(false, &current).is_none());
+            let earlier = RoundTools::new(&provider.inner, &req, &defs, 2, 1, None, false);
+            assert!(!earlier
+                .step_notice(false, &current)
+                .unwrap()
+                .contains("invalidate"));
+            current.failed.insert(Digest::sha256("other"));
+            assert!(view(1)
+                .step_notice(false, &current)
+                .unwrap()
+                .contains("answer now"));
             let resume = RoundTools::new(
                 &provider.inner,
                 &req,
@@ -923,7 +952,7 @@ mod context_planning_tests {
                 Some(OutputRecovery::Resume),
                 false,
             );
-            assert!(resume.step_notice(false).is_none());
+            assert!(resume.step_notice(false, &history).is_none());
             assert!(resume.final_instruction.unwrap().contains("output limit"));
             assert_eq!(view(0).definitions.as_ref(), defs);
             assert_eq!(
@@ -932,7 +961,7 @@ mod context_planning_tests {
             );
             assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
             let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None, false);
-            assert!(none.step_notice(false).is_none());
+            assert!(none.step_notice(false, &history).is_none());
             assert!(none.definitions.is_empty());
             assert!(none.final_instruction.unwrap().contains("unverified"));
             let last = RoundTools::new(
@@ -950,7 +979,7 @@ mod context_planning_tests {
                 &[ModelMessage::text(ModelRole::User, "question")],
                 None,
             );
-            assert!(last.step_notice(false).is_none());
+            assert!(last.step_notice(false, &history).is_none());
             assert!(retry.tool_calls_suppressed());
             retry.validate().unwrap();
             assert!(last.final_instruction.unwrap().contains("output space"));

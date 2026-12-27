@@ -230,8 +230,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             .is_some_and(|r| !r.failed_reports().is_empty()),
                 ),
                 final_instruction: round_tools.final_instruction.as_deref(),
-                step_notice: round_tools
-                    .step_notice(reserve_review_step || test_history.needs_review()),
+                step_notice: round_tools.step_notice(reserve_review_step, &test_history),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()
@@ -759,6 +758,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         verification_issue =
                                             Some(format!("{} ({})", issue, failure.code));
                                         review_failure = Some(failure);
+                                    }
+                                    None if model_step_limit == Some(round) => {
+                                        verification_issue =
+                                            Some(draft_review::step_limit_issue(evidence));
                                     }
                                     Some(draft_review::Verdict::Reject) | None => {
                                         verification_issue = Some(issue.to_owned());
