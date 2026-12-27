@@ -198,8 +198,10 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
                     !additional
                 );
                 assert!(system.contains("Default to foreground with cmd alone"));
-                assert!(system.contains("independent slow checks safe to overlap"));
-                assert!(system.contains("batch write_stdin exit polls for all live checks"));
+                assert!(system.contains("independent checks safe to overlap"));
+                assert!(system.contains("session kind parallel on each"));
+                assert!(!system.contains("return_after_ms="));
+                assert!(!system.contains("Host verification"));
                 assert!(system.contains("Confirm success before dependent steps"));
                 let exec = request.body["tools"]
                     .as_array()
@@ -892,6 +894,110 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
     );
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(server.join().unwrap().len(), 4);
+}
+
+fn command_pair(workspace: &TestWorkspace, first: Value, second: Value) -> Vec<Value> {
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| {
+            session_history::batch_response(&[
+                ("first", "exec_command", first.clone()),
+                ("second", "exec_command", second.clone()),
+            ])
+        }),
+        Box::new(|_| openai_text_response("Reported both outcomes.")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let mut command = local_default_agent_command(workspace, "pair", "Check both", true, true);
+    command.args(["--permissions", "auto", "--input-mode", "none"]);
+    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 2);
+    let ids = requests[1].body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["role"] == "tool")
+        .map(|m| m["tool_call_id"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["first", "second"]);
+    let results = model_tool_result_envelopes(&requests[1].body);
+    assert_eq!(results.len(), 2, "{results:?}");
+    results
+}
+
+#[test]
+fn parallel_commands_join_in_model_order_with_private_temp_directories() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("parallel-commands");
+    // Neither process can finish until its sibling has started. Both use the
+    // same scratch filename, but each must read back its own contents.
+    let launch = |name: &str, peer: &str, code: i32| {
+        let cmd = format!(
+            r#"[ -n "$TMPDIR" ] || exit 8
+printf {name} > "$TMPDIR/probe" || exit 8
+printf '%s\n' "$TMPDIR" >> {name}.started
+i=0
+while [ ! -s {peer}.started ]; do
+    i=$((i+1))
+    [ "$i" -lt 200 ] || exit 9
+    sleep 0.05
+done
+cat "$TMPDIR/probe" || exit 8
+exit {code}"#
+        );
+        json!({"cmd":cmd,"session":{"kind":"parallel"}})
+    };
+    let results = command_pair(&ws, launch("left", "right", 0), launch("right", "left", 7));
+    let first = &results[0]["result"];
+    let second = &results[1]["result"];
+    assert_completed_exec_result(first);
+    assert_eq!(first["stdout"], "left");
+    assert_eq!(second["exit_code"], 7, "{second}");
+    assert_eq!(second["stdout"], "right");
+    assert_ne!(second["alive"], true);
+    assert!(second.get("session_id").is_none());
+    let started = |name| fs::read_to_string(ws.path(name)).unwrap();
+    let left = started("left.started");
+    let right = started("right.started");
+    assert_eq!(left.lines().count(), 1);
+    assert_eq!(right.lines().count(), 1);
+    assert_ne!(left, right);
+    assert_eq!(journal_files(&ws, "effect-").len(), 2);
+}
+
+#[test]
+fn parallel_commands_require_the_whole_batch_to_opt_in() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("mixed-parallel");
+    let results = command_pair(
+        &ws,
+        json!({"cmd":"sleep 0.4; printf ready > flag","session":{"kind":"parallel"}}),
+        json!({"cmd":"cat flag"}),
+    );
+    assert_completed_exec_result(&results[0]["result"]);
+    assert_completed_exec_result(&results[1]["result"]);
+    assert_eq!(results[1]["result"]["stdout"], "ready");
+}
+
+#[test]
+fn parallel_commands_do_not_start_a_sibling_before_approval() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("parallel-denial");
+    fs::write(ws.path("keep.txt"), "preserved").unwrap();
+    let results = command_pair(
+        &ws,
+        json!({"cmd":"rm keep.txt","session":{"kind":"parallel"}}),
+        json!({"cmd":"printf unexpected > queued","session":{"kind":"parallel"}}),
+    );
+    assert!(results[0].to_string().contains("approval_denied"));
+    assert!(results[1].to_string().contains("batch_interrupted"));
+    assert_eq!(run_payload_count(&ws, "request_opened"), 1);
+    assert_eq!(
+        fs::read_to_string(ws.path("keep.txt")).unwrap(),
+        "preserved"
+    );
+    assert!(!ws.path("queued").exists());
 }
 
 #[test]
