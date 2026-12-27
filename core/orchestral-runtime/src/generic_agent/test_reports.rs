@@ -80,9 +80,9 @@ impl From<&GenericModelContextTrace> for TestHistory {
     }
 }
 
-// Review context only. A failed shell list does not establish the exit
-// status of any constituent and must never resolve a test identity.
-pub(super) struct FailedChain {
+// A shell list can supply context for an existing review. Its status belongs
+// to the list as a whole and never settles a standalone test identity.
+pub(super) struct TestChain {
     pub(super) call: ModelToolCallId,
     pub(super) command: TestCommand,
     pub(super) exit: i64,
@@ -90,7 +90,7 @@ pub(super) struct FailedChain {
 
 #[derive(Default)]
 pub(super) struct CommandEvidence {
-    pub(super) supplemental: Option<FailedChain>,
+    pub(super) supplemental: Option<TestChain>,
     outstanding: BTreeSet<u64>,
     // A cancelled or timed-out artifact read may still be recoverable.
     unconfirmed: BTreeSet<ToolCallId>,
@@ -214,17 +214,32 @@ impl CommandEvidence {
 
     // Only the first literal command is classified. Never parse a later
     // script as another test or infer that any part succeeded from "&&".
-    fn related_test_chain(&self, command: &TestCommand) -> bool {
+    fn related_test_chain(&self, command: &TestCommand, success: bool) -> bool {
         let Some((head, tail)) = command.cmd.split_once("&&") else {
             return false;
         };
-        !tail.trim().is_empty()
-            && DirectTest::classify(head, false).is_some()
-            && self.tests.iter().any(|test| {
-                self.failed.contains(&test.call)
-                    && test.command.workdir == command.workdir
-                    && test.command.escalated == command.escalated
-            })
+        let Some(entry) = DirectTest::classify(head, false) else {
+            return false;
+        };
+        // A broader suite can have a different selector from an empty or
+        // failed check. Only accept complete literal AND lists for this case.
+        if tail.trim().is_empty()
+            || (success
+                // There is one optional slot. A passing sibling must never
+                // evict an observed failure and its partial results.
+                && (self.supplemental.as_ref().is_some_and(|chain| chain.exit != 0)
+                    || entry == DirectTest::OptionalNpm
+                    || DirectTest::conjunction_head(&command.cmd).is_none()))
+        {
+            return false;
+        }
+        self.tests.iter().any(|test| {
+            test.command.workdir == command.workdir
+                && test.command.escalated == command.escalated
+                && (self.failed.contains(&test.call)
+                    || (success
+                        && (self.empty.contains(&test.call) || self.stale.contains(&test.call))))
+        })
     }
 
     fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize) {
@@ -507,13 +522,13 @@ impl CommandEvidence {
                             receipts_at_launch,
                         );
                     } else if required
-                        && code != 0
+                        && !empty
                         && prior.is_none()
                         && !changed
                         && capture.is_complete()
-                        && self.related_test_chain(&command)
+                        && self.related_test_chain(&command, code == 0)
                     {
-                        self.supplemental = Some(FailedChain {
+                        self.supplemental = Some(TestChain {
                             call,
                             command,
                             exit: code,
@@ -1094,6 +1109,15 @@ mod tests {
         evidence
             .observe(&rt, &run("chain", chain), &failed(false))
             .await;
+        // A subsequent success for another suite must not erase the
+        // nonzero exit and partial result from the first chain.
+        evidence
+            .observe(
+                &rt,
+                &run("other-suite", "pytest -k other && git diff --check"),
+                &result("1 passed", None, false),
+            )
+            .await;
         let extra = evidence.supplemental.as_ref().unwrap();
         assert_eq!(extra.call.as_str(), "chain");
         assert_eq!(extra.command.cmd, chain);
@@ -1102,6 +1126,62 @@ mod tests {
         assert!(evidence.needs_review());
         assert_eq!(evidence.history().failed.len(), 1);
         assert!(evidence.history().fresh.is_empty());
+        assert!(CommandEvidence::continuing(evidence.history())
+            .supplemental
+            .is_none());
+        evidence.edited();
+        assert!(evidence.supplemental.is_none());
+    }
+
+    #[tokio::test]
+    async fn successful_suite_chain_can_explain_a_pass_after_an_empty_filter() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let suite = "cargo test -p lib && python3 -c 'print(2 + 3)'";
+        let pass = result("running 2 tests\ntest one ... ok\ntest two ... ok\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n",None,false);
+        evidence.observe(&rt, &run("alone", suite), &pass).await;
+        assert!(evidence.supplemental.is_none() && !evidence.needs_review());
+        let empty = result("running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n", None, false);
+        evidence
+            .observe(&rt, &run("empty", "cargo test -p lib absent"), &empty)
+            .await;
+        assert!(evidence.needs_review());
+        evidence.edited();
+        for (i, args) in [
+            json!({"cmd":"echo ok && cargo test"}),
+            json!({"cmd":"cargo test && cargo fmt; true"}),
+            json!({"cmd":"cargo test --no-run && git status"}),
+            json!({"cmd":"cargo test &&"}),
+            json!({"cmd":"cargo test && (git status)"}),
+            json!({"cmd":"cargo test && echo $(git status)"}),
+            json!({"cmd":"cargo test && echo 'unfinished"}),
+            json!({"cmd":suite,"workdir":"elsewhere"}),
+            json!({"cmd":suite,"sandbox_permissions":"require_escalated"}),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(&format!("other-{i}"), EXEC_COMMAND_ID, args),
+                    &pass,
+                )
+                .await;
+            assert!(evidence.supplemental.is_none());
+        }
+        evidence
+            .observe(&rt, &run("cut", suite), &result("passed", None, true))
+            .await;
+        evidence.observe(&rt, &run("zero", suite), &empty).await;
+        assert!(evidence.supplemental.is_none());
+        evidence.observe(&rt, &run("suite", suite), &pass).await;
+        let extra = evidence.supplemental.as_ref().unwrap();
+        assert_eq!(extra.command.cmd, suite);
+        assert_eq!(extra.exit, 0);
+        assert_eq!(evidence.tests().len(), 1);
+        assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
             .is_none());

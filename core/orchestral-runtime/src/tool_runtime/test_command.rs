@@ -11,7 +11,14 @@ pub(crate) enum DirectTest {
 
 impl DirectTest {
     fn words(command: &str) -> Option<Vec<String>> {
-        if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')']) {
+        if command.contains(['(', ')']) {
+            return None;
+        }
+        Self::list_segment(command)
+    }
+
+    fn list_segment(command: &str) -> Option<Vec<String>> {
+        if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#']) {
             return None;
         }
         shell_words::split(command)
@@ -26,7 +33,13 @@ impl DirectTest {
         let (first, rest) = command.split_once("&&")?;
         Self::words(first)?;
         for part in rest.split("&&") {
-            Self::words(part)?;
+            // Only the head is classified as a test. Later commands may
+            // contain parentheses in arguments such as inline scripts.
+            // Still reject shell groups, substitutions and empty operands.
+            let words = Self::list_segment(part)?;
+            if words[0].is_empty() || words[0].contains(['(', ')']) {
+                return None;
+            }
         }
         Some(first.trim())
     }

@@ -1,6 +1,6 @@
 //! One private, budgeted veto for empty reports, failed checks or stale test evidence.
 //! Allowing a draft is never proof of a pass.
-use super::test_reports::CommandEvidence;
+use super::test_reports::{CommandEvidence, TestChain};
 use super::*;
 use serde_json::json;
 
@@ -101,6 +101,7 @@ fn messages(
     request: &ModelRequest,
     reports: &CommandEvidence,
     draft: &str,
+    extra: Option<&TestChain>,
 ) -> Option<Vec<ModelMessage>> {
     if draft.trim().is_empty() || draft.len() > INPUT_BYTES {
         return None;
@@ -165,9 +166,9 @@ fn messages(
         packet["prior_failed"] = json!(true);
     }
     // Never displace the primary receipts or shrink their visible output
-    // for optional context. Only the most recent complete, visible failed
-    // chain after the last edit can qualify.
-    let supplemental = reports.supplemental.as_ref().and_then(|chain| {
+    // for optional context. Among complete chains after the last edit,
+    // prefer a failure over a more recent successful sibling.
+    let supplemental = extra.and_then(|chain| {
         let observation = visible.get(&chain.call)?;
         let mut cmd = json!({"cmd": chain.command.cmd});
         if let Some(dir) = &chain.command.workdir {
@@ -178,7 +179,7 @@ fn messages(
         }
         Some(json!({"command":cmd,"exit":chain.exit,"observation":observation}))
     });
-    let (input, shortened, partial) = with_context(packet, supplemental)?;
+    let (input, shortened, included) = with_context(packet, supplemental)?;
     Some({
         // The usual rule requires receipts for every reported pass. Only
         // current-turn receipts are supplied here. Applying that rule to
@@ -198,7 +199,9 @@ fn messages(
         if combined {
             instruction.push_str(" A combined receipt shows a later command beginning with the same check. Its output and exit cover the entire command. Require test results supporting that check. A different suite or the combined exit alone cannot establish that it passed.");
         }
-        if partial {
+        if included && extra.is_some_and(|chain| chain.exit == 0) {
+            instruction.push_str(" The supplemental command ran multiple steps. Its exit status alone cannot establish that tests passed. Allow results shown by a clearly attributed report for that suite only. Do not transfer them to another command or selection.");
+        } else if included {
             instruction.push_str(" The supplemental command failed as a whole. A clearly attributed test report before a later error can support that specific suite passing. Never infer success from shell syntax, transfer a pass to another suite, or accept a claim that the entire command succeeded.");
         }
         if shortened {
@@ -257,7 +260,25 @@ impl Review<'_> {
         if continuation_limit(config, run, total, self.round, self.step_limit).is_some() {
             return None;
         }
-        let messages = messages(self.original, self.reports, self.draft)?;
+        // Plan locally against the actual token and cost limits. Dropping
+        // optional context must never cause a second model dispatch.
+        if let Some(extra) = &self.reports.supplemental {
+            if let Some(check) = self.plan(inner, run, total, Some(extra)) {
+                return Some(check);
+            }
+        }
+        self.plan(inner, run, total, None)
+    }
+
+    fn plan(
+        &self,
+        inner: &GenericInner,
+        run: &AgentStartRequest,
+        total: &ModelUsage,
+        extra: Option<&TestChain>,
+    ) -> Option<Check> {
+        let config = &inner.config;
+        let messages = messages(self.original, self.reports, self.draft, extra)?;
         let input = inner
             .context_engine
             .count_request_input(&messages, &[])
