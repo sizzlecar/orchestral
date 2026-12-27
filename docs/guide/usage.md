@@ -482,8 +482,10 @@ SDK Hosts must include `ProcessSupervisor::runtime_temp_root()` in the Host/Run/
 filesystem read/write grants. File Tools retain their workspace-only restrictions.
 
 Use `exec_command` with just `cmd` for foreground work. Standard input is closed.
-Pipelines and redirections still work. The runtime consumes output while waiting up to
-60 seconds for exit. At the limit it returns a session ID and leaves the process running.
+Pipelines and redirections still work. The default foreground wait ends on exit,
+after 60 seconds without stdout or stderr, or after 120 seconds in total.
+Host limits and yield requests can end the wait earlier. If the command is
+still running, the result includes its session ID.
 Workdir, permissions and output limits remain separate options.
 
 | Intent | Optional launch argument | Default wait |
