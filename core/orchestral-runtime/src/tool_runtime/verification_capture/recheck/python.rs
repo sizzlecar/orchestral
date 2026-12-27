@@ -52,16 +52,43 @@ fn assertion(lines: &mut Peekable<Lines<'_>>, label: &str, method: &str) -> Opti
 
 pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
     let (runner, selector) = command.rsplit_once(' ')?;
-    if !matches!(
-        runner,
-        "python -m unittest -v"
-            | "python3 -m unittest -v"
-            | "python -B -m unittest -v"
-            | "python3 -B -m unittest -v"
-    ) || !matches!(exit, 0 | 1)
-        || !stdout.is_empty()
-        || !stderr.ends_with('\n')
-    {
+    let program = runner.strip_suffix(" -m unittest -v")?;
+    if !interpreter(program) || !matches!(exit, 0 | 1) {
+        return None;
+    }
+    report(runner, Some(selector), exit, stdout, stderr)
+}
+
+fn interpreter(program: &str) -> bool {
+    matches!(program, "python" | "python3" | "python -B" | "python3 -B")
+}
+
+// Discovery can change what the same command runs after a file edit. Retain
+// its successful selection, but never use it to settle a focused failure.
+pub(super) fn refresh(command: &str, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let (program, args) = command.split_once(" -m unittest ")?;
+    if !interpreter(program) {
+        return None;
+    }
+    let words = args.split(' ').collect::<Vec<_>>();
+    match words.as_slice() {
+        ["-v" | "--verbose"] | ["discover", "-v" | "--verbose"] => {}
+        ["discover", "-s" | "--start-directory", dir, "-v" | "--verbose"]
+        | ["discover", "-v" | "--verbose", "-s" | "--start-directory", dir]
+            if *dir == "." || identifier(dir) => {}
+        _ => return None,
+    }
+    report(command, None, 0, stdout, stderr)
+}
+
+fn report(
+    runner: &str,
+    selector: Option<&str>,
+    exit: i64,
+    stdout: &str,
+    stderr: &str,
+) -> Option<NamedRun> {
+    if !stdout.is_empty() || !stderr.ends_with('\n') {
         return None;
     }
     let mut lines = stderr.lines().peekable();
@@ -89,21 +116,22 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
         if !class.split('.').all(identifier) || !cases.insert(name.clone()) {
             return None;
         }
-        match (exit, outcome) {
-            (0, "ok") if selector == name => {
+        match (exit, outcome, selector) {
+            (0, "ok", None) => {}
+            (0, "ok", Some(selector)) if selector == name => {
                 if cases.len() != 1 || !lines.next()?.is_empty() {
                     return None;
                 }
                 break;
             }
-            (0, "ok") if selector == module || selector == class => {
+            (0, "ok", Some(selector)) if selector == module || selector == class => {
                 // One selector cannot be both a module and a class.
                 let by_class = selector == class;
                 if *selected_class.get_or_insert(by_class) != by_class {
                     return None;
                 }
             }
-            (1, "FAIL") if selector == name => {
+            (1, "FAIL", Some(selector)) if selector == name => {
                 if !lines.next()?.is_empty() {
                     return None;
                 }
@@ -224,6 +252,55 @@ OK
         let mixed = passed().replace("(pkg.rules.Bounds.test_limit)", "(pkg.rules.Bounds)");
         assert!(parse(SUITE, 0, "", &mixed).is_none());
         assert!(parse(SINGLE, 1, "", &fail.replace("test_limit", "test_else")).is_none());
+    }
+
+    #[test]
+    fn unittest_discovery_retains_qualified_cases_from_distinct_modules() {
+        let text = passed().replace("pkg.rules.Bounds.test_min", "other.rules.Bounds.test_min");
+        for cmd in [
+            "python3 -B -m unittest -v",
+            "python -m unittest --verbose",
+            "python3 -m unittest discover -v",
+            "python -B -m unittest discover -s tests --verbose",
+            "python3 -m unittest discover -v --start-directory .",
+        ] {
+            assert!(parse(cmd, 0, "", &text).is_none());
+            let selection = refresh(cmd, "", &text).unwrap();
+            assert_eq!(
+                selection.cases,
+                BTreeSet::from([
+                    "pkg.rules.Bounds.test_limit".into(),
+                    "other.rules.Bounds.test_min".into()
+                ])
+            );
+        }
+    }
+
+    #[test]
+    fn unittest_discovery_rejects_ambiguous_commands_and_incomplete_reports() {
+        for cmd in [
+            SINGLE,
+            SUITE,
+            "python3 -m unittest discover",
+            "python3 -m unittest discover -s -v",
+            "python3 -m unittest discover -v && other",
+            "python3 -m unittest -v pkg other",
+            "other -m unittest -v",
+        ] {
+            assert!(refresh(cmd, "", &passed()).is_none(), "{cmd}");
+        }
+        let cmd = "python3 -m unittest -v";
+        assert!(refresh(cmd, "noise", &passed()).is_none());
+        for text in [
+            failed(),
+            passed().replace("test_min", "test_limit"),
+            passed().replace("2 tests", "1 test"),
+            passed().replace(" ... ok", " ... skipped 'later'"),
+            passed().replace("pkg.rules.Bounds.test_limit", "pkg.rules.Bounds"),
+            passed().trim_end().to_owned(),
+        ] {
+            assert!(refresh(cmd, "", &text).is_none(), "{text}");
+        }
     }
 
     #[test]

@@ -116,6 +116,7 @@ impl VerificationCapture {
             // report_command strips only recognized check-only prefixes
             // before a single final test. Refresh never settles failures.
             None if cargo && exit == 0 => cargo::refresh(cmd, &self.stdout, &self.stderr)?,
+            None if exit == 0 => python::refresh(cmd, &self.stdout, &self.stderr)?,
             None => return None,
         };
         if exit != 0 {
