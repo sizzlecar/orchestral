@@ -234,11 +234,18 @@ fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Co
 }
 
 fn resume_without_prompt(workspace: &TestWorkspace, selector: &str) -> Command {
+    resume_with_skill_setting(workspace, selector, false)
+}
+
+fn resume_with_skill_setting(workspace: &TestWorkspace, selector: &str, skills: bool) -> Command {
     let mut command = root_command(workspace);
-    command.env("OPENAI_API_KEY", "fixture-key").args([
-        "resume",
-        "--no-mcp",
-        "--no-skills",
+    command
+        .env("OPENAI_API_KEY", "fixture-key")
+        .args(["resume", "--no-mcp"]);
+    if !skills {
+        command.arg("--no-skills");
+    }
+    command.args([
         "--backend",
         "openai",
         "--model",
@@ -942,6 +949,195 @@ fn unknown_tool_allows_one_correction_without_dispatching_siblings() {
         "verified edit"
     );
     assert_eq!(server.join().unwrap().len(), 4);
+}
+
+#[test]
+fn invalid_tool_arguments_reject_batch_before_writes_and_allow_correction() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("correct-invalid-arguments");
+    workspace.disable_exec();
+    fs::write(workspace.path("note.txt"), "first\nsecond\n").unwrap();
+    let target = workspace.path("result.txt");
+    let (snapshot, observed) = std::sync::mpsc::channel();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            batch_response(&[
+                (
+                    "create",
+                    "file_write",
+                    json!({"path":"result.txt","mode":"create","content":"recorded"}),
+                ),
+                (
+                    "inspect",
+                    "file_edit",
+                    json!({"path":"note.txt","offset":2,"limit":1}),
+                ),
+            ])
+        }),
+        Box::new(move |_| {
+            snapshot.send(target.try_exists().unwrap()).unwrap();
+            // Retry the same create. The page arguments belong to file_read.
+            batch_response(&[
+                (
+                    "retry-create",
+                    "file_write",
+                    json!({"path":"result.txt","mode":"create","content":"recorded"}),
+                ),
+                (
+                    "retry-inspect",
+                    "file_read",
+                    json!({"path":"note.txt","offset":2,"limit":1}),
+                ),
+            ])
+        }),
+        Box::new(|_| openai_text_response("Recorded")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "correct", "Record and inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert!(
+        !observed.try_recv().unwrap(),
+        "invalid batch wrote the file"
+    );
+    let rejected = model_tool_result_envelopes(&requests[1].body);
+    assert_eq!(rejected.len(), 2);
+    for item in rejected {
+        assert_eq!(item["is_error"], true);
+        assert_eq!(item["result"]["status"], "rejected");
+        assert_eq!(item["result"]["code"], "input_schema_violation");
+        let reason = item["result"]["message"].as_str().unwrap();
+        assert!(reason.contains("call 2 (file_edit)"), "{reason}");
+        assert!(reason.contains("No calls in this batch ran"), "{reason}");
+    }
+    let results = model_tool_result_envelopes(&requests[2].body);
+    assert_eq!(results.len(), 4);
+    assert_eq!(results[2]["is_error"], false);
+    assert_eq!(results[3]["is_error"], false);
+    assert_eq!(results[3]["result"]["content"], "second\n");
+    assert_eq!(
+        fs::read_to_string(workspace.path("result.txt")).unwrap(),
+        "recorded"
+    );
+    assert_eq!(
+        fs::read_to_string(workspace.path("note.txt")).unwrap(),
+        "first\nsecond\n"
+    );
+    // Only the corrected create and read may reach the effect journal.
+    assert_eq!(journal_files(&workspace, "effect-").len(), 2);
+}
+
+#[test]
+fn resume_rebuilds_invalid_batch_rejections_without_dispatching_siblings() {
+    let _guard = local_e2e_guard();
+    for (exchange_committed, skill) in [(false, false), (true, false), (false, true), (true, true)]
+    {
+        let workspace = TestWorkspace::new("resume-invalid-batch");
+        workspace.disable_exec();
+        if skill {
+            fs::create_dir_all(workspace.path("skills/report-builder")).unwrap();
+            fs::write(
+                workspace.path("skills/report-builder/SKILL.md"),
+                "---\nname: report-builder\ndescription: Prepare reports.\n---\nReport body\n",
+            )
+            .unwrap();
+        }
+        let target = workspace.path("unexpected.txt");
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(move |_| {
+                batch_response(&[
+                    (
+                        "create",
+                        "file_write",
+                        json!({"path":"unexpected.txt","mode":"create","content":"unexpected"}),
+                    ),
+                    if skill {
+                        ("inspect", "skill_read", json!({"path":"note.txt"}))
+                    } else {
+                        (
+                            "inspect",
+                            "file_edit",
+                            json!({"path":"note.txt","offset":2,"limit":1}),
+                        )
+                    },
+                ])
+            }),
+            Box::new(|_| openai_text_response("Rejected")),
+            Box::new(|_| openai_text_response("Resumed")),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let first = run_to_completion(
+            local_default_agent_command(&workspace, "interrupted", "Inspect", true, !skill),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(first.status.success(), "{}", first.stderr_text());
+        assert!(!target.try_exists().unwrap());
+        assert!(journal_files(&workspace, "effect-").is_empty());
+        let original = session_records(&workspace);
+        let exchanges = tool_exchanges(&original);
+        assert_eq!(exchanges.len(), 1);
+        let rejected = exchanges[0]["tool"]["content"].as_array().unwrap();
+        assert_eq!(rejected.len(), 2);
+        for item in rejected {
+            assert_eq!(item["is_error"], true);
+            assert_eq!(item["result"]["status"], "rejected");
+            assert_eq!(item["result"]["code"], "input_schema_violation");
+        }
+
+        // Keep only genuine journal prefixes. The process may stop on either
+        // side of the Session append before the next private loop boundary.
+        let session_end = if exchange_committed {
+            "tool_exchange_committed"
+        } else {
+            "run_input_committed"
+        };
+        for (prefix, records, tag, last) in [
+            (
+                "generic-checkpoint-",
+                "/records",
+                "/payload/type",
+                "model_attempt_observed",
+            ),
+            ("run-", "/run/records", "/event/payload/type", "run_started"),
+            ("session-", "", "/payload/type", session_end),
+        ] {
+            let files = journal_files(&workspace, prefix);
+            assert_eq!(files.len(), 1);
+            let mut journal: Value = serde_json::from_slice(&fs::read(&files[0]).unwrap()).unwrap();
+            let entries = journal
+                .pointer_mut(records)
+                .unwrap()
+                .as_array_mut()
+                .unwrap();
+            let cut = entries
+                .iter()
+                .position(|entry| entry.pointer(tag).unwrap() == last)
+                .unwrap();
+            entries.truncate(cut + 1);
+            fs::write(&files[0], serde_json::to_vec(&journal).unwrap()).unwrap();
+        }
+
+        let mut resume = resume_with_skill_setting(&workspace, "interrupted", skill);
+        resume.arg("Continue");
+        let resumed = run_to_completion(resume, LOCAL_PROCESS_TIMEOUT);
+        assert!(resumed.status.success(), "{}", resumed.stderr_text());
+        assert_eq!(resumed.stdout_text().trim(), "Resumed");
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), 3);
+        assert_eq!(
+            model_tool_result_envelopes(&requests[2].body),
+            model_tool_result_envelopes(&requests[1].body)
+        );
+        assert_eq!(tool_exchanges(&session_records(&workspace)), exchanges);
+        assert!(!target.try_exists().unwrap());
+        assert!(journal_files(&workspace, "effect-").is_empty());
+        assert_eq!(run_payload_count(&workspace, "run_incomplete"), 1);
+        assert_eq!(run_payload_count(&workspace, "delivery_committed"), 1);
+    }
 }
 
 #[test]

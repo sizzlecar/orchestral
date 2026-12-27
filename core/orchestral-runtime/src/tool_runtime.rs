@@ -749,6 +749,17 @@ pub trait AgentToolRuntime: Send + Sync {
 
     fn resolve_tool_id(&self, model_name: &str) -> Result<Option<ToolId>, ToolRuntimeError>;
 
+    /// Return a deterministic rejection from the execution schema before a
+    /// batch can dispatch effects. Do not read external state or authorize a
+    /// call. Custom runtimes without a pure check keep invocation-time checks.
+    fn batch_argument_error(
+        &self,
+        _tool_id: &ToolId,
+        _arguments: &serde_json::Value,
+    ) -> Result<Option<ToolProtocolError>, ToolRuntimeError> {
+        Ok(None)
+    }
+
     fn activity_evidence(
         &self,
         invocation: &ToolInvocation,
@@ -2699,6 +2710,22 @@ where
 
     fn resolve_tool_id(&self, model_name: &str) -> Result<Option<ToolId>, ToolRuntimeError> {
         GuardedToolRuntime::resolve_tool_id(self, model_name)
+    }
+
+    fn batch_argument_error(
+        &self,
+        tool_id: &ToolId,
+        arguments: &serde_json::Value,
+    ) -> Result<Option<ToolProtocolError>, ToolRuntimeError> {
+        // The advertised schema may omit supported optional arguments.
+        let tool = self
+            .registered_tool(tool_id)?
+            .ok_or_else(|| ToolRuntimeError::UnknownTool(tool_id.clone()))?;
+        Ok(tool
+            .descriptor
+            .model_schema()
+            .validate_arguments(arguments)
+            .err())
     }
 
     fn activity_evidence(
