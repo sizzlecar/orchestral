@@ -1450,12 +1450,30 @@ fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
         .unwrap();
     });
     let marker = workspace.path("entered.txt");
+    // The CLI and its Unix process-group guard are separate processes.
+    // Waiting for the CLI alone does not say when the command has stopped.
+    let lifetime = archive.then(|| {
+        let fifo = workspace.path("lifetime");
+        assert!(Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        // Keep open() nonblocking for both sides. Only the command and its
+        // descendants will hold a writer after the test drops this handle.
+        let anchor = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&fifo)
+            .unwrap();
+        (anchor, fs::File::open(fifo).unwrap())
+    });
     let mut args = if archive {
         fs::write(workspace.path("log.txt"), "abcde".repeat(1600)).unwrap();
         // Wait for the log itself, not a short deadline that can precede
         // sandbox startup on a busy Host. Hold the command open until killed.
         json!({
-            "cmd":"echo once >> counter.txt; cat log.txt; while [ ! -f release ]; do sleep 0.1; done; echo late > orphan.txt",
+            "cmd":"exec 3>lifetime; printf ready >&3; echo once >> counter.txt; cat log.txt; while [ ! -f release ]; do sleep 0.1; done; echo late > orphan.txt",
             "wait_mode":"output","yield_time_ms":5000,"max_output_tokens":512
         })
     } else {
@@ -1491,10 +1509,27 @@ fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
     if mode == ProcessOutput::Corrupt {
         corrupt_process_output(&workspace);
     }
-    if archive {
+    let timeout = Duration::from_millis(1100);
+    if let Some((anchor, mut reader)) = lifetime {
+        drop(anchor);
+        let (tx, rx) = mpsc::channel();
+        let watcher = thread::spawn(move || {
+            let mut marker = String::new();
+            let result = reader.read_to_string(&mut marker).map(|_| marker);
+            let _ = tx.send(result);
+        });
+        // The command must write its marker and then lose its writer without
+        // being released. On timeout, release it for cleanup and still fail.
+        let closed = rx.recv_timeout(timeout);
         fs::write(workspace.path("release"), "go").unwrap();
+        let marker = closed
+            .expect("command still held its writer after Host exit")
+            .unwrap();
+        watcher.join().unwrap();
+        assert_eq!(marker, "ready");
+    } else {
+        thread::sleep(timeout);
     }
-    thread::sleep(Duration::from_millis(1100));
     assert!(!workspace.path("orphan.txt").exists());
     let result = run_to_completion(
         resume_command(&workspace, "interrupted", "continue"),
