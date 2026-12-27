@@ -1790,6 +1790,8 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
     );
     assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
     assert!(text.contains("verify after edits"));
+    assert!(text.contains("would fail on the reported behavior"));
+    assert!(text.contains("check callers when local tests miss it"));
 }
 
 #[test]
