@@ -4,6 +4,7 @@ use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 mod live_ranges;
+mod repeated_reads;
 mod soft_attempts;
 
 #[derive(Default)]
