@@ -320,7 +320,15 @@ fn bracketed_update<'a>(
     let mut original_end = 0;
     let mut staged_end = 0;
     for (i, hunk) in hunks.iter().enumerate() {
-        if hunk.before.is_empty() || hunk.before == hunk.after {
+        if hunk.before.is_empty() {
+            return None;
+        }
+        // Only actual changes can form the bracket. An identical rewrite
+        // elsewhere must preserve each line's position (and local separator)
+        // and still pass the unique, disjoint placement checks below.
+        if hunk.before == hunk.after
+            && (i.abs_diff(ambiguous) <= 1 || hunk.context.iter().any(|(old, new)| old != new))
+        {
             return None;
         }
         let positions = matching_positions(&lines, &hunk.before);
