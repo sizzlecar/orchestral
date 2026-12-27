@@ -11,7 +11,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 26,
-        "text-search" => 10,
+        "text-search" => 11,
         "file-read" => 7,
         "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
@@ -946,13 +946,6 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             .nth(7)
             .is_some();
     let with_tests = hits.iter().any(|hit| hit.get("nearby_test").is_some());
-    if wide {
-        let mut fields = vec!["path", "rows"];
-        if with_tests {
-            fields.push("nearby_tests");
-        }
-        view.insert("file_columns".into(), json!(fields));
-    }
     let mut groups = Vec::new();
     for group in hits.chunk_by(|a, b| a["path"] == b["path"]) {
         let rows = group
@@ -980,7 +973,9 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             groups.push(Value::Object(file));
         }
     }
-    if !wide && columns.len() > 5 {
+    // Even a broad partial search can contain dense windows per file.
+    // Try sharing those lines before committing to a file-row schema.
+    if columns.len() > 5 {
         if let Some(compact) = numbered_context(hits) {
             // Compare with the original row layout so offset packing cannot
             // displace an already compact page of overlapping context.
@@ -1000,6 +995,13 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
                 return;
             }
         }
+    }
+    if wide {
+        let mut fields = vec!["path", "rows"];
+        if with_tests {
+            fields.push("nearby_tests");
+        }
+        view.insert("file_columns".into(), json!(fields));
     }
     // Keep one-based columns explicit. Share the byte start rule only if
     // exact on every row, including hits after non-ASCII source text.
