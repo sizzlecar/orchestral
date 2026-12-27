@@ -106,9 +106,17 @@ fn messages(
         })
         .collect();
     let mut receipts = Vec::new();
+    let mut combined = false;
     for test in reports.tests() {
         let id = &test.call;
         let mut receipt = json!({"command":{"cmd":test.command.cmd},"exit":test.exit});
+        if test.combined {
+            if test.stale || !visible.contains_key(id) {
+                continue;
+            }
+            combined = true;
+            receipt["combined"] = json!(true);
+        }
         if let Some(dir) = &test.command.workdir {
             receipt["command"]["workdir"] = json!(dir);
         }
@@ -149,6 +157,9 @@ fn messages(
             INSTRUCTION
         }
         .to_owned();
+        if combined {
+            instruction.push_str(" A combined receipt shows a later command beginning with the same check. Its output and exit cover the entire command. Require test results supporting that check. A different suite or the combined exit alone cannot establish that it passed.");
+        }
         if shortened {
             instruction.push_str(" Some process streams show only a prefix and suffix separated by omitted_bytes. Treat them as separate excerpts. Missing text is not evidence of a pass. Require visible support for each claimed success.");
         }
