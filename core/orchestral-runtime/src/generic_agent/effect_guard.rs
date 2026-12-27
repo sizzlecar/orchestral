@@ -274,6 +274,11 @@ mod tests {
         }
         assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &closed));
         assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &tty));
+        let parallel = json!({"cmd":"run", "session":{"kind":"parallel"}});
+        assert!(same_effect(EXEC_COMMAND_ID, &parallel, &closed));
+        assert!(same_effect(EXEC_COMMAND_ID, &closed, &parallel));
+        assert!(!same_effect(EXEC_COMMAND_ID, &parallel, &pipe));
+        assert!(!same_effect(EXEC_COMMAND_ID, &parallel, &tty));
         for (kind, expected) in [("tty", &tty), ("pipe", &pipe), ("background", &closed)] {
             let launch = json!({"cmd":"run", "session":{"kind":kind, "return_after_ms":200}});
             assert!(same_effect(EXEC_COMMAND_ID, &launch, expected));

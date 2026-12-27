@@ -32,14 +32,14 @@ pub(super) enum ToolBatchExecution {
     Terminal,
 }
 
-// Keep control, approval, write, and over-budget batches on the unchanged
+// Keep control, approval, mixed writes, and over-budget batches on the
 // serial path. Never start a prefix while deciding whether the rest qualifies.
-async fn dispatch_independent_reads(
+async fn dispatch_independent_batch(
     request: &ToolBatchRequest<'_>,
 ) -> Option<Vec<GuardedToolResult>> {
-    const MAX_READS: usize = 4;
+    const MAX_CALLS: usize = 4;
     let calls = &request.parsed_calls;
-    if !(2..=MAX_READS).contains(&calls.len()) {
+    if !(2..=MAX_CALLS).contains(&calls.len()) {
         return None;
     }
     let tools = request.inner.tools.as_ref()?;
@@ -50,22 +50,26 @@ async fn dispatch_independent_reads(
         request.tool_call_limit,
     )
     .ok()?;
-    // One sandbox process may accompany passive readers. Two processes
-    // share the Run's temporary directory and retain per-Run ordering.
-    if calls.iter().any(|(c, _)| {
-        matches!(
-            c.name.as_str(),
-            REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME
-        )
-    }) || calls
+    let commands = calls
         .iter()
-        .filter(|(c, _)| !tools.runtime.observation_only(&c.name))
-        .count()
-        > 1
+        .all(|(call, args)| call.name == "exec_command" && args["session"]["kind"] == "parallel");
+    // Outside an explicit command group only one sandbox process can
+    // accompany passive readers. Ordinary processes share a Run directory.
+    if !commands
+        && (calls.iter().any(|(c, _)| {
+            matches!(
+                c.name.as_str(),
+                REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME
+            )
+        }) || calls
+            .iter()
+            .filter(|(c, _)| !tools.runtime.observation_only(&c.name))
+            .count()
+            > 1)
     {
         return None;
     }
-    let mut plans = Vec::with_capacity(calls.len());
+    let mut invocations = Vec::with_capacity(calls.len());
     let mut evidence = Vec::with_capacity(calls.len());
     for (call, arguments) in calls {
         let invocation = ToolInvocation {
@@ -74,24 +78,41 @@ async fn dispatch_independent_reads(
             tool_id: tools.runtime.resolve_tool_id(&call.name).ok()??,
             arguments: arguments.clone(),
         };
-        plans.push(
-            tools
-                .runtime
-                .prepare_parallel_read(
-                    invocation.clone(),
-                    &tools.run_grant,
-                    request.cancellation.clone(),
-                    request.yield_requested.clone(),
-                )
-                .await?,
-        );
         evidence.push(
             tools
                 .runtime
                 .activity_evidence(&invocation, None)
                 .unwrap_or_default(),
         );
+        invocations.push(invocation);
     }
+    let joined: futures_util::future::BoxFuture<'_, Vec<GuardedToolResult>> = if commands {
+        tools
+            .runtime
+            .prepare_command_batch(
+                invocations,
+                &tools.run_grant,
+                request.cancellation.clone(),
+                request.yield_requested.clone(),
+            )
+            .await?
+    } else {
+        let mut plans = Vec::with_capacity(calls.len());
+        for invocation in invocations {
+            plans.push(
+                tools
+                    .runtime
+                    .prepare_parallel_read(
+                        invocation,
+                        &tools.run_grant,
+                        request.cancellation.clone(),
+                        request.yield_requested.clone(),
+                    )
+                    .await?,
+            );
+        }
+        Box::pin(futures_util::future::join_all(plans))
+    };
     if request.cancellation.is_cancelled()
         || request.yield_requested.is_cancelled()
         || immediate_steer_pending(&request.inner, run_id)
@@ -111,12 +132,12 @@ async fn dispatch_independent_reads(
     }
     // Poll in this task, never detach siblings. Drain all outcomes in model
     // order even on cancellation or an unknown effect.
-    Some(futures_util::future::join_all(plans).await)
+    Some(joined.await)
 }
 
 pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBatchExecution {
-    let mut completed_reads = if request.observations.is_none() && request.skipped.is_empty() {
-        dispatch_independent_reads(&request)
+    let mut completed_batch = if request.observations.is_none() && request.skipped.is_empty() {
+        dispatch_independent_batch(&request)
             .await
             .map(Vec::into_iter)
     } else {
@@ -178,7 +199,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     let mut failure = None;
     for (call, arguments) in parsed_calls {
         let internal_activity_evidence = internal_tool_activity_evidence(&call.name, &arguments);
-        if completed_reads.is_none() && cancellation.is_cancelled() {
+        if completed_batch.is_none() && cancellation.is_cancelled() {
             if tool_results.is_empty() {
                 emit_cancel(&inner, &request, &user_message);
                 return ToolBatchExecution::Terminal;
@@ -187,7 +208,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
         }
         // Immediate Steer is a dispatch barrier. Deferred queue entries
         // deliberately leave the current batch alone.
-        if completed_reads.is_none()
+        if completed_batch.is_none()
             && (yield_requested.is_cancelled() || immediate_steer_pending(&inner, &run_id))
         {
             break;
@@ -496,8 +517,8 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             .activity_evidence(&invocation, None)
             .unwrap_or_default();
         let mut denied = false;
-        let result = if let Some(reads) = &mut completed_reads {
-            reads.next().expect("one joined result per planned read")
+        let result = if let Some(batch) = &mut completed_batch {
+            batch.next().expect("one joined result per planned call")
         } else {
             publish_tool_activity(
                 &inner,
@@ -656,7 +677,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     result: serde_json::json!({"status":"unknown_effect", "message":message}),
                     is_error: true,
                 });
-                if completed_reads.is_some() {
+                if completed_batch.is_some() {
                     continue;
                 }
                 break;
@@ -679,7 +700,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     result: serde_json::json!({"status":"cancelled"}),
                     is_error: true,
                 });
-                if completed_reads.is_some() {
+                if completed_batch.is_some() {
                     continue;
                 }
                 break;
