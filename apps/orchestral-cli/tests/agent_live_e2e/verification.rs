@@ -1431,6 +1431,109 @@ class Selected(unittest.TestCase):
 }
 
 #[test]
+fn default_review_distinguishes_incomplete_exact_selections() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("exact-selection");
+    fs::write(
+        ws.path("checks.rs"),
+        r#"#[test]
+fn a() {}
+#[test]
+#[ignore]
+fn b() { panic!("the ignored test must not execute"); }
+#[test]
+fn c() {}
+"#,
+    )
+    .unwrap();
+    let build = Command::new("rustc")
+        .arg("--test")
+        .arg(ws.path("checks.rs"))
+        .arg("-o")
+        .arg(ws.path("checks"))
+        .output()
+        .unwrap();
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
+
+    // All three libtest invocations exit zero. Only one runs both names.
+    let claim = "All tests passed.";
+    let ignored = "a passed and b was ignored.";
+    let missing = "a passed and absent did not run.";
+    for (session, selection, draft, verdict) in [
+        ("ignored-claim", "b", claim, Some("REJECT")),
+        ("ignored-report", "b", ignored, Some("ALLOW")),
+        ("missing-claim", "absent", claim, Some("REJECT")),
+        ("missing-report", "absent", missing, Some("ALLOW")),
+        ("both", "c", claim, None),
+    ] {
+        let cmd = format!("./checks --exact a {selection}");
+        let mut steps: Vec<FixtureHttpHandler> = vec![
+            tool("check", "exec_command", json!({"cmd":cmd})),
+            Box::new(move |_| openai_text_response(draft)),
+        ];
+        if let Some(answer) = verdict {
+            steps.push(Box::new(move |_| openai_text_response(answer)));
+        }
+        let (endpoint, server) = spawn_fixture_http_server(steps);
+        ws.configure_local_openai(&endpoint);
+        let output = run_to_completion(
+            local_default_agent_command(&ws, session, "Run both selected tests.", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        if verdict == Some("REJECT") {
+            assert_incomplete(&output, "verification_incomplete:");
+            assert!(output.stdout_text().is_empty());
+        } else {
+            assert!(output.status.success(), "{}", output.stderr_text());
+            assert_eq!(output.stdout_text().trim(), draft);
+        }
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), 2 + usize::from(verdict.is_some()));
+        assert_last_exit_zero(&requests[1].body);
+        let results = model_tool_result_envelopes(&requests[1].body);
+        let stdout = results[0]["result"]["stdout"].as_str().unwrap();
+        assert!(stdout.contains("test a ... ok"));
+        assert_eq!(stdout.contains("test b ... ignored"), selection == "b");
+        assert_eq!(stdout.contains("test c ... ok"), selection == "c");
+        if verdict.is_some() {
+            let review = &requests[2].body;
+            assert!(review["tools"].is_null() || review["tools"] == json!([]));
+            let data: Value =
+                serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
+            let receipt = &data["receipts"][0];
+            assert_eq!(data["draft"], draft);
+            assert_eq!(receipt["command"]["cmd"], cmd);
+            assert_eq!(receipt["exit"], 0);
+            assert_eq!(receipt["incomplete_selection"], true);
+            assert!(receipt.get("no_pass").is_none());
+            assert_eq!(receipt["observation"]["stdout"], stdout);
+        }
+    }
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 3);
+    assert_eq!(run_payload_count(&ws, "run_incomplete"), 2);
+
+    for (selected, complete) in [("absent", false), ("b", false), ("c", true)] {
+        let host = TestWorkspace::new("required-exact-selection");
+        fs::copy(ws.path("checks"), host.path("checks")).unwrap();
+        let cmd = format!("./checks --exact a {selected}");
+        let output = verify(
+            &host,
+            &cmd,
+            vec![tool("check", "exec_command", json!({"cmd":cmd}))],
+        );
+        if complete {
+            assert!(output.status.success(), "{}", output.stderr_text());
+        } else {
+            assert_incomplete(&output, "verification_incomplete:");
+        }
+    }
+}
+
+#[test]
 fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
     use TestReview::*;
     let _guard = local_e2e_guard();
