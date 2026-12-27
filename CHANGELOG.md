@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Run two to four explicitly independent sandbox commands together when
+  Auto authorizes the complete batch. Each command keeps its own temporary
+  directory, permission checks, journal and exit status. The agent receives
+  the results together, in call order. Finish interrupted Runs with the old
+  binary before upgrading because the command planner has changed.
+
 - Ask the agent to choose checks that expose the reported bug and look at
   callers when local tests miss it. When failed or stale tests remain close
   to the model step limit, remind the agent to allow time for reply review.
