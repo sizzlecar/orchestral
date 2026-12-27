@@ -14,21 +14,31 @@ struct NamedRun {
     cases: BTreeSet<String>,
 }
 
+#[derive(PartialEq, Eq)]
+enum RetryScope {
+    // A focused failure may be covered by a different, broader selection.
+    NamedCase,
+    // Only after matching the exact command, workdir and permissions.
+    SameCommand,
+    // Previously passing cases only.
+    RefreshOnly,
+}
+
 pub(crate) struct Recheck {
     pub(crate) fingerprint: Digest,
     passed: BTreeSet<Digest>,
-    can_settle_failure: bool,
+    retry: RetryScope,
     // Discarded after comparing this command with earlier receipts.
     package: Option<NamedRun>,
 }
 
 impl Recheck {
     pub(crate) fn settles_failure(&self, key: &Digest) -> bool {
-        self.can_settle_failure && self.passed.contains(key)
+        self.retry == RetryScope::NamedCase && self.passed.contains(key)
     }
 
     pub(crate) fn covers(&self, selection: &GenericTestSelection, failed: bool) -> bool {
-        if failed && !self.can_settle_failure {
+        if failed && self.retry == RetryScope::RefreshOnly {
             return false;
         }
         match selection {
@@ -110,13 +120,19 @@ impl VerificationCapture {
         } else {
             python::parse(cmd, exit, &self.stdout, &self.stderr)
         };
-        let can_settle_failure = strict.is_some();
-        let report = match strict {
-            Some(report) => report,
-            // report_command strips only recognized check-only prefixes
-            // before a single final test. Refresh never settles failures.
-            None if cargo && exit == 0 => cargo::refresh(cmd, &self.stdout, &self.stderr)?,
-            None if exit == 0 => python::refresh(cmd, &self.stdout, &self.stderr)?,
+        let (report, retry) = match strict {
+            Some(report) => (report, RetryScope::NamedCase),
+            None if cargo && exit == 0 => (
+                cargo::refresh(cmd, &self.stdout, &self.stderr)?,
+                RetryScope::RefreshOnly,
+            ),
+            // A successful discovery can recover its own previous suite
+            // after a failed turn. It cannot clear a focused failure or
+            // use a check-only prefix to recover a failed direct command.
+            None if exit == 0 => (
+                python::refresh(cmd, &self.stdout, &self.stderr)?,
+                RetryScope::SameCommand,
+            ),
             None => return None,
         };
         if exit != 0 {
@@ -126,14 +142,14 @@ impl VerificationCapture {
             return Some(Recheck {
                 fingerprint: report.key(report.cases.first()?),
                 passed: BTreeSet::new(),
-                can_settle_failure: false,
+                retry: RetryScope::RefreshOnly,
                 package: None,
             });
         }
         Some(Recheck {
             fingerprint: fingerprint(cmd, &report.cases),
             passed: report.cases.iter().map(|name| report.key(name)).collect(),
-            can_settle_failure,
+            retry,
             package: (cargo && command == report.runner).then_some(report),
         })
     }
