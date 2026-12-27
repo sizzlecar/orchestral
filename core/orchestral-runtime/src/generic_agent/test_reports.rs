@@ -96,7 +96,7 @@ impl TestHistory {
         } else if self.fresh.is_empty() {
             Some("Files changed after a test started. Recheck affected tests before claiming they pass on the final version, or state what remains unverified.")
         } else {
-            Some("Some results predate edits. Use each newer result only for what it checked. Don't repeat up-to-date checks. Verify missing requirements or report gaps.")
+            Some("Some results predate edits. Use each newer result only for what it checked. Avoid redundant runs. Honor requested repeats. Verify or disclose gaps.")
         }
     }
 }
@@ -912,7 +912,8 @@ mod tests {
         assert_eq!(history.stale, BTreeSet::from([list_identity(all)]));
         let mixed = history.recheck_notice(false).unwrap();
         assert_ne!(mixed, stale);
-        assert!(mixed.contains("Don't repeat up-to-date checks"));
+        assert!(mixed.contains("Avoid redundant runs"));
+        assert!(mixed.contains("Honor requested repeats"));
         assert!(evidence.needs_review());
         let mut resumed = CommandEvidence::continuing(history);
         assert_eq!(resumed.history().recheck_notice(false), Some(mixed));
