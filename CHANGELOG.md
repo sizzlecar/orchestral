@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- A complete, broader Cargo or verbose Python unittest recheck can resolve a
+  single named failure within a Run without an extra model request. An edit
+  invalidates the evidence for that case. Partial, skipped, or mismatched
+  results still need review. Finish interrupted Runs on the previous binary
+  before upgrading the review contract.
+
 - Reject the whole tool batch before any write when a command has invalid
   session controls, a blank or NUL-containing command or directory, or a
   missing required escalation reason. A corrected retry can run without
