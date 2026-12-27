@@ -87,6 +87,20 @@ pub(super) struct TestHistory {
     pub(super) fresh: BTreeSet<Digest>,
 }
 
+impl TestHistory {
+    // A different command can supply newer results without settling the
+    // original scope. Only change the planning hint, never the review gate.
+    pub(super) fn recheck_notice(&self, local_stale: bool) -> Option<&'static str> {
+        if self.stale.is_empty() && !local_stale {
+            None
+        } else if self.fresh.is_empty() {
+            Some("Files changed after a test started. Recheck affected tests before claiming they pass on the final version, or state what remains unverified.")
+        } else {
+            Some("Some results predate edits. Use each newer result only for what it checked. Avoid redundant runs. Honor requested repeats. Verify or disclose gaps.")
+        }
+    }
+}
+
 impl From<&GenericModelContextTrace> for TestHistory {
     fn from(trace: &GenericModelContextTrace) -> Self {
         Self {
@@ -871,6 +885,46 @@ mod tests {
                 assert!(!checks.needs_review());
             }
         }
+    }
+
+    #[tokio::test]
+    async fn partial_recheck_changes_the_hint_without_settling_the_old_command() {
+        let rt = runtime();
+        let pass = result("1 passed", None, false);
+        let mut evidence = CommandEvidence::default();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd": cmd}));
+        let all = "pytest -q && git diff --check";
+        evidence.observe(&rt, &run("initial", all), &pass).await;
+        assert_eq!(evidence.history().recheck_notice(false), None);
+        evidence
+            .observe(&rt, &call("write", FILE_EDIT_ID, json!({})), &pass)
+            .await;
+        let stale = evidence.history().recheck_notice(false).unwrap();
+        assert_eq!(TestHistory::default().recheck_notice(true), Some(stale));
+        evidence
+            .observe(&rt, &run("cut", "pytest -q"), &result("1 pa", None, true))
+            .await;
+        assert_eq!(evidence.history().recheck_notice(false), Some(stale));
+        evidence
+            .observe(&rt, &run("suite", "pytest -q"), &pass)
+            .await;
+        let history = evidence.history();
+        assert_eq!(history.stale, BTreeSet::from([list_identity(all)]));
+        let mixed = history.recheck_notice(false).unwrap();
+        assert_ne!(mixed, stale);
+        assert!(mixed.contains("Avoid redundant runs"));
+        assert!(mixed.contains("Honor requested repeats"));
+        assert!(evidence.needs_review());
+        let mut resumed = CommandEvidence::continuing(history);
+        assert_eq!(resumed.history().recheck_notice(false), Some(mixed));
+        assert!(resumed.needs_review());
+        resumed
+            .observe(&rt, &call("write2", FILE_EDIT_ID, json!({})), &pass)
+            .await;
+        assert_eq!(resumed.history().recheck_notice(false), Some(stale));
+        evidence.observe(&rt, &run("all", all), &pass).await;
+        assert_eq!(evidence.history().recheck_notice(false), None);
+        assert!(!evidence.needs_review());
     }
 
     #[tokio::test]

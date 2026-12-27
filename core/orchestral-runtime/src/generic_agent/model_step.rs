@@ -222,7 +222,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             ModelContextBudget {
                 empty_test_reports,
-                stale_tests: !test_history.stale.is_empty(),
+                recheck_notice: test_history
+                    .recheck_notice(stale_test_reports.is_some_and(|reports| !reports.is_empty())),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools.step_notice(
                     reserve_review_step

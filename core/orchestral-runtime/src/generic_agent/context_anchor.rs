@@ -159,6 +159,7 @@ pub(super) async fn replay_started_context(
         recovery,
         trace.reserve_review_step,
     );
+    let test_history = TestHistory::from(trace);
     let projection = project_model_context(
         inner,
         request,
@@ -168,8 +169,7 @@ pub(super) async fn replay_started_context(
         Some(trace.through_session_seq),
         ModelContextBudget {
             empty_test_reports: Some(&trace.empty_test_reports),
-            stale_tests: !trace.stale_test_reports.is_empty()
-                || !trace.stale_test_commands.is_empty(),
+            recheck_notice: test_history.recheck_notice(!trace.stale_test_reports.is_empty()),
             final_instruction: tools.final_instruction.as_deref(),
             step_notice: tools.step_notice(
                 trace.reserve_review_step
@@ -206,7 +206,7 @@ pub(super) async fn replay_started_context(
             ambiguous: trace.ambiguous_test_reports.clone(),
             reserve_review_step: trace.reserve_review_step,
         },
-        trace.into(),
+        test_history,
     ) != *trace
         || rebuilt.request_id != *request_id
         || model_request_digest(&rebuilt)
