@@ -102,6 +102,20 @@ impl TestHistory {
         !self.stale.is_empty() || !self.failed.is_empty() || !self.incomplete.is_empty()
     }
 
+    // A local failure is evidence for the next decision, not permission
+    // to edit. Never replay this advice from another Run's failed commands.
+    pub(super) fn planning_notice(
+        &self,
+        local_stale: bool,
+        local_failed: bool,
+    ) -> Option<&'static str> {
+        self.recheck_notice(local_stale).or_else(|| {
+            (local_failed && !self.failed.is_empty() && self.fresh.is_empty()).then_some(
+                "Distinguish the reported symptom from the requested outcome. Compare the failure with both. If asked to fix the behavior it exposes, repair and recheck within scope. For diagnosis only, leave files unchanged.",
+            )
+        })
+    }
+
     // A different command can supply newer results without settling the
     // original scope. Only change the planning hint, never the review gate.
     pub(super) fn recheck_notice(&self, local_stale: bool) -> Option<&'static str> {
@@ -1537,6 +1551,39 @@ done
                 "dropped_bytes":0, "truncated":truncated
             })),
         }
+    }
+
+    #[tokio::test]
+    async fn failure_guidance_only_applies_to_unresolved_local_reports() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd": FOCUS}));
+        evidence
+            .observe(&rt, &run("red"), &report(1, ONE_FAILED, false))
+            .await;
+        let failed = evidence.history();
+        let local = !evidence.failed_reports().is_empty();
+        let hint = failed.planning_notice(false, local).unwrap();
+        assert!(hint.contains("requested outcome") && hint.contains("diagnosis only"));
+        let next = CommandEvidence::continuing(failed.clone());
+        assert!(next
+            .history()
+            .planning_notice(false, !next.failed_reports().is_empty())
+            .is_none());
+        assert_eq!(
+            failed.planning_notice(true, true),
+            failed.recheck_notice(true)
+        );
+        evidence.edited();
+        evidence
+            .observe(
+                &rt,
+                &call("suite", EXEC_COMMAND_ID, json!({"cmd": SUITE})),
+                &report(0, BOTH_PASSED, false),
+            )
+            .await;
+        assert!(evidence.history().planning_notice(false, true).is_none());
+        assert!(!evidence.needs_review());
     }
 
     #[tokio::test]
