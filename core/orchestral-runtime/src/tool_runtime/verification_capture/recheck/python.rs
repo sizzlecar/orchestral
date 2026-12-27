@@ -67,16 +67,26 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
     let mut lines = stderr.lines().peekable();
     let mut cases = BTreeSet::new();
     let mut selected_class = None;
+    let mut layout = None;
     loop {
         let row = lines.next()?;
         if row.is_empty() {
             break;
         }
         let (label, outcome) = row.split_once(" ... ")?;
-        let (method, name) = label.strip_suffix(')')?.split_once(" (")?;
-        let (class, last) = name.rsplit_once('.')?;
+        let (method, path) = label.strip_suffix(')')?.split_once(" (")?;
+        let (prefix, last) = path.rsplit_once('.')?;
+        // Older unittest prints the method only before the parentheses.
+        // Never mix that layout with a fully qualified name in the same
+        // report or across the two invocations.
+        let qualified = method == last;
+        if *layout.get_or_insert(qualified) != qualified || !identifier(method) {
+            return None;
+        }
+        let class = if qualified { prefix } else { path };
         let (module, _) = class.rsplit_once('.')?;
-        if method != last || !name.split('.').all(identifier) || !cases.insert(name.to_owned()) {
+        let name = format!("{class}.{method}");
+        if !class.split('.').all(identifier) || !cases.insert(name.clone()) {
             return None;
         }
         match (exit, outcome) {
@@ -122,7 +132,7 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
         return None;
     }
     Some(NamedRun {
-        runner: runner.to_owned(),
+        runner: format!("{runner}\0{}", layout?),
         cases,
     })
 }
@@ -189,6 +199,25 @@ OK
         }
         let plain = failed().replace(": 'one' != 'two'\n- one\n+ two\n", "");
         assert!(parse(SINGLE, 1, "", &plain).is_some());
+    }
+
+    #[test]
+    fn older_class_labels_require_a_consistent_method_and_module() {
+        let fail = failed().replace("(pkg.rules.Bounds.test_limit)", "(pkg.rules.Bounds)");
+        let ok = passed()
+            .replace("(pkg.rules.Bounds.test_limit)", "(pkg.rules.Bounds)")
+            .replace("(pkg.rules.Bounds.test_min)", "(pkg.rules.Bounds)");
+        let focused = parse(SINGLE, 1, "", &fail).unwrap();
+        let suite = parse(SUITE, 0, "", &ok).unwrap();
+        assert_eq!(focused.runner, suite.runner);
+        assert!(focused.cases.is_subset(&suite.cases));
+        assert_ne!(
+            focused.runner,
+            parse(SUITE, 0, "", &passed()).unwrap().runner
+        );
+        let mixed = passed().replace("(pkg.rules.Bounds.test_limit)", "(pkg.rules.Bounds)");
+        assert!(parse(SUITE, 0, "", &mixed).is_none());
+        assert!(parse(SINGLE, 1, "", &fail.replace("test_limit", "test_else")).is_none());
     }
 
     #[test]
