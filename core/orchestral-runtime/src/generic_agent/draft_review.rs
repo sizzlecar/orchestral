@@ -349,8 +349,33 @@ pub(super) struct Review<'a> {
 // checkpoint is durable so the Session can retain the unverified draft.
 pub(super) enum Verdict {
     Allow,
-    Reject,
+    Withheld(ReviewFailure),
     InvalidUsage(AgentFailure),
+}
+
+// Keep the trigger (test evidence) and disposition (review outcome)
+// separate. Never put backend errors, verdict text or draft content in
+// the user-facing reason.
+pub(super) enum ReviewFailure {
+    Rejected,
+    Invalid,
+    OutputLimit,
+    Interrupted,
+    TimedOut,
+    Superseded,
+}
+
+impl ReviewFailure {
+    pub(super) fn description(self) -> &'static str {
+        match self {
+            Self::Rejected => "Draft review rejected the reply.",
+            Self::Invalid => "Draft review returned an invalid verdict.",
+            Self::OutputLimit => "Draft review reached the output limit.",
+            Self::Interrupted => "Draft review stream was interrupted.",
+            Self::TimedOut => "Draft review timed out.",
+            Self::Superseded => "Draft review was interrupted by a run update.",
+        }
+    }
 }
 
 impl Review<'_> {
@@ -428,8 +453,8 @@ impl Review<'_> {
         Some(Check { request, budget })
     }
 
-    // None means no model step was spent. Reject includes ambiguous or
-    // interrupted responses. Never retry or interpret a review as tool use.
+    // None means no model step was spent. Never retry a review or
+    // interpret it as tool use.
     pub(super) async fn run(
         self,
         inner: &GenericInner,
@@ -479,14 +504,14 @@ impl Review<'_> {
         let child = cancellation.child_token();
         let _guard = child.clone().drop_guard();
         let mut usage = None;
-        let allowed = tokio::select! {
+        let decision = tokio::select! {
             biased;
-            _ = cancellation.cancelled() => false,
-            _ = steer.changed() => false,
+            _ = cancellation.cancelled() => Err(ReviewFailure::Superseded),
+            _ = steer.changed() => Err(ReviewFailure::Superseded),
             result = tokio::time::timeout(
                 Duration::from_secs(15),
                 collect(inner, request, child, &mut usage)
-            ) => matches!(result, Ok(Some(true))),
+            ) => result.unwrap_or(Err(ReviewFailure::TimedOut)),
         };
         let valid = validate_observed_usage(&inner.config, run, total, usage.as_ref(), budget);
         append_checkpoint(
@@ -496,7 +521,7 @@ impl Review<'_> {
             GenericCheckpointEvent::DraftReviewObserved {
                 round,
                 request_id,
-                allowed: allowed && valid.is_ok(),
+                allowed: decision.is_ok() && valid.is_ok(),
                 usage: usage.clone(),
             },
         )?;
@@ -506,10 +531,9 @@ impl Review<'_> {
         if let Some(observed) = usage {
             merge_usage(total, observed);
         }
-        Ok(Some(if allowed {
-            Verdict::Allow
-        } else {
-            Verdict::Reject
+        Ok(Some(match decision {
+            Ok(()) => Verdict::Allow,
+            Err(cause) => Verdict::Withheld(cause),
         }))
     }
 }
@@ -519,33 +543,38 @@ async fn collect(
     request: ModelRequest,
     cancel: CancellationToken,
     usage: &mut Option<ModelUsage>,
-) -> Option<bool> {
+) -> Result<(), ReviewFailure> {
     let id = request.request_id.clone();
     let mut stream = crate::model_stream::open(inner.backend.as_ref(), request, cancel)
         .await
-        .ok()?;
+        .map_err(|_| ReviewFailure::Interrupted)?;
     let mut answer = String::new();
     let mut invalid = false;
     let mut seq = 1u64;
     while let Some(item) = stream.next().await {
-        let envelope = item.ok()?;
-        envelope.validate_for(&id, seq).ok()?;
-        seq = seq.checked_add(1)?;
+        let envelope = item.map_err(|_| ReviewFailure::Interrupted)?;
+        envelope
+            .validate_for(&id, seq)
+            .map_err(|_| ReviewFailure::Invalid)?;
+        seq = seq.checked_add(1).ok_or(ReviewFailure::Invalid)?;
         match envelope.payload {
             ModelEvent::Usage { usage: observed } => *usage = Some(observed),
             ModelEvent::TextDelta { delta } if answer.len().saturating_add(delta.len()) <= 64 => {
                 answer.push_str(&delta)
             }
             ModelEvent::Finish { reason } => {
-                return Some(
-                    !invalid && reason == ModelFinishReason::Stop && answer.trim() == "ALLOW",
-                )
+                return match (reason, invalid, answer.trim()) {
+                    (ModelFinishReason::Stop, false, "ALLOW") => Ok(()),
+                    (ModelFinishReason::Stop, false, "REJECT") => Err(ReviewFailure::Rejected),
+                    (ModelFinishReason::Length, ..) => Err(ReviewFailure::OutputLimit),
+                    _ => Err(ReviewFailure::Invalid),
+                }
             }
             ModelEvent::Continuation { .. } | ModelEvent::ReasoningSummaryDelta { .. } => {}
             _ => invalid = true,
         }
     }
-    None
+    Err(ReviewFailure::Interrupted)
 }
 
 #[cfg(test)]

@@ -764,8 +764,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         verification_issue =
                                             Some(draft_review::step_limit_issue(evidence));
                                     }
-                                    Some(draft_review::Verdict::Reject) | None => {
-                                        verification_issue = Some(issue.to_owned());
+                                    Some(draft_review::Verdict::Withheld(cause)) => {
+                                        verification_issue =
+                                            Some(format!("{issue} {}", cause.description()));
+                                    }
+                                    None => {
+                                        verification_issue =
+                                            Some(format!("{issue} Draft review did not start."));
                                     }
                                 }
                             }

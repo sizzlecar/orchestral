@@ -4,6 +4,9 @@ use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerifi
 #[derive(Clone, Copy, PartialEq)]
 enum Review {
     Reject,
+    Malformed,
+    Interrupted,
+    TimedOut,
     NoSteps,
     MissingUsage,
     Allow,
@@ -53,6 +56,8 @@ impl ModelBackend for VerificationModel {
             assert_eq!(request.messages.len(), 2);
             let (cap, verdict, reason) = match self.review {
                 Review::Reject => (2048, "REJECT", ModelFinishReason::Stop),
+                Review::Malformed => (2048, "ALLOW private text", ModelFinishReason::Stop),
+                Review::Interrupted | Review::TimedOut => (2048, "ALLOW", ModelFinishReason::Stop),
                 Review::NoSteps => panic!("review exceeded the model step limit"),
                 Review::MissingUsage => (64 - 2 * 4, "ALLOW", ModelFinishReason::Stop),
                 Review::Allow => {
@@ -102,6 +107,11 @@ impl ModelBackend for VerificationModel {
                 },
             );
         }
+        let hang = self.review == Review::TimedOut && request.tools.is_empty();
+        if hang || (self.review == Review::Interrupted && request.tools.is_empty()) {
+            // An ALLOW token without the terminal event is not a verdict.
+            assert!(matches!(events.pop(), Some(ModelEvent::Finish { .. })));
+        }
         Ok(
             stream::iter(events.into_iter().enumerate().map(move |(i, payload)| {
                 Ok(ModelStreamEvent {
@@ -111,19 +121,25 @@ impl ModelBackend for VerificationModel {
                     payload,
                 })
             }))
+            .chain(stream::pending().take(usize::from(hang)))
             .boxed(),
         )
     }
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    use Review::{Allow, MissingUsage, NoSteps, Reject, Truncated};
+    use Review::{
+        Allow, Interrupted, Malformed, MissingUsage, NoSteps, Reject, TimedOut, Truncated,
+    };
     for (explicit, exit, stdout, review, expected_issue, calls) in [
         (true, 7, "", Reject, Some("verification_failed:"), 2),
         (false, 7, "", Reject, Some("verification_failed:"), 3),
+        (false, 7, "", Malformed, Some("verification_failed:"), 3),
+        (false, 7, "", TimedOut, Some("verification_failed:"), 3),
+        (false, 7, "", Interrupted, Some("verification_failed:"), 3),
         (false, 7, "", NoSteps, Some("verification_failed:"), 2),
         (false, 7, "", Allow, None, 3),
         (false, 7, "", Truncated, Some("verification_failed:"), 3),
@@ -225,7 +241,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         let reply = Content::text(text);
         let mut outputs = Vec::new();
         loop {
-            let item = tokio::time::timeout(std::time::Duration::from_secs(2), stream.next())
+            let item = tokio::time::timeout(std::time::Duration::from_secs(20), stream.next())
                 .await
                 .expect("provider timed out")
                 .expect("missing terminal event")
@@ -267,6 +283,25 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                             reason.contains("No model steps remained"),
                             review == NoSteps
                         );
+                        let cause = match review {
+                            Reject if !explicit => Some("Draft review rejected the reply."),
+                            Malformed => Some("Draft review returned an invalid verdict."),
+                            TimedOut => Some("Draft review timed out."),
+                            Interrupted => Some("Draft review stream was interrupted."),
+                            Truncated => Some("Draft review reached the output limit."),
+                            _ => None,
+                        };
+                        if let Some(cause) = cause {
+                            assert!(reason.ends_with(cause), "{reason}");
+                        } else {
+                            assert!(!reason.contains("Draft review"));
+                        }
+                        assert!(!reason.contains("private"));
+                        let records = sessions.load_session(&session).await.unwrap();
+                        assert!(records.iter().any(|record| matches!(
+                            &record.payload,
+                            AgentSessionEvent::RunOutputUnverified { issue, .. } if *issue == reason
+                        )));
                         assert!(outputs.is_empty());
                         let usage = partial.usage.unwrap();
                         assert_eq!(usage.input_tokens, Some(calls * 11));

@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- When an answer is withheld after a test check, the CLI and session
+  journal distinguish an explicit rejection from a review timeout,
+  interrupted stream, output limit, invalid verdict or skipped review.
+  Unverified replies still do not count as successful deliveries.
+
 - In a follow-up, a complete named test report after read-only checks
   can refresh the same previously passing command in the same scope.
   Earlier failures and incomplete test selections still require review.
