@@ -194,6 +194,8 @@ Host 拒绝审批后，Generic Agent 会跳过同批未执行的工具。本轮�
 
 从同一终端启动 Orchestral 时，本地 Agent 命令会继承 `CARGO_INCREMENTAL`、`CARGO_PROFILE_DEV_DEBUG` 和 `CARGO_PROFILE_TEST_DEBUG` 的受支持值，方便 Cargo 复用兼容的构建产物。
 
+内置 Agent 直接运行 `npm test`、`npm run test`、`pnpm test`、`yarn test` 或 `bun test` 等命令时，测试失败会触发答复复核。测试通过后再用内置工具编辑文件，也可能触发复核。每轮最多增加一次模型请求。自定义脚本和管道命令可能无法识别。仅凭退出码为零，无法确认具体用例是否执行。
+
 <details>
 <summary>可选 · 脚本如何要求指定测试通过</summary>
 

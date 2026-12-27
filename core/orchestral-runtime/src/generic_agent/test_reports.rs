@@ -53,6 +53,22 @@ fn direct_test_command(command: &str, script_report: bool) -> bool {
         }
         "pytest" | "py.test" => true,
         "node" => args.next() == Some("--test"),
+        // Package managers typically run tests through a child process.
+        // Identify the direct test entry point, never an arbitrary script
+        // or a package whose name happens to be "test". Keep the original
+        // command (including suite selectors) as the retry identity.
+        "npm" | "pnpm" | "yarn" | "bun" => {
+            args.next_if_eq(&"--silent");
+            let test = match args.next() {
+                Some("test") => true,
+                Some("t") => name == "npm",
+                Some("run") => args.next() == Some("test"),
+                Some("run-script") => name == "npm" && args.next() == Some("test"),
+                _ => false,
+            };
+            test && !args
+                .any(|arg| matches!(arg, "-h" | "--if-present" | "--dry-run" | "--listTests"))
+        }
         _ if matches!(name, "python" | "python3")
             || name
                 .strip_prefix("python3.")
@@ -1081,6 +1097,68 @@ mod tests {
         ] {
             assert!(!direct_test_command(cmd, true), "{cmd}");
         }
+    }
+
+    #[test]
+    fn package_test_commands_are_distinct_from_installation_listing_and_other_scripts() {
+        for cmd in [
+            "npm test",
+            "npm t -- --runInBand",
+            "npm run test -- --watch=false",
+            "/opt/bin/npm --silent run-script test",
+            "pnpm test",
+            "pnpm run test --reporter dot",
+            "yarn test",
+            "yarn run test",
+            "bun test",
+            "bun run test",
+        ] {
+            assert!(direct_test_command(cmd, false), "{cmd}");
+        }
+        for cmd in [
+            "npm install test",
+            "npm run",
+            "npm run test:setup",
+            "npm start test",
+            "npm test --if-present",
+            "npm test --dry-run",
+            "npm test -- --listTests",
+            "npm run test -- --help",
+            "npm test && echo ok",
+            "npm test | cat",
+            "npm exec test",
+            "pnpm dlx test",
+            "yarn add test",
+            "bun run test.js",
+        ] {
+            assert!(!direct_test_command(cmd, true), "{cmd}");
+        }
+    }
+
+    #[tokio::test]
+    async fn package_test_failure_survives_a_turn_until_the_matching_test_is_rerun() {
+        let rt = runtime();
+        let mut first = CommandEvidence::default();
+        let test = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"assertion failed",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let cmd = "npm run test -- unit";
+        first.observe(&rt, &test("fail", cmd), &failed).await;
+        assert!(first.needs_review());
+        assert_eq!(first.history().failed.len(), 1);
+
+        let pass = result("passed", None, false);
+        let mut next = CommandEvidence::continuing(first.history());
+        next.observe(&rt, &test("other", "npm run test -- integration"), &pass)
+            .await;
+        assert!(next.needs_review() && next.has_prior_failure());
+        next.observe(&rt, &test("retry", cmd), &pass).await;
+        assert!(!next.needs_review());
+        assert!(next.history().failed.is_empty());
     }
 
     #[tokio::test]

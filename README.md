@@ -202,6 +202,8 @@ If the Host denies an approval request, the Generic Agent skips the rest of that
 
 Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment.
 
+When the built-in Agent runs a direct test command such as `npm test`, `npm run test`, `pnpm test`, `yarn test` or `bun test`, a failure can trigger a review before it delivers an answer. Editing files with built-in tools after a successful check can also trigger review. This uses at most one additional model request per turn. Arbitrary scripts and shell pipelines can fall outside this check. A zero exit code alone cannot confirm which tests ran.
+
 <details>
 <summary>Optional · Require a specific check in a script</summary>
 
