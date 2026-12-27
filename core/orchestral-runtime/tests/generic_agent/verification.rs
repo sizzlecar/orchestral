@@ -1,8 +1,16 @@
 use super::*;
 use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerification};
 
+#[derive(Clone, Copy, PartialEq)]
+enum Review {
+    Reject,
+    MissingUsage,
+    Allow,
+    Truncated,
+}
+
 struct VerificationModel {
-    omit_review_usage: bool,
+    review: Review,
 }
 
 #[async_trait]
@@ -19,28 +27,42 @@ impl ModelBackend for VerificationModel {
         _: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         let call_id = ModelToolCallId::new("check");
+        let mut output_tokens = 4;
+        if self.review == Review::Truncated {
+            // The review cannot exceed the original request's smaller reservation.
+            assert_eq!(request.max_output_tokens, Some(1024));
+        }
         let mut events = if request.messages.iter().any(|m| m.role == ModelRole::Tool) {
-            // The same two deltas are correct only in the positive control.
+            let report = match self.review {
+                Review::Allow | Review::Truncated => "failed.",
+                _ => "passed.",
+            };
             vec![
                 ModelEvent::TextDelta {
                     delta: "Tests ".into(),
                 },
                 ModelEvent::TextDelta {
-                    delta: "passed.".into(),
+                    delta: report.into(),
                 },
                 ModelEvent::Finish {
                     reason: ModelFinishReason::Stop,
                 },
             ]
         } else if request.tools.is_empty() {
-            assert!(request.max_output_tokens.is_some_and(|cap| cap <= 512));
             assert_eq!(request.messages.len(), 2);
-            let verdict = if self.omit_review_usage {
-                assert_eq!(request.max_output_tokens, Some(64 - 2 * 4));
-                "ALLOW"
-            } else {
-                "REJECT"
+            let (cap, verdict, reason) = match self.review {
+                Review::Reject => (2048, "REJECT", ModelFinishReason::Stop),
+                Review::MissingUsage => (64 - 2 * 4, "ALLOW", ModelFinishReason::Stop),
+                Review::Allow => {
+                    output_tokens = 900;
+                    (2048, "ALLOW", ModelFinishReason::Stop)
+                }
+                Review::Truncated => {
+                    output_tokens = 1024;
+                    (1024, "ALLOW", ModelFinishReason::Length)
+                }
             };
+            assert_eq!(request.max_output_tokens, Some(cap));
             vec![
                 ModelEvent::ReasoningSummaryDelta {
                     delta: "private verdict".into(),
@@ -48,9 +70,7 @@ impl ModelBackend for VerificationModel {
                 ModelEvent::TextDelta {
                     delta: verdict.into(),
                 },
-                ModelEvent::Finish {
-                    reason: ModelFinishReason::Stop,
-                },
+                ModelEvent::Finish { reason },
             ]
         } else {
             vec![
@@ -69,13 +89,13 @@ impl ModelBackend for VerificationModel {
                 },
             ]
         };
-        if !self.omit_review_usage || !request.tools.is_empty() {
+        if self.review != Review::MissingUsage || !request.tools.is_empty() {
             events.insert(
                 events.len() - 1,
                 ModelEvent::Usage {
                     usage: ModelUsage {
                         input_tokens: Some(11),
-                        output_tokens: Some(4),
+                        output_tokens: Some(output_tokens),
                     },
                 },
             );
@@ -98,14 +118,24 @@ impl ModelBackend for VerificationModel {
 async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    for (explicit, exit, stdout, expected_issue, calls) in [
-        (true, 7, "", Some("verification_failed:"), 2),
-        (false, 7, "", Some("verification_failed:"), 3),
-        (true, 0, empty, Some("verification_empty:"), 2),
-        (true, 0, passed, None, 2),
-        (false, 0, empty, Some("verification_empty:"), 3),
-        (false, 0, empty, Some("model_usage_missing"), 3),
-        (false, 0, passed, None, 2),
+    use Review::{Allow, MissingUsage, Reject, Truncated};
+    for (explicit, exit, stdout, review, expected_issue, calls) in [
+        (true, 7, "", Reject, Some("verification_failed:"), 2),
+        (false, 7, "", Reject, Some("verification_failed:"), 3),
+        (false, 7, "", Allow, None, 3),
+        (false, 7, "", Truncated, Some("verification_failed:"), 3),
+        (true, 0, empty, Reject, Some("verification_empty:"), 2),
+        (true, 0, passed, Reject, None, 2),
+        (false, 0, empty, Reject, Some("verification_empty:"), 3),
+        (
+            false,
+            0,
+            empty,
+            MissingUsage,
+            Some("model_usage_missing"),
+            3,
+        ),
+        (false, 0, passed, Reject, None, 2),
     ] {
         // Use the real command contract and effect journal without launching a shell.
         let descriptor = workspace_exec_command_descriptor(ToolRestriction {
@@ -148,11 +178,14 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             workdir: std::env::current_dir().unwrap().display().to_string(),
             allow_default_workdir: true,
         });
-        let omit_review_usage = expected_issue == Some("model_usage_missing");
+        if review == Truncated {
+            config.reserved_output_tokens = 1024;
+        }
+        let omit_review_usage = review == MissingUsage;
         let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
         let session = AgentSessionId::new("verified-session");
         let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
-            Arc::new(VerificationModel { omit_review_usage }),
+            Arc::new(VerificationModel { review }),
             config,
             runtime,
             RunToolGrant { bounds },
@@ -178,7 +211,12 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         )
         .unwrap();
         let mut stream = provider.start(request).await.unwrap().stream;
-        let reply = Content::text("Tests passed.");
+        let (text, expected_output) = match review {
+            Allow => ("Tests failed.", 8 + 900),
+            Truncated => ("Tests failed.", 8 + 1024),
+            _ => ("Tests passed.", calls * 4),
+        };
+        let reply = Content::text(text);
         let mut outputs = Vec::new();
         loop {
             let item = tokio::time::timeout(std::time::Duration::from_secs(2), stream.next())
@@ -222,7 +260,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                         assert!(outputs.is_empty());
                         let usage = partial.usage.unwrap();
                         assert_eq!(usage.input_tokens, Some(calls * 11));
-                        assert_eq!(usage.output_tokens, Some(calls * 4));
+                        assert_eq!(usage.output_tokens, Some(expected_output));
                         assert_eq!(partial.response, Some(reply));
                         assert_eq!(partial.unresolved_issues, [reason]);
                         break;
@@ -231,7 +269,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                         assert!(expected_issue.is_none());
                         let usage = delivery.usage.unwrap();
                         assert_eq!(usage.input_tokens, Some(calls * 11));
-                        assert_eq!(usage.output_tokens, Some(calls * 4));
+                        assert_eq!(usage.output_tokens, Some(expected_output));
                         assert_eq!(delivery.final_response, reply);
                         assert_eq!(outputs, [vec![reply]]);
                         break;

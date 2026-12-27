@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Reserve up to 2,048 output tokens for the single test-result review.
+  This includes any reasoning the provider counts before returning a verdict.
+  Smaller model, context, Run and cost limits still apply. A truncated
+  verdict still withholds the draft. Finish interrupted tool Runs on the
+  original binary before upgrading.
+
 - Ask the agent to choose checks that expose the reported bug and look at
   callers when local tests miss it. When failed or stale tests remain close
   to the model step limit, remind the agent to allow time for reply review.
