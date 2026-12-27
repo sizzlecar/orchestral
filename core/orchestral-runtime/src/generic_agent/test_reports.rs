@@ -1312,6 +1312,34 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn skipped_quiet_retry_after_checks_keeps_the_failed_list_across_runs() {
+        let rt = runtime();
+        let command = "git diff --check && pytest -qq";
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":command}));
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"F [100%]\n","stderr":"",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("failed"), &failed).await;
+        let history = evidence.history();
+        assert_eq!(history.failed.len(), 1);
+        let mut next = CommandEvidence::continuing(history.clone());
+        next.observe(&rt, &run("skipped"), &result("s [100%]\n", None, false))
+            .await;
+        assert!(next.needs_review() && next.has_prior_failure());
+        assert_eq!(next.empty_reports().len(), 1);
+        assert_eq!(next.history().failed, history.failed);
+        assert!(next.history().fresh.is_empty());
+        let mut last = CommandEvidence::continuing(next.history());
+        last.observe(&rt, &run("passed"), &result(". [100%]\n", None, false))
+            .await;
+        assert!(!last.needs_review());
+    }
+
+    #[tokio::test]
     async fn check_prefix_failure_belongs_to_the_list_even_when_tests_never_started() {
         let rt = runtime();
         let mut evidence = CommandEvidence::default();

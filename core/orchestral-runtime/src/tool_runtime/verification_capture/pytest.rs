@@ -223,6 +223,7 @@ mod tests {
         for cmd in [
             "pytest -qq",
             "./.env/bin/python3 -B -m pytest -q -q tests/",
+            "git diff --check && cargo fmt --all -- --check && pytest -qq",
             "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3.13 -m pytest --quiet --quiet",
         ] {
             for report in ["sx     [100%]\n", &wrapped] {
@@ -275,6 +276,9 @@ mod tests {
             "echo pytest -qq",
             "python -m other pytest -qq",
             "pytest -qq && true",
+            "git diff --check && pytest -qq && true",
+            "pytest && pytest -qq",
+            "cat report && pytest -qq",
             "pytest -qq; echo x",
             "pytest -qq | cat",
             "pytest -qq\ntrue",
