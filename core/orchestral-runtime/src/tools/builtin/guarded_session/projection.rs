@@ -46,8 +46,14 @@ impl ReadableRecord {
         };
         match &record.payload {
             AgentSessionEvent::RunInputCommitted { message }
-            | AgentSessionEvent::RunOutputUnverified { message, .. }
             | AgentSessionEvent::RunOutputCommitted { message, .. } => project(message, "message"),
+            AgentSessionEvent::RunOutputUnverified { issue, .. } => {
+                // Keep the same Host observation as ordinary history and compaction.
+                // Replace the entire message before indexing or resolving pointers.
+                result.value["payload"]["message"] =
+                    serde_json::to_value(crate::session_context::unverified_output(issue))
+                        .map_err(|error| error.to_string())?;
+            }
             AgentSessionEvent::ToolExchangeCommitted {
                 assistant, tool, ..
             } => {
