@@ -21,6 +21,8 @@ Place model and task flags after the subcommand. A profile selects both service 
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
+On Unix, when the command environment has `python3` without `python` or `nodejs` without `node`, the command tool reports those names to the agent at startup. The hint omits PATH directories and is skipped for relative or empty PATH entries. No program runs during this check. Commands still run as written, and executable names alone cannot guarantee a working installation. Finish interrupted Runs in the original environment before upgrading or switching launchers.
+
 ### Default test checks
 
 Describe the goal directly, for example `orchestral "Fix the failure, run the relevant tests and report the results."` The built-in Agent chooses checks based on the task and project. Look at which commands actually ran and what they reported. A successfully delivered reply can still report failing tests.
