@@ -53,7 +53,7 @@ fn affordable_tools(
 pub(super) struct RoundTools<'a> {
     pub(super) definitions: Cow<'a, [ModelToolDefinition]>,
     pub(super) final_instruction: Option<String>,
-    pub(super) step_notice: Option<&'static str>,
+    notice_steps: Option<u64>,
     suppressed: bool,
 }
 
@@ -99,18 +99,10 @@ impl<'a> RoundTools<'a> {
             };
             // The last step is answer-only. Describe opportunities to request
             // tools, not the number of calls or a guarantee of dispatch.
-            let step_notice = match steps_after_this {
-                Some(3) if remaining.is_none_or(|left| left >= 3) => Some(concat!(
-                    "At most three more responses can request tools, including this one. ",
-                    "Group independent observations now when safe. ",
-                    "Allow separate rounds for changes and verification if needed."
-                )),
-                Some(2) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
-                Some(1) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
-                _ => None,
-            }
-            .filter(|_| {
-                final_instruction.is_none()
+            let notice_steps = steps_after_this.filter(|left| {
+                matches!(left, 1..=3)
+                    && (*left != 3 || remaining.is_none_or(|calls| calls >= 3))
+                    && final_instruction.is_none()
                     && !definitions.is_empty()
                     && remaining != Some(0)
                     && limits.max_input_tokens.is_none()
@@ -119,7 +111,7 @@ impl<'a> RoundTools<'a> {
             });
             return Self {
                 final_instruction,
-                step_notice,
+                notice_steps,
                 definitions,
                 suppressed: false,
             };
@@ -131,8 +123,33 @@ impl<'a> RoundTools<'a> {
         Self {
             definitions: Cow::Borrowed(if suppressed { tools } else { &[] }),
             final_instruction,
-            step_notice: None,
+            notice_steps: None,
             suppressed,
+        }
+    }
+
+    // A pending failure or stale pass can require another model step
+    // after the draft. Keep tools available to collect an exit or resolve
+    // the outstanding check. This advice never changes the actual limits.
+    pub(super) fn step_notice(&self, review_pending: bool) -> Option<&'static str> {
+        match (self.notice_steps?, review_pending) {
+            (1, true) => Some(concat!(
+                "Unresolved test results require a review step after your reply. ",
+                "If possible, answer now and report failures and gaps. ",
+                "Use tools only to finish pending work or resolve those results."
+            )),
+            (2, true) => Some(concat!(
+                "Unresolved test results require a review step after your reply. ",
+                "Finish essential checks now and answer next to leave room for review."
+            )),
+            (3, _) => Some(concat!(
+                "At most three more responses can request tools, including this one. ",
+                "Group independent observations now when safe. ",
+                "Allow separate rounds for changes and verification if needed."
+            )),
+            (2, false) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
+            (1, false) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
+            _ => None,
         }
     }
 

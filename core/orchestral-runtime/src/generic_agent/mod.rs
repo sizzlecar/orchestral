@@ -260,6 +260,8 @@ impl GenericAgentConfig {
                 "Confirm success before dependent steps. ",
                 "Run required Host verification last in the foreground. ",
                 "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
+                "When choosing tests for a fix, prefer one that would fail on the reported behavior. ",
+                "Reuse that check after the fix and check callers when local tests miss it. ",
                 "Keep fixes local unless evidence requires a wider change. ",
                 "Use file_edit for exact replacements, apply_patch across ",
                 "files, file_write for creation or full rewrites. ",

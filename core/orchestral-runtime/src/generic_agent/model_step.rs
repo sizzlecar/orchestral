@@ -220,7 +220,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 empty_test_reports,
                 stale_tests: !test_history.stale.is_empty(),
                 final_instruction: round_tools.final_instruction.as_deref(),
-                step_notice: round_tools.step_notice,
+                step_notice: round_tools
+                    .step_notice(!test_history.failed.is_empty() || !test_history.stale.is_empty()),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()

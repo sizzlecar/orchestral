@@ -89,7 +89,9 @@ group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
 相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v17` 绑定。
+`context_projection_contract = source-positioned-summary+denial+history-retention/v18` 绑定。
+若最后几轮仍有未解决的失败或过期测试，步数提示会提醒模型为答复复核留出一轮。
+恢复时按检查点中保留的失败和过期命令标识重建同一提示，工具权限和预算不变。
 
 续聊保留上一轮用户指令后，在原有历史条数窗口内，先尝试保留该轮最终答复和最新有效的
 运行中摘要，再尝试加入摘要之后的工具交换。候选顺序不跨其他 Run 或更早的用户输入。

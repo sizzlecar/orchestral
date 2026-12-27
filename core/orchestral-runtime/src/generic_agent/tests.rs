@@ -687,7 +687,7 @@ mod context_planning_tests {
         }];
         let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
         assert_eq!(regular.definitions.as_ref(), tools);
-        assert!(regular.step_notice.is_none());
+        assert!(regular.step_notice(false).is_none());
         let mode = RoundTools::new(
             &provider.inner,
             &request,
@@ -907,10 +907,12 @@ mod context_planning_tests {
             // Grouping independent observations would consume this entire
             // call budget before the suggested edit and check rounds.
             assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
-                .step_notice
+                .step_notice(false)
                 .is_none());
-            assert!(view(1).step_notice.is_some());
-            assert!(view(2).step_notice.is_none());
+            assert!(view(1).step_notice(false).is_some());
+            assert!(view(1).step_notice(true).unwrap().contains("answer now"));
+            assert!(!view(1).step_notice(false).unwrap().contains("review step"));
+            assert!(view(2).step_notice(false).is_none());
             let resume = RoundTools::new(
                 &provider.inner,
                 &req,
@@ -919,7 +921,7 @@ mod context_planning_tests {
                 1,
                 Some(OutputRecovery::Resume),
             );
-            assert!(resume.step_notice.is_none());
+            assert!(resume.step_notice(false).is_none());
             assert!(resume.final_instruction.unwrap().contains("output limit"));
             assert_eq!(view(0).definitions.as_ref(), defs);
             assert_eq!(
@@ -928,7 +930,7 @@ mod context_planning_tests {
             );
             assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
             let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
-            assert!(none.step_notice.is_none());
+            assert!(none.step_notice(false).is_none());
             assert!(none.definitions.is_empty());
             assert!(none.final_instruction.unwrap().contains("unverified"));
             let last = RoundTools::new(
@@ -945,7 +947,7 @@ mod context_planning_tests {
                 &[ModelMessage::text(ModelRole::User, "question")],
                 None,
             );
-            assert!(last.step_notice.is_none());
+            assert!(last.step_notice(false).is_none());
             assert!(retry.tool_calls_suppressed());
             retry.validate().unwrap();
             assert!(last.final_instruction.unwrap().contains("output space"));
@@ -1790,6 +1792,8 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
     );
     assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
     assert!(text.contains("verify after edits"));
+    assert!(text.contains("would fail on the reported behavior"));
+    assert!(text.contains("check callers when local tests miss it"));
 }
 
 #[test]

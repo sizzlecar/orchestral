@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Ask the agent to choose checks that expose the reported bug and look at
+  callers when local tests miss it. When failed or stale tests remain close
+  to the model step limit, remind the agent to allow time for reply review.
+  The limit and available actions stay unchanged. Finish interrupted Runs
+  on the original version before switching to context projection v18.
+
 - Show a later successful command beginning with the same test followed
   by `&&` to an already pending reply review. The combined output can
   support an accurate report, but does not clear the recorded failure
