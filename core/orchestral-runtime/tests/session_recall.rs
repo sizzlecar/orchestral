@@ -69,6 +69,10 @@ struct Fixture {
 
 impl Fixture {
     async fn new() -> Self {
+        Self::with_inline_limit(None).await
+    }
+
+    async fn with_inline_limit(limit: Option<u64>) -> Self {
         let runs = Arc::new(InMemoryAgentJournalStore::default());
         let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
         let provider = InternalGenericAgentProvider::new_with_session_journal(
@@ -119,7 +123,10 @@ impl Fixture {
                 guarded_session_read_descriptor(ToolRestriction {
                     bounds: bounds.clone(),
                 }),
-                Arc::new(GuardedSessionReadExecutor::new(runs, sessions.clone())),
+                Arc::new(
+                    GuardedSessionReadExecutor::new(runs, sessions.clone())
+                        .with_inline_output_limit(limit),
+                ),
             )
             .unwrap();
         Self {
@@ -701,4 +708,39 @@ async fn recall_fits_the_longest_escaped_utf8_prefix_and_can_reassemble_it() {
         assert!(serde_jcs::to_vec(&chunk).unwrap().len() > limit);
     }
     assert_eq!(assembled, encoded);
+}
+
+#[tokio::test]
+async fn recall_obeys_the_inline_budget_and_rejects_a_nonprogressing_chunk() {
+    let f = Fixture::with_inline_limit(Some(640)).await;
+    let page = output(
+        f.call(
+            "read-inline",
+            json!({"session_seq":1,"max_bytes": 10_000}),
+            true,
+        )
+        .await,
+    );
+    assert!(serde_jcs::to_vec(&page).unwrap().len() <= 640);
+    let first: SessionReadChunk = serde_json::from_value(page).unwrap();
+    assert!(!first.complete && first.next_offset > 0);
+    let eof = output(
+        f.call(
+            "read-eof",
+            json!({"session_seq":1,"offset":first.total_bytes}),
+            true,
+        )
+        .await,
+    );
+    assert_eq!(eof["content"], "");
+    assert_eq!(eof["complete"], true);
+    let tiny = Fixture::with_inline_limit(Some(16)).await;
+    let result = tiny.call("no-space", json!({"session_seq":1}), true).await;
+    assert!(matches!(
+        result,
+        GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { .. },
+            ..
+        }
+    ));
 }

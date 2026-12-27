@@ -537,6 +537,7 @@ async fn build_agent_host_with_journals(
     };
     let context_tokens = model_backend.descriptor().capabilities.max_context_tokens;
     let artifact_store = build_cli_artifact_store(&config, context_tokens, output_budget)?;
+    let session_inline_limit = artifact_store.inline_output_limit();
     let artifact_reader = GuardedArtifactReadExecutor::new_session_scoped(
         artifact_store.clone(),
         run_journal.clone(),
@@ -573,10 +574,10 @@ async fn build_agent_host_with_journals(
             guarded_session_read_descriptor(ToolRestriction {
                 bounds: recall_bounds.clone(),
             }),
-            Arc::new(GuardedSessionReadExecutor::new(
-                run_journal.clone(),
-                session_journal.clone(),
-            )),
+            Arc::new(
+                GuardedSessionReadExecutor::new(run_journal.clone(), session_journal.clone())
+                    .with_inline_output_limit(session_inline_limit),
+            ),
         )
         .context("register guarded session_read Tool")?;
     if session_timers_enabled {

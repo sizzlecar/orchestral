@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Direct session reads fit the requested UTF-8 content to the actual encoded
+  response, including JSON escaping and cursor metadata. Ordinary reads
+  request 2,560 bytes. Explicit reads can use more within the Host, CLI
+  inline and 16 KiB ceilings. Finish interrupted Runs with the prior binary
+  before upgrading to the new session page contract.
+
 - After an edit, rerunning a command with fewer or different named tests
   keeps the original selection pending for review in the same Run. This
   covers recognized Cargo and verbose unittest reports, including delayed
