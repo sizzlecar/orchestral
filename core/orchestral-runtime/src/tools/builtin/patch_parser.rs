@@ -282,14 +282,17 @@ fn apply_sequential<'a>(
                     *lines = updated;
                     return Ok(());
                 }
-                let basis = if index == 0 {
-                    "in the original file"
+                let (basis, hint) = if index == 0 {
+                    (
+                        "in the original file",
+                        original_context_hint(0..lines.len(), *first, *second, hunk.before.len()),
+                    )
                 } else {
-                    "after earlier hunks"
+                    ("after earlier hunks", String::new())
                 };
                 return Err(PatchParseError::new(format!(
                     "update hunk {} matched more than one location, including lines {} and {} \
-                     {basis}. No files changed. Include more unchanged context.",
+                     {basis}. No files changed. Include more unchanged context.{hint}",
                     index + 1,
                     first + 1,
                     second + 1
@@ -301,6 +304,39 @@ fn apply_sequential<'a>(
         lines.splice(span, replacement);
     }
     Ok(())
+}
+
+// Suggest inspection windows, never a preferred match. Use only the two known
+// positions and the bounds of the original span. Do not inspect or quote any
+// neighboring text, and never translate staged positions into file_read offsets.
+fn original_context_hint(
+    bounds: std::ops::Range<usize>,
+    first: usize,
+    second: usize,
+    matched_lines: usize,
+) -> String {
+    const NEIGHBORS: usize = 3;
+    if matched_lines > 8 {
+        return String::new();
+    }
+    let window = |start: usize| {
+        start.saturating_sub(NEIGHBORS).max(bounds.start)
+            ..(start + matched_lines + NEIGHBORS).min(bounds.end)
+    };
+    let left = window(first);
+    let right = window(second);
+    let page =
+        |span: std::ops::Range<usize>| format!("(offset={}, limit={})", span.start + 1, span.len());
+    let pages = if left.end >= right.start {
+        page(left.start..right.end)
+    } else {
+        format!("{} and {}", page(left), page(right))
+    };
+    format!(
+        " If needed, inspect nearby lines with file_read {pages}. \
+         Retry the full patch with its +/- edits and distinctive adjacent lines \
+         prefixed by a space in this hunk."
+    )
 }
 
 // A repeated span may be located by real edits on both sides. Require every
@@ -390,9 +426,15 @@ fn apply_ordered<'a>(
             .rposition(|span| same_text(span, &hunk.before))
             .ok_or_else(|| PatchParseError::new("inconsistent ordered hunk placement"))?;
         if last != 0 {
+            let lower = if index == 0 {
+                0
+            } else {
+                starts[index - 1] + hunks[index - 1].before.len()
+            };
+            let hint = original_context_hint(lower..cursor, start, start + last, hunk.before.len());
             return Err(PatchParseError::new(format!(
                 "update hunk {} matched more than one location in order, including lines {} and {} \
-                 in the original file. No files changed. Include more unchanged context.",
+                 in the original file. No files changed. Include more unchanged context.{hint}",
                 index + 1, start + 1, start + last + 1
             )));
         }
@@ -546,6 +588,50 @@ mod tests {
             let err = update(text, "-x\n+y").unwrap_err().to_string();
             assert!(err.contains("more than one location"), "{err}");
         }
+    }
+
+    #[test]
+    fn ambiguous_short_hunk_suggests_small_original_windows_without_source_text() {
+        let source = "开始\r\n居中\r\nx\n\nprivate\n5\n6\n7\n8\n9\nx\n结束";
+        let message = update(source, "-x\n+y").unwrap_err().to_string();
+        assert!(message.contains("lines 3 and 11 in the original file"));
+        assert!(message.contains("file_read (offset=1, limit=6) and (offset=8, limit=5)"));
+        assert!(message.contains("full patch with its +/- edits"));
+        for private in ["开始", "private", "结束"] {
+            assert!(!message.contains(private));
+        }
+        assert_eq!(
+            update(source, " 居中\n-x\n+y").unwrap(),
+            source.replacen('x', "y", 1)
+        );
+    }
+
+    #[test]
+    fn ordered_ambiguity_merges_overlapping_windows_within_neighboring_hunks() {
+        let source = "x\nstart\nonly\nx\nx\nstop\nx";
+        let message = update(source, " start\n@@\n x\n+edit\n@@\n stop")
+            .unwrap_err()
+            .to_string();
+        assert!(message.contains("lines 4 and 5 in the original file"));
+        assert!(message.contains("file_read (offset=3, limit=3)."));
+        assert_eq!(
+            update(source, " start\n@@\n only\n x\n+edit\n@@\n stop").unwrap(),
+            "x\nstart\nonly\nx\nedit\nx\nstop\nx"
+        );
+    }
+
+    #[test]
+    fn staged_positions_and_large_repeated_blocks_never_suggest_original_pages() {
+        let staged = update("a\nb", "-a\n+z\n+z\n@@\n-z\n+w")
+            .unwrap_err()
+            .to_string();
+        assert!(staged.contains("after earlier hunks"));
+        assert!(!staged.contains("file_read"));
+        let block = update(&"x\n".repeat(12), &format!("{}+y", " x\n".repeat(9)))
+            .unwrap_err()
+            .to_string();
+        assert!(block.contains("more than one location"));
+        assert!(!block.contains("file_read"));
     }
 
     #[test]
