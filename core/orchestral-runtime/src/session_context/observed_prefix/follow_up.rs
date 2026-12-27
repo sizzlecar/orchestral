@@ -219,6 +219,54 @@ async fn verified_full_history_avoids_metering_each_intermediate_subset() {
 }
 
 #[tokio::test]
+async fn previous_notice_is_not_part_of_hot_cold_or_replayed_session_history() {
+    let mut case = FollowUp::new(20).await;
+    let messages = case.expected[..case.previous.input.messages_len].to_vec();
+    let mut prior = SessionContextProjection {
+        used_input_tokens: size(&messages, &[]),
+        context_estimate: Some(case.meter.estimate_context_input(&messages, &[]).unwrap()),
+        planning: case.engine.planning_trace(&messages, &[], None).unwrap(),
+        messages,
+        included_ranges: vec![],
+        deferred_ranges: vec![],
+        input_budget_tokens: 126_976,
+        through_session_seq: case.through - 2,
+        config_digest: case.previous.config_digest.clone(),
+    };
+    case.engine
+        .try_append_notice(&mut prior, &[], 100_000, "last chance");
+    case.previous.input = prior.planning.unwrap().input;
+    assert!(case.previous.input.before_notice_tokens.is_some());
+    let lookup = |_: &AgentSessionRecord| Some(case.previous.clone());
+    for (source, cursor) in [
+        (
+            HistorySource::Previous {
+                lookup: &lookup,
+                cached: &|_| true,
+            },
+            None,
+        ),
+        (
+            HistorySource::Previous {
+                lookup: &lookup,
+                cached: &|_| false,
+            },
+            None,
+        ),
+        (HistorySource::RecordedFull, Some(case.through)),
+    ] {
+        let mut request = case.request();
+        request.through_session_seq = cursor;
+        let projection = case
+            .engine
+            .project_with_history(request, ContextTokenPolicy::Planning, source)
+            .await
+            .unwrap();
+        case.check_full(&projection);
+    }
+}
+
+#[tokio::test]
 async fn unavailable_history_proof_preserves_normal_selection_and_budget() {
     for change in [
         "missing",

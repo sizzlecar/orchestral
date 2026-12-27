@@ -119,7 +119,14 @@ Journal 中的 Assistant 文本摘要在模型投影时转换为 User 角色的�
 
 前缀及工具定义保持不变时，类型化历史摘要可以作为新观察参与实测用量增量估算；普通
 User/Steer、System 更新仍使该估算退回全量。此规则仅用于规划，不改变硬预算和权限，
-通过 `observed_prefix_planning_contract = completed-input-prefix/v2` 绑定恢复配置。
+通过 `observed_prefix_planning_contract = completed-input-prefix/v3` 绑定恢复配置。
+
+Host 在选定上下文后按需追加的步数和测试提醒仅对本次请求有效。前缀摘要取追加前的消息，
+完整请求摘要仍覆盖所有提醒。用追加前后两次原始估算之差增加规划用量，再核对工作集上限、
+输入容量和完整请求的硬上界。放不下时省略提醒，保留已选历史。下一轮估算扣除上轮已过期的
+提醒，允许的降幅最多为先前记录的提醒开销。升级前请用原版本处理尚未完成的 Run。
+升级后可继续读取已结束会话的历史。更改配置摘要后，旧版实测前缀和跨轮测试凭据不再
+用于新的 Run，需重新核验之前的测试结果。
 
 内置 `file_read` 的模型输出 v2 保留 workspace、path、revision、行范围、EOF、next_offset
 和截断事实，包括完整文件与空文件。summarizer 从原始交换生成完整 JSON 检查记录，按
