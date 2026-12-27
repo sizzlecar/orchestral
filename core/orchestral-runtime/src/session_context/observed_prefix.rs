@@ -6,11 +6,15 @@ use orchestral_core::model_protocol::ModelRequestId;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContextInputSignature {
+    /// Stable messages only. Host notices expire after the current request.
     pub messages_len: usize,
     pub messages_digest: Digest,
     pub tools_digest: Digest,
     /// Always the unadjusted estimate, including full request/tool overhead.
     pub raw_estimate_tokens: u64,
+    /// Raw cost of the stable input, present only when a notice was appended.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before_notice_tokens: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,7 +44,12 @@ fn digest<T: Serialize + ?Sized>(value: &T) -> Result<Digest, ModelError> {
 
 impl ContextInputSignature {
     pub(crate) fn validate(&self) -> bool {
-        self.messages_len > 0 && self.messages_digest.is_sha256() && self.tools_digest.is_sha256()
+        self.messages_len > 0
+            && self.messages_digest.is_sha256()
+            && self.tools_digest.is_sha256()
+            && self
+                .before_notice_tokens
+                .is_none_or(|base| base <= self.raw_estimate_tokens)
     }
 }
 
@@ -79,11 +88,23 @@ impl ObservedPrefixAnchor {
         if raw.accounting != ModelTokenAccounting::Estimated || !self.matches(messages, tools)? {
             return Ok(raw);
         }
-        let Some(tokens) = raw
-            .tokens
-            .checked_sub(self.input.raw_estimate_tokens)
-            .and_then(|delta| self.observed_input_tokens.checked_add(delta))
-        else {
+        // A short new exchange can cost less than the expired notices. Allow
+        // only this measured decrease, never a shrinking stable prefix.
+        let previous = self.input.raw_estimate_tokens;
+        let tokens = if raw.tokens >= previous {
+            self.observed_input_tokens
+                .checked_add(raw.tokens - previous)
+        } else if self
+            .input
+            .before_notice_tokens
+            .is_some_and(|base| raw.tokens >= base)
+        {
+            self.observed_input_tokens
+                .checked_sub(previous - raw.tokens)
+        } else {
+            None
+        };
+        let Some(tokens) = tokens.filter(|tokens| *tokens > 0) else {
             return Ok(raw);
         };
         if tokens > meter.count_request_input(messages, tools)? {
@@ -193,6 +214,7 @@ impl AgentSessionContextEngine {
                     messages_digest: digest(messages)?,
                     tools_digest: digest(tools)?,
                     raw_estimate_tokens: raw.tokens,
+                    before_notice_tokens: None,
                 },
                 anchor: anchor.cloned(),
             }))

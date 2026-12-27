@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Keep step and test reminders within the observed input budget. Temporary
+  reminders expire before the next decision. Finish interrupted runs with
+  the previous binary before upgrading. Completed sessions retain their
+  history. Recheck earlier test results after the planning contract changes.
+
 - Reserve the last model step for mandatory reply review after an empty
   or mixed test report, once all commands have settled. The preceding
   step can deliver a draft without spending the remaining budget on

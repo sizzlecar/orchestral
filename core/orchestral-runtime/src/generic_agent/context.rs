@@ -492,8 +492,15 @@ pub(super) async fn project_model_context(
                     }
                 }
                 if policy == crate::session_context::ContextTokenPolicy::Planning {
+                    // Only journal-backed input belongs to the reusable prefix.
+                    // Meter optional suffixes against the unwrapped raw meter.
+                    projection.planning = inner.context_engine.planning_trace(
+                        &projection.messages,
+                        model_definitions,
+                        budget.observed_prefix,
+                    )?;
                     if let Some(notice) = budget.step_notice {
-                        context_engine.try_append_notice(
+                        inner.context_engine.try_append_notice(
                             &mut projection,
                             model_definitions,
                             high_watermark,
@@ -501,18 +508,13 @@ pub(super) async fn project_model_context(
                         );
                     }
                     if budget.stale_tests {
-                        context_engine.try_append_notice(
+                        inner.context_engine.try_append_notice(
                             &mut projection,
                             model_definitions,
                             high_watermark,
                             "Files changed after a test started. Recheck affected tests before claiming they pass on the final version, or state what remains unverified.",
                         );
                     }
-                    projection.planning = inner.context_engine.planning_trace(
-                        &projection.messages,
-                        model_definitions,
-                        budget.observed_prefix,
-                    )?;
                 }
                 return Ok(projection);
             }

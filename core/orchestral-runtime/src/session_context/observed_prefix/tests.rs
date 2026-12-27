@@ -152,6 +152,79 @@ fn optional_notice_does_not_discard_a_larger_observed_input() {
 }
 
 #[test]
+fn optional_notices_keep_calibration_and_expire_before_the_next_exchange() {
+    let engine = new_engine(true);
+    let tools = tools();
+    // The same local estimate can be above or below actual usage.
+    for input in [200, 2_000] {
+        let mut messages = vec![ModelMessage::text(ModelRole::User, "review")];
+        let first = anchor(&engine, &messages, &tools, input);
+        append_exchange(&mut messages);
+        let observed = engine.with_observed_prefix(
+            &RunId::new("run"),
+            &Digest::sha256("config"),
+            Some(&first),
+        );
+        let (bound, initial) = observed
+            .measure_selected(&messages, &tools, ContextTokenPolicy::Planning, 4_000)
+            .unwrap();
+        let mut selected = SessionContextProjection {
+            messages: messages.clone(),
+            included_ranges: vec![],
+            deferred_ranges: vec![],
+            used_input_tokens: bound,
+            context_estimate: initial,
+            planning: engine
+                .planning_trace(&messages, &tools, Some(&first))
+                .unwrap(),
+            input_budget_tokens: input + 400,
+            through_session_seq: 2,
+            config_digest: Digest::sha256("config"),
+        };
+        let snapshot = |p: &SessionContextProjection| {
+            (
+                p.messages.clone(),
+                p.planning.clone(),
+                p.context_estimate.clone(),
+                p.used_input_tokens,
+            )
+        };
+        let before = snapshot(&selected);
+        engine.try_append_notice(&mut selected, &tools, input + 299, "too large");
+        assert_eq!(snapshot(&selected), before);
+        engine.try_append_notice(&mut selected, &tools, input + 300, "finish");
+        assert_eq!(
+            selected.context_estimate.as_ref().unwrap().tokens,
+            input + 300
+        );
+        engine.try_append_notice(&mut selected, &tools, 4_000, "recheck");
+        assert_eq!(
+            selected.context_estimate.as_ref().unwrap().tokens,
+            input + 400
+        );
+        assert_eq!(selected.messages.len(), messages.len() + 2);
+        let at_limit = snapshot(&selected);
+        engine.try_append_notice(&mut selected, &tools, 4_000, "over capacity");
+        assert_eq!(snapshot(&selected), at_limit);
+        let trace = selected.planning.unwrap();
+        assert_eq!(trace.input.messages_len, messages.len());
+        assert_eq!(trace.input.messages_digest, digest(&messages).unwrap());
+        assert_eq!(trace.input.raw_estimate_tokens, 1_550);
+        let second = ObservedPrefixAnchor {
+            input: trace.input,
+            observed_input_tokens: input + 450,
+            ..first
+        };
+        // No notice is journaled. Even a shorter suffix removes its old cost once.
+        assert_eq!(estimate(&engine, &second, &messages, &tools), input + 250);
+        append_exchange(&mut messages);
+        assert_eq!(estimate(&engine, &second, &messages, &tools), input + 450);
+        messages.push(ModelMessage::text(ModelRole::System, "changed policy"));
+        assert_eq!(estimate(&engine, &second, &messages, &tools), 1_650);
+    }
+}
+
+#[test]
 fn three_rounds_use_raw_prior_estimate_without_repeated_calibration() {
     let engine = new_engine(true);
     let tools = tools();

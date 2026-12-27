@@ -560,9 +560,9 @@ impl AgentSessionContextEngine {
         }
     }
 
-    /// Optional guidance must never evict history or trigger compaction. Try
-    /// it only after selection and meter the complete request again. An
-    /// observed prefix may cease to match when the system message is added.
+    /// Append Host guidance only after selection, using the raw meter.
+    /// Keep the calibrated prefix and charge the difference between the two
+    /// full raw estimates. A System message is never itself a prefix match.
     pub(crate) fn try_append_notice(
         &self,
         projection: &mut SessionContextProjection,
@@ -581,25 +581,43 @@ impl AgentSessionContextEngine {
         projection
             .messages
             .push(ModelMessage::text(ModelRole::System, notice));
-        match self.measure_selected(
+        let measured = self.measure_selected(
             &projection.messages,
             tools,
             ContextTokenPolicy::Planning,
-            limit,
-        ) {
-            // Losing an observed prefix must not make a larger request
-            // appear cheaper than the selected context.
-            Ok((bound, estimate))
-                if bound >= projection.used_input_tokens
-                    && estimate.as_ref().map_or(bound, |value| value.tokens) >= prior =>
-            {
+            // Validate the raw measurement against the new hard bound first.
+            // Only the calibrated estimate is compared with the soft limit.
+            u64::MAX,
+        );
+        if let Ok((bound, mut estimate)) = measured {
+            let raw = estimate.as_ref().map_or(bound, |value| value.tokens);
+            let planned = match &projection.planning {
+                Some(trace) if estimate.is_some() => raw
+                    .checked_sub(trace.input.raw_estimate_tokens)
+                    .and_then(|extra| prior.checked_add(extra)),
+                Some(_) => None,
+                None => Some(raw),
+            };
+            if let Some(tokens) = planned.filter(|&tokens| {
+                bound >= projection.used_input_tokens
+                    && (prior..=limit.min(bound)).contains(&tokens)
+            }) {
+                if let Some(trace) = &mut projection.planning {
+                    let input = &mut trace.input;
+                    input
+                        .before_notice_tokens
+                        .get_or_insert(input.raw_estimate_tokens);
+                    input.raw_estimate_tokens = raw;
+                }
+                if let Some(value) = &mut estimate {
+                    value.tokens = tokens;
+                }
                 projection.used_input_tokens = bound;
                 projection.context_estimate = estimate;
-            }
-            _ => {
-                projection.messages.pop();
+                return;
             }
         }
+        projection.messages.pop();
     }
 
     fn context_input_tokens(

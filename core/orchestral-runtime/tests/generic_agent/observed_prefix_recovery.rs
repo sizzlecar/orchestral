@@ -39,12 +39,13 @@ struct PrefixModel {
     requests: Mutex<Vec<ModelRequest>>,
     invalid_usage: bool,
     silent_second: bool,
+    notices: bool,
 }
 
 #[async_trait]
 impl ModelBackend for PrefixModel {
     fn descriptor(&self) -> ModelDescriptor {
-        ModelDescriptor {
+        let descriptor = ModelDescriptor {
             backend_id: "fixture-prefix-loop".to_owned(),
             capabilities: ModelCapabilities {
                 streaming: true,
@@ -52,6 +53,11 @@ impl ModelBackend for PrefixModel {
                 ..ModelCapabilities::default()
             },
             extensions: Default::default(),
+        };
+        if self.notices {
+            descriptor.with_tool_suppression()
+        } else {
+            descriptor
         }
     }
     async fn start(
@@ -122,6 +128,7 @@ enum Cut {
     Started,
     Observed,
     ToolExchange,
+    Notice,
     InvalidUsage,
     ObservedAfterSilentLimit,
     LastStep,
@@ -161,6 +168,11 @@ async fn observed_action_on_final_step_cannot_run_on_recovery() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn observed_action_at_exact_output_limit_cannot_run_on_recovery() {
     run_cut(Cut::ExactUsage).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_prefix_replays_the_notice_and_charges_only_the_current_one() {
+    run_cut(Cut::Notice).await;
 }
 
 async fn run_cut(cut: Cut) {
@@ -204,6 +216,7 @@ async fn run_cut(cut: Cut) {
         requests: Mutex::new(Vec::new()),
         silent_second,
         invalid_usage: matches!(cut, Cut::InvalidUsage),
+        notices: matches!(cut, Cut::Notice),
     });
     let first_tool = Arc::new(EchoTool {
         calls: AtomicUsize::new(0),
@@ -245,6 +258,8 @@ async fn run_cut(cut: Cut) {
     });
     if matches!(cut, Cut::LastStep) {
         spec.limits.max_model_steps = Some(2);
+    } else if matches!(cut, Cut::Notice) {
+        spec.limits.max_model_steps = Some(5);
     }
     first
         .start(AgentRunEnvelope::seal(spec).unwrap())
@@ -298,6 +313,12 @@ async fn run_cut(cut: Cut) {
             .unwrap()
             .contains("before producing an answer or action"));
     }
+    if matches!(cut, Cut::Notice) {
+        let requests = first_model.requests.lock().unwrap();
+        let prior = serde_json::to_string(&requests[1].messages).unwrap();
+        assert!(prior.contains("At most three more responses"));
+        assert_eq!(round_two.context_estimate.as_ref().unwrap().tokens, 600);
+    }
     let committed_count = if matches!(cut, Cut::ToolExchange) {
         2
     } else {
@@ -323,6 +344,7 @@ async fn run_cut(cut: Cut) {
         requests: Mutex::new(Vec::new()),
         silent_second,
         invalid_usage: matches!(cut, Cut::InvalidUsage),
+        notices: matches!(cut, Cut::Notice),
     });
     let tool = Arc::new(EchoTool {
         calls: AtomicUsize::new(0),
@@ -432,6 +454,12 @@ async fn run_cut(cut: Cut) {
         } else {
             assert_eq!(anchor.unwrap().observed_input_tokens, 400);
             assert_eq!(round_three.context_estimate.as_ref().unwrap().tokens, 600);
+        }
+        if matches!(cut, Cut::Notice) {
+            let requests = model.requests.lock().unwrap();
+            let current = serde_json::to_string(&requests[0].messages).unwrap();
+            assert!(!current.contains("At most three more responses"));
+            assert!(current.contains("at most two more responses"));
         }
         let anchored_round = if silent_second { 2 } else { 3 };
         let mut forged = final_wal.clone();

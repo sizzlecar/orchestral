@@ -197,7 +197,11 @@ impl GenericModelContextTrace {
         if self.planning.as_ref().is_some_and(|planning| {
             !planning.input.validate()
                 || planning.input.raw_estimate_tokens > self.used_input_tokens
-                || self.context_estimate.is_none()
+                || self.context_estimate.as_ref().is_none_or(|estimate| {
+                    planning.input.before_notice_tokens.is_some_and(|base| {
+                        planning.input.raw_estimate_tokens.saturating_sub(base) > estimate.tokens
+                    })
+                })
                 || planning
                     .anchor
                     .as_ref()
@@ -1701,6 +1705,35 @@ mod tests {
     }
 
     #[test]
+    fn notice_increment_cannot_exceed_the_entire_planned_input() {
+        use crate::session_context::observed_prefix::ContextInputSignature;
+        use orchestral_core::model_protocol::{ModelContextEstimate, ModelTokenAccounting};
+        let mut trace = context_trace();
+        trace.context_estimate = Some(ModelContextEstimate {
+            tokens: 3,
+            accounting: ModelTokenAccounting::Estimated,
+        });
+        for (base, valid) in [
+            (None, true),
+            (Some(7), true),
+            (Some(4), false),
+            (Some(9), false),
+        ] {
+            trace.planning = Some(ContextPlanningTrace {
+                input: ContextInputSignature {
+                    messages_len: 2,
+                    messages_digest: Digest::sha256("messages"),
+                    tools_digest: Digest::sha256("tools"),
+                    raw_estimate_tokens: 8,
+                    before_notice_tokens: base,
+                },
+                anchor: None,
+            });
+            assert_eq!(trace.validate().is_ok(), valid);
+        }
+    }
+
+    #[test]
     fn observed_prefix_requires_positive_complete_in_bound_input_usage() {
         use crate::session_context::observed_prefix::ContextInputSignature;
         use orchestral_core::model_protocol::{ModelContextEstimate, ModelTokenAccounting};
@@ -1715,6 +1748,7 @@ mod tests {
                 messages_digest: Digest::sha256("messages"),
                 tools_digest: Digest::sha256("tools"),
                 raw_estimate_tokens: 8,
+                before_notice_tokens: None,
             },
             anchor: None,
         });
