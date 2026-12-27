@@ -2789,16 +2789,22 @@ mod tests {
                     assert!(operation.summary.to_lowercase().contains("close stdin"));
                 }
             }
+            // Terminal echo can arrive before the shell's own response.
             let result = manager
-                .write_and_poll(
+                .write_and_poll_with_options(
                     &run,
                     id,
                     Some("ok\n"),
-                    Duration::from_secs(3),
+                    super::ExecWaitOptions {
+                        mode: super::ExecWaitMode::Completion,
+                        duration: Duration::from_secs(3),
+                        yield_requested: CancellationToken::new(),
+                    },
                     &CancellationToken::new(),
                 )
                 .await
                 .unwrap();
+            assert_eq!(result.exit_code, Some(0));
             assert!(result.stdout.contains("actual:ok"));
         }
         manager.close_run(&run).await.unwrap();
