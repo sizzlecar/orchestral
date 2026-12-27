@@ -150,7 +150,15 @@ pub(super) async fn replay_started_context(
     });
     let available = available_tools(inner, tools, restricted);
     let recovery = pending_output_recovery(&stored, round, tool_call_count);
-    let tools = RoundTools::new(inner, request, &available, round, tool_call_count, recovery);
+    let tools = RoundTools::new(
+        inner,
+        request,
+        &available,
+        round,
+        tool_call_count,
+        recovery,
+        trace.reserve_review_step,
+    );
     let projection = project_model_context(
         inner,
         request,
@@ -164,7 +172,9 @@ pub(super) async fn replay_started_context(
                 || !trace.stale_test_commands.is_empty(),
             final_instruction: tools.final_instruction.as_deref(),
             step_notice: tools.step_notice(
-                !trace.failed_test_commands.is_empty() || !trace.stale_test_commands.is_empty(),
+                trace.reserve_review_step
+                    || !trace.failed_test_commands.is_empty()
+                    || !trace.stale_test_commands.is_empty(),
             ),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
@@ -189,10 +199,13 @@ pub(super) async fn replay_started_context(
     if model_context_trace(
         &projection,
         inner.config.history_limit,
-        Some(&trace.empty_test_reports),
-        Some(&trace.stale_test_reports),
-        Some(&trace.failed_test_reports),
-        trace.ambiguous_test_reports.clone(),
+        LocalTestReports {
+            empty: Some(&trace.empty_test_reports),
+            stale: Some(&trace.stale_test_reports),
+            failed: Some(&trace.failed_test_reports),
+            ambiguous: trace.ambiguous_test_reports.clone(),
+            reserve_review_step: trace.reserve_review_step,
+        },
         trace.into(),
     ) != *trace
         || rebuilt.request_id != *request_id

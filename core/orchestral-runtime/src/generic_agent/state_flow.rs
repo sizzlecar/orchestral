@@ -516,20 +516,27 @@ pub(super) fn commit_model_attempt(
     )
 }
 
+#[derive(Default)]
+pub(super) struct LocalTestReports<'a> {
+    pub empty: Option<&'a BTreeSet<ModelToolCallId>>,
+    pub stale: Option<&'a BTreeSet<ModelToolCallId>>,
+    pub failed: Option<&'a BTreeSet<ModelToolCallId>>,
+    pub ambiguous: BTreeSet<ModelToolCallId>,
+    pub reserve_review_step: bool,
+}
+
 pub(super) fn model_context_trace(
     projection: &SessionContextProjection,
     history_limit: usize,
-    empty_test_reports: Option<&BTreeSet<ModelToolCallId>>,
-    stale_test_reports: Option<&BTreeSet<ModelToolCallId>>,
-    failed_test_reports: Option<&BTreeSet<ModelToolCallId>>,
-    ambiguous_test_reports: BTreeSet<ModelToolCallId>,
+    reports: LocalTestReports<'_>,
     tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
-        empty_test_reports: empty_test_reports.cloned().unwrap_or_default(),
-        stale_test_reports: stale_test_reports.cloned().unwrap_or_default(),
-        failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
-        ambiguous_test_reports,
+        empty_test_reports: reports.empty.cloned().unwrap_or_default(),
+        stale_test_reports: reports.stale.cloned().unwrap_or_default(),
+        failed_test_reports: reports.failed.cloned().unwrap_or_default(),
+        ambiguous_test_reports: reports.ambiguous,
+        reserve_review_step: reports.reserve_review_step,
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
         fresh_test_commands: tests.fresh,

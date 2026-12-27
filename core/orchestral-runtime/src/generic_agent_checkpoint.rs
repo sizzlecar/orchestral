@@ -116,6 +116,10 @@ pub struct GenericModelContextTrace {
     /// suite empty. Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
+    /// A settled empty or ambiguous test requires a review even after
+    /// another tool call. Preserve the decision without rereading artifacts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reserve_review_step: bool,
     /// Stale test identities, including prior turns. No command text,
     /// output, process handles or cross-Run model call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -160,6 +164,14 @@ impl GenericModelContextTrace {
     }
 
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
+        if self.reserve_review_step
+            && ((self.empty_test_reports.is_empty() && self.ambiguous_test_reports.is_empty())
+                || !self.has_review_evidence())
+        {
+            return Err(GenericCheckpointError::InvalidData(
+                "review reservation without a local empty or mixed test".to_owned(),
+            ));
+        }
         if self.stale_test_commands.iter().any(|key| !key.is_sha256()) {
             return Err(GenericCheckpointError::InvalidData(
                 "invalid stale test identity".to_owned(),
@@ -1575,6 +1587,7 @@ mod tests {
             stale_test_reports: Default::default(),
             failed_test_reports: Default::default(),
             ambiguous_test_reports: Default::default(),
+            reserve_review_step: false,
             stale_test_commands: Default::default(),
             failed_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
@@ -1807,6 +1820,36 @@ mod tests {
             let recovered: Vec<GenericCheckpointEvent> = serde_json::from_slice(&stored).unwrap();
             assert_eq!(review_phase(&recovered).is_ok(), valid);
         }
+    }
+
+    #[test]
+    fn review_reservations_need_local_receipts_and_survive_serialization() {
+        let mut context = context_trace();
+        context.reserve_review_step = true;
+        assert!(context.validate().is_err());
+        context
+            .failed_test_commands
+            .insert(Digest::sha256("retryable"));
+        assert!(context.validate().is_err());
+        context
+            .empty_test_reports
+            .insert(ModelToolCallId::new("empty"));
+        context.validate().unwrap();
+        context
+            .ambiguous_test_reports
+            .insert(ModelToolCallId::new("empty"));
+        assert!(context.validate().is_err());
+        context.ambiguous_test_reports.clear();
+        context.empty_test_reports.clear();
+        context
+            .ambiguous_test_reports
+            .insert(ModelToolCallId::new("mixed"));
+        context.validate().unwrap();
+        let saved = serde_json::to_vec(&context).unwrap();
+        assert_eq!(
+            serde_json::from_slice::<GenericModelContextTrace>(&saved).unwrap(),
+            context
+        );
     }
 
     #[test]

@@ -42,9 +42,8 @@ impl ModelBackend for ReviewModel {
                 },
             ],
             round @ (1 | 2) => {
-                if round == 2 {
-                    assert!(request.tools.is_empty());
-                }
+                // The draft has a mandatory review and only two steps remain.
+                assert!(request.tools.is_empty());
                 // Even a durable ALLOW receipt must not cause automatic delivery on restart.
                 let text = if round == 1 { "No tests ran." } else { "ALLOW" };
                 vec![
@@ -109,9 +108,11 @@ async fn recover_at(cut: Cut) {
     let runtime =
         recovery_identity_tool_runtime_with_descriptor(bounds.clone(), descriptor, tool.clone());
     let controller = || {
+        let mut config = GenericAgentConfig::new("review-provider", "review-agent");
+        config.continuation.max_model_steps = Some(3);
         let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
             model.clone(),
-            GenericAgentConfig::new("review-provider", "review-agent"),
+            config,
             runtime.clone(),
             RunToolGrant {
                 bounds: bounds.clone(),
@@ -152,6 +153,9 @@ async fn recover_at(cut: Cut) {
     let stored = || checkpoints.load_run(&run).unwrap().unwrap();
     let before = stored();
     let observed = matches!(cut, Cut::Observed);
+    assert!(before.records.iter().any(|record| matches!(&record.payload,
+        GenericCheckpointEvent::ModelAttemptStarted {round:2, context,..} if context.reserve_review_step
+    )));
     assert!(matches!(before.validate().unwrap().phase,
         GenericCheckpointPhase::DraftReview { round: 3, observed: decision, .. } if decision == observed));
     if observed {
