@@ -431,7 +431,11 @@ impl CommandEvidence {
                     continue;
                 }
                 if earlier.exit == 0 {
-                    if key == &names.fingerprint {
+                    if key == &names.fingerprint
+                        || (test.kind == ReceiptKind::Direct
+                            && self.stale.contains(&earlier.call)
+                            && names.refreshes(&earlier.command.cmd, key))
+                    {
                         self.stale.remove(&earlier.call);
                     }
                 } else if (test.kind == ReceiptKind::Direct
@@ -1640,6 +1644,192 @@ done
                 "dropped_bytes":0, "truncated":truncated
             })),
         }
+    }
+
+    const GROUP: &str = "cargo test -p counters limits";
+    const PACKAGE: &str = "cargo test -p counters";
+    const MAIN_LOG: &str = "    Finished `test` profile [unoptimized] target(s) in 0.14s\n     Running unittests src/main.rs (target/debug/deps/counters-0123456789abcdef)\n";
+    const SELECTED: &str = "running 2 tests\ntest limits::low ... ok\ntest limits::high ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
+    const COMPLETE: &str = "running 3 tests\ntest limits::high ... ok\ntest other ... ok\ntest limits::low ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n";
+
+    fn cargo_pass(stdout: &str, stderr: &str, truncated: bool) -> ToolOutcome {
+        ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":0, "stdout":stdout, "stderr":stderr,
+                "dropped_bytes":0, "truncated":truncated
+            })),
+        }
+    }
+
+    #[tokio::test]
+    async fn package_refreshes_the_entire_previous_selection_after_an_edit() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(
+                &rt,
+                &call("first", EXEC_COMMAND_ID, json!({"cmd":GROUP})),
+                &cargo_pass(SELECTED, MAIN_LOG, false),
+            )
+            .await;
+        evidence.edited();
+        assert!(evidence.needs_review());
+        let log =
+            format!("{MAIN_LOG}archiver: Cannot preserve metadata: Operation not permitted\n");
+        evidence
+            .observe(
+                &rt,
+                &call("all", EXEC_COMMAND_ID, json!({"cmd":PACKAGE})),
+                &cargo_pass(COMPLETE, &log, false),
+            )
+            .await;
+        assert!(!evidence.needs_review());
+        assert!(evidence.history().stale.is_empty());
+        evidence.edited();
+        assert!(evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn package_refresh_requires_the_same_cases_executable_and_scope() {
+        let rt = runtime();
+        let first = call("first", EXEC_COMMAND_ID, json!({"cmd":GROUP}));
+        let all = json!({"cmd":PACKAGE});
+        for (args, output) in [
+            (
+                all.clone(),
+                cargo_pass(
+                    &COMPLETE.replace("limits::high", "renamed"),
+                    MAIN_LOG,
+                    false,
+                ),
+            ),
+            (
+                all.clone(),
+                cargo_pass(&COMPLETE.replace("other", "limits::extra"), MAIN_LOG, false),
+            ),
+            (
+                all.clone(),
+                cargo_pass(&COMPLETE.replace("other", "limits::low"), MAIN_LOG, false),
+            ),
+            (
+                all.clone(),
+                cargo_pass(
+                    &COMPLETE.replace("0 filtered", "1 filtered"),
+                    MAIN_LOG,
+                    false,
+                ),
+            ),
+            (
+                all.clone(),
+                cargo_pass(COMPLETE, &MAIN_LOG.replace("main.rs", "lib.rs"), false),
+            ),
+            (
+                all.clone(),
+                cargo_pass(COMPLETE, &MAIN_LOG.replace("abcd", "abba"), false),
+            ),
+            (
+                all.clone(),
+                cargo_pass(COMPLETE, &format!("{MAIN_LOG}unknown\n"), false),
+            ),
+            (
+                all.clone(),
+                cargo_pass(
+                    COMPLETE,
+                    &format!("{MAIN_LOG}error: Cannot start: Operation not permitted\n"),
+                    false,
+                ),
+            ),
+            (
+                all.clone(),
+                cargo_pass(
+                    COMPLETE,
+                    &format!("{MAIN_LOG}FAIL: test failed: Operation not permitted\n"),
+                    false,
+                ),
+            ),
+            (
+                all.clone(),
+                cargo_pass(
+                    COMPLETE,
+                    &format!(
+                        "{MAIN_LOG}archiver: Cannot read: Operation not permitted\n{MAIN_LOG}"
+                    ),
+                    false,
+                ),
+            ),
+            (all.clone(), cargo_pass(COMPLETE, MAIN_LOG, true)),
+            (
+                json!({"cmd":PACKAGE,"workdir":"sub"}),
+                cargo_pass(COMPLETE, MAIN_LOG, false),
+            ),
+            (
+                json!({"cmd":PACKAGE,"sandbox_permissions":"require_escalated"}),
+                cargo_pass(COMPLETE, MAIN_LOG, false),
+            ),
+            (
+                json!({"cmd":format!("cargo fmt --check && {PACKAGE}")}),
+                cargo_pass(COMPLETE, MAIN_LOG, false),
+            ),
+            (
+                json!({"cmd":"cargo test -p another"}),
+                cargo_pass(COMPLETE, MAIN_LOG, false),
+            ),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(&rt, &first, &cargo_pass(SELECTED, MAIN_LOG, false))
+                .await;
+            evidence.edited();
+            evidence
+                .observe(&rt, &call("all", EXEC_COMMAND_ID, args), &output)
+                .await;
+            assert!(evidence.stale.contains(&ModelToolCallId::new("first")));
+        }
+    }
+
+    #[tokio::test]
+    async fn package_refresh_cannot_cross_runs_edits_or_clear_a_failure() {
+        let rt = runtime();
+        let first = call("first", EXEC_COMMAND_ID, json!({"cmd":GROUP}));
+        let all = call("all", EXEC_COMMAND_ID, json!({"cmd":PACKAGE}));
+        let passed = cargo_pass(COMPLETE, MAIN_LOG, false);
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &first, &cargo_pass(SELECTED, MAIN_LOG, false))
+            .await;
+        evidence
+            .observe(&rt, &all, &result("", Some(3), false))
+            .await;
+        evidence.edited();
+        let mut next = CommandEvidence::continuing(evidence.history());
+        next.observe(&rt, &all, &passed).await;
+        assert!(next.has_prior_stale());
+        evidence
+            .observe(
+                &rt,
+                &call("done", WRITE_STDIN_ID, json!({"session_id":3})),
+                &passed,
+            )
+            .await;
+        assert!(evidence.stale.contains(&ModelToolCallId::new("first")));
+
+        let mut evidence = CommandEvidence::default();
+        let failed = cargo_exit(&[cargo_output("limits", "cap", false)], false);
+        evidence
+            .observe(
+                &rt,
+                &call("red", EXEC_COMMAND_ID, json!({"cmd":RED_CASE})),
+                &failed,
+            )
+            .await;
+        let (stdout, mut stderr) = cargo_output("limits", "cap", true);
+        stderr.push_str("archiver: Cannot preserve metadata: Operation not permitted\n");
+        evidence
+            .observe(&rt, &all, &cargo_pass(&stdout, &stderr, false))
+            .await;
+        assert!(evidence
+            .failed_reports()
+            .contains(&ModelToolCallId::new("red")));
     }
 
     const RED_CASE: &str = "cargo test -p counters --test limits cap";

@@ -18,6 +18,34 @@ struct NamedRun {
 pub(crate) struct Recheck {
     pub(crate) fingerprint: Digest,
     pub(crate) passed: BTreeSet<Digest>,
+    // Discarded after comparing this command with earlier receipts.
+    package: Option<NamedRun>,
+}
+
+impl Recheck {
+    pub(crate) fn refreshes(&self, command: &str, earlier: &Digest) -> bool {
+        let Some(package) = &self.package else {
+            return false;
+        };
+        let Some(filter) = cargo::selection(command, &package.runner) else {
+            return false;
+        };
+        // Match the entire selection in canonical order, including target
+        // and executable identities. A missing or new match needs review.
+        let selected = package
+            .cases
+            .iter()
+            .filter(|case| {
+                case.split_once('\0')
+                    .is_some_and(|(_, name)| name.contains(filter))
+            })
+            .collect::<Vec<_>>();
+        !selected.is_empty() && &fingerprint(command, &selected) == earlier
+    }
+}
+
+fn fingerprint(command: &str, ordered: &impl serde::Serialize) -> Digest {
+    Digest::sha256(serde_json::to_vec(&(command, ordered)).expect("serializable test names"))
 }
 
 impl NamedRun {
@@ -53,10 +81,19 @@ impl VerificationCapture {
             return None;
         }
         let cmd = DirectTest::report_command(command);
-        let report = if cmd.starts_with("cargo ") {
-            cargo::parse(cmd, exit, &self.stdout, &self.stderr)?
+        let cargo = cmd.starts_with("cargo ");
+        let strict = if cargo {
+            cargo::parse(cmd, exit, &self.stdout, &self.stderr)
         } else {
-            python::parse(cmd, exit, &self.stdout, &self.stderr)?
+            python::parse(cmd, exit, &self.stdout, &self.stderr)
+        };
+        let can_settle_failure = strict.is_some();
+        let report = match strict {
+            Some(report) => report,
+            None if cargo && exit == 0 && cmd == command => {
+                cargo::refresh(command, &self.stdout, &self.stderr)?
+            }
+            None => return None,
         };
         if exit != 0 {
             if command != cmd || report.cases.len() != 1 {
@@ -65,14 +102,17 @@ impl VerificationCapture {
             return Some(Recheck {
                 fingerprint: report.key(report.cases.first()?),
                 passed: BTreeSet::new(),
+                package: None,
             });
         }
-        let passed = report.cases.iter().map(|name| report.key(name)).collect();
-        let fingerprint = Digest::sha256(
-            serde_json::to_vec(&(cmd, &report.cases)).expect("serializable test names"),
-        );
+        let passed = if can_settle_failure {
+            report.cases.iter().map(|name| report.key(name)).collect()
+        } else {
+            BTreeSet::new()
+        };
         Some(Recheck {
-            fingerprint,
+            fingerprint: fingerprint(cmd, &report.cases),
+            package: (cargo && command == report.runner).then_some(report),
             passed,
         })
     }

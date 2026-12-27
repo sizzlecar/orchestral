@@ -33,7 +33,7 @@ fn seconds(s: &str) -> bool {
 
 // Retain the complete header, including the executable path, in the case
 // identity. A test name alone can occur in several independent harnesses.
-fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
+fn target<'a>(header: &'a str, package: &str, report: Report) -> Option<(&'a str, String)> {
     // The target identity is repeated once for each named case.
     if header.len() > 512 {
         return None;
@@ -49,6 +49,9 @@ fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
     if source == "unittests src/lib.rs" {
         return (stem == package.replace('-', "_")).then(|| (source, "--lib".into()));
     }
+    if report == Report::Refresh && source == "unittests src/main.rs" {
+        return (stem == package.replace('-', "_")).then(|| (source, format!("--bin {package}")));
+    }
     let test = source.strip_prefix("tests/")?.strip_suffix(".rs")?;
     (name(test) && stem == test.replace('-', "_")).then(|| (source, format!("--test {test}")))
 }
@@ -57,6 +60,9 @@ fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
 enum Report {
     Direct,
     FailedTail,
+    // Refresh previously passing selections only. Never resolve a failure
+    // with the additional report shapes accepted in this mode.
+    Refresh,
 }
 
 fn failed_case<'a>(
@@ -153,6 +159,38 @@ fn summary(line: &str, count: usize, failed: bool, filtered: bool) -> Option<()>
 
 pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
     parse_report(command, exit, stdout, stderr, Report::Direct)
+}
+
+/// Only direct, positional selections can be replayed against a whole package.
+pub(super) fn selection<'a>(command: &'a str, runner: &str) -> Option<&'a str> {
+    let filter = command.strip_prefix(runner)?.strip_prefix(' ')?;
+    case_name(filter).then_some(filter)
+}
+
+pub(super) fn refresh(command: &str, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let run = parse_report(command, 0, stdout, stderr, Report::Refresh)?;
+    (command == run.runner || selection(command, &run.runner).is_some()).then_some(run)
+}
+
+// A passing harness may inherit stderr from child processes. Permit only
+// trailing OS permission diagnostics, never a Cargo/test status or header.
+fn permission_diagnostic(line: &str) -> bool {
+    let Some((program, message)) = line.split_once(": ") else {
+        return false;
+    };
+    let Some(message) = message.strip_suffix(": Operation not permitted") else {
+        return false;
+    };
+    name(program)
+        && !program.bytes().any(|ch| ch.is_ascii_uppercase())
+        && !matches!(
+            program,
+            "error" | "warning" | "test" | "cargo" | "rustc" | "thread"
+        )
+        && !message.is_empty()
+        && message
+            .bytes()
+            .all(|ch| ch.is_ascii_alphabetic() || ch == b' ')
 }
 
 // Split at the first boundary only. Both parsers must consume their entire
@@ -283,6 +321,16 @@ fn parse_report(
     let mut targets = BTreeSet::new();
     let mut cases = BTreeSet::new();
     while let Some(header) = err.next() {
+        if report == Report::Refresh
+            && filter.is_none()
+            && targets.len() == 1
+            && permission_diagnostic(header)
+        {
+            if !err.all(permission_diagnostic) {
+                return None;
+            }
+            break;
+        }
         let (number, suffix) = out.next()?.strip_prefix("running ")?.split_once(" test")?;
         let count = number.parse::<usize>().ok()?;
         if count.to_string() != number || suffix != if count == 1 { "" } else { "s" } {
@@ -299,14 +347,14 @@ fn parse_report(
             summary(out.next()?, 0, false, false)?;
             break;
         }
-        let (source, selector) = target(header, package)?;
+        let (source, selector) = target(header, package, report)?;
         if !targets.insert(source)
             || (source.starts_with("unittests ") && targets.len() != 1)
             || requested.is_some_and(|test| selector != format!("--test {test}"))
         {
             return None;
         }
-        if let Some(filter) = filter {
+        if let Some(filter) = filter.filter(|_| report != Report::Refresh) {
             if count == 0 {
                 summary(out.next()?, 0, false, true)?;
                 continue;
@@ -340,11 +388,14 @@ fn parse_report(
         }
         for _ in 0..count {
             let id = out.next()?.strip_prefix("test ")?.strip_suffix(" ... ok")?;
-            if !case_name(id) || !cases.insert(format!("{header}\0{id}")) {
+            if !case_name(id)
+                || filter.is_some_and(|f| !id.contains(f))
+                || !cases.insert(format!("{header}\0{id}"))
+            {
                 return None;
             }
         }
-        summary(out.next()?, count, false, false)?;
+        summary(out.next()?, count, false, filter.is_some())?;
     }
     (out.next().is_none() && !cases.is_empty()).then(|| NamedRun {
         runner: format!("cargo test -p {package}"),
