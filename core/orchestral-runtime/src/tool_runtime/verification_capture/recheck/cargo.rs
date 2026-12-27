@@ -53,7 +53,17 @@ fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
     (name(test) && stem == test.replace('-', "_")).then(|| (source, format!("--test {test}")))
 }
 
-fn failed_case<'a>(out: &mut impl Iterator<Item = &'a str>, case: &str) -> Option<()> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Report {
+    Direct,
+    FailedTail,
+}
+
+fn failed_case<'a>(
+    out: &mut impl Iterator<Item = &'a str>,
+    case: &str,
+    report: Report,
+) -> Option<()> {
     if out.next()? != "failures:" || out.next()? != format!("---- {case} stdout ----") {
         return None;
     }
@@ -94,6 +104,31 @@ fn failed_case<'a>(out: &mut impl Iterator<Item = &'a str>, case: &str) -> Optio
     }
     if next == "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace" {
         next = out.next()?;
+        // A failing harness may log a retained path during cleanup. Only
+        // tolerate one such diagnostic after the standard backtrace note.
+        if report == Report::FailedTail && next != "failures:" {
+            let (label, path) = next.split_once(" /")?;
+            if path.is_empty()
+                || path.contains(" ... ")
+                || next.chars().any(char::is_control)
+                || !label
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || c == b' ')
+                || matches!(
+                    label.split_ascii_whitespace().next()?,
+                    "test"
+                        | "running"
+                        | "Running"
+                        | "Finished"
+                        | "Compiling"
+                        | "Blocking"
+                        | "thread"
+                )
+            {
+                return None;
+            }
+            next = out.next()?;
+        }
     }
     if next != "failures:" {
         return None;
@@ -117,6 +152,59 @@ fn summary(line: &str, count: usize, failed: bool, filtered: bool) -> Option<()>
 }
 
 pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    parse_report(command, exit, stdout, stderr, Report::Direct)
+}
+
+// Split at the first boundary only. Both parsers must consume their entire
+// slice, so a missing or extra target cannot shift the pairing.
+fn split_after<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
+    let mut end = 0;
+    for line in text.split_inclusive('\n') {
+        end += line.len();
+        if line.starts_with(prefix) {
+            return Some(text.split_at(end));
+        }
+    }
+    None
+}
+
+/// Evidence for reserving review only. The list failed and supplies no
+/// independent process status for either member.
+pub(super) fn mixed_prefix(
+    command: &str,
+    exit: i64,
+    stdout: &str,
+    stderr: &str,
+) -> Option<NamedRun> {
+    if exit != 101 || command.chars().any(char::is_control) {
+        return None;
+    }
+    let (first, last) = command.split_once("&&")?;
+    let head = first.split_ascii_whitespace().collect::<Vec<_>>();
+    let tail = last.split_ascii_whitespace().collect::<Vec<_>>();
+    let ["cargo", "test", "-p", _, "--test", a] = head.as_slice() else {
+        return None;
+    };
+    let ["cargo", "test", "-p", _, "--test", b, _] = tail.as_slice() else {
+        return None;
+    };
+    if a.replace('-', "_") == b.replace('-', "_") {
+        return None;
+    }
+    let (passed, failed) = split_after(stdout, "test result: ok. ")?;
+    let (first_log, last_log) = split_after(stderr, "     Running tests/")?;
+    let prefix = parse(first, 0, passed, first_log)?;
+    parse_report(last, exit, failed, last_log, Report::FailedTail)?;
+    Some(prefix)
+}
+
+fn parse_report(
+    command: &str,
+    exit: i64,
+    stdout: &str,
+    stderr: &str,
+    report: Report,
+) -> Option<NamedRun> {
     if !stdout.ends_with('\n') || !stderr.ends_with('\n') || command.contains(['\r', '\n']) {
         return None;
     }
@@ -176,7 +264,18 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
         .strip_prefix("    Finished `test` profile [")?
         .split_once("] target(s) in ")?;
     let optimization = profile.strip_suffix(" + debuginfo").unwrap_or(profile);
-    if !matches!(optimization, "unoptimized" | "optimized") || !seconds(time) {
+    let long_build = report == Report::FailedTail
+        && time
+            .strip_suffix('s')?
+            .split_once("m ")
+            .is_some_and(|(m, s)| {
+                digits(m)
+                    && !m.starts_with('0')
+                    && digits(s)
+                    && s.len() <= 2
+                    && s.parse::<u8>().is_ok_and(|v| v < 60)
+            });
+    if !matches!(optimization, "unoptimized" | "optimized") || !(seconds(time) || long_build) {
         return None;
     }
 
@@ -230,7 +329,7 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
                 {
                     return None;
                 }
-                failed_case(&mut out, id)?;
+                failed_case(&mut out, id, report)?;
             }
             summary(out.next()?, 1, exit != 0, true)?;
             cases.insert(format!("{header}\0{id}"));
@@ -268,6 +367,86 @@ mod tests {
     const FAIL: &str = "\nrunning 1 test\ntest parser::edge ... FAILED\n\nfailures:\n\n---- parser::edge stdout ----\n\nthread 'parser::edge' (42) panicked at tests/accept.rs:9:1:\nassertion failed\n\nfailures:\n    parser::edge\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s\n\n";
     const ALL: &str = "cargo test -p my-crate";
     const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
+    const CHAIN: &str =
+        "cargo test -p my-crate --test accept && cargo test -p tools --test checks edge";
+    const CHECKS: &str =
+        "     Running tests/checks.rs (target/debug/deps/checks-0123456789abcdef)\n";
+    const FOOTER: &str = "error: test failed, to rerun pass `-p tools --test checks`\n";
+    const NOTE: &str =
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace";
+
+    #[test]
+    fn a_mixed_list_only_identifies_the_passing_target_for_review() {
+        let output = FAIL.replace(
+            "assertion failed",
+            &format!("assertion failed\n{NOTE}\nlogs available at /tmp/test-logs"),
+        );
+        let build = BUILD.replace("0.11s", "1m 32s");
+        let tail = format!("{build}{CHECKS}{FOOTER}");
+        let stdout = format!("{PASS}{output}");
+        let stderr = format!("{BUILD}{BIN}{tail}");
+        let expected = parse(ALL, 0, PASS, &format!("{BUILD}{BIN}")).unwrap();
+        for package in ["tools", "my-crate"] {
+            let cmd = CHAIN.replace("tools", package);
+            let err = stderr.replace("tools", package);
+            let prefix = mixed_prefix(&cmd, 101, &stdout, &err).unwrap();
+            assert_eq!(prefix.runner, expected.runner);
+            assert_eq!(prefix.cases, expected.cases);
+            assert!(parse(&cmd, 101, &stdout, &err).is_none());
+        }
+        let last = CHAIN.split_once("&&").unwrap().1;
+        assert!(parse(last, 101, FAIL, &tail).is_none());
+        assert!(parse(last, 101, &output, &format!("{BUILD}{CHECKS}{FOOTER}")).is_none());
+    }
+
+    #[test]
+    fn mixed_list_rejects_ambiguous_members_and_unaccounted_output() {
+        let out = format!("{PASS}{FAIL}");
+        let err = format!("{BUILD}{BIN}{BUILD}{CHECKS}{FOOTER}");
+        assert!(mixed_prefix(CHAIN, 101, &out, &err).is_some());
+        assert!(mixed_prefix(CHAIN, 0, &out, &err).is_none());
+        for cmd in [
+            CHAIN.replace("&&", "||"),
+            CHAIN.replace("accept &&", "accept edge &&"),
+            CHAIN.replace("checks edge", "checks"),
+            CHAIN.replace("checks edge", "checks sibling"),
+            format!("{CHAIN} && echo done"),
+        ] {
+            assert!(mixed_prefix(&cmd, 101, &out, &err).is_none());
+        }
+        assert!(mixed_prefix(
+            &CHAIN.replace("checks", "accept"),
+            101,
+            &out,
+            &err.replace("checks", "accept"),
+        )
+        .is_none());
+        for malformed in [
+            format!("{FAIL}{PASS}"),
+            format!("{PASS}{PASS}{FAIL}"),
+            format!("{EMPTY}{FAIL}"),
+            format!("{out}noise\n"),
+            out.replace("2 passed", "1 passed"),
+            out.replace(
+                "assertion failed",
+                &format!("panic\n{NOTE}\nrunning 1 test /tmp/a"),
+            ),
+        ] {
+            assert!(mixed_prefix(CHAIN, 101, &malformed, &err).is_none());
+        }
+        for malformed in [
+            format!("{BUILD}{CHECKS}{BUILD}{BIN}{FOOTER}"),
+            format!("{BUILD}{BIN}{CHECKS}{FOOTER}"),
+            format!("{err}{FOOTER}"),
+            err.replace("-p tools", "-p other"),
+            format!(
+                "{BUILD}{BIN}{}{CHECKS}{FOOTER}",
+                BUILD.replace("0.11s", "1m 60s")
+            ),
+        ] {
+            assert!(mixed_prefix(CHAIN, 101, &out, &malformed).is_none());
+        }
+    }
 
     #[test]
     fn lock_notices_before_build_preserve_the_exact_test_identity() {

@@ -311,7 +311,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 stale: stale_test_reports,
                 failed: reports
                     .as_ref()
-                    .map(test_reports::CommandEvidence::failed_reports),
+                    .map(test_reports::CommandEvidence::trace_failures)
+                    .unwrap_or_default(),
                 ambiguous: reports
                     .as_ref()
                     .map(test_reports::CommandEvidence::ambiguous_reports)

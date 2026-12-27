@@ -172,6 +172,9 @@ pub(super) struct CommandEvidence {
     tests: Vec<TestReceipt>,
     // Nonzero exits without a subsequent matching successful run.
     failed: BTreeSet<ModelToolCallId>,
+    // A failed list showed an earlier failing case passing before a
+    // different target failed. Only the latest test can reserve this way.
+    mixed_list: Option<ModelToolCallId>,
     // A broad run can establish that a focused failure was rechecked.
     // Remember the dependency so a later edit also invalidates that case.
     covered: BTreeMap<ModelToolCallId, Digest>,
@@ -197,6 +200,16 @@ impl CommandEvidence {
             .any(|test| test.kind == ReceiptKind::IncompleteSelection)
     }
 
+    // Classify a mixed list exactly once in the trace. Keep both failed
+    // command identities and both original receipts for actual review.
+    pub(super) fn trace_failures(&self) -> BTreeSet<ModelToolCallId> {
+        let mut failures = self.failed.clone();
+        if let Some(id) = &self.mixed_list {
+            failures.remove(id);
+        }
+        failures
+    }
+
     pub(super) fn ambiguous_reports(&self) -> BTreeSet<ModelToolCallId> {
         self.tests
             .iter()
@@ -207,6 +220,7 @@ impl CommandEvidence {
                 )
             })
             .map(|test| test.call.clone())
+            .chain(self.mixed_list.iter().cloned())
             .collect()
     }
 
@@ -217,7 +231,7 @@ impl CommandEvidence {
         if self.unsettled() {
             return false;
         }
-        if self.review {
+        if self.review || self.mixed_list.is_some() {
             return true;
         }
         if self.failed.is_empty() || self.covered.is_empty() {
@@ -306,6 +320,7 @@ impl CommandEvidence {
     }
 
     fn edited(&mut self) {
+        self.mixed_list = None;
         self.supplemental = None;
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
@@ -430,6 +445,27 @@ impl CommandEvidence {
             }
         }
         (test.kind == ReceiptKind::Direct).then_some(names.fingerprint)
+    }
+
+    fn mixed_repair(
+        &self,
+        command: &TestCommand,
+        exit: i64,
+        capture: &VerificationCapture,
+    ) -> bool {
+        if self.failed.is_empty() {
+            return false;
+        }
+        let Some(passed) = capture.mixed_prefix_cases(&command.cmd, exit) else {
+            return false;
+        };
+        self.tests.iter().any(|test| {
+            test.exit != 0
+                && self.failed.contains(&test.call)
+                && test.command.workdir == command.workdir
+                && test.command.escalated == command.escalated
+                && test.named.as_ref().is_some_and(|id| passed.contains(id))
+        })
     }
 
     fn record_test(
@@ -800,6 +836,14 @@ impl CommandEvidence {
                         });
                     }
                     if let Some(kind) = kind {
+                        // No intervening test or edit may have changed the
+                        // relationship between the failure and this list.
+                        self.mixed_list = (kind == ReceiptKind::List
+                            && code != 0
+                            && !changed
+                            && receipts_at_launch == self.tests.len()
+                            && self.mixed_repair(&command, code, &capture))
+                        .then(|| call.clone());
                         self.review |= empty
                             || matches!(
                                 kind,
@@ -1595,6 +1639,183 @@ done
                 "alive":false, "exit_code":exit, "stdout":"", "stderr":stderr,
                 "dropped_bytes":0, "truncated":truncated
             })),
+        }
+    }
+
+    const RED_CASE: &str = "cargo test -p counters --test limits cap";
+    const BOTH_TARGETS: &str =
+        "cargo test -p counters --test limits && cargo test -p counters --test storage disk";
+
+    fn cargo_output(target: &str, name: &str, ok: bool) -> (String, String) {
+        let mut stderr = format!("    Finished `test` profile [unoptimized] target(s) in 0.31s\n     Running tests/{target}.rs (target/debug/deps/{target}-ccddeeff00112233)\n");
+        let stdout = if ok {
+            format!("\nrunning 1 test\ntest {name} ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n")
+        } else {
+            stderr.push_str(&format!(
+                "error: test failed, to rerun pass `-p counters --test {target}`\n"
+            ));
+            format!("\nrunning 1 test\ntest {name} ... FAILED\n\nfailures:\n\n---- {name} stdout ----\n\nthread '{name}' panicked at tests/{target}.rs:6:1:\ncheck failed\n\nfailures:\n    {name}\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n")
+        };
+        (stdout, stderr)
+    }
+
+    fn cargo_exit(outputs: &[(String, String)], truncated: bool) -> ToolOutcome {
+        ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":101, "stdout":outputs.iter().map(|p|p.0.as_str()).collect::<String>(),
+                "stderr":outputs.iter().map(|p|p.1.as_str()).collect::<String>(),
+                "dropped_bytes":0, "truncated":truncated
+            })),
+        }
+    }
+
+    #[tokio::test]
+    async fn failed_chain_after_named_repair_reserves_review_without_settling_either_failure() {
+        let rt = runtime();
+        let red = cargo_exit(&[cargo_output("limits", "cap", false)], false);
+        let mixed = cargo_exit(
+            &[
+                cargo_output("limits", "cap", true),
+                cargo_output("storage", "disk", false),
+            ],
+            false,
+        );
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(
+                &rt,
+                &call("case", EXEC_COMMAND_ID, json!({"cmd":RED_CASE})),
+                &red,
+            )
+            .await;
+        evidence.edited();
+        evidence
+            .observe(
+                &rt,
+                &call("chain", EXEC_COMMAND_ID, json!({"cmd":BOTH_TARGETS})),
+                &mixed,
+            )
+            .await;
+        assert!(evidence.reserve_review_step());
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.failed_reports().len(), 2);
+        assert_eq!(
+            evidence.trace_failures(),
+            BTreeSet::from([ModelToolCallId::new("case")])
+        );
+        assert_eq!(
+            evidence.ambiguous_reports(),
+            BTreeSet::from([ModelToolCallId::new("chain")])
+        );
+        assert_eq!(evidence.history().failed.len(), 2);
+        assert!(evidence.history().fresh.is_empty());
+        assert!(evidence.covered.is_empty());
+        assert!(!CommandEvidence::continuing(evidence.history()).reserve_review_step());
+        evidence.outstanding.insert(123);
+        assert!(!evidence.reserve_review_step());
+        evidence.outstanding.clear();
+        assert!(evidence.reserve_review_step());
+        evidence.edited();
+        assert!(!evidence.reserve_review_step());
+        assert_eq!(evidence.failed_reports().len(), 2);
+        assert!(evidence.tests().iter().all(|t| t.stale));
+        assert!(evidence.stale_reports().is_empty());
+    }
+
+    #[tokio::test]
+    async fn failed_chain_requires_complete_ordered_evidence_in_one_scope() {
+        let rt = runtime();
+        let red = cargo_exit(&[cargo_output("limits", "cap", false)], false);
+        let launch = |id, args| call(id, EXEC_COMMAND_ID, args);
+        let first = launch("red", json!({"cmd":RED_CASE}));
+        for (args, truncated, name) in [
+            (json!({"cmd":BOTH_TARGETS,"workdir":"client"}), false, "cap"),
+            (
+                json!({"cmd":BOTH_TARGETS,"sandbox_permissions":"require_escalated"}),
+                false,
+                "cap",
+            ),
+            (json!({"cmd":BOTH_TARGETS}), true, "cap"),
+            (json!({"cmd":BOTH_TARGETS}), false, "capacity"),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence.observe(&rt, &first, &red).await;
+            evidence.edited();
+            let output = cargo_exit(
+                &[
+                    cargo_output("limits", name, true),
+                    cargo_output("storage", "disk", false),
+                ],
+                truncated,
+            );
+            evidence.observe(&rt, &launch("chain", args), &output).await;
+            assert!(evidence.needs_review() && !evidence.reserve_review_step());
+            assert!(evidence.ambiguous_reports().is_empty());
+            assert_eq!(evidence.trace_failures(), *evidence.failed_reports());
+        }
+
+        for timing in ["ordered", "write_after_launch", "failure_after_launch"] {
+            let mut evidence = CommandEvidence::default();
+            if timing != "failure_after_launch" {
+                evidence.observe(&rt, &first, &red).await;
+            }
+            let (stdout, stderr) = cargo_output("limits", "cap", true);
+            let running = ToolOutcome::Completed {
+                output: ToolOutput::inline(json!({
+                    "alive": true, "session_id": 72, "stdout": stdout, "stderr": stderr,
+                    "truncated": false, "dropped_bytes": 0,
+                })),
+            };
+            evidence
+                .observe(&rt, &launch("list", json!({"cmd":BOTH_TARGETS})), &running)
+                .await;
+            for index in 0..18 {
+                evidence
+                    .observe(
+                        &rt,
+                        &call(
+                            &format!("silent-{index}"),
+                            WRITE_STDIN_ID,
+                            json!({"session_id":72,"chars":""}),
+                        ),
+                        &result("", Some(72), false),
+                    )
+                    .await;
+            }
+            if timing == "failure_after_launch" {
+                evidence.observe(&rt, &first, &red).await;
+            }
+            if timing == "write_after_launch" {
+                evidence.edited();
+            }
+            assert!(!evidence.reserve_review_step());
+            let terminal = cargo_exit(&[cargo_output("storage", "disk", false)], false);
+            evidence
+                .observe(
+                    &rt,
+                    &call("end", WRITE_STDIN_ID, json!({"session_id":72,"chars":""})),
+                    &terminal,
+                )
+                .await;
+            assert_eq!(
+                evidence.reserve_review_step(),
+                timing == "ordered",
+                "{timing}"
+            );
+            assert_eq!(
+                evidence.tests().last().unwrap().earlier,
+                [ModelToolCallId::new("list")]
+            );
+            assert_eq!(evidence.failed_reports().len(), 2);
+            assert_eq!(
+                evidence.tests().last().unwrap().stale,
+                timing == "write_after_launch"
+            );
+            assert!(evidence.stale_reports().is_empty());
+            evidence
+                .observe(&rt, &launch("again", json!({"cmd":RED_CASE})), &red)
+                .await;
+            assert!(!evidence.reserve_review_step());
         }
     }
 

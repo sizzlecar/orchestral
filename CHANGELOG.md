@@ -4,6 +4,14 @@
 
 ### Generic Agent
 
+- The agent can reserve time to answer and review when a previously
+  failing Cargo integration test passes in a full target and a second
+  target fails in the same command. Both failures stay on record.
+  Reviews can use earlier output from that process if it is still visible
+  and fits the budget. Results from before an edit cannot verify the
+  edited version. Finish interrupted runs on the original binary before
+  upgrading the review evidence contract to v8.
+
 - Parallel Cargo checks can report that they are waiting for a package
   cache or build directory lock. These notices at the start of a build
   no longer hide a complete passing retry from the agent. The same test
