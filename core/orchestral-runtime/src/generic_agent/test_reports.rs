@@ -254,12 +254,21 @@ impl CommandEvidence {
                 .supplemental
                 .as_ref()
                 .is_some_and(|chain| chain.exit != 0)
-                || matches!(
-                    DirectTest::after_checks(&command.cmd),
-                    None | Some(DirectTest::OptionalNpm)
-                )
             {
                 return false;
+            }
+            if matches!(
+                DirectTest::after_checks(&command.cmd),
+                None | Some(DirectTest::OptionalNpm)
+            ) {
+                // A formatter is not a read-only check. Keep its output only
+                // for an exact outstanding retry, without clearing that failure.
+                let Some(retry) = DirectTest::after_format(&command.cmd) else {
+                    return false;
+                };
+                if !self.unresolved(command, retry) {
+                    return false;
+                }
             }
         } else {
             let Some((head, tail)) = command.cmd.split_once("&&") else {
@@ -1200,6 +1209,81 @@ mod tests {
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
             .is_none());
+        evidence.edited();
+        assert!(evidence.supplemental.is_none());
+    }
+
+    #[tokio::test]
+    async fn formatting_then_retrying_the_exact_failed_test_only_adds_review_context() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        let failure = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":101,"stdout":"","stderr":"compilation failed",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let success = result("test result: ok. 2 passed; 0 failed", None, false);
+        let suite = "cargo test --test routes";
+        let retry = "cargo fmt --all && cargo test --test routes";
+        evidence.observe(&rt, &run("red", suite), &failure).await;
+        evidence.edited();
+        let unresolved = evidence.history().failed;
+        assert_eq!(unresolved.len(), 1);
+        for (index, cmd) in [
+            "cargo fmt --all && cargo test --test other",
+            "cargo fmt --all && cargo test --test routes --no-run",
+            "cargo fmt --all && echo ok && cargo test --test routes",
+            "cargo fmt --all && cargo test --test routes || true",
+            "cargo fmt --all && cargo test --test routes && cat saved",
+            "cargo fmt -- --emit stdout && cargo test --test routes",
+        ]
+        .iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(
+                        &format!("unrelated-{index}"),
+                        EXEC_COMMAND_ID,
+                        json!({"cmd":cmd}),
+                    ),
+                    &success,
+                )
+                .await;
+            assert!(evidence.supplemental.is_none(), "{cmd}");
+        }
+        for (id, args) in [
+            ("other-dir", json!({"cmd":retry,"workdir":"elsewhere"})),
+            (
+                "other-grant",
+                json!({"cmd":retry,"sandbox_permissions":"require_escalated"}),
+            ),
+        ] {
+            evidence
+                .observe(&rt, &call(id, EXEC_COMMAND_ID, args), &success)
+                .await;
+            assert!(evidence.supplemental.is_none(), "{id}");
+        }
+        evidence
+            .observe(&rt, &run("short-circuit", retry), &failure)
+            .await;
+        assert!(evidence.supplemental.is_none());
+        for (id, cmd) in [
+            ("all", retry),
+            ("local", "cargo fmt && cargo test --test routes"),
+        ] {
+            evidence.observe(&rt, &run(id, cmd), &success).await;
+            let extra = evidence.supplemental.as_ref().expect("visible retry");
+            assert_eq!(extra.command.cmd, cmd);
+            assert_eq!(extra.call.as_str(), id);
+            assert_eq!(evidence.tests().len(), 1);
+            assert_eq!(evidence.history().failed, unresolved);
+            assert!(evidence.history().fresh.is_empty());
+            assert!(evidence.needs_review());
+        }
         evidence.edited();
         assert!(evidence.supplemental.is_none());
     }

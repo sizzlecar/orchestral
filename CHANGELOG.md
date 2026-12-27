@@ -12,6 +12,10 @@
   the previous binary before upgrading. Completed sessions retain their
   history. Recheck earlier test results after the planning contract changes.
 
+- When checking a reply about failed tests, include a matching retry after
+  Cargo formatting and bounded excerpts from the same failed report already
+  read this turn. Keep the initial failure and account for the extra evidence
+  before dispatching the existing review.
 - Reserve the last model step for mandatory reply review after an empty
   or mixed test report, once all commands have settled. The preceding
   step can deliver a draft without spending the remaining budget on
