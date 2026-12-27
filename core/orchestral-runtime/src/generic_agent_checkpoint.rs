@@ -109,7 +109,8 @@ pub struct GenericModelContextTrace {
     /// Terminal test calls that predate a workspace edit and have no matching rerun.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub stale_test_reports: BTreeSet<ModelToolCallId>,
-    /// Nonzero test exits without a successful retry in this Run.
+    /// Unresolved nonzero test exits except mixed lists classified below.
+    /// Failed command identities retain both kinds of failures.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
     /// Calls with mixed results (compound output or an incomplete exact

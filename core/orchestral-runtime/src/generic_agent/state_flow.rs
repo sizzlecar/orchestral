@@ -520,7 +520,7 @@ pub(super) fn commit_model_attempt(
 pub(super) struct LocalTestReports<'a> {
     pub empty: Option<&'a BTreeSet<ModelToolCallId>>,
     pub stale: Option<&'a BTreeSet<ModelToolCallId>>,
-    pub failed: Option<&'a BTreeSet<ModelToolCallId>>,
+    pub failed: BTreeSet<ModelToolCallId>,
     pub ambiguous: BTreeSet<ModelToolCallId>,
     pub reserve_review_step: bool,
 }
@@ -534,7 +534,7 @@ pub(super) fn model_context_trace(
     GenericModelContextTrace {
         empty_test_reports: reports.empty.cloned().unwrap_or_default(),
         stale_test_reports: reports.stale.cloned().unwrap_or_default(),
-        failed_test_reports: reports.failed.cloned().unwrap_or_default(),
+        failed_test_reports: reports.failed,
         ambiguous_test_reports: reports.ambiguous,
         reserve_review_step: reports.reserve_review_step,
         stale_test_commands: tests.stale,

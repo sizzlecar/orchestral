@@ -29,6 +29,10 @@ impl VerificationCapture {
         !self.incomplete
     }
 
+    pub(crate) fn output_bytes(&self) -> usize {
+        self.stdout.len() + self.stderr.len()
+    }
+
     pub(crate) fn is_silent(&self) -> bool {
         self.is_complete() && self.stdout.is_empty() && self.stderr.is_empty()
     }
