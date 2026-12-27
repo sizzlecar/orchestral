@@ -68,6 +68,25 @@ impl DirectTest {
         None
     }
 
+    // Unlike a check-only prefix, formatting can change the workspace.
+    // Expose only the single direct retry after it, for identity matching.
+    pub(crate) fn after_format(command: &str) -> Option<&str> {
+        let (prefix, tail) = command.split_once("&&")?;
+        let words = Self::words(prefix)?;
+        let args: Vec<_> = words.iter().map(String::as_str).collect();
+        if !matches!(
+            args.as_slice(),
+            ["cargo", "fmt"] | ["cargo", "fmt", "--all"]
+        ) {
+            return None;
+        }
+        let retry = tail.trim();
+        match Self::classify(retry, false)? {
+            Self::OptionalNpm => None,
+            _ => Some(retry),
+        }
+    }
+
     pub(crate) fn classify(command: &str, script_report: bool) -> Option<Self> {
         let words = Self::words(command)?;
         let mut args = words.iter().map(String::as_str).peekable();
