@@ -289,7 +289,7 @@ pub(super) fn generic_config_digest(
         "project_instructions": config.project_instructions,
         "answer_recovery_contract": "single-recovery+silent-decision+final-step+tool-budget+review-slot/v12",
         "approval_denial_contract": "observation-only-until-next-run/v1",
-        "context_projection_contract": "source-positioned-summary+denial+history-retention/v19",
+        "context_projection_contract": "source-positioned-summary+denial+history-retention/v20",
         "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v6",
         "observed_prefix_planning_contract": "completed-input-prefix/v3",
         "model_retry": config.model_retry,
@@ -318,7 +318,7 @@ pub(super) fn generic_config_digest(
     });
     if let Some(requirement) = &config.verification {
         value["command_verification"] = serde_json::json!({
-            "contract": "guarded-exit-status/v13",
+            "contract": "guarded-exit-status/v14",
             "requirement": requirement,
         });
     }

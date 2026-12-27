@@ -76,6 +76,7 @@ enum Evidence {
     Passed,
     Failed(i64),
     EmptyTests,
+    IncompleteTests,
     Stale,
     Unavailable,
 }
@@ -96,6 +97,9 @@ impl Evidence {
             }
             Self::EmptyTests => {
                 "verification_empty: command exited 0 without a confirmed passing test. Check filters, skips, TODOs, expected failures and subtest results".into()
+            }
+            Self::IncompleteTests => {
+                "verification_incomplete: could not confirm all exact test selections. Check names, ignored tests and per-test output".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")
@@ -248,6 +252,11 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                     match code {
                         0 if verification && capture.empty_tests_for(&requirement.command) => {
                             Evidence::EmptyTests
+                        }
+                        0 if verification
+                            && capture.incomplete_exact_selection(&requirement.command) =>
+                        {
+                            Evidence::IncompleteTests
                         }
                         0 => Evidence::Passed,
                         code => Evidence::Failed(code),

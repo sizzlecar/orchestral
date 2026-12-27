@@ -539,6 +539,7 @@ pub(super) fn model_context_trace(
         reserve_review_step: reports.reserve_review_step,
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
+        incomplete_test_commands: tests.incomplete,
         fresh_test_commands: tests.fresh,
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),

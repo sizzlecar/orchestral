@@ -57,6 +57,9 @@ pub(super) enum ReceiptKind {
     // A complete zero exit can become stale after a write. Until then
     // it must not consume space reserved for required review evidence.
     ObservedList,
+    // Partial results require review but cannot settle a check, even
+    // when the process returned zero and some tests did pass.
+    IncompleteSelection,
     // These two kinds supply context only. Neither can settle any check.
     RetryContext,
     AmbiguousList,
@@ -64,7 +67,10 @@ pub(super) enum ReceiptKind {
 
 impl ReceiptKind {
     fn context_only(self) -> bool {
-        matches!(self, Self::RetryContext | Self::AmbiguousList)
+        matches!(
+            self,
+            Self::RetryContext | Self::AmbiguousList | Self::IncompleteSelection
+        )
     }
 }
 
@@ -83,11 +89,16 @@ pub(super) struct TestReceipt {
 pub(super) struct TestHistory {
     pub(super) stale: BTreeSet<Digest>,
     pub(super) failed: BTreeSet<Digest>,
+    pub(super) incomplete: BTreeSet<Digest>,
     // A possible future invalidation, never evidence that a test passed.
     pub(super) fresh: BTreeSet<Digest>,
 }
 
 impl TestHistory {
+    pub(super) fn needs_review(&self) -> bool {
+        !self.stale.is_empty() || !self.failed.is_empty() || !self.incomplete.is_empty()
+    }
+
     // A different command can supply newer results without settling the
     // original scope. Only change the planning hint, never the review gate.
     pub(super) fn recheck_notice(&self, local_stale: bool) -> Option<&'static str> {
@@ -106,6 +117,7 @@ impl From<&GenericModelContextTrace> for TestHistory {
         Self {
             stale: trace.stale_test_commands.clone(),
             failed: trace.failed_test_commands.clone(),
+            incomplete: trace.incomplete_test_commands.clone(),
             fresh: trace.fresh_test_commands.clone(),
         }
     }
@@ -131,6 +143,9 @@ pub(super) struct CommandEvidence {
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
     empty: BTreeSet<ModelToolCallId>,
+    // Empty receipts stay visible for this Run's review. Carry only the
+    // last unresolved receipt position per selection into retry matching.
+    incomplete: BTreeMap<Digest, usize>,
     // Terminal call, original launch text (including across polls) and exit.
     // Never recover a command from an earlier Run by model call ID alone.
     tests: Vec<TestReceipt>,
@@ -152,10 +167,21 @@ impl CommandEvidence {
         &self.empty
     }
 
+    pub(super) fn has_partial_selection(&self) -> bool {
+        self.tests
+            .iter()
+            .any(|test| test.kind == ReceiptKind::IncompleteSelection)
+    }
+
     pub(super) fn ambiguous_reports(&self) -> BTreeSet<ModelToolCallId> {
         self.tests
             .iter()
-            .filter(|test| test.kind == ReceiptKind::AmbiguousList)
+            .filter(|test| {
+                matches!(
+                    test.kind,
+                    ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
+                )
+            })
             .map(|test| test.call.clone())
             .collect()
     }
@@ -170,8 +196,7 @@ impl CommandEvidence {
         self.review
             || !self.failed.is_empty()
             || !self.stale.is_empty()
-            || self.has_prior_stale()
-            || self.has_prior_failure()
+            || self.prior.needs_review()
     }
 
     pub(super) fn failed_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -193,8 +218,13 @@ impl CommandEvidence {
         !self.prior.failed.is_empty()
     }
 
+    pub(super) fn has_prior_incomplete(&self) -> bool {
+        !self.prior.incomplete.is_empty()
+    }
+
     pub(super) fn history(&self) -> TestHistory {
         let mut history = self.prior.clone();
+        history.incomplete.extend(self.incomplete.keys().cloned());
         for test in &self.tests {
             if test.kind.context_only() {
                 continue;
@@ -212,9 +242,11 @@ impl CommandEvidence {
             }
         }
         // A delayed poll of an older process can follow a newer failure.
-        history
-            .fresh
-            .retain(|key| !history.failed.contains(key) && !history.stale.contains(key));
+        history.fresh.retain(|key| {
+            !history.failed.contains(key)
+                && !history.stale.contains(key)
+                && !history.incomplete.contains(key)
+        });
         history
     }
 
@@ -252,6 +284,7 @@ impl CommandEvidence {
     fn unresolved(&self, command: &TestCommand, first: &str) -> bool {
         let key = command.identity_for(first);
         self.prior.failed.contains(&key)
+            || self.prior.incomplete.contains(&key)
             || self.prior.stale.contains(&key)
             || self.tests.iter().any(|previous| {
                 (self.failed.contains(&previous.call) || self.stale.contains(&previous.call))
@@ -285,7 +318,8 @@ impl CommandEvidence {
                 };
                 // This exact scope may be inherited from an earlier Run,
                 // whose call IDs and receipts are intentionally absent.
-                return self.unresolved(command, retry);
+                return self.unresolved(command, retry)
+                    || self.incomplete.contains_key(&command.identity_for(retry));
             }
         } else {
             let Some((head, tail)) = command.cmd.split_once("&&") else {
@@ -300,11 +334,17 @@ impl CommandEvidence {
                 && test.command.escalated == command.escalated
                 && (self.failed.contains(&test.call)
                     || (success
-                        && (self.empty.contains(&test.call) || self.stale.contains(&test.call))))
+                        && (self.empty.contains(&test.call)
+                            || self.stale.contains(&test.call)
+                            || test.kind == ReceiptKind::IncompleteSelection)))
         })
     }
 
-    fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize) {
+    fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize, has_output: bool) {
+        if self.empty.contains(&test.call) || test.kind == ReceiptKind::IncompleteSelection {
+            self.incomplete
+                .insert(test.command.identity(), self.tests.len() + 1);
+        }
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
         // that began before it. Keep both observations for other reviews.
@@ -342,6 +382,19 @@ impl CommandEvidence {
                 }
             } else if test.complete {
                 let key = test.command.identity();
+                // Never clear a later empty selection with a delayed poll of
+                // an earlier launch, or with a silent exit. Removing the
+                // review obligation does not certify a test as passed.
+                if has_output {
+                    self.prior.incomplete.remove(&key);
+                    if self
+                        .incomplete
+                        .get(&key)
+                        .is_some_and(|end| *end <= receipts_at_launch)
+                    {
+                        self.incomplete.remove(&key);
+                    }
+                }
                 self.prior.stale.remove(&key);
                 self.prior.failed.remove(&key);
                 self.prior.fresh.remove(&key);
@@ -582,7 +635,13 @@ impl CommandEvidence {
                     if empty {
                         self.empty.insert(call.clone());
                     }
-                    let kind = if entry.is_some() {
+                    let kind = if code == 0
+                        && !empty
+                        && (entry.is_some() || list.is_some())
+                        && capture.incomplete_exact_selection(&command.cmd)
+                    {
+                        Some(ReceiptKind::IncompleteSelection)
+                    } else if entry.is_some() {
                         Some(ReceiptKind::Direct)
                     } else if list.is_some()
                         && code == 0
@@ -627,7 +686,11 @@ impl CommandEvidence {
                         });
                     }
                     if let Some(kind) = kind {
-                        self.review |= empty || kind == ReceiptKind::AmbiguousList;
+                        self.review |= empty
+                            || matches!(
+                                kind,
+                                ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
+                            );
                         self.record_test(
                             TestReceipt {
                                 call,
@@ -638,6 +701,7 @@ impl CommandEvidence {
                                 complete: capture.is_complete(),
                             },
                             receipts_at_launch,
+                            !capture.is_silent(),
                         );
                     }
                 }
@@ -819,6 +883,132 @@ mod tests {
             escalated: false,
         }
         .identity()
+    }
+
+    #[tokio::test]
+    async fn empty_selection_outlives_receipt_ids_but_not_a_matching_retry() {
+        let rt = runtime();
+        let cmd = "cargo test example";
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let empty = result("running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        let pass = result("running 1 test\ntest example ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n", None, false);
+        let mut first = CommandEvidence::default();
+        first.observe(&rt, &check("pass"), &pass).await;
+        first.observe(&rt, &check("empty"), &empty).await;
+        let history = first.history();
+        assert!(history.fresh.is_empty());
+        assert_eq!(history.incomplete, BTreeSet::from([list_identity(cmd)]));
+        let mut resumed = CommandEvidence::continuing(history);
+        assert!(resumed.needs_review() && !resumed.reserve_review_step());
+        assert!(resumed.empty_reports().is_empty());
+        assert!(!resumed.has_prior_failure());
+        for (id, args) in [
+            ("empty", json!({"cmd":"cargo test other"})),
+            ("dir", json!({"cmd":cmd, "workdir":"other"})),
+            (
+                "host",
+                json!({"cmd":cmd, "sandbox_permissions":"require_escalated"}),
+            ),
+        ] {
+            resumed
+                .observe(&rt, &call(id, EXEC_COMMAND_ID, args), &pass)
+                .await;
+            assert!(resumed.has_prior_incomplete());
+        }
+        resumed
+            .observe(&rt, &check("silent"), &result("", None, false))
+            .await;
+        resumed
+            .observe(
+                &rt,
+                &check("cut"),
+                &result("test example ... ok", None, true),
+            )
+            .await;
+        assert!(resumed.history().incomplete.contains(&list_identity(cmd)));
+        resumed.observe(&rt, &check("retry"), &pass).await;
+        assert!(!resumed.needs_review());
+        assert!(resumed.history().incomplete.is_empty());
+        assert!(resumed.history().fresh.contains(&list_identity(cmd)));
+    }
+
+    #[tokio::test]
+    async fn missing_exact_target_survives_an_edit_and_poll_until_a_complete_retry() {
+        let rt = runtime();
+        let cmd = "./suite --exact alpha beta";
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(
+                &rt,
+                &run("start"),
+                &result("running 1 test\ntest alpha ... ok\n", Some(32), false),
+            )
+            .await;
+        evidence.observe(&rt, &call("finish",WRITE_STDIN_ID,json!({"session_id":32})), &result("test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n",None,false)).await;
+        assert!(evidence.has_partial_selection() && evidence.reserve_review_step());
+        assert_eq!(
+            evidence.ambiguous_reports(),
+            BTreeSet::from([ModelToolCallId::new("finish")])
+        );
+        assert!(evidence.empty_reports().is_empty());
+        evidence.edited();
+        assert!(evidence.history().fresh.is_empty() && evidence.history().stale.is_empty());
+        let mut next = CommandEvidence::continuing(evidence.history());
+        assert!(next.needs_review() && next.has_prior_incomplete());
+        let one = result("running 1 test\ntest beta ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        next.observe(
+            &rt,
+            &call(
+                "start",
+                EXEC_COMMAND_ID,
+                json!({"cmd":"./suite --exact beta"}),
+            ),
+            &one,
+        )
+        .await;
+        assert!(next.needs_review());
+        let diagnostic = result("running 1 test\ntest alpha ... diagnostic\nok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        next.observe(&rt, &run("noisy"), &diagnostic).await;
+        assert!(next.has_prior_incomplete() && !next.history().fresh.contains(&list_identity(cmd)));
+        let mut next = CommandEvidence::continuing(next.history());
+        let both = result("running 2 tests\ntest alpha ... ok\ntest beta ... ok\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n", None, false);
+        let retry = call(
+            "fmt",
+            EXEC_COMMAND_ID,
+            json!({"cmd":format!("cargo fmt --all && {cmd}")}),
+        );
+        evidence.observe(&rt, &retry, &both).await;
+        assert!(evidence.supplemental.is_some());
+        assert!(evidence.history().incomplete.contains(&list_identity(cmd)));
+        next.observe(&rt, &run("full"), &both).await;
+        assert!(!next.needs_review());
+        assert!(next.history().fresh.contains(&list_identity(cmd)));
+    }
+
+    #[tokio::test]
+    async fn a_late_poll_cannot_clear_a_newer_empty_selection() {
+        let rt = runtime();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"cargo test target"}));
+        let pass = result("running 1 test\ntest target ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n", None, false);
+        let empty = result("running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &check("early"), &result("", Some(61), false))
+            .await;
+        evidence.observe(&rt, &check("newer"), &empty).await;
+        evidence
+            .observe(
+                &rt,
+                &call("poll", WRITE_STDIN_ID, json!({"session_id":61})),
+                &pass,
+            )
+            .await;
+        assert_eq!(evidence.history().incomplete.len(), 1);
+        evidence.observe(&rt, &check("retry"), &pass).await;
+        assert!(evidence.history().incomplete.is_empty());
+        assert!(evidence.needs_review() && evidence.reserve_review_step());
+        assert!(!CommandEvidence::continuing(evidence.history()).needs_review());
     }
 
     #[tokio::test]
@@ -1039,10 +1229,14 @@ done
             .await;
         let history = first.history();
         assert_eq!(history.fresh.len(), 2);
+        assert_eq!(
+            history.incomplete,
+            BTreeSet::from([list_identity("cargo test d")])
+        );
         let mut next = CommandEvidence::continuing(history);
-        assert!(!next.needs_review());
+        assert!(next.needs_review() && !next.has_prior_stale());
         next.observe(&rt, &run("a", "cargo test a"), &pass).await;
-        assert!(!next.needs_review());
+        assert!(next.has_prior_incomplete() && !next.has_prior_stale());
         next.observe(&rt, &call("patch", APPLY_PATCH_ID, json!({})), &pass)
             .await;
         assert!(next.history().fresh.is_empty());
@@ -1055,8 +1249,12 @@ done
         assert!(next.needs_review());
         next.observe(&rt, &run("again", "cargo test a"), &pass)
             .await;
-        assert!(!next.needs_review());
+        assert!(!next.has_prior_stale() && next.stale_reports().is_empty());
+        assert!(next.needs_review() && next.has_prior_incomplete());
         assert_eq!(next.history().fresh.len(), 2);
+        next.observe(&rt, &run("matched", "cargo test d"), &pass)
+            .await;
+        assert!(!next.needs_review());
     }
 
     #[tokio::test]
@@ -1838,6 +2036,10 @@ done
             .contains(&ModelToolCallId::new("zero")));
         assert!(evidence.needs_review());
         assert!(evidence.history().fresh.contains(&list_identity(suite)));
+        assert_eq!(
+            evidence.history().incomplete,
+            BTreeSet::from([list_identity("cargo test -p lib absent")])
+        );
         assert!(!evidence
             .history()
             .fresh

@@ -112,8 +112,9 @@ pub struct GenericModelContextTrace {
     /// Nonzero test exits without a successful retry in this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
-    /// Calls whose compound output needs review without declaring every
-    /// suite empty. Like other call IDs, these are local to this Run.
+    /// Calls with mixed results (compound output or an incomplete exact
+    /// selection). They need review without declaring the suite empty.
+    /// Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
     /// A settled empty or ambiguous test requires a review even after
@@ -128,6 +129,10 @@ pub struct GenericModelContextTrace {
     /// including prior turns. Stored separately from Run-local call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_commands: BTreeSet<Digest>,
+    /// Incomplete selections (including zero tests) without a matching
+    /// retry. No earlier Run's call ID or command text is carried forward.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub incomplete_test_commands: BTreeSet<Digest>,
     /// Complete zero exits eligible for invalidation by a later edit. These
     /// identities cannot satisfy verification or trigger review on their own.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -155,6 +160,7 @@ impl GenericModelContextTrace {
         ];
         let pending = !self.stale_test_commands.is_empty()
             || !self.failed_test_commands.is_empty()
+            || !self.incomplete_test_commands.is_empty()
             || reports.iter().any(|set| !set.is_empty());
         pending
             && reports.iter().enumerate().all(|(index, set)| {
@@ -182,7 +188,19 @@ impl GenericModelContextTrace {
                 "invalid failed test identity".to_owned(),
             ));
         }
+        if self
+            .incomplete_test_commands
+            .iter()
+            .any(|key| !key.is_sha256())
+        {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid incomplete test identity".to_owned(),
+            ));
+        }
         if self.fresh_test_commands.iter().any(|key| !key.is_sha256())
+            || !self
+                .fresh_test_commands
+                .is_disjoint(&self.incomplete_test_commands)
             || !self
                 .fresh_test_commands
                 .is_disjoint(&self.failed_test_commands)
@@ -1594,6 +1612,7 @@ mod tests {
             reserve_review_step: false,
             stale_test_commands: Default::default(),
             failed_test_commands: Default::default(),
+            incomplete_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
@@ -1903,7 +1922,13 @@ mod tests {
                 unreachable!()
             };
             context.stale_test_commands.clear();
-            context.failed_test_commands.insert(key);
+            context.failed_test_commands.insert(key.clone());
+            assert_eq!(review_phase(&events).is_ok(), valid);
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            context.failed_test_commands.clear();
+            context.incomplete_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
         }
     }
@@ -1924,6 +1949,9 @@ mod tests {
         let mut failed = context.clone();
         failed.failed_test_commands.insert(key.clone());
         assert!(failed.validate().is_err());
+        let mut incomplete = context.clone();
+        incomplete.incomplete_test_commands.insert(key.clone());
+        assert!(incomplete.validate().is_err());
         let mut stale = context.clone();
         stale.stale_test_commands.insert(key);
         assert!(stale.validate().is_err());
