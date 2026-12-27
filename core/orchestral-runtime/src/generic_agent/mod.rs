@@ -258,7 +258,6 @@ impl GenericAgentConfig {
                 "Use foreground commands for dependencies and shared writes. ",
                 "Confirm success before dependent steps. ",
                 "After further edits, recheck affected behavior and any broader coverage still needed. ",
-                "Run required Host verification last in the foreground. ",
                 "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
                 "When choosing tests for a fix, prefer one that would fail on the reported behavior. ",
                 "Reuse that check after the fix and check callers when local tests miss it. ",
