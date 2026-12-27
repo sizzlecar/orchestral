@@ -744,3 +744,103 @@ async fn recall_obeys_the_inline_budget_and_rejects_a_nonprogressing_chunk() {
         }
     ));
 }
+
+#[tokio::test]
+async fn recall_only_shows_the_host_verdict_for_withheld_drafts() {
+    use orchestral_core::agent_protocol::wire::Digest;
+
+    let f = Fixture::new().await;
+    let session = AgentSessionId::new("a");
+    let issue = "verification_failed";
+    let draft = "unchecked answer 竣工";
+    let record = f
+        .sessions
+        .append(AgentSessionEventDraft {
+            event_id: AgentSessionEventId::new("withheld"),
+            session_id: session.clone(),
+            run_id: f.run.clone(),
+            payload: AgentSessionEvent::RunOutputUnverified {
+                request_id: ModelRequestId::new("draft-request"),
+                message: ModelMessage {
+                    role: ModelRole::Assistant,
+                    content: vec![
+                        ModelContent::Text { text: draft.into() },
+                        ModelContent::Json {
+                            value: json!({"report":"unchecked details"}),
+                        },
+                        ModelContent::Continuation {
+                            namespace: "private".into(),
+                            value: json!("unchecked native state"),
+                        },
+                    ],
+                },
+                usage: None,
+                issue: issue.into(),
+            },
+        })
+        .await
+        .unwrap()
+        .record;
+    let before = f.sessions.load_session(&session).await.unwrap();
+    let digest = Digest::sha256(serde_jcs::to_vec(&record).unwrap());
+    let seq = record.session_seq;
+    let search = output(
+        f.call("withheld-search", json!({"query":"unchecked"}), true)
+            .await,
+    );
+    assert_eq!(search["records"], json!([]));
+    for (index, args) in [json!({}), json!({"query":issue})].into_iter().enumerate() {
+        let page: SessionReadPage = serde_json::from_value(output(
+            f.call(&format!("verdict-{index}"), args, true).await,
+        ))
+        .unwrap();
+        let hit = page
+            .records
+            .iter()
+            .find(|hit| hit.session_seq == seq)
+            .unwrap();
+        assert_eq!(hit.digest, digest);
+        assert!(hit.preview.contains(issue));
+        assert!(!hit.preview.contains("unchecked"));
+    }
+
+    for (index, pointer) in [
+        "",
+        "/payload",
+        "/payload/message",
+        "/payload/message/content/0/text",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut args = json!({"session_seq":seq});
+        if !pointer.is_empty() {
+            args["json_pointer"] = json!(pointer);
+        }
+        let chunk: SessionReadChunk = serde_json::from_value(output(
+            f.call(&format!("verdict-read-{index}"), args, true).await,
+        ))
+        .unwrap();
+        assert_eq!(chunk.digest, digest);
+        assert!(chunk.complete);
+        assert!(chunk.content.contains(issue));
+        assert!(chunk.content.contains("unverified draft was withheld"));
+        assert!(!chunk.content.contains("unchecked"));
+    }
+    let old_field = f
+        .call(
+            "draft-details",
+            json!({"session_seq":seq,"json_pointer":"/payload/message/content/1/value/report"}),
+            true,
+        )
+        .await;
+    assert!(matches!(
+        old_field,
+        GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { .. },
+            ..
+        }
+    ));
+    assert_eq!(f.sessions.load_session(&session).await.unwrap(), before);
+    assert!(serde_json::to_string(&record).unwrap().contains(draft));
+}

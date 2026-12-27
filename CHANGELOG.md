@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Session recall shows the Host's verification notice in place of a
+  withheld answer, including search previews and JSON pointer reads.
+  Original drafts remain available in the journal for auditing. Previously
+  recorded tool results are unchanged. Finish interrupted Runs with the
+  prior binary before upgrading to session read contract v3.
+
 - Direct session reads fit the requested UTF-8 content to the actual encoded
   response, including JSON escaping and cursor metadata. Ordinary reads
   request 2,560 bytes. Explicit reads can use more within the Host, CLI

@@ -142,6 +142,11 @@ fn verification_failure_survives_cli_restart_without_replaying_the_rejected_clai
     let ws = TestWorkspace::new("unverified-followup");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|_| openai_text_response("All tests passed.")),
+        tool(
+            "recall-verdict",
+            "session_read",
+            json!({"query":"verification_missing"}),
+        ),
         Box::new(|_| openai_text_response("No verification recorded.")),
     ]);
     ws.configure_local_openai(&endpoint);
@@ -155,13 +160,28 @@ fn verification_failure_survives_cli_restart_without_replaying_the_rejected_clai
     let result = run_to_completion(second, LOCAL_PROCESS_TIMEOUT);
     assert!(result.status.success(), "{}", result.stderr_text());
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 2);
+    assert_eq!(requests.len(), 3);
     let messages = requests[1].body["messages"].as_array().unwrap();
     assert!(messages.iter().any(|m| m["role"] == "assistant"
         && m["content"]
             .as_str()
             .is_some_and(|s| s.contains("verification_missing"))));
     assert!(!requests[1].body.to_string().contains("All tests passed."));
+    let result = requests[2].body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["role"] == "tool")
+        .expect("session_read result after restart");
+    let content = tool_content::decode_tool_envelope(result["content"].as_str().unwrap());
+    assert_eq!(content["is_error"], false);
+    let hit = &content["result"]["records"][0];
+    assert_eq!(hit["kind"], "run_output_unverified");
+    assert!(hit["preview"]
+        .as_str()
+        .unwrap()
+        .contains("verification_missing"));
+    assert!(!requests[2].body.to_string().contains("All tests passed."));
     let records = session_records(&ws);
     assert_eq!(payload_count(&records, "run_output_unverified"), 1);
     assert_eq!(payload_count(&records, "run_output_committed"), 1);

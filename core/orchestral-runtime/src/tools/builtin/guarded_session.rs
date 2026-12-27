@@ -213,7 +213,7 @@ impl GuardedSessionReadExecutor {
 impl GuardedToolExecutor for GuardedSessionReadExecutor {
     fn planning_contract(&self) -> Value {
         json!({
-            "contract": "orchestral.session-read/page-envelope/v2",
+            "contract": "orchestral.session-read/page-envelope/v3",
             "inline_output_limit": self.inline_limit,
         })
     }
