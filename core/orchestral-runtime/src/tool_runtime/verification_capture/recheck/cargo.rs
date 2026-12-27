@@ -253,12 +253,70 @@ mod tests {
     const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
 
     #[test]
-    fn a_substring_match_cannot_replace_a_named_case() {
-        let result = PASS
-            .replace("test parser::valid ... ok\n", "")
+    fn filtered_retry_uses_the_observed_qualified_name() {
+        let cmd = "cargo test -p my-crate --test accept edge";
+        let err = format!("{BUILD}{BIN}");
+        let original = parse(cmd, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+        let retry = single_pass();
+        let replaced = retry.replace("parser::edge", "parser::edge_other");
+        assert_eq!(original.cases, parse(cmd, 0, &retry, &err).unwrap().cases);
+        assert!(original
+            .cases
+            .is_disjoint(&parse(cmd, 0, &replaced, &err).unwrap().cases));
+        assert!(original
+            .cases
+            .is_subset(&parse(ALL, 0, PASS, &err).unwrap().cases));
+        let wrong = cmd.replace("edge", "unrelated");
+        assert!(parse(&wrong, 101, FAIL, &format!("{err}{RERUN}")).is_none());
+        assert!(parse(&wrong, 0, &retry, &err).is_none());
+    }
+
+    #[test]
+    fn exact_selection_can_be_rechecked_by_the_same_complete_target() {
+        let err = format!("{BUILD}{BIN}");
+        let suite = format!("{ALL} --test accept");
+        let green = parse(&suite, 0, PASS, &err).unwrap();
+        for args in [
+            "parser::edge -- --exact",
+            "-- --exact parser::edge",
+            "-- parser::edge --exact",
+        ] {
+            let cmd = format!("{suite} {args}");
+            let red = parse(&cmd, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+            assert!(red.cases.is_subset(&green.cases));
+            assert_eq!(
+                red.cases,
+                parse(&cmd, 0, &single_pass(), &err).unwrap().cases
+            );
+            let partial = cmd.replace("parser::edge", "edge");
+            assert!(parse(&partial, 101, FAIL, &format!("{err}{RERUN}")).is_none());
+            assert!(parse(&partial, 0, &single_pass(), &err).is_none());
+        }
+        for args in [
+            "-- --exact",
+            "edge -- --exact parser::edge",
+            "-- --skip parser::edge",
+        ] {
+            assert!(parse(
+                &format!("{suite} {args}"),
+                101,
+                FAIL,
+                &format!("{err}{RERUN}")
+            )
+            .is_none());
+        }
+    }
+
+    fn single_pass() -> String {
+        PASS.replace("test parser::valid ... ok\n", "")
             .replace("2 tests", "1 test")
             .replace("2 passed", "1 passed")
-            .replace("0 filtered", "1 filtered");
+            .replace("0 filtered", "1 filtered")
+    }
+
+    #[test]
+    fn a_substring_match_cannot_replace_a_named_case() {
+        let result = single_pass();
         let err = format!("{BUILD}{BIN}");
         let original = parse(ONE, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
         assert_eq!(parse(ONE, 0, &result, &err).unwrap().cases, original.cases);
