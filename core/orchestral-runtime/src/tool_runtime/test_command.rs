@@ -44,6 +44,30 @@ impl DirectTest {
         Some(first.trim())
     }
 
+    // A successful AND list can run checks before reaching its tests.
+    // Recognize only explicit check modes, never arbitrary shell prefixes
+    // (which might print a saved report). For review context only.
+    pub(crate) fn after_checks(command: &str) -> Option<Self> {
+        Self::conjunction_head(command)?;
+        for part in command.split("&&") {
+            if let Some(test) = Self::classify(part, false) {
+                return Some(test);
+            }
+            let words = Self::words(part)?;
+            let args: Vec<_> = words.iter().map(String::as_str).collect();
+            match args.as_slice() {
+                ["git", "diff", "--check"] => {}
+                ["cargo", "fmt", flags @ ..]
+                    if flags.contains(&"--check")
+                        && flags
+                            .iter()
+                            .all(|f| matches!(*f, "--all" | "--" | "--check")) => {}
+                _ => return None,
+            }
+        }
+        None
+    }
+
     pub(crate) fn classify(command: &str, script_report: bool) -> Option<Self> {
         let words = Self::words(command)?;
         let mut args = words.iter().map(String::as_str).peekable();
