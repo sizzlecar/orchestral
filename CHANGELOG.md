@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- When a local test fails during a repair, the agent is prompted to
+  fix the implementation against the unchanged reproducer first. The
+  request or independent evidence can still justify a test correction.
+  The advice adds no model call and does not restrict available edits.
+  Finish interrupted Runs with the previous binary before upgrading.
+
 - Session searches now show the first matching part of a long payload.
   Use the optional `match_offset` as `offset` without a JSON pointer to
   read from that match. The offset counts bytes in the readable record.

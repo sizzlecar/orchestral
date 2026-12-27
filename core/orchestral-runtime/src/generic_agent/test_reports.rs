@@ -115,7 +115,13 @@ impl TestHistory {
     ) -> Option<&'static str> {
         self.recheck_notice(local_stale).or_else(|| {
             (local_failed && !self.failed.is_empty() && self.fresh.is_empty()).then_some(
-                "Distinguish the reported symptom from the requested outcome. Compare the failure with both. If asked to fix the behavior it exposes, repair and recheck within scope. For diagnosis only, leave files unchanged.",
+                concat!(
+                    "Distinguish the reported symptom from the requested outcome. ",
+                    "For a bug fix, first make the smallest implementation-only change that passes the exact failing test unchanged. ",
+                    "Keep extra coverage separate. ",
+                    "If the request or independent evidence shows the test is wrong, fix the test instead. ",
+                    "Recheck within scope. For diagnosis only, leave files unchanged.",
+                ),
             )
         })
     }
