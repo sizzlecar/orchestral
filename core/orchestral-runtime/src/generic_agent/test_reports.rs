@@ -80,8 +80,17 @@ impl From<&GenericModelContextTrace> for TestHistory {
     }
 }
 
+// Review context only. A failed shell list does not establish the exit
+// status of any constituent and must never resolve a test identity.
+pub(super) struct FailedChain {
+    pub(super) call: ModelToolCallId,
+    pub(super) command: TestCommand,
+    pub(super) exit: i64,
+}
+
 #[derive(Default)]
 pub(super) struct CommandEvidence {
+    pub(super) supplemental: Option<FailedChain>,
     outstanding: BTreeSet<u64>,
     // A cancelled or timed-out artifact read may still be recoverable.
     unconfirmed: BTreeSet<ToolCallId>,
@@ -169,6 +178,7 @@ impl CommandEvidence {
     }
 
     fn edited(&mut self) {
+        self.supplemental = None;
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
         self.prior.stale.append(&mut self.prior.fresh);
@@ -199,6 +209,21 @@ impl CommandEvidence {
                     && previous.command.cmd == first
                     && previous.command.workdir == command.workdir
                     && previous.command.escalated == command.escalated
+            })
+    }
+
+    // Only the first literal command is classified. Never parse a later
+    // script as another test or infer that any part succeeded from "&&".
+    fn related_test_chain(&self, command: &TestCommand) -> bool {
+        let Some((head, tail)) = command.cmd.split_once("&&") else {
+            return false;
+        };
+        !tail.trim().is_empty()
+            && DirectTest::classify(head, false).is_some()
+            && self.tests.iter().any(|test| {
+                self.failed.contains(&test.call)
+                    && test.command.workdir == command.workdir
+                    && test.command.escalated == command.escalated
             })
     }
 
@@ -481,6 +506,18 @@ impl CommandEvidence {
                             },
                             receipts_at_launch,
                         );
+                    } else if required
+                        && code != 0
+                        && prior.is_none()
+                        && !changed
+                        && capture.is_complete()
+                        && self.related_test_chain(&command)
+                    {
+                        self.supplemental = Some(FailedChain {
+                            call,
+                            command,
+                            exit: code,
+                        });
                     }
                 }
             }
@@ -1009,6 +1046,67 @@ mod tests {
         last.observe(&rt, &other("c"), &pass).await;
         assert!(!last.needs_review());
         assert!(!CommandEvidence::continuing(last.history()).needs_review());
+    }
+
+    #[tokio::test]
+    async fn failed_chains_can_explain_partial_results_but_never_settle_tests() {
+        let rt = runtime();
+        let failed = |truncated| ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":7,"stdout":"2 passed","stderr":"later check failed",
+                "dropped_bytes":0,"truncated":truncated
+            })),
+        };
+        let chain = "pytest -q && sh -c 'exit 7'";
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("alone", chain), &failed(false))
+            .await;
+        assert!(evidence.supplemental.is_none() && !evidence.needs_review());
+        evidence
+            .observe(&rt, &run("failure", "pytest -k selected"), &failed(false))
+            .await;
+        evidence.edited();
+        for (i, args) in [
+            json!({"cmd":"cat log && exit 7"}),
+            json!({"cmd":"echo 'pytest && exit 7'"}),
+            json!({"cmd":"pytest &&"}),
+            json!({"cmd":chain,"workdir":"elsewhere"}),
+            json!({"cmd":chain,"sandbox_permissions":"require_escalated"}),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(&format!("other-{i}"), EXEC_COMMAND_ID, args),
+                    &failed(false),
+                )
+                .await;
+            assert!(evidence.supplemental.is_none());
+        }
+        evidence
+            .observe(&rt, &run("partial", chain), &failed(true))
+            .await;
+        assert!(evidence.supplemental.is_none());
+        evidence
+            .observe(&rt, &run("chain", chain), &failed(false))
+            .await;
+        let extra = evidence.supplemental.as_ref().unwrap();
+        assert_eq!(extra.call.as_str(), "chain");
+        assert_eq!(extra.command.cmd, chain);
+        assert_eq!(extra.exit, 7);
+        assert_eq!(evidence.tests().len(), 1);
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.history().failed.len(), 1);
+        assert!(evidence.history().fresh.is_empty());
+        assert!(CommandEvidence::continuing(evidence.history())
+            .supplemental
+            .is_none());
+        evidence.edited();
+        assert!(evidence.supplemental.is_none());
     }
 
     #[tokio::test]
