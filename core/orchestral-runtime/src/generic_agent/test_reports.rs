@@ -269,9 +269,9 @@ impl CommandEvidence {
                 let Some(retry) = DirectTest::after_format(&command.cmd) else {
                     return false;
                 };
-                if !self.unresolved(command, retry) {
-                    return false;
-                }
+                // This exact scope may be inherited from an earlier Run,
+                // whose call IDs and receipts are intentionally absent.
+                return self.unresolved(command, retry);
             }
         } else {
             let Some((head, tail)) = command.cmd.split_once("&&") else {
@@ -503,6 +503,9 @@ impl CommandEvidence {
             // Run-wide capture budget is exhausted.
             return;
         }
+        // Review can see just the terminal call. It contains the entire
+        // report only if all earlier observations were intact and silent.
+        let silent_until_now = report.as_ref().is_some_and(|r| r.capture.is_silent());
         let observe = ProcessStatus::observe(
             runtime,
             output,
@@ -598,7 +601,7 @@ impl CommandEvidence {
                     if matches!(kind, None | Some(ReceiptKind::ObservedList))
                         && required
                         && !empty
-                        && prior.is_none()
+                        && silent_until_now
                         && !changed
                         && capture.is_complete()
                         && self.related_test_chain(&command, code == 0)
@@ -1458,6 +1461,74 @@ done
         }
         evidence.edited();
         assert!(evidence.supplemental.is_none());
+    }
+
+    #[tokio::test]
+    async fn matching_retry_after_format_can_explain_a_prior_turn_when_the_launch_was_silent() {
+        let rt = runtime();
+        let suite = "cargo test -p library";
+        let chain = "cargo fmt --all && cargo test -p library";
+        let success = result("test result: ok. 3 passed; 0 failed", None, false);
+        let initial = call("prior", EXEC_COMMAND_ID, json!({"cmd":suite}));
+        let mut first = CommandEvidence::default();
+        first.observe(&rt, &initial, &success).await;
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":7,"chars":""}));
+        for (variant, cmd, expected) in [
+            ("inline", chain, true),
+            ("silent", chain, true),
+            ("stdout", chain, false),
+            ("stderr", chain, false),
+            ("cut", chain, false),
+            ("intermediate", chain, false),
+            ("edit", chain, false),
+            ("different", "cargo fmt --all && cargo test -p other", false),
+            ("directory", chain, false),
+            ("grant", chain, false),
+        ] {
+            let mut current = CommandEvidence::continuing(first.history());
+            current.edited();
+            let mut args = json!({"cmd":cmd});
+            if variant == "directory" {
+                args["workdir"] = json!("sub");
+            }
+            if variant == "grant" {
+                args["sandbox_permissions"] = json!("require_escalated");
+            }
+            let start = call("launch", EXEC_COMMAND_ID, args);
+            let inline = variant == "inline";
+            if inline {
+                current.observe(&rt, &start, &success).await;
+            } else {
+                let launch = ToolOutcome::Completed {
+                    output: ToolOutput::inline(json!({
+                        "alive":true,"exit_code":null,"session_id":7,
+                        "stdout": if variant=="stdout" {"start"} else {""},
+                        "stderr": if variant=="stderr" {"warn"} else {""},
+                        "truncated":variant=="cut","dropped_bytes":0
+                    })),
+                };
+                current.observe(&rt, &start, &launch).await;
+                if variant == "edit" {
+                    current.edited();
+                }
+                if variant == "intermediate" {
+                    let step = call("more", WRITE_STDIN_ID, json!({"session_id":7,"chars":""}));
+                    current
+                        .observe(&rt, &step, &result("partial", Some(7), false))
+                        .await;
+                }
+                current.observe(&rt, &poll, &success).await;
+            }
+            assert!(current.has_prior_stale() && current.needs_review());
+            assert!(current.tests().is_empty() && !current.unsettled());
+            assert_eq!(current.supplemental.is_some(), expected, "{variant}");
+            if let Some(extra) = &current.supplemental {
+                assert_eq!(extra.command.cmd, chain);
+                assert_eq!(extra.call.as_str(), if inline { "launch" } else { "end" });
+                current.edited();
+                assert!(current.supplemental.is_none());
+            }
+        }
     }
 
     #[tokio::test]
