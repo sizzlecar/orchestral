@@ -170,6 +170,11 @@ CLI Host 注册 `orchestral/session_read/v1`，模型可见名称为 `session_re
 - `after_seq` 与返回的 `next_after_seq` 是排他分页游标。首次返回 `through_seq`；后续
   复用它固定历史前缀，新追加记录不会改变这一查询范围。
 - 搜索结果包含原始序号、Run、事件类型、完整记录 digest 和明确标记截断的 preview。
+  非空查询在可读 payload 内命中时，preview 展示首个命中附近的连续原文，最多 256 个字符。
+  可选的 `match_offset` 是命中起点在**整条可读记录**的 canonical JSON 中的 UTF-8
+  字节位置。精读时沿用 `session_seq`、`through_seq`，将该值作为 `offset` 传入，
+  省略 `json_pointer`。分页列举、仅元数据命中和旧回执没有该字段。命中词超过预览
+  容量时按精读游标继续。匹配与定位均在隐藏私有内容之后进行。
 - 使用 `session_seq` 读取记录的可读投影，或用 RFC 6901 `json_pointer` 精确选择字段。
   `content` 是该投影 canonical JSON 的 UTF-8 分块；按 `next_offset` 重组后再解析 JSON。
 - 搜索、preview、整条读取与字段读取使用同一投影。Provider `Continuation`、Tool call 的

@@ -434,7 +434,7 @@ async fn recall_tool_extensions_and_inline_images_cannot_bypass_the_readable_vie
                     role: ModelRole::Tool,
                     content: vec![ModelContent::ToolResult {
                         call_id,
-                        result: json!({"type":"continuation","value":"VISIBLE_TOOL_RESULT"}),
+                        result: json!({"type":"continuation","body":"line ".repeat(1200),"value":"VISIBLE_TOOL_RESULT"}),
                         is_error: false,
                     }],
                 },
@@ -461,6 +461,9 @@ async fn recall_tool_extensions_and_inline_images_cannot_bypass_the_readable_vie
         .await,
     );
     assert_eq!(visible["records"].as_array().unwrap().len(), 1);
+    let preview = visible["records"][0]["preview"].as_str().unwrap();
+    assert!(preview.contains("VISIBLE_TOOL_RESULT"));
+    assert!(!preview.contains("PRIVATE_NATIVE_SIGNATURE"));
     let blocked=f.call("extension-pointer",json!({"session_seq":record.session_seq,"json_pointer":"/payload/assistant/content/0/extensions"}),true).await;
     assert!(matches!(
         blocked,
@@ -510,4 +513,118 @@ async fn recall_tool_extensions_and_inline_images_cannot_bypass_the_readable_vie
             ..
         }
     ));
+}
+
+// Search a long readable result behind provider-only state. The byte offset
+// must round-trip through the same projection used by whole-record reads.
+#[tokio::test]
+async fn recall_can_jump_to_a_late_match_in_the_projected_record() {
+    let f = Fixture::new().await;
+    let record = f
+        .sessions
+        .append(AgentSessionEventDraft {
+            event_id: AgentSessionEventId::new("search-only-metadata"),
+            session_id: AgentSessionId::new("a"),
+            run_id: f.run.clone(),
+            payload: AgentSessionEvent::RunOutputCommitted {
+                request_id: ModelRequestId::new("long-answer"),
+                usage: None,
+                message: ModelMessage {
+                    role: ModelRole::Assistant,
+                    content: vec![
+                        ModelContent::Continuation {
+                            namespace: "fixture/private".into(),
+                            value: json!({"hidden": "target=private".repeat(1000)}),
+                        },
+                        ModelContent::Text {
+                            text: format!(
+                                "{}Target=原文🙂 {}",
+                                "İ\n\"中文🙂".repeat(900),
+                                "tail ".repeat(100)
+                            ),
+                        },
+                    ],
+                },
+            },
+        })
+        .await
+        .unwrap()
+        .record;
+    let seq = record.session_seq;
+    let list = output(f.call("list-late", json!({"after_seq":seq-1}), true).await);
+    let metadata = output(
+        f.call("metadata", json!({"query":"SEARCH-ONLY-METADATA"}), true)
+            .await,
+    );
+    assert_eq!(list["records"], metadata["records"]);
+    let prefix = &list["records"][0];
+    assert!(prefix.get("match_offset").is_none());
+    assert!(!prefix["preview"].as_str().unwrap().contains("Target="));
+    let page = output(f.call("locate", json!({"query":"tARGET="}), true).await);
+    let hit = &page["records"][0];
+    assert_eq!(hit["session_seq"], seq);
+    assert_eq!(hit["digest"], prefix["digest"]);
+    assert_eq!(hit["truncated"], true);
+    let preview = hit["preview"].as_str().unwrap();
+    assert!(preview.contains("Target=原文🙂"));
+    assert!(!preview.contains("private"));
+    assert_eq!(preview.chars().count(), 256);
+    let offset = hit["match_offset"].as_u64().unwrap();
+    assert!(offset > 4096);
+    let chunk: SessionReadChunk = serde_json::from_value(output(
+        f.call(
+            "jump",
+            json!({
+                "session_seq":seq,"through_seq":page["through_seq"],"offset":offset,"max_bytes":96
+            }),
+            true,
+        )
+        .await,
+    ))
+    .unwrap();
+    assert_eq!(chunk.offset, offset);
+    assert!(chunk.content.starts_with("Target=原文🙂"));
+    assert_eq!(json!(chunk.digest), hit["digest"]);
+}
+
+#[tokio::test]
+async fn recall_preserves_the_match_and_page_cursor_with_a_small_output_budget() {
+    let mut f = Fixture::new().await;
+    f.bounds.max_output_bytes = Some(1152);
+    for n in 0..2 {
+        f.sessions
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(format!("budget-{n}")),
+                session_id: AgentSessionId::new("a"),
+                run_id: f.run.clone(),
+                payload: AgentSessionEvent::RunInputCommitted {
+                    message: ModelMessage::text(
+                        ModelRole::User,
+                        format!("{}needle-{n}{}", "🙂".repeat(300), "🙂".repeat(300)),
+                    ),
+                },
+            })
+            .await
+            .unwrap();
+    }
+    let first = output(
+        f.call("first-budget", json!({"query":"needle-"}), true)
+            .await,
+    );
+    assert_eq!(first["complete"], false);
+    let second = output(f.call("second-budget",json!({
+        "query":"needle-","after_seq":first["next_after_seq"],"through_seq":first["through_seq"]
+    }),true).await);
+    assert_eq!(second["complete"], true);
+    for (n, page) in [first, second].iter().enumerate() {
+        assert!(serde_jcs::to_vec(page).unwrap().len() <= 1152);
+        assert_eq!(page["records"].as_array().unwrap().len(), 1);
+        let hit = &page["records"][0];
+        assert_eq!(hit["session_seq"], page["next_after_seq"]);
+        assert_eq!(hit["truncated"], true);
+        assert!(hit["preview"]
+            .as_str()
+            .unwrap()
+            .contains(&format!("needle-{n}")));
+    }
 }

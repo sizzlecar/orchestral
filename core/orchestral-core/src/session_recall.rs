@@ -38,7 +38,13 @@ pub struct SessionReadHit {
     pub run_id: RunId,
     pub kind: String,
     pub digest: Digest,
+    /// Contiguous excerpt of the canonical readable payload.
     pub preview: String,
+    /// First payload match in UTF-8 bytes from the start of the entire
+    /// readable record. Pass as `offset` with no `json_pointer`.
+    /// Omitted for lists, metadata-only matches and older receipts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub match_offset: Option<u64>,
     pub truncated: bool,
 }
 

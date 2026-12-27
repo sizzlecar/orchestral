@@ -368,6 +368,9 @@ fn repeated_pressure_compaction_and_process_restart_recall_original_outcomes_wit
         Box::new(|request: &CapturedHttpRequest| {
             let page = last_result(request);
             assert_eq!(page["records"].as_array().unwrap().len(), 1);
+            let hit = &page["records"][0];
+            assert!(hit["preview"].as_str().unwrap().contains(r#""is_error":true"#));
+            assert!(hit["match_offset"].is_u64());
             openai_tool_response("read-prior-failure", "session_read", json!({"session_seq": page["records"][0]["session_seq"], "json_pointer": "/payload/tool/content/0"}))
         }),
         Box::new(|request: &CapturedHttpRequest| {
