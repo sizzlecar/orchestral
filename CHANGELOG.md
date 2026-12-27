@@ -4,6 +4,9 @@
 
 ### Generic Agent
 
+- When the latest session timestamps tie, `resume --last` asks for a session ID
+  before sending any follow-up or writing to either conversation.
+
 - Keep step and test reminders within the observed input budget. Temporary
   reminders expire before the next decision. Finish interrupted runs with
   the previous binary before upgrading. Completed sessions retain their
