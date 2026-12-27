@@ -328,34 +328,12 @@ fn bounded_page(
         }
         value
     };
-    let fits = |value: &Value| {
-        serde_jcs::to_vec(value).is_ok_and(|bytes| bytes.len() as u64 <= inline_limit)
-    };
-    // JSON escaping never shrinks the content. Avoid copying an oversized
-    // request or allocating a table of every character boundary.
-    let limit = usize::try_from(inline_limit).unwrap_or(usize::MAX);
-    let end = content.floor_char_boundary(end.min(start.saturating_add(limit)));
-    let requested = page(end);
-    if fits(&requested) && (end > start || start == content.len()) {
-        return Ok(requested);
-    }
-    let mut low = start;
-    let mut high = end;
-    while low < high {
-        let middle = content.ceil_char_boundary(low + (high - low).div_ceil(2));
-        if fits(&page(middle)) {
-            low = middle;
-        } else {
-            high = content.floor_char_boundary(middle - 1);
-        }
-    }
-    if low == start {
-        return Err(rejected(
+    super::json_page::fit(content,start,end,inline_limit,page).ok_or_else(|| {
+        rejected(
             "artifact_inline_limit_too_small",
             "Host inline output budget cannot fit the Artifact page metadata and one UTF-8 character",
-        ));
-    }
-    Ok(page(low))
+        )
+    })
 }
 
 pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
