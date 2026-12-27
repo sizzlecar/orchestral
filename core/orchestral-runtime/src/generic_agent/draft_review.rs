@@ -1,6 +1,6 @@
 //! One private, budgeted veto for empty reports, failed checks or stale test evidence.
 //! Allowing a draft is never proof of a pass.
-use super::test_reports::{CommandEvidence, TestChain};
+use super::test_reports::{CommandEvidence, ReceiptKind, TestChain};
 use super::*;
 use serde_json::json;
 
@@ -132,15 +132,25 @@ fn messages(
         .collect();
     let mut receipts = Vec::new();
     let mut combined = false;
+    let mut failed_list = false;
+    let mut ambiguous_list = false;
     for test in reports.tests() {
         let id = &test.call;
         let mut receipt = json!({"command":{"cmd":test.command.cmd},"exit":test.exit});
-        if test.combined {
+        if test.kind == ReceiptKind::RetryContext {
             if test.stale || !visible.contains_key(id) {
                 continue;
             }
             combined = true;
             receipt["combined"] = json!(true);
+        }
+        if test.kind == ReceiptKind::AmbiguousList {
+            receipt["ambiguous_list"] = json!(true);
+            ambiguous_list = true;
+        }
+        if test.exit != 0 && test.kind == ReceiptKind::List {
+            receipt["list"] = json!(true);
+            failed_list = true;
         }
         if let Some(dir) = &test.command.workdir {
             receipt["command"]["workdir"] = json!(dir);
@@ -196,6 +206,12 @@ fn messages(
             INSTRUCTION
         }
         .to_owned();
+        if ambiguous_list {
+            instruction.push_str(" An ambiguous_list may include an empty selection or a skipped optional script plus other output. Check each reported suite separately. Require its own visible test results. Allow accurate accounts of mixed results.");
+        }
+        if failed_list {
+            instruction.push_str(" A list receipt covers multiple commands. Its nonzero exit applies to the whole list. A clearly attributed report can show that the tests passed before a later failure. Allow that accurate distinction. Never infer a pass from shell syntax or claim that the whole list succeeded.");
+        }
         if combined {
             instruction.push_str(" A combined receipt shows a later command beginning with the same check. Its output and exit cover the entire command. Require test results supporting that check. A different suite or the combined exit alone cannot establish that it passed.");
         }

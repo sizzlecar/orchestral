@@ -345,6 +345,7 @@ mod context_planning_tests {
             None,
             None,
             Default::default(),
+            Default::default(),
         );
         assert_eq!(trace.context_estimate, projection.context_estimate);
         assert_eq!(trace.used_input_tokens, 900);
@@ -1189,6 +1190,7 @@ mod context_planning_tests {
             None,
             None,
             Default::default(),
+            Default::default(),
         );
         trace.validate().unwrap();
         let trace: GenericModelContextTrace =
@@ -1230,11 +1232,13 @@ mod context_planning_tests {
             None,
             None,
             Default::default(),
+            Default::default(),
         ))
         .unwrap();
         assert!(legacy.get("empty_test_reports").is_none());
         assert!(legacy.get("stale_test_reports").is_none());
         assert!(legacy.get("failed_test_reports").is_none());
+        assert!(legacy.get("ambiguous_test_reports").is_none());
         assert!(legacy.get("stale_test_commands").is_none());
         assert!(legacy.get("failed_test_commands").is_none());
         assert!(legacy.get("fresh_test_commands").is_none());
@@ -1342,6 +1346,7 @@ mod context_planning_tests {
                 None,
                 None,
                 None,
+                Default::default(),
                 Default::default()
             ),
             model_context_trace(
@@ -1350,6 +1355,7 @@ mod context_planning_tests {
                 None,
                 None,
                 None,
+                Default::default(),
                 Default::default()
             ),
         );

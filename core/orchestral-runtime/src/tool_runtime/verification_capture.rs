@@ -92,6 +92,33 @@ impl VerificationCapture {
         })
     }
 
+    // A subsequent command can add output to either stream, including
+    // another runner's real passes. Preserve the output for review. Never
+    // use this prefix to declare the entire list empty or to verify a Run.
+    pub(crate) fn has_empty_list_prefix(&self) -> bool {
+        if self.incomplete {
+            return false;
+        }
+        if unittest::has_summary(&self.stderr) {
+            return unittest::no_confirmed_pass(&self.stderr);
+        }
+        let mut lines = self
+            .stdout
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .peekable();
+        let mut seen = false;
+        // A single Cargo invocation often runs both empty and nonempty
+        // targets. Consume consecutive suites before considering its tail.
+        while let Some(header) = lines.next_if(|line| line.starts_with("running ")) {
+            if !unexecuted_suite(header, &mut lines) {
+                return false;
+            }
+            seen = true;
+        }
+        seen
+    }
+
     /// Once a Python or Node report is visible, don't fall back to guessing
     /// from individual Rust summary lines. Only a complete negative report
     /// may withhold credit. A non-match never establishes success.

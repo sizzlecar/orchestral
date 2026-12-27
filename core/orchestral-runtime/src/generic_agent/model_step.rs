@@ -302,6 +302,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             reports
                 .as_ref()
                 .map(test_reports::CommandEvidence::failed_reports),
+            reports
+                .as_ref()
+                .map(test_reports::CommandEvidence::ambiguous_reports)
+                .unwrap_or_default(),
             test_history,
         );
         model_messages = model_context.messages;

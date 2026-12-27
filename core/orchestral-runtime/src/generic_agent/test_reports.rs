@@ -49,14 +49,28 @@ struct PendingCommand {
     receipts_at_launch: usize,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ReceiptKind {
+    Direct,
+    // Only the entire list has an exit status and a retry identity.
+    List,
+    // These two kinds supply context only. Neither can settle any check.
+    RetryContext,
+    AmbiguousList,
+}
+
+impl ReceiptKind {
+    fn context_only(self) -> bool {
+        matches!(self, Self::RetryContext | Self::AmbiguousList)
+    }
+}
+
 pub(super) struct TestReceipt {
     pub(super) call: ModelToolCallId,
     pub(super) command: TestCommand,
     pub(super) exit: i64,
     pub(super) stale: bool,
-    // An AND-list can help explain a result to the reviewer. Its exit
-    // status belongs to the whole list, never to a standalone retry.
-    pub(super) combined: bool,
+    pub(super) kind: ReceiptKind,
     complete: bool,
 }
 
@@ -121,6 +135,14 @@ impl CommandEvidence {
         &self.empty
     }
 
+    pub(super) fn ambiguous_reports(&self) -> BTreeSet<ModelToolCallId> {
+        self.tests
+            .iter()
+            .filter(|test| test.kind == ReceiptKind::AmbiguousList)
+            .map(|test| test.call.clone())
+            .collect()
+    }
+
     pub(super) fn needs_review(&self) -> bool {
         self.review
             || !self.failed.is_empty()
@@ -151,7 +173,7 @@ impl CommandEvidence {
     pub(super) fn history(&self) -> TestHistory {
         let mut history = self.prior.clone();
         for test in &self.tests {
-            if test.combined {
+            if test.kind.context_only() {
                 continue;
             }
             if self.failed.contains(&test.call) {
@@ -186,7 +208,7 @@ impl CommandEvidence {
             launch.changed = true;
         }
         for test in &mut self.tests {
-            if test.combined {
+            if test.kind.context_only() {
                 test.stale = true;
             } else if test.exit == 0 && !self.empty.contains(&test.call) {
                 test.stale = true;
@@ -201,6 +223,10 @@ impl CommandEvidence {
         let Some(first) = DirectTest::conjunction_head(&command.cmd) else {
             return false;
         };
+        self.unresolved(command, first)
+    }
+
+    fn unresolved(&self, command: &TestCommand, first: &str) -> bool {
         let key = command.identity_for(first);
         self.prior.failed.contains(&key)
             || self.prior.stale.contains(&key)
@@ -246,7 +272,7 @@ impl CommandEvidence {
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
         // that began before it. Keep both observations for other reviews.
-        if test.combined {
+        if test.kind.context_only() {
             self.tests.push(test);
             return;
         }
@@ -478,6 +504,14 @@ impl CommandEvidence {
                 }) = report
                 {
                     let call = ModelToolCallId::new(invocation.call_id.as_str());
+                    // Only literal AND lists led by a test are eligible. Keep
+                    // the complete command as the identity, including its tail.
+                    let list = if required {
+                        DirectTest::conjunction_head(&command.cmd)
+                            .and_then(|head| DirectTest::classify(head, false))
+                    } else {
+                        None
+                    };
                     let empty_report = code == 0 && capture.empty_tests_for(&command.cmd);
                     let entry = if required {
                         DirectTest::classify(
@@ -491,31 +525,47 @@ impl CommandEvidence {
                     // running anything. Do not let that settle an earlier failure.
                     let empty = empty_report
                         || (code == 0
-                            && entry == Some(DirectTest::OptionalNpm)
+                            && entry.or(list) == Some(DirectTest::OptionalNpm)
                             && capture.no_script_output());
                     if empty {
                         self.empty.insert(call.clone());
                     }
-                    // Success on a sibling isn't evidence for the empty suite.
-                    // Only a single completed launch has its whole observation
-                    // on the same visible call. A late poll may contain only a
-                    // suffix or predate another failure received in the meantime.
-                    let combined = required
+                    let kind = if entry.is_some() {
+                        Some(ReceiptKind::Direct)
+                    } else if list.is_some()
+                        && code == 0
+                        && !empty
+                        && (list == Some(DirectTest::OptionalNpm)
+                            || capture.has_empty_list_prefix())
+                    {
+                        // The tail can mask a missing script or add output
+                        // after an empty suite. Don't erase a prior failure.
+                        Some(ReceiptKind::AmbiguousList)
+                    } else if list.is_some()
+                        && (code != 0 || empty || self.unresolved(&command, &command.cmd))
+                    {
+                        Some(ReceiptKind::List)
+                    } else if required
                         && prior.is_none()
-                        && entry.is_none()
                         && code == 0
                         && !changed
                         && self.needs_review()
                         && capture.is_complete()
-                        && self.combined_retry(&command);
-                    if entry.is_some() || combined {
-                        self.review |= empty;
+                        && self.combined_retry(&command)
+                    {
+                        // A terminal poll may only contain an output suffix.
+                        Some(ReceiptKind::RetryContext)
+                    } else {
+                        None
+                    };
+                    if let Some(kind) = kind {
+                        self.review |= empty || kind == ReceiptKind::AmbiguousList;
                         self.record_test(
                             TestReceipt {
                                 call,
                                 command,
                                 exit: code,
-                                combined,
+                                kind,
                                 stale: changed && code == 0 && !empty,
                                 complete: capture.is_complete(),
                             },
@@ -1078,6 +1128,17 @@ mod tests {
         evidence
             .observe(&rt, &run("alone", chain), &failed(false))
             .await;
+        assert!(evidence.needs_review() && evidence.supplemental.is_none());
+        assert_eq!(evidence.tests()[0].command.cmd, chain);
+        assert_eq!(evidence.tests()[0].exit, 7);
+
+        // A compound script in the tail is outside the literal-list
+        // grammar. It can only supplement an existing review.
+        let chain = "pytest -q && sh -c 'echo checking; exit 7'";
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("alone", chain), &failed(false))
+            .await;
         assert!(evidence.supplemental.is_none() && !evidence.needs_review());
         evidence
             .observe(&rt, &run("failure", "pytest -k selected"), &failed(false))
@@ -1180,7 +1241,11 @@ mod tests {
         let extra = evidence.supplemental.as_ref().unwrap();
         assert_eq!(extra.command.cmd, suite);
         assert_eq!(extra.exit, 0);
-        assert_eq!(evidence.tests().len(), 1);
+        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.empty_reports().len(), 2);
+        assert!(evidence
+            .empty_reports()
+            .contains(&ModelToolCallId::new("zero")));
         assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
@@ -1299,6 +1364,126 @@ mod tests {
         evidence.edited();
         assert!(evidence.tests()[1].stale);
         assert_eq!(evidence.history().stale.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn first_test_list_reviews_negative_results_without_crediting_a_standalone_check() {
+        let rt = runtime();
+        let empty = "running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
+        let pass = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
+        let cmd = "cargo test selected && git diff --check";
+        for (text, review) in [
+            (empty.to_owned(), true),
+            (format!("{empty}checked\n"), true),
+            (format!("{empty}{empty}checked\n"), true),
+            (format!("{empty}{pass}"), false),
+            (format!("{pass}{empty}"), false),
+            (pass.to_owned(), false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let run = call("first", EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            evidence
+                .observe(&rt, &run, &result(&text, None, false))
+                .await;
+            assert_eq!(evidence.needs_review(), review, "{text}");
+            assert!(evidence.history().fresh.is_empty());
+            if review {
+                assert_eq!(evidence.tests().len(), 1);
+                assert_eq!(evidence.tests()[0].command.cmd, cmd);
+                if text.ends_with("checked\n") {
+                    assert!(evidence.empty_reports().is_empty());
+                    assert_eq!(evidence.tests()[0].kind, ReceiptKind::AmbiguousList);
+                } else {
+                    assert!(evidence.empty_reports().contains(&evidence.tests()[0].call));
+                }
+            }
+        }
+        for args in [
+            json!({"cmd":"cat report && git diff --check"}),
+            json!({"cmd":"cargo test --no-run && git status"}),
+            json!({"cmd":"cargo test | cat && git status"}),
+            json!({"cmd":"cargo test || true"}),
+            json!({"cmd":cmd,"session":{"kind":"tty"}}),
+            json!({"cmd":cmd,"session":{"kind":"pipe"}}),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let run = call("other", EXEC_COMMAND_ID, args);
+            evidence
+                .observe(&rt, &run, &result(empty, None, false))
+                .await;
+            assert!(!evidence.needs_review());
+        }
+        let mut evidence = CommandEvidence::default();
+        let run = call("split", EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        evidence
+            .observe(&rt, &run, &result(&empty[..12], Some(21), false))
+            .await;
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":21,"chars":""}));
+        evidence
+            .observe(&rt, &poll, &result(&empty[12..], None, false))
+            .await;
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.tests()[0].command.cmd, cmd);
+        assert!(!evidence.unsettled());
+    }
+
+    #[tokio::test]
+    async fn mixed_runners_and_optional_scripts_cannot_settle_failed_lists() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let zero = "----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nOK\n";
+        for (cmd, stdout, stderr) in [
+            (
+                "python3 -m unittest && ./suite --exact selected",
+                "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed\n",
+                zero,
+            ),
+            ("npm test --if-present && echo ready", "ready\n", ""),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let output = |code| ToolOutcome::Completed {
+                output: ToolOutput::inline(json!({"alive":false,"exit_code":code,
+                    "stdout":stdout,"stderr":stderr,"dropped_bytes":0,"truncated":false})),
+            };
+            evidence.observe(&rt, &run("failed", cmd), &output(1)).await;
+            evidence.observe(&rt, &run("rerun", cmd), &output(0)).await;
+            assert_eq!(evidence.tests()[1].kind, ReceiptKind::AmbiguousList);
+            assert!(evidence.empty_reports().is_empty());
+            assert_eq!(evidence.history().failed.len(), 1);
+            assert!(evidence.history().fresh.is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_failed_test_list_tracks_the_whole_command_only() {
+        let rt = runtime();
+        let cmd = "python3 -m unittest && git diff --check";
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"FAILED (failures=1)",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("first", cmd), &failed).await;
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.tests()[0].command.cmd, cmd);
+        assert_eq!(evidence.tests()[0].exit, 1);
+        let prior = evidence.history();
+        assert_eq!(prior.failed.len(), 1);
+        assert!(!prior.failed.contains(
+            &evidence.tests()[0]
+                .command
+                .identity_for("python3 -m unittest")
+        ));
+        let mut next = CommandEvidence::continuing(prior);
+        let pass = result("Ran 1 test in 0.000s\n\nOK\n", None, false);
+        next.observe(&rt, &run("single", "python3 -m unittest"), &pass)
+            .await;
+        assert!(next.has_prior_failure());
+        next.observe(&rt, &run("whole", cmd), &pass).await;
+        assert!(!next.needs_review());
     }
 
     #[tokio::test]

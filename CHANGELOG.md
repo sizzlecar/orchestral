@@ -4,6 +4,14 @@
 
 ### Generic Agent
 
+- Check replies about failed or empty tests even when the first invocation
+  starts with a test followed by other commands using `&&`. Track a failed
+  list by the full command. Keep mixed reports visible for review and
+  allow individual results to be described accurately.
+- SDK clients constructing `GenericModelContextTrace` literals must also set
+  `ambiguous_test_reports` (empty by default on older serialized traces).
+  Finish interrupted Runs with the original binary before switching versions.
+
 - Keep a broader test report visible to reply review after an empty
   selection, failed check or edit, even when another command follows
   the tests with `&&`. Earlier failures take priority. If the optional

@@ -192,6 +192,7 @@ pub(super) async fn replay_started_context(
         Some(&trace.empty_test_reports),
         Some(&trace.stale_test_reports),
         Some(&trace.failed_test_reports),
+        trace.ambiguous_test_reports.clone(),
         trace.into(),
     ) != *trace
         || rebuilt.request_id != *request_id
