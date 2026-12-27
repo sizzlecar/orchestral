@@ -39,14 +39,49 @@ pub(super) async fn reconcile(
     let mut messages = batch.messages;
     // A preflight rejection can be durable before its loop boundary. Rebuild
     // the exact rejection only if no sibling has a recorded invocation.
-    if batch.count == 0 {
-        if let Some(failure) = rejection.or_else(|| unknown_call(inner, &observation)) {
-            messages.1.content = observation
-                .tool_calls
-                .iter()
-                .map(|call| rejected_call(&call.call_id, &failure))
-                .collect();
+    let failure = if batch.count == 0 {
+        match rejection.or_else(|| unknown_call(inner, &observation)) {
+            Some(failure) => Some(failure),
+            None => batch_policy::batch_argument_failure(
+                inner,
+                batch_policy::tool_arguments(&messages.0),
+            )
+            .map_err(tool_runtime_error)?,
         }
+    } else {
+        None
+    };
+    let skill_events: BTreeSet<_> = observation
+        .tool_calls
+        .iter()
+        .filter(|call| call.name == SKILL_READ_TOOL_NAME)
+        .map(|call| skill_load_event_id(run_id, round, &call.call_id))
+        .collect();
+    if !skill_events.is_empty() {
+        // Only a preflight rejection is reconstructible without replaying a
+        // Skill boundary. A load in this round contradicts that rejection.
+        let records = inner
+            .session_journal
+            .load_checked_session(&request.run.spec.session_id)
+            .await
+            .map_err(|error| session_context_recovery_error(SessionContextError::Journal(error)))?;
+        if failure.is_none()
+            || records
+                .iter()
+                .any(|record| skill_events.contains(&record.event_id))
+        {
+            return Err(AgentProtocolError::new(
+                AgentProtocolErrorCode::Unsupported,
+                "cannot reconcile an interrupted Skill batch with possible effects",
+            ));
+        }
+    }
+    if let Some(failure) = failure {
+        messages.1.content = observation
+            .tool_calls
+            .iter()
+            .map(|call| rejected_call(&call.call_id, &failure))
+            .collect();
     }
     let retained_artifacts = batch.artifacts;
     let committed = recovered_tool_exchange_committed(

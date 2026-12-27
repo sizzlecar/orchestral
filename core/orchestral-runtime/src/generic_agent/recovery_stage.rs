@@ -141,15 +141,18 @@ pub(super) fn stage_observed_recovery(
     let call = if observation.tool_calls.len() == 1 && !unknown_single {
         observation.tool_calls[0].clone()
     } else {
-        if observation.tool_calls.iter().any(|call| {
-            matches!(
-                call.name.as_str(),
-                SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME
-            )
-        }) {
+        let has_skill = observation
+            .tool_calls
+            .iter()
+            .any(|call| call.name == SKILL_READ_TOOL_NAME);
+        if observation
+            .tool_calls
+            .iter()
+            .any(|call| call.name == WORKFLOW_TOOL_NAME)
+        {
             return Err(AgentProtocolError::new(
                 AgentProtocolErrorCode::Unsupported,
-                "interrupted batch contains a Skill or Workflow boundary",
+                "interrupted batch contains a Workflow boundary",
             ));
         }
         // A blocking interaction suspends serial dispatch. Only reattach a
@@ -167,6 +170,14 @@ pub(super) fn stage_observed_recovery(
                 request.request_id == id
             })
         });
+        // A Skill load cannot be replayed as a normal Tool. Only a rejected
+        // batch with no interaction may reach the journal-only reconciler.
+        if has_skill && control.is_some() {
+            return Err(AgentProtocolError::new(
+                AgentProtocolErrorCode::Unsupported,
+                "interrupted batch contains a Skill interaction",
+            ));
+        }
         let Some(control) = control else {
             let (_, queued, pending) =
                 reconstruct_recovery_commands(&stored.records, &recovery_events)?;

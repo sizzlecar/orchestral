@@ -37,7 +37,7 @@ pub(super) fn run_restricted(inner: &GenericInner, run_id: &RunId) -> bool {
         .is_none_or(|run| approval_denied(&run.durable_events))
 }
 
-fn allowed_after_denial(inner: &GenericInner, name: &str) -> bool {
+fn observation_or_input(inner: &GenericInner, name: &str) -> bool {
     match name {
         REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME => true,
         WORKFLOW_TOOL_NAME => false,
@@ -59,7 +59,7 @@ pub(super) fn available_tools<'a>(
     Cow::Owned(
         tools
             .iter()
-            .filter(|tool| allowed_after_denial(inner, &tool.name))
+            .filter(|tool| observation_or_input(inner, &tool.name))
             .cloned()
             .collect(),
     )
@@ -69,7 +69,7 @@ pub(super) fn restricted_batch<'a>(
     inner: &GenericInner,
     mut names: impl Iterator<Item = &'a str>,
 ) -> Option<AgentFailure> {
-    if names.any(|name| !allowed_after_denial(inner, name)) {
+    if names.any(|name| !observation_or_input(inner, name)) {
         return Some(agent_failure("run_restricted",
             "After Host denial, only read-only inspection is permitted in this Run. Report the limitation without attempting the denied operation again", false));
     }
@@ -160,7 +160,72 @@ pub(super) async fn preflight_calls(
             }
         }
     }
+    if let Some(failure) = batch_argument_failure(
+        inner,
+        calls.iter().map(|(call, args)| (call.name.as_str(), args)),
+    )
+    .map_err(|error| agent_failure("tool_runtime_unavailable", error.to_string(), true))?
+    {
+        return Err(failure);
+    }
     Ok(needs_observations)
+}
+
+pub(super) fn tool_arguments(
+    message: &ModelMessage,
+) -> impl Iterator<Item = (&str, &serde_json::Value)> + Clone {
+    message.content.iter().filter_map(|content| match content {
+        ModelContent::ToolCall {
+            name, arguments, ..
+        } => Some((name.as_str(), arguments)),
+        _ => None,
+    })
+}
+
+/// Run after name, restriction and unresolved-effect checks. A read-only
+/// batch can still return useful independent results. Once a sibling may
+/// write, a malformed call must not leave the batch partially dispatched.
+pub(super) fn batch_argument_failure<'a>(
+    inner: &GenericInner,
+    calls: impl Iterator<Item = (&'a str, &'a serde_json::Value)> + Clone,
+) -> Result<Option<AgentFailure>, ToolRuntimeError> {
+    let Some(tools) = &inner.tools else {
+        return Ok(None);
+    };
+    if calls.clone().nth(1).is_none()
+        || calls
+            .clone()
+            .all(|(name, _)| observation_or_input(inner, name))
+    {
+        return Ok(None);
+    }
+    for (index, (name, args)) in calls.enumerate() {
+        let reason = match name {
+            REQUEST_INPUT_TOOL_NAME | WORKFLOW_TOOL_NAME => continue,
+            SKILL_READ_TOOL_NAME => (!skills::skill_arguments_valid(args))
+                .then(|| "expected a non-empty name and no other fields".to_owned()),
+            _ => {
+                let Some(id) = tools.runtime.resolve_tool_id(name)? else {
+                    return Ok(Some(unknown_tool(name)));
+                };
+                tools
+                    .runtime
+                    .batch_argument_error(&id, args)?
+                    .map(|error| error.message)
+            }
+        };
+        if let Some(reason) = reason {
+            return Ok(Some(agent_failure(
+                "input_schema_violation",
+                format!(
+                    "Invalid arguments for call {} ({name}): {reason}",
+                    index + 1
+                ),
+                false,
+            )));
+        }
+    }
+    Ok(None)
 }
 
 pub(super) fn unknown_tool(name: &str) -> AgentFailure {
@@ -286,18 +351,10 @@ pub(super) struct RepeatedErrors {
 }
 
 impl RepeatedErrors {
-    fn calls(message: &ModelMessage) -> impl Iterator<Item = (&str, &serde_json::Value)> {
-        message.content.iter().filter_map(|content| match content {
-            ModelContent::ToolCall {
-                name, arguments, ..
-            } => Some((name.as_str(), arguments)),
-            _ => None,
-        })
-    }
-
     pub(super) fn would_repeat(&self, message: &ModelMessage) -> bool {
         self.count >= 3
-            && Self::calls(message).eq(self.calls.iter().map(|(name, args)| (name.as_str(), args)))
+            && tool_arguments(message)
+                .eq(self.calls.iter().map(|(name, args)| (name.as_str(), args)))
     }
 
     // Only split a batch of Host-attested observations. A writer in either
@@ -380,7 +437,7 @@ impl RepeatedErrors {
             }
             errors.push(result.clone());
         }
-        let calls: Vec<_> = Self::calls(message)
+        let calls: Vec<_> = tool_arguments(message)
             .map(|(name, args)| (name.to_owned(), args.clone()))
             .collect();
         if self.calls == calls && self.errors == errors {

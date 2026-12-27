@@ -18,6 +18,10 @@ struct SkillReadArguments {
     name: String,
 }
 
+pub(super) fn skill_arguments_valid(arguments: &serde_json::Value) -> bool {
+    SkillReadArguments::deserialize(arguments).is_ok_and(|args| !args.name.is_empty())
+}
+
 pub(super) async fn execute_skill_read(
     inner: &GenericInner,
     request: &AgentStartRequest,

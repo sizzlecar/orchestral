@@ -1092,7 +1092,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             return;
                         }
                         let batch = match preflight {
-                            Err(failure) if failure.code == "run_restricted" => {
+                            Err(failure)
+                                if matches!(
+                                    failure.code.as_str(),
+                                    "run_restricted" | "input_schema_violation"
+                                ) =>
+                            {
                                 batch_policy::rejected_batch(
                                     &parsed_calls,
                                     &failure,
