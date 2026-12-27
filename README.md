@@ -188,6 +188,8 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
+If sessions share the latest update time, use `orchestral sessions list` and choose one with `orchestral resume <SESSION>`.
+
 For everyday tasks, describe the change and the tests you want. If a test command failed, no tests ran, or the code changed after a test started, the built-in Agent may ask the same model to check its reply once for unsupported claims. This uses the current budget and never runs tests. If the review fails, the CLI saves a draft and exits with a nonzero status. See [default test checks](docs/guide/usage.md#default-test-checks).
 
 Sandboxed commands use a separate Python bytecode cache per launch and suppress automatic writes by default. On Unix, a direct Python command may reuse the installed cache for top-level standard library modules through a temporary link. Only runtime directories already readable outside the workspace qualify. Commands that explicitly compile a module and then regenerate it should recheck it in a separate launch. Finish interrupted runs with the original binary before upgrading.

@@ -385,6 +385,62 @@ fn resume_by_id_and_last_preserves_context_across_processes_with_one_new_input_p
     assert_eq!(run_payload_count(&workspace, "delivery_committed"), 3);
 }
 
+fn tie_session_updates(workspace: &TestWorkspace) {
+    // Coarse filesystems and restored journals can share an identical mtime.
+    let runs = journal_files(workspace, "run-");
+    assert_eq!(runs.len(), 2);
+    for path in runs {
+        fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(UNIX_EPOCH + Duration::from_secs(1_700_000_000))
+            .unwrap();
+    }
+}
+
+#[test]
+fn resume_last_does_not_guess_between_equally_recent_sessions() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("session-resume-tie");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_text_response("Alpha answer")),
+        Box::new(|_| openai_text_response("Zulu answer")),
+        Box::new(|request| {
+            let text = model_request_text(&request.body);
+            assert!(text.contains("Zulu answer"));
+            assert!(text.contains("Explicit follow-up"));
+            assert!(!text.contains("Alpha answer"));
+            openai_text_response("Continued Zulu")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for id in ["alpha", "zulu"] {
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, id, "Start", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    tie_session_updates(&workspace);
+    let before = browse(&workspace, &["list"]);
+    let rejected = run_to_completion(
+        resume_command(&workspace, "--last", "Ambiguous follow-up"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(!rejected.status.success());
+    assert!(rejected
+        .stderr_text()
+        .contains("orchestral resume <SESSION>"));
+    assert_eq!(browse(&workspace, &["list"]), before);
+    let continued = run_to_completion(
+        resume_command(&workspace, "zulu", "Explicit follow-up"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(continued.status.success(), "{}", continued.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+}
+
 #[test]
 fn session_listing_and_last_resume_are_scoped_to_the_selected_project() {
     let _guard = local_e2e_guard();
@@ -415,7 +471,11 @@ fn session_listing_and_last_resume_are_scoped_to_the_selected_project() {
             .len(),
         1
     );
+    // Equal times across projects must not block workspace-local resume.
+    // Backdate both so the new run changes page order even on coarse clocks.
+    tie_session_updates(&workspace);
     let page = browse(&workspace, &["list", "--all", "--limit", "1"]);
+    assert_eq!(page["sessions"][0]["session_id"], "other");
     let cursor = page["next_cursor"].as_str().unwrap();
     let second = browse(
         &workspace,

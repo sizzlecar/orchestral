@@ -112,8 +112,27 @@ impl ResumeCommand {
             if let Some(first) = self.session {
                 input.insert(0, first);
             }
-            catalog.list(&SessionHistoryQuery { workspace: Some(cwd.clone()), search: None }).await?
-                .into_iter().next().context("no built-in Agent sessions in this workspace; use sessions list --all to browse other or legacy sessions")?.session_id
+            let sessions = catalog
+                .list(&SessionHistoryQuery {
+                    workspace: Some(cwd.clone()),
+                    search: None,
+                })
+                .await?;
+            let mut sessions = sessions.into_iter();
+            let latest = sessions.next().context(
+                "no built-in Agent sessions in this workspace; use sessions list --all to browse other or legacy sessions",
+            )?;
+            // The catalog breaks timestamp ties by ID for display, not recency.
+            if sessions
+                .next()
+                .is_some_and(|next| next.updated_at_unix_ms == latest.updated_at_unix_ms)
+            {
+                bail!(
+                    "multiple sessions share the latest update time in this workspace. \
+                     Run `orchestral sessions list` and choose one with `orchestral resume <SESSION>`"
+                );
+            }
+            latest.session_id
         } else {
             AgentSessionId::new(
                 self.session
