@@ -457,9 +457,11 @@ impl CommandEvidence {
                     // Receiving the last chunk of an older process is not
                     // a retry. Only settle failures known at launch.
                     for earlier in self.tests.iter().take(receipts_at_launch) {
-                        if earlier.command == test.command {
+                        // A positional filter can now select a sibling. Once
+                        // a failing case is known, only match_recheck can settle
+                        // it, even if the command itself is identical.
+                        if earlier.named.is_none() && earlier.command == test.command {
                             self.failed.remove(&earlier.call);
-                            self.covered.remove(&earlier.call);
                         }
                     }
                 }

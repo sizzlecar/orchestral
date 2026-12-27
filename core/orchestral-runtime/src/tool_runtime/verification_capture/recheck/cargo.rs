@@ -1,4 +1,4 @@
-//! Match a single observed libtest failure to an unfiltered package run.
+//! Match a single libtest failure to a precise retry or an unfiltered package run.
 //! Cargo prints target names on stderr. Pair them with stdout suites in
 //! execution order, and discard the entire observation if either side drifts.
 
@@ -129,8 +129,8 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
     };
     let (requested, filter) = match (exit, args) {
         (0, []) => (None, None),
-        (101, [case]) => (None, Some(*case)),
-        (101, ["--test", test, case]) if name(test) => (Some(*test), Some(*case)),
+        (0 | 101, [case]) => (None, Some(*case)),
+        (0 | 101, ["--test", test, case]) if name(test) => (Some(*test), Some(*case)),
         _ => return None,
     };
     if !name(package) || filter.is_some_and(|id| !case_name(id)) {
@@ -195,6 +195,16 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
                 summary(out.next()?, 0, false, true)?;
                 continue;
             }
+            if exit == 0 {
+                // Cargo's positional filter is a substring. Do not let
+                // a replacement or additional sibling stand in for id.
+                if count != 1 || out.next()? != format!("test {id} ... ok") {
+                    return None;
+                }
+                summary(out.next()?, 1, false, true)?;
+                cases.insert(format!("{header}\0{id}"));
+                continue;
+            }
             if count != 1
                 || err.next()?
                     != format!("error: test failed, to rerun pass `-p {package} {selector}`")
@@ -236,6 +246,25 @@ mod tests {
     const FAIL: &str = "\nrunning 1 test\ntest parser::edge ... FAILED\n\nfailures:\n\n---- parser::edge stdout ----\n\nthread 'parser::edge' (42) panicked at tests/accept.rs:9:1:\nassertion failed\n\nfailures:\n    parser::edge\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s\n\n";
     const ALL: &str = "cargo test -p my-crate";
     const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
+
+    #[test]
+    fn a_substring_match_cannot_replace_a_named_case() {
+        let result = PASS
+            .replace("test parser::valid ... ok\n", "")
+            .replace("2 tests", "1 test")
+            .replace("2 passed", "1 passed")
+            .replace("0 filtered", "1 filtered");
+        let err = format!("{BUILD}{BIN}");
+        let original = parse(ONE, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+        assert_eq!(parse(ONE, 0, &result, &err).unwrap().cases, original.cases);
+        let sibling = result.replace("parser::edge", "parser::edge_sibling");
+        assert!(parse(ONE, 0, &sibling, &err).is_none());
+        let changed = err.replace("abcdef01", "12345678");
+        assert!(parse(ONE, 0, &result, &changed)
+            .unwrap()
+            .cases
+            .is_disjoint(&original.cases));
+    }
 
     #[test]
     fn matches_only_named_cases_in_the_same_cargo_target() {

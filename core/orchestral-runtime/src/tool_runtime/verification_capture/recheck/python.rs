@@ -90,6 +90,12 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
             return None;
         }
         match (exit, outcome) {
+            (0, "ok") if selector == name => {
+                if cases.len() != 1 || !lines.next()?.is_empty() {
+                    return None;
+                }
+                break;
+            }
             (0, "ok") if selector == module || selector == class => {
                 // One selector cannot be both a module and a class.
                 let by_class = selector == class;
