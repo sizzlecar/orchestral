@@ -1232,17 +1232,16 @@ async fn host_execution_requires_an_exact_approval_and_can_use_an_external_workd
 }
 
 #[cfg(target_os = "macos")]
-#[tokio::test]
-async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_approvals() {
-    use orchestral_core::tool_effect::ToolEffectKey;
-    use orchestral_runtime::AgentToolRuntime;
-
-    let root = std::env::temp_dir().join(format!("orch-inspection-{}", uuid::Uuid::new_v4()));
-    std::fs::create_dir(&root).unwrap();
-    let root = root.canonicalize().unwrap();
+fn workspace_commands(
+    root: &Path,
+) -> (
+    GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
+    Arc<ProcessSupervisor>,
+    ToolPolicyBounds,
+) {
     let shell = std::fs::canonicalize("/bin/sh").unwrap();
     let manager = Arc::new(ProcessSupervisor::new(16 * 1024).unwrap());
-    let bounds = bounds(&root, &shell, &manager);
+    let bounds = bounds(root, &shell, &manager);
     let runtime =
         runtime(bounds.clone()).with_permission_policy(Arc::new(WorkspacePermissionPolicy));
     runtime
@@ -1259,10 +1258,22 @@ async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_app
                     CommandEnvironmentSnapshot::default(),
                 )
                 .unwrap()
-                .with_primary_workspace(root.clone()),
+                .with_primary_workspace(root.to_path_buf()),
             ),
         )
         .unwrap();
+    (runtime, manager, bounds)
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_approvals() {
+    use orchestral_core::tool_effect::ToolEffectKey;
+    use orchestral_runtime::AgentToolRuntime;
+
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let (runtime, manager, bounds) = workspace_commands(&root);
     for (args, approval, eligible) in [
         (json!({"cmd":"pwd"}), ApprovalPolicy::NotRequired, true),
         (json!({"cmd":"pwd"}), ApprovalPolicy::Required, false),
@@ -1320,5 +1331,174 @@ async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_app
         assert!(manager.list(&key.run_id).unwrap().is_empty());
     }
     assert!(!root.join("file").exists());
-    std::fs::remove_dir(root).unwrap();
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn command_batch_schema_only_advertises_parallel_for_opted_in_policies() {
+    use orchestral_runtime::{FullAccessPermissionPolicy, ReadOnlyPermissionPolicy};
+    let dir = tempfile::tempdir().unwrap();
+    let (runtime, _, _) = workspace_commands(&dir.path().canonicalize().unwrap());
+    let check = |rt: &GuardedToolRuntime<InMemoryApprovalCapabilityStore>, parallel| {
+        let schemas = rt.model_tool_schemas().unwrap();
+        let session = &schemas[0].input_schema["properties"]["session"];
+        let kinds = session["properties"]["kind"]["enum"].as_array().unwrap();
+        assert_eq!(kinds.contains(&json!("parallel")), parallel);
+        assert_eq!(
+            session["description"]
+                .as_str()
+                .unwrap()
+                .contains("parallel"),
+            parallel
+        );
+        assert!(kinds.contains(&json!("background")));
+    };
+    check(&runtime, true);
+    let runtime = runtime.with_permission_policy(Arc::new(ReadOnlyPermissionPolicy));
+    check(&runtime, false);
+    let runtime = runtime.with_permission_policy(Arc::new(FullAccessPermissionPolicy));
+    check(&runtime, false);
+}
+
+#[cfg(target_os = "macos")]
+fn parallel_command(call: &str, cmd: &str) -> ToolInvocation {
+    invocation(
+        "command-batch",
+        call,
+        "orchestral/exec_command/v2",
+        json!({"cmd":cmd,"session":{"kind":"parallel"}}),
+    )
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn command_batch_preflight_is_all_or_nothing_and_unpolled_plans_are_inert() {
+    use orchestral_core::tool_effect::ToolEffectKey;
+    use orchestral_runtime::AgentToolRuntime;
+
+    let dir = tempfile::tempdir().unwrap();
+    let (runtime, manager, bounds) = workspace_commands(&dir.path().canonicalize().unwrap());
+    let first = parallel_command("one", "printf a >> first");
+    let second = parallel_command("two", "printf b >> second");
+    let pair = vec![first.clone(), second.clone()];
+    let mut other_run = second.clone();
+    other_run.run_id = RunId::new("another-run");
+    let mut cases = vec![
+        vec![first.clone()],
+        (0..5)
+            .map(|i| parallel_command(&format!("call-{i}"), &format!("echo {i}")))
+            .collect(),
+        vec![first.clone(), other_run],
+        vec![first.clone(), parallel_command("one", "echo b")],
+        vec![first.clone(), parallel_command("two", "printf a >> first")],
+        vec![first.clone(), parallel_command("two", "curl --version")],
+        vec![first.clone(), parallel_command("two", "rmdir unused")],
+    ];
+    for args in [
+        json!({"cmd":"pwd"}),
+        json!({"cmd":"pwd","session":{"kind":"background"}}),
+        json!({"cmd":"pwd","session":{"kind":"parallel","return_after_ms":1}}),
+        json!({"cmd":"pwd","session":{"kind":"parallel"},"sandbox_permissions":"require_escalated","justification":"inspect"}),
+    ] {
+        cases.push(vec![
+            first.clone(),
+            ToolInvocation {
+                arguments: args,
+                ..second.clone()
+            },
+        ]);
+    }
+    // The two valid cases also exercise an unpolled plan and a grant that
+    // requires a separate approval for each command.
+    for (calls, approval, eligible) in cases
+        .into_iter()
+        .map(|calls| (calls, ApprovalPolicy::NotRequired, false))
+        .chain([
+            (pair.clone(), ApprovalPolicy::Required, false),
+            (pair, ApprovalPolicy::NotRequired, true),
+        ])
+    {
+        let grant = RunToolGrant {
+            bounds: ToolPolicyBounds {
+                approval,
+                ..bounds.clone()
+            },
+        };
+        let pending = runtime
+            .prepare_command_batch(
+                calls.clone(),
+                &grant,
+                CancellationToken::new(),
+                CancellationToken::new(),
+            )
+            .await;
+        assert_eq!(pending.is_some(), eligible, "{calls:?} {approval:?}");
+        drop(pending);
+        for call in calls {
+            assert!(manager.list(&call.run_id).unwrap().is_empty());
+            let key = ToolEffectKey::new(call.run_id, call.call_id);
+            assert!(runtime.inspect_effect(&key).await.unwrap().is_none());
+        }
+    }
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn command_batch_cancel_before_dispatch_and_retry_preserve_per_call_effects() {
+    use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
+    use orchestral_runtime::AgentToolRuntime;
+
+    let dir = tempfile::tempdir().unwrap();
+    let (runtime, manager, bounds) = workspace_commands(&dir.path().canonicalize().unwrap());
+    let grant = RunToolGrant { bounds };
+    let calls = vec![
+        parallel_command("one", "printf a >> first; exit 7"),
+        parallel_command("two", "printf b >> second"),
+    ];
+    let prepare = |token| {
+        runtime.prepare_command_batch(calls.clone(), &grant, token, CancellationToken::new())
+    };
+    let cancellation = CancellationToken::new();
+    let pending = prepare(cancellation.clone()).await.unwrap();
+    cancellation.cancel();
+    let cancelled = pending.await;
+    assert_eq!(cancelled.len(), calls.len());
+    assert!(cancelled.iter().all(|result| matches!(
+        result,
+        GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Cancelled,
+            ..
+        }
+    )));
+    for call in &calls {
+        let key = ToolEffectKey::new(call.run_id.clone(), call.call_id.clone());
+        if let Some(effect) = runtime.inspect_effect(&key).await.unwrap() {
+            assert!(matches!(effect.phase, ToolEffectPhase::Prepared));
+        }
+    }
+    assert!(manager.list(&calls[0].run_id).unwrap().is_empty());
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    for replay in [false, true] {
+        let results = prepare(CancellationToken::new()).await.unwrap().await;
+        assert_eq!(results.len(), calls.len());
+        for ((result, call), exit) in results.into_iter().zip(&calls).zip([7, 0]) {
+            assert!(
+                matches!(&result, GuardedToolResult::Outcome { cached, .. } if *cached == replay)
+            );
+            assert_eq!(inline_output(result)["exit_code"], exit);
+            let key = ToolEffectKey::new(call.run_id.clone(), call.call_id.clone());
+            let effect = runtime.inspect_effect(&key).await.unwrap().unwrap();
+            assert_eq!(&effect.prepared.invocation, call);
+            assert!(matches!(effect.phase, ToolEffectPhase::Committed { .. }));
+        }
+    }
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("first")).unwrap(),
+        "a"
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("second")).unwrap(),
+        "b"
+    );
 }

@@ -4,11 +4,13 @@
 //! and cancellation contract by implementing [`GuardedToolExecutor`].
 
 mod artifact_observation;
+mod command_batch;
 mod read_precondition;
 pub(crate) mod test_command;
 mod verification_capture;
 pub(crate) use artifact_observation::artifact_model_output;
 pub use artifact_observation::ArtifactReadObservation;
+use command_batch::CommandBatchGate;
 use read_precondition::execution_invocation;
 pub use read_precondition::{
     CompleteFileRead, FrozenToolObservations, ModelToolObservations, ObservedFileRead,
@@ -180,6 +182,22 @@ pub trait GuardedToolExecutor: Send + Sync {
         false
     }
 
+    /// Opt in to explicitly concurrent, closed-input sandbox commands.
+    /// The runtime must still authorize each operation before dispatch.
+    fn supports_command_batch(&self) -> bool {
+        false
+    }
+
+    /// Pure cross-field validation after checking the full execution schema.
+    /// Use only deterministic argument rules shared with the planner. No
+    /// policy decisions, filesystem lookups or effects may happen here.
+    fn validate_batch_arguments(
+        &self,
+        _arguments: &serde_json::Value,
+    ) -> Result<(), ToolProtocolError> {
+        Ok(())
+    }
+
     /// Optional input aliases accepted for direct calls and replay but omitted
     /// from the model's tool list. The original descriptor validates every call.
     fn hidden_model_arguments(&self) -> &'static [&'static str] {
@@ -342,6 +360,12 @@ pub trait ToolPermissionPolicy: Send + Sync {
     /// if the batch must fall back to serial dispatch. Keep stateful decisions
     /// (e.g. one-shot grants or counters) on the serial path.
     fn allows_read_preflight(&self) -> bool {
+        false
+    }
+
+    /// Opt in to preflighting independent sandbox commands, including
+    /// workspace writes. A fallback may ask for the decision again.
+    fn allows_command_preflight(&self) -> bool {
         false
     }
 
@@ -517,6 +541,10 @@ impl ToolPermissionPolicy for FullAccessPermissionPolicy {
 }
 
 impl ToolPermissionPolicy for WorkspacePermissionPolicy {
+    fn allows_command_preflight(&self) -> bool {
+        true
+    }
+
     fn allows_read_preflight(&self) -> bool {
         true
     }
@@ -683,6 +711,19 @@ pub trait AgentToolRuntime: Send + Sync {
         _cancellation: CancellationToken,
         _yield_requested: CancellationToken,
     ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
+        None
+    }
+
+    /// Preflight a complete group of explicitly independent commands.
+    /// Decline without effects if any member requires serial handling.
+    /// The unpolled future is inert and returns one result per call, in order.
+    async fn prepare_command_batch<'a>(
+        &'a self,
+        _invocations: Vec<ToolInvocation>,
+        _grant: &RunToolGrant,
+        _cancellation: CancellationToken,
+        _yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, Vec<GuardedToolResult>>> {
         None
     }
 
@@ -1213,8 +1254,16 @@ struct RegisteredTool {
 }
 
 impl RegisteredTool {
-    fn advertised_schema(&self) -> ModelToolSchema {
+    fn advertised_schema(&self, command_preflight: bool) -> ModelToolSchema {
         let mut schema = self.descriptor.model_schema().clone();
+        if self.descriptor.tool_id.as_str() == crate::tools::EXEC_COMMAND_ID
+            && (!command_preflight
+                || !self.executor.supports_command_batch()
+                || self.descriptor.concurrency != ToolConcurrency::PerRunBatch
+                || self.descriptor.restriction.bounds.approval != ApprovalPolicy::NotRequired)
+        {
+            crate::tools::CommandLaunch::hide_parallel(&mut schema);
+        }
         for &name in self.hidden_arguments {
             let required = schema
                 .input_schema
@@ -1463,13 +1512,14 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
     /// Projects only the model-facing schema. Host policy, effect declarations,
     /// approval state, and executor details cannot enter this return type.
     pub fn model_tool_schemas(&self) -> Result<Vec<ModelToolSchema>, ToolRuntimeError> {
+        let command_preflight = self.permission_policy.allows_command_preflight();
         let registry = self
             .registry
             .read()
             .map_err(|_| ToolRuntimeError::StateUnavailable)?;
         Ok(registry
             .values()
-            .map(|registered| registered.advertised_schema())
+            .map(|registered| registered.advertised_schema(command_preflight))
             .collect())
     }
 
@@ -1771,7 +1821,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             Ok(plan) => plan,
             Err(result) => return result,
         };
-        self.dispatch(plan, approval, run_cancellation, yield_requested)
+        self.dispatch(plan, approval, run_cancellation, yield_requested, None)
             .await
     }
 
@@ -1944,6 +1994,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         approval: Option<ApprovalCapability>,
         run_cancellation: CancellationToken,
         yield_requested: CancellationToken,
+        batch: Option<&CommandBatchGate>,
     ) -> GuardedToolResult {
         let DispatchPlan {
             registered,
@@ -2011,7 +2062,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             ..
         } = planned;
         let outcome = match self
-            .concurrency_gate(&registered, &invocation, &execution_cancellation)
+            .concurrency_gate(&registered, &invocation, &execution_cancellation, batch)
             .await
         {
             Ok(_) if execution_cancellation.is_cancelled() => ToolOutcome::Cancelled,
@@ -2509,10 +2560,11 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         registered: &Arc<RegisteredTool>,
         invocation: &ToolInvocation,
         cancellation: &CancellationToken,
-    ) -> Result<Option<OwnedMutexGuard<()>>, ToolOutcome> {
+        batch: Option<&CommandBatchGate>,
+    ) -> Result<Option<Arc<OwnedMutexGuard<()>>>, ToolOutcome> {
         let gate = match registered.descriptor.concurrency {
             ToolConcurrency::ParallelSafe => return Ok(None),
-            ToolConcurrency::PerRunSerial => {
+            ToolConcurrency::PerRunSerial | ToolConcurrency::PerRunBatch => {
                 match self.per_run_gate(&invocation.tool_id, &invocation.run_id) {
                     Ok(gate) => gate,
                     Err(error) => {
@@ -2530,7 +2582,12 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         };
         tokio::select! {
             _ = cancellation.cancelled() => Err(ToolOutcome::Cancelled),
-            guard = gate.lock_owned() => Ok(Some(guard)),
+            guard = async {
+                match (registered.descriptor.concurrency, batch) {
+                    (ToolConcurrency::PerRunBatch, Some(group)) => group.acquire(gate).await,
+                    _ => Arc::new(gate.lock_owned().await),
+                }
+            } => Ok(Some(guard)),
         }
     }
 
@@ -2659,8 +2716,36 @@ where
     ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
         let dispatch = self.plan_independent_read(invocation, grant, true).await?;
         Some(
-            self.dispatch(dispatch, None, cancellation, yield_requested)
+            self.dispatch(dispatch, None, cancellation, yield_requested, None)
                 .boxed(),
+        )
+    }
+
+    async fn prepare_command_batch<'a>(
+        &'a self,
+        invocations: Vec<ToolInvocation>,
+        grant: &RunToolGrant,
+        cancellation: CancellationToken,
+        yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, Vec<GuardedToolResult>>> {
+        let plans = self
+            .plan_command_batch(invocations, grant, &cancellation, &yield_requested)
+            .await?;
+        Some(
+            async move {
+                let batch = CommandBatchGate::default();
+                futures_util::future::join_all(plans.into_iter().map(|plan| {
+                    self.dispatch(
+                        plan,
+                        None,
+                        cancellation.clone(),
+                        yield_requested.clone(),
+                        Some(&batch),
+                    )
+                }))
+                .await
+            }
+            .boxed(),
         )
     }
 
@@ -2725,6 +2810,7 @@ where
             .descriptor
             .model_schema()
             .validate_arguments(arguments)
+            .and_then(|()| tool.executor.validate_batch_arguments(arguments))
             .err())
     }
 
