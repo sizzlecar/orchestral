@@ -81,6 +81,9 @@ pub(super) struct TestReceipt {
     pub(super) stale: bool,
     pub(super) kind: ReceiptKind,
     complete: bool,
+    // Within this Run only. A focused failure carries one case identity.
+    // A successful suite carries its exact command and set of test names.
+    named: Option<Digest>,
 }
 
 // Only command identities can outlive a Run. Never carry a receipt
@@ -151,6 +154,9 @@ pub(super) struct CommandEvidence {
     tests: Vec<TestReceipt>,
     // Nonzero exits without a subsequent matching successful run.
     failed: BTreeSet<ModelToolCallId>,
+    // A broad run can establish that a focused failure was rechecked.
+    // Remember the dependency so a later edit also invalidates that case.
+    covered: BTreeMap<ModelToolCallId, Digest>,
     // Successful exits before a write that lack a matching later rerun.
     stale: BTreeSet<ModelToolCallId>,
     prior: TestHistory,
@@ -231,6 +237,10 @@ impl CommandEvidence {
             }
             if self.failed.contains(&test.call) {
                 history.failed.insert(test.command.identity());
+            } else if self.covered.contains_key(&test.call) {
+                // Only the original identity travels to the next Run. It
+                // cannot be cleared there by a suite that drops the case.
+                history.fresh.insert(test.command.identity());
             } else if self.stale.contains(&test.call) {
                 history.stale.insert(test.command.identity());
             } else if test.exit == 0
@@ -259,6 +269,7 @@ impl CommandEvidence {
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
         self.prior.stale.append(&mut self.prior.fresh);
+        self.failed.extend(self.covered.keys().cloned());
         for launch in self.pending.values_mut() {
             launch.changed = true;
         }
@@ -340,7 +351,50 @@ impl CommandEvidence {
         })
     }
 
-    fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize, has_output: bool) {
+    // Only compare direct, local evidence that was available at launch.
+    // A check-only prefix may refresh a stale, identical suite, but cannot
+    // resolve a direct failure. Never resolve a failed command list here.
+    fn match_recheck(
+        &mut self,
+        test: &TestReceipt,
+        receipts_at_launch: usize,
+        capture: &VerificationCapture,
+    ) -> Option<Digest> {
+        if test.stale || self.empty.contains(&test.call) {
+            return None;
+        }
+        let names = capture.named_recheck(&test.command.cmd, test.exit)?;
+        if test.exit == 0 && (!self.failed.is_empty() || !self.stale.is_empty()) {
+            for earlier in self.tests.iter().take(receipts_at_launch) {
+                let Some(key) = &earlier.named else { continue };
+                if earlier.command.workdir != test.command.workdir
+                    || earlier.command.escalated != test.command.escalated
+                {
+                    continue;
+                }
+                if earlier.exit == 0 {
+                    if key == &names.fingerprint {
+                        self.stale.remove(&earlier.call);
+                    }
+                } else if (test.kind == ReceiptKind::Direct
+                    || self.covered.get(&earlier.call) == Some(&names.fingerprint))
+                    && names.passed.contains(key)
+                    && self.failed.remove(&earlier.call)
+                {
+                    self.covered
+                        .insert(earlier.call.clone(), names.fingerprint.clone());
+                }
+            }
+        }
+        (test.kind == ReceiptKind::Direct).then_some(names.fingerprint)
+    }
+
+    fn record_test(
+        &mut self,
+        mut test: TestReceipt,
+        receipts_at_launch: usize,
+        capture: &VerificationCapture,
+    ) {
         if self.empty.contains(&test.call) || test.kind == ReceiptKind::IncompleteSelection {
             self.incomplete
                 .insert(test.command.identity(), self.tests.len() + 1);
@@ -352,6 +406,7 @@ impl CommandEvidence {
             self.tests.push(test);
             return;
         }
+        test.named = self.match_recheck(&test, receipts_at_launch, capture);
         if test.exit != 0 {
             self.failed.insert(test.call.clone());
         } else if !self.empty.contains(&test.call) {
@@ -385,7 +440,7 @@ impl CommandEvidence {
                 // Never clear a later empty selection with a delayed poll of
                 // an earlier launch, or with a silent exit. Removing the
                 // review obligation does not certify a test as passed.
-                if has_output {
+                if !capture.is_silent() {
                     self.prior.incomplete.remove(&key);
                     if self
                         .incomplete
@@ -398,12 +453,13 @@ impl CommandEvidence {
                 self.prior.stale.remove(&key);
                 self.prior.failed.remove(&key);
                 self.prior.fresh.remove(&key);
-                if !self.failed.is_empty() {
+                if !self.failed.is_empty() || !self.covered.is_empty() {
                     // Receiving the last chunk of an older process is not
                     // a retry. Only settle failures known at launch.
                     for earlier in self.tests.iter().take(receipts_at_launch) {
                         if earlier.command == test.command {
                             self.failed.remove(&earlier.call);
+                            self.covered.remove(&earlier.call);
                         }
                     }
                 }
@@ -699,9 +755,10 @@ impl CommandEvidence {
                                 kind,
                                 stale: changed && code == 0 && !empty,
                                 complete: capture.is_complete(),
+                                named: None,
                             },
                             receipts_at_launch,
-                            !capture.is_silent(),
+                            &capture,
                         );
                     }
                 }
@@ -1494,13 +1551,53 @@ done
         evidence.observe(&rt, &run("green", SUITE), &pass).await;
         assert!(!evidence.needs_review());
         assert!(evidence.history().failed.is_empty());
-        assert_eq!(evidence.history().fresh, BTreeSet::from([list_identity(SUITE)]));
+        assert_eq!(
+            evidence.history().fresh,
+            BTreeSet::from([list_identity(FOCUS), list_identity(SUITE)])
+        );
         evidence.edited();
         assert!(evidence.needs_review());
         let mut resumed = CommandEvidence::continuing(prior);
         resumed.observe(&rt, &run("green", SUITE), &pass).await;
         assert!(resumed.has_prior_failure());
         assert!(resumed.needs_review());
+    }
+
+    #[tokio::test]
+    async fn covered_case_is_required_again_after_an_edit_even_when_the_suite_exits_zero() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("fail", FOCUS), &report(1, ONE_FAILED, false))
+            .await;
+        evidence.edited();
+        evidence
+            .observe(&rt, &run("full", SUITE), &report(0, BOTH_PASSED, false))
+            .await;
+        assert!(!evidence.needs_review());
+        let mut next = CommandEvidence::continuing(evidence.history());
+        // The test was renamed or removed since the first full run. The
+        // invocation is identical and exits zero, but the case is absent.
+        let changed = report(0, &BOTH_PASSED.replace("test_add", "test_replace"), false);
+        for scope in [&mut evidence, &mut next] {
+            scope.edited();
+            scope.observe(&rt, &run("changed", SUITE), &changed).await;
+            assert!(scope.needs_review());
+        }
+        assert_eq!(
+            evidence.history().failed,
+            BTreeSet::from([list_identity(FOCUS)])
+        );
+        assert_eq!(next.history().stale, BTreeSet::from([list_identity(FOCUS)]));
+        // Only this Run still has complete identities for a named retry.
+        for scope in [&mut evidence, &mut next] {
+            scope
+                .observe(&rt, &run("restored", SUITE), &report(0, BOTH_PASSED, false))
+                .await;
+        }
+        assert!(!evidence.needs_review());
+        assert!(next.needs_review());
     }
 
     #[tokio::test]
@@ -1518,7 +1615,9 @@ done
             json!({"cmd": format!("NO_COLOR=1 {SUITE}")}),
         ] {
             let mut evidence = CommandEvidence::default();
-            evidence.observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail).await;
+            evidence
+                .observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail)
+                .await;
             evidence.observe(&rt, &run("new", args), &pass).await;
             assert!(evidence.needs_review());
             assert_eq!(evidence.history().failed.len(), 1);
@@ -1530,8 +1629,12 @@ done
             report(0, &BOTH_PASSED.replace(" ... ok", " ... skipped"), false),
         ] {
             let mut evidence = CommandEvidence::default();
-            evidence.observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail).await;
-            evidence.observe(&rt, &run("new", json!({"cmd": SUITE})), &partial).await;
+            evidence
+                .observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail)
+                .await;
+            evidence
+                .observe(&rt, &run("new", json!({"cmd": SUITE})), &partial)
+                .await;
             assert_eq!(evidence.history().failed.len(), 1);
         }
         for start_first in [false, true] {
@@ -1539,11 +1642,15 @@ done
             let launch = run("launch", json!({"cmd":SUITE}));
             let check = run("red", json!({"cmd":FOCUS}));
             if start_first {
-                evidence.observe(&rt, &launch, &result("", Some(1), false)).await;
+                evidence
+                    .observe(&rt, &launch, &result("", Some(1), false))
+                    .await;
                 evidence.observe(&rt, &check, &fail).await;
             } else {
                 evidence.observe(&rt, &check, &fail).await;
-                evidence.observe(&rt, &launch, &result("", Some(1), false)).await;
+                evidence
+                    .observe(&rt, &launch, &result("", Some(1), false))
+                    .await;
                 evidence.edited();
             }
             let poll = call("late", WRITE_STDIN_ID, json!({"session_id":1}));
