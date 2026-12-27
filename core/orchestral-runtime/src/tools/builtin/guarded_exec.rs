@@ -6,12 +6,12 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use orchestral_core::agent_protocol::wire::ToolActivityEvidence;
+use orchestral_core::agent_protocol::wire::{Digest, ToolActivityEvidence};
 use orchestral_core::config::ShellPipelineExitStatus;
 use orchestral_core::tool_protocol::{
     ApprovalPolicy, CapabilityRequest, CapabilitySelector, EffectScope, ModelToolSchema,
-    ToolConcurrency, ToolDescriptor, ToolId, ToolIdempotency, ToolInvocation, ToolOperationPlan,
-    ToolOperationRisk, ToolOutcome, ToolRestriction,
+    ToolCallId, ToolConcurrency, ToolDescriptor, ToolId, ToolIdempotency, ToolInvocation,
+    ToolOperationPlan, ToolOperationRisk, ToolOutcome, ToolRestriction,
 };
 use serde_json::{json, Map, Value};
 
@@ -318,6 +318,10 @@ impl GuardedWriteStdinExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
+    fn supports_command_batch(&self) -> bool {
+        self.sandboxed_execution_enabled && !self.full_access
+    }
+
     fn isolated_workspace_inspection(
         &self,
         invocation: &ToolInvocation,
@@ -366,7 +370,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v16",
+            "contract": "orchestral.exec-command-operation-planner/v17",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -573,7 +577,10 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     );
                 }
             }
-            let runtime_temp = self.manager.runtime_temp_path(&invocation.run_id);
+            let runtime_temp = launch.temp_path(
+                self.manager.runtime_temp_path(&invocation.run_id),
+                &invocation.call_id,
+            );
             for effect in [EffectScope::FilesystemRead, EffectScope::FilesystemWrite] {
                 required_capabilities.insert_resource(
                     effect,
@@ -739,16 +746,20 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Ok(cwd) => cwd,
             Err(message) => return rejected("exec_workdir_invalid", message),
         };
-        let runtime_temp = match self.manager.prepare_runtime_temp(
-            &execution.invocation.run_id,
-            execution.run_cancellation.clone(),
-        ) {
-            Ok(path) => path,
-            Err(error) => return exec_error(error),
-        };
         let launch = match CommandLaunch::parse(&execution.invocation.arguments) {
             Ok(launch) => launch,
             Err(outcome) => return outcome,
+        };
+        let runtime_temp = match self
+            .manager
+            .prepare_runtime_temp(
+                &execution.invocation.run_id,
+                execution.run_cancellation.clone(),
+            )
+            .and_then(|dir| launch.prepare_temp(dir, &execution.invocation.call_id))
+        {
+            Ok(path) => path,
+            Err(error) => return exec_error(error),
         };
         let CommandLaunch {
             tty,
@@ -1178,11 +1189,11 @@ fn build_exec_command_descriptor(
             "workdir": { "type": "string", "minLength": 1 },
             "session": {
                 "type":"object",
-                "description":"Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
+                "description":"Omit for foreground execution. Keep cmd unchanged.",
                 "required":["kind"],
                 "properties":{
                     "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."},
-                    "return_after_ms":{"type":"integer","minimum":1,"description":"Return a live session after this delay if still running."}
+                    "return_after_ms":{"type":"integer","minimum":1,"description":"Early return for background, tty or pipe only."}
                 },
                 "additionalProperties":false
             },
@@ -1202,6 +1213,17 @@ fn build_exec_command_descriptor(
         },
         "additionalProperties": false
     });
+    if sandboxed_execution_enabled {
+        let session = &mut input_schema["properties"]["session"];
+        session["properties"]["kind"]["enum"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!("parallel"));
+        session["description"] = json!(concat!(
+            "Omit for foreground execution. For 2–4 independent sandbox commands in one response, ",
+            "set kind=parallel on each to request overlap and wait for exits. Keep cmd unchanged."
+        ));
+    }
     if sandboxed_execution_enabled && !host_execution_available {
         let properties = input_schema["properties"].as_object_mut().unwrap();
         properties.remove("sandbox_permissions");
@@ -1246,7 +1268,7 @@ fn build_exec_command_descriptor(
         effect_scopes,
         restriction,
         idempotency: ToolIdempotency::NonIdempotent,
-        concurrency: ToolConcurrency::PerRunSerial,
+        concurrency: ToolConcurrency::PerRunBatch,
     }
 }
 
@@ -1947,11 +1969,26 @@ const DIRECT_LAUNCH_CONTROLS: &[&str] = &["tty", "stdin_open", "wait_mode", "yie
 pub(crate) struct CommandLaunch {
     pub(crate) tty: bool,
     pub(crate) stdin_open: bool,
+    parallel: bool,
     mode: ExecWaitMode,
     session_wait_ms: Option<u64>,
 }
 
 impl CommandLaunch {
+    /// Project the model surface only. Validation and replay use the full schema.
+    pub(crate) fn hide_parallel(schema: &mut ModelToolSchema) {
+        let Some(session) = schema.input_schema.pointer_mut("/properties/session") else {
+            return;
+        };
+        if let Some(kinds) = session
+            .pointer_mut("/properties/kind/enum")
+            .and_then(Value::as_array_mut)
+        {
+            kinds.retain(|kind| kind != "parallel");
+            session["description"] = json!("Omit for foreground execution. Keep cmd unchanged.");
+        }
+    }
+
     pub(crate) fn parse(args: &Value) -> Result<Self, ToolOutcome> {
         let Some(session) = args.get("session") else {
             let tty = args["tty"] == true;
@@ -1959,6 +1996,7 @@ impl CommandLaunch {
             return Ok(Self {
                 tty,
                 stdin_open,
+                parallel: false,
                 mode: wait_mode(args, tty, stdin_open)?,
                 session_wait_ms: None,
             });
@@ -1969,17 +2007,32 @@ impl CommandLaunch {
         {
             return Err(rejected(
                 "exec_session_conflict",
-                "Use session alone for background or interactive work",
+                "Use session alone without direct launch controls",
             ));
         }
         let (tty, stdin_open) = match session["kind"].as_str() {
+            Some("parallel") => {
+                if session.get("return_after_ms").is_some() {
+                    return Err(rejected(
+                        "exec_session_conflict",
+                        "parallel waits for exit and cannot use return_after_ms",
+                    ));
+                }
+                return Ok(Self {
+                    tty: false,
+                    stdin_open: false,
+                    parallel: true,
+                    mode: ExecWaitMode::Completion,
+                    session_wait_ms: None,
+                });
+            }
             Some("background") => (false, false),
             Some("tty") => (true, false),
             Some("pipe") => (false, true),
             _ => {
                 return Err(rejected(
                     "exec_session_invalid",
-                    "Select background, tty or pipe",
+                    "Select parallel, background, tty or pipe",
                 ))
             }
         };
@@ -1996,9 +2049,41 @@ impl CommandLaunch {
         Ok(Self {
             tty,
             stdin_open,
+            parallel: false,
             mode: ExecWaitMode::for_interaction(tty, stdin_open),
             session_wait_ms: Some(ms),
         })
+    }
+
+    // Planning and execution must agree on the sandbox's writable subtree.
+    // Keep opaque call identifiers out of paths and leave room for Unix sockets.
+    fn temp_path(&self, mut run_dir: PathBuf, call: &ToolCallId) -> PathBuf {
+        if self.parallel {
+            run_dir.push(&Digest::sha256(call.as_str()).as_str()[..20]);
+        }
+        run_dir
+    }
+
+    fn prepare_temp(
+        &self,
+        run_dir: PathBuf,
+        call: &ToolCallId,
+    ) -> Result<PathBuf, ExecProcessError> {
+        let dir = self.temp_path(run_dir, call);
+        if self.parallel {
+            // Never reuse a pre-existing directory or follow a stale link.
+            #[allow(unused_mut)]
+            let mut builder = std::fs::DirBuilder::new();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::DirBuilderExt;
+                builder.mode(0o700);
+            }
+            builder.create(&dir).map_err(|error| {
+                ExecProcessError::Io(format!("command temporary directory: {error}"))
+            })?;
+        }
+        Ok(dir)
     }
 
     fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> Duration {
@@ -2446,6 +2531,7 @@ mod tests {
         use super::{CommandLaunch, ExecWaitMode};
         for (args, tty, pipe, ms) in [
             (json!({"cmd":"echo"}), false, false, 60_000),
+            (json!({"session":{"kind":"parallel"}}), false, false, 60_000),
             (
                 json!({"session":{"kind":"background"}}),
                 false,
@@ -2473,6 +2559,11 @@ mod tests {
             assert_eq!(launch.wait(&args, Some(123)).as_millis(), 123);
         }
         for args in [
+            json!({"session":{"kind":"parallel","return_after_ms":1}}),
+            json!({"session":{"kind":"parallel"},"tty":false}),
+            json!({"session":{"kind":"parallel"},"stdin_open":true}),
+            json!({"session":{"kind":"parallel"},"wait_mode":"completion"}),
+            json!({"session":{"kind":"parallel"},"yield_time_ms":50}),
             json!({"session":{"kind":"pipe"},"tty":true}),
             json!({"session":{"kind":"background"},"stdin_open":true}),
             json!({"session":{"kind":"tty"},"wait_mode":"completion"}),
@@ -2486,11 +2577,45 @@ mod tests {
     }
 
     #[test]
+    fn parallel_command_temp_paths_are_private_and_exclusively_created() {
+        use super::{CommandLaunch, ToolCallId};
+        let run = tempfile::tempdir().unwrap();
+        let dir = run.path().to_owned();
+        let call = ToolCallId::new("../../opaque/id");
+        let other = ToolCallId::new("different");
+        let ordinary = CommandLaunch::parse(&json!({"cmd":"pwd"})).unwrap();
+        assert_eq!(ordinary.prepare_temp(dir.clone(), &call).unwrap(), dir);
+        let launch = CommandLaunch::parse(&json!({"session":{"kind":"parallel"}})).unwrap();
+        let path = launch.temp_path(dir.clone(), &call);
+        assert_eq!(path.parent(), Some(dir.as_path()));
+        assert!(!path.exists());
+        assert_eq!(launch.prepare_temp(dir.clone(), &call).unwrap(), path);
+        assert!(launch.prepare_temp(dir.clone(), &call).is_err());
+        assert_ne!(launch.prepare_temp(dir.clone(), &other).unwrap(), path);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(path.metadata().unwrap().permissions().mode() & 0o077, 0);
+            let stale = ToolCallId::new("stale");
+            std::os::unix::fs::symlink(path, launch.temp_path(dir.clone(), &stale)).unwrap();
+            assert!(launch.prepare_temp(dir, &stale).is_err());
+        }
+    }
+
+    #[test]
     fn process_schemas_distinguish_launch_output_from_follow_up_and_wait_mode() {
         let restriction = ToolRestriction {
             bounds: ToolPolicyBounds::default(),
         };
         let launch = workspace_exec_command_descriptor(restriction.clone()).model_schema;
+        let host = approved_host_exec_command_descriptor(restriction.clone()).model_schema;
+        for (schema, enabled) in [(&launch, true), (&host, false)] {
+            let kinds = &schema.input_schema["properties"]["session"]["properties"]["kind"]["enum"];
+            assert_eq!(
+                kinds.as_array().unwrap().contains(&json!("parallel")),
+                enabled
+            );
+        }
         let follow = workspace_write_stdin_descriptor(restriction).model_schema;
         for (schema, phase) in [(&launch, "launch"), (&follow, "new output")] {
             let budget = &schema.input_schema["properties"]["max_output_tokens"];

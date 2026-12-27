@@ -730,6 +730,9 @@ pub enum ToolIdempotency {
 pub enum ToolConcurrency {
     ParallelSafe,
     PerRunSerial,
+    /// Serialize per Run, except that members of a single, explicitly
+    /// authorized batch may execute together. Ordinary calls remain serial.
+    PerRunBatch,
     GlobalSerial,
 }
 
