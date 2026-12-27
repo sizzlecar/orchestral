@@ -1,0 +1,236 @@
+//! Restricted, fully qualified CPython unittest verbose reports.
+//! Silence, summaries alone, subtests and ambiguous tracebacks supply no names.
+
+use super::NamedRun;
+use std::collections::BTreeSet;
+use std::iter::Peekable;
+use std::str::Lines;
+
+const RULE: &str = "----------------------------------------------------------------------";
+const FAILURE: &str = "======================================================================";
+
+fn identifier(word: &str) -> bool {
+    word.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+fn digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
+}
+
+// Only a single assertion in the named test method. A loader error, setup
+// failure or a second diagnostic must not become a named failing test.
+fn assertion(lines: &mut Peekable<Lines<'_>>, label: &str, method: &str) -> Option<()> {
+    if lines.next()? != FAILURE
+        || lines.next()? != format!("FAIL: {label}")
+        || lines.next()? != RULE
+        || lines.next()? != "Traceback (most recent call last):"
+    {
+        return None;
+    }
+    let frame = lines.next()?.strip_prefix("  File \"")?;
+    let (path, location) = frame.split_once("\", line ")?;
+    let (number, function) = location.split_once(", in ")?;
+    if path.is_empty() || !digits(number) || function != method {
+        return None;
+    }
+    // CPython can show both a source line and an indented range indicator.
+    if lines.next_if(|s| s.starts_with("    ")).is_some() {
+        let _ = lines.next_if(|s| s.starts_with("    ") && s.bytes().all(|b| b" ~^".contains(&b)));
+    }
+    let error = lines.next()?;
+    if error != "AssertionError" && !error.starts_with("AssertionError: ") {
+        return None;
+    }
+    // assertEqual on strings may append a two-line ndiff.
+    if lines.next_if(|s| s.starts_with("- ")).is_some() {
+        lines.next()?.strip_prefix("+ ")?;
+        let _ = lines.next_if_eq(&"");
+    }
+    lines.next()?.is_empty().then_some(())
+}
+
+pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let (runner, selector) = command.rsplit_once(' ')?;
+    if !matches!(
+        runner,
+        "python -m unittest -v"
+            | "python3 -m unittest -v"
+            | "python -B -m unittest -v"
+            | "python3 -B -m unittest -v"
+    ) || !matches!(exit, 0 | 1)
+        || !stdout.is_empty()
+        || !stderr.ends_with('\n')
+    {
+        return None;
+    }
+    let mut lines = stderr.lines().peekable();
+    let mut cases = BTreeSet::new();
+    let mut selected_class = None;
+    loop {
+        let row = lines.next()?;
+        if row.is_empty() {
+            break;
+        }
+        let (label, outcome) = row.split_once(" ... ")?;
+        let (method, name) = label.strip_suffix(')')?.split_once(" (")?;
+        let (class, last) = name.rsplit_once('.')?;
+        let (module, _) = class.rsplit_once('.')?;
+        if method != last || !name.split('.').all(identifier) || !cases.insert(name.to_owned()) {
+            return None;
+        }
+        match (exit, outcome) {
+            (0, "ok") if selector == module || selector == class => {
+                // One selector cannot be both a module and a class.
+                let by_class = selector == class;
+                if *selected_class.get_or_insert(by_class) != by_class {
+                    return None;
+                }
+            }
+            (1, "FAIL") if selector == name => {
+                if !lines.next()?.is_empty() {
+                    return None;
+                }
+                assertion(&mut lines, label, method)?;
+                break;
+            }
+            _ => return None,
+        }
+    }
+    if cases.is_empty() || lines.next()? != RULE {
+        return None;
+    }
+    let count = cases.len();
+    let unit = if count == 1 { "test" } else { "tests" };
+    let timing = lines
+        .next()?
+        .strip_prefix(&format!("Ran {count} {unit} in "))?
+        .strip_suffix('s')?;
+    let (sec, ms) = timing.split_once('.')?;
+    let status = if exit == 0 {
+        "OK"
+    } else {
+        "FAILED (failures=1)"
+    };
+    if !digits(sec)
+        || ms.len() != 3
+        || !digits(ms)
+        || !lines.next()?.is_empty()
+        || lines.next()? != status
+        || lines.next().is_some()
+    {
+        return None;
+    }
+    Some(NamedRun {
+        runner: runner.to_owned(),
+        cases,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SINGLE: &str = "python3 -B -m unittest -v pkg.rules.Bounds.test_limit";
+    const SUITE: &str = "python3 -B -m unittest -v pkg.rules";
+
+    fn failed() -> String {
+        format!(
+            r#"test_limit (pkg.rules.Bounds.test_limit) ... FAIL
+
+{FAILURE}
+FAIL: test_limit (pkg.rules.Bounds.test_limit)
+{RULE}
+Traceback (most recent call last):
+  File "/work/pkg/rules.py", line 9, in test_limit
+    self.assertEqual(a, b)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: 'one' != 'two'
+- one
++ two
+
+
+{RULE}
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+"#
+        )
+    }
+
+    fn passed() -> String {
+        format!(
+            "test_limit (pkg.rules.Bounds.test_limit) ... ok
+test_min (pkg.rules.Bounds.test_min) ... ok
+
+{RULE}
+Ran 2 tests in 0.001s
+
+OK
+"
+        )
+    }
+
+    #[test]
+    fn attributes_a_single_failure_and_broader_success_to_qualified_methods() {
+        let first = parse(SINGLE, 1, "", &failed()).unwrap();
+        assert_eq!(
+            first.cases,
+            BTreeSet::from(["pkg.rules.Bounds.test_limit".into()])
+        );
+        for cmd in [SUITE, &format!("{SUITE}.Bounds")] {
+            let later = parse(cmd, 0, "", &passed()).unwrap();
+            assert_eq!(first.runner, later.runner);
+            assert_eq!(later.cases.len(), 2);
+            assert!(first.cases.is_subset(&later.cases));
+        }
+        for cmd in [SUITE.replace(" -B", ""), SUITE.replace("python3", "python")] {
+            assert_ne!(first.runner, parse(&cmd, 0, "", &passed()).unwrap().runner);
+        }
+        let plain = failed().replace(": 'one' != 'two'\n- one\n+ two\n", "");
+        assert!(parse(SINGLE, 1, "", &plain).is_some());
+    }
+
+    #[test]
+    fn rejects_scope_mismatches_and_incomplete_or_mixed_reports() {
+        for cmd in [
+            SINGLE,
+            "python3 -B -m unittest -v pkg",
+            "python3 -B -m unittest -v pkg.rules.Other",
+            "python3 -m unittest pkg.rules",
+            "python -m unittest -v pkg.rules extra",
+            "NO_COLOR=1 python3 -B -m unittest -v pkg.rules",
+            "echo x && python -m unittest -v pkg.rules",
+        ] {
+            assert!(parse(cmd, 0, "", &passed()).is_none());
+        }
+        for text in [
+            passed().replace("pkg.rules.Bounds.test_min", "other.rules.Bounds.test_min"),
+            passed().replace("pkg.rules.Bounds.test_min", "pkg.rules.test_min"),
+            passed().replace("pkg.rules.Bounds.test_limit", "Bounds.test_limit"),
+            passed().replace("test_min", "test_limit"),
+            passed().replace("Bounds.test_min", "Bounds.test_max"),
+            passed().replace(" ... ok", " ... skipped 'later'"),
+            passed().replace("2 tests", "1 test"),
+            passed().replace("OK", "OK (skipped=1)"),
+            format!("{}{}", passed(), passed()),
+            passed().trim_end().to_owned(),
+        ] {
+            assert!(parse(SUITE, 0, "", &text).is_none(), "{text}");
+        }
+        assert!(parse(SUITE, 0, "noise", &passed()).is_none());
+        assert!(parse(SUITE, 1, "", &passed()).is_none());
+        assert!(parse(SUITE, 1, "", &failed()).is_none());
+        assert!(parse(SINGLE, 0, "", &failed()).is_none());
+        for text in [
+            failed().replace("FAIL: test_limit", "FAIL: test_other"),
+            failed().replace(", in test_limit", ", in setUp"),
+            failed().replace("failures=1", "errors=1"),
+            failed().replace("AssertionError:", "ImportError:"),
+            failed().replace("Traceback (most recent call last):", "noise"),
+            format!("{}OK\n", failed()),
+        ] {
+            assert!(parse(SINGLE, 1, "", &text).is_none(), "{text}");
+        }
+    }
+}

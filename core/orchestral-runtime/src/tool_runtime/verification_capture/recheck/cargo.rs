@@ -1,0 +1,348 @@
+//! Match a single observed libtest failure to an unfiltered package run.
+//! Cargo prints target names on stderr. Pair them with stdout suites in
+//! execution order, and discard the entire observation if either side drifts.
+
+use super::NamedRun;
+use std::collections::BTreeSet;
+
+fn name(s: &str) -> bool {
+    // A target name is repeated in the identity of every case.
+    !s.is_empty()
+        && s.len() <= 128
+        && !s.starts_with('-')
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+}
+
+fn case_name(id: &str) -> bool {
+    id.split("::").all(|part| {
+        part.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+            && part.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+    })
+}
+
+fn digits(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit())
+}
+
+fn seconds(s: &str) -> bool {
+    s.strip_suffix('s')
+        .and_then(|v| v.split_once('.'))
+        .is_some_and(|(a, b)| digits(a) && digits(b))
+}
+
+// Retain the complete header, including the executable path, in the case
+// identity. A test name alone can occur in several independent harnesses.
+fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
+    // The target identity is repeated once for each named case.
+    if header.len() > 512 {
+        return None;
+    }
+    let (source, path) = header
+        .strip_prefix("     Running ")?
+        .strip_suffix(')')?
+        .split_once(" (")?;
+    let (stem, hash) = path.strip_prefix("target/debug/deps/")?.rsplit_once('-')?;
+    if hash.len() != 16 || !hash.bytes().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    if source == "unittests src/lib.rs" {
+        return (stem == package.replace('-', "_")).then(|| (source, "--lib".into()));
+    }
+    let test = source.strip_prefix("tests/")?.strip_suffix(".rs")?;
+    (name(test) && stem == test.replace('-', "_")).then(|| (source, format!("--test {test}")))
+}
+
+fn failed_case<'a>(out: &mut impl Iterator<Item = &'a str>, case: &str) -> Option<()> {
+    if out.next()? != format!("test {case} ... FAILED")
+        || out.next()? != "failures:"
+        || out.next()? != format!("---- {case} stdout ----")
+    {
+        return None;
+    }
+    // Require one panic diagnostic. Never scan past arbitrary untrusted
+    // output looking for another test row or a matching summary.
+    let panic = out.next()?.strip_prefix(&format!("thread '{case}' "))?;
+    let (thread, location) = panic.split_once("panicked at ")?;
+    if !thread.is_empty() {
+        let pid = thread.strip_prefix('(')?.strip_suffix(") ")?;
+        if !digits(pid) {
+            return None;
+        }
+    }
+    let (file, column) = location.strip_suffix(':')?.rsplit_once(':')?;
+    let (file, line) = file.rsplit_once(':')?;
+    if file.is_empty() || !digits(line) || !digits(column) {
+        return None;
+    }
+    let message = out.next()?.trim_start();
+    if [
+        "test ",
+        "running ",
+        "---- ",
+        "failures:",
+        "error:",
+        "Running ",
+        "Doc-tests ",
+    ]
+    .into_iter()
+    .any(|prefix| message.starts_with(prefix))
+    {
+        return None;
+    }
+    let mut next = out.next()?;
+    if next.trim_start().starts_with("left: ") {
+        out.next()?.trim_start().strip_prefix("right: ")?;
+        next = out.next()?;
+    }
+    if next == "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace" {
+        next = out.next()?;
+    }
+    if next != "failures:" {
+        return None;
+    }
+    (out.next()? == format!("    {case}")).then_some(())
+}
+
+fn summary(line: &str, count: usize, failed: bool, filtered: bool) -> Option<()> {
+    let prefix = if failed {
+        "test result: FAILED. 0 passed; 1 failed;".to_owned()
+    } else {
+        format!("test result: ok. {count} passed; 0 failed;")
+    };
+    let (excluded, elapsed) = line
+        .strip_prefix(&prefix)?
+        .strip_prefix(" 0 ignored; 0 measured; ")?
+        .split_once(" filtered out; finished in ")?;
+    (seconds(elapsed)
+        && (excluded == "0" || (filtered && digits(excluded) && !excluded.starts_with('0'))))
+    .then_some(())
+}
+
+pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    if !stdout.ends_with('\n') || !stderr.ends_with('\n') || command.contains(['\r', '\n']) {
+        return None;
+    }
+    let words = command.split_ascii_whitespace().collect::<Vec<_>>();
+    let ["cargo", "test", "-p", package, args @ ..] = words.as_slice() else {
+        return None;
+    };
+    let (requested, filter) = match (exit, args) {
+        (0, []) => (None, None),
+        (101, [case]) => (None, Some(*case)),
+        (101, ["--test", test, case]) if name(test) => (Some(*test), Some(*case)),
+        _ => return None,
+    };
+    if !name(package) || filter.is_some_and(|id| !case_name(id)) {
+        return None;
+    }
+    let mut err = stderr.lines().peekable();
+    // rustc can emit diagnostics even on a successful build. Only allow
+    // warning blocks before Cargo's explicit boundary with test execution.
+    loop {
+        if let Some(line) = err.next_if(|s| s.starts_with("   Compiling ")) {
+            let (crate_name, version) = line.strip_prefix("   Compiling ")?.split_once(" v")?;
+            if !name(crate_name) || !version.starts_with(|c: char| c.is_ascii_digit()) {
+                return None;
+            }
+        } else if err.next_if(|s| s.starts_with("warning: ")).is_some() {
+            while err
+                .next_if(|line| {
+                    line.is_empty()
+                        || line.trim() == "|"
+                        || line.trim_start().starts_with("= note: ")
+                })
+                .is_some()
+            {}
+        } else {
+            break;
+        }
+    }
+    let (profile, time) = err
+        .next()?
+        .strip_prefix("    Finished `test` profile [")?
+        .split_once("] target(s) in ")?;
+    let optimization = profile.strip_suffix(" + debuginfo").unwrap_or(profile);
+    if !matches!(optimization, "unoptimized" | "optimized") || !seconds(time) {
+        return None;
+    }
+
+    let mut out = stdout.lines().filter(|line| !line.is_empty());
+    let mut targets = BTreeSet::new();
+    let mut cases = BTreeSet::new();
+    while let Some(header) = err.next() {
+        let (number, suffix) = out.next()?.strip_prefix("running ")?.split_once(" test")?;
+        let count = number.parse::<usize>().ok()?;
+        if count.to_string() != number || suffix != if count == 1 { "" } else { "s" } {
+            return None;
+        }
+        if let Some(docs) = header.strip_prefix("   Doc-tests ") {
+            if docs != package.replace('-', "_") || count != 0 || err.peek().is_some() {
+                return None;
+            }
+            summary(out.next()?, 0, false, false)?;
+            break;
+        }
+        let (source, selector) = target(header, package)?;
+        if !targets.insert(source)
+            || (source.starts_with("unittests ") && targets.len() != 1)
+            || requested.is_some_and(|test| selector != format!("--test {test}"))
+        {
+            return None;
+        }
+        if let Some(id) = filter {
+            if count == 0 {
+                summary(out.next()?, 0, false, true)?;
+                continue;
+            }
+            if count != 1
+                || err.next()?
+                    != format!("error: test failed, to rerun pass `-p {package} {selector}`")
+                || err.next().is_some()
+            {
+                return None;
+            }
+            failed_case(&mut out, id)?;
+            summary(out.next()?, count, true, true)?;
+            cases.insert(format!("{header}\0{id}"));
+            break;
+        }
+        for _ in 0..count {
+            let id = out.next()?.strip_prefix("test ")?.strip_suffix(" ... ok")?;
+            if !case_name(id) || !cases.insert(format!("{header}\0{id}")) {
+                return None;
+            }
+        }
+        summary(out.next()?, count, false, false)?;
+    }
+    (out.next().is_none() && !cases.is_empty()).then(|| NamedRun {
+        runner: format!("cargo test -p {package}"),
+        cases,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LIB: &str =
+        "     Running unittests src/lib.rs (target/debug/deps/my_crate-0123456789abcdef)\n";
+    const BIN: &str = "     Running tests/accept.rs (target/debug/deps/accept-abcdef0123456789)\n";
+    const DOCS: &str = "   Doc-tests my_crate\n";
+    const BUILD: &str = "   Compiling my-crate v1.2.3 (/workspace)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s\n";
+    const RERUN: &str = "error: test failed, to rerun pass `-p my-crate --test accept`\n";
+    const EMPTY: &str = "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n";
+    const PASS: &str = "\nrunning 2 tests\ntest parser::edge ... ok\ntest parser::valid ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n";
+    const FAIL: &str = "\nrunning 1 test\ntest parser::edge ... FAILED\n\nfailures:\n\n---- parser::edge stdout ----\n\nthread 'parser::edge' (42) panicked at tests/accept.rs:9:1:\nassertion failed\n\nfailures:\n    parser::edge\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s\n\n";
+    const ALL: &str = "cargo test -p my-crate";
+    const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
+
+    #[test]
+    fn matches_only_named_cases_in_the_same_cargo_target() {
+        let bad = parse(ONE, 101, FAIL, &format!("{BUILD}{BIN}{RERUN}")).unwrap();
+        let with_note = FAIL.replace(
+            "assertion failed",
+            "assertion failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        );
+        let filtered = parse(
+            &format!("{ALL} parser::edge"),
+            101,
+            &format!("{EMPTY}{with_note}"),
+            &format!("{BUILD}{LIB}{BIN}{RERUN}"),
+        )
+        .unwrap();
+        assert_eq!(bad.cases, filtered.cases);
+        let err = format!("{BUILD}{LIB}{BIN}{DOCS}");
+        let pass = parse(ALL, 0, &format!("{EMPTY}{PASS}{EMPTY}"), &err).unwrap();
+        assert_eq!(bad.runner, pass.runner);
+        assert!(bad.cases.is_subset(&pass.cases));
+        let other = parse(ALL, 0, &format!("{PASS}{EMPTY}{EMPTY}"), &err).unwrap();
+        assert!(bad.cases.is_disjoint(&other.cases));
+        let renamed = parse(
+            ALL,
+            0,
+            PASS,
+            &format!("{BUILD}{BIN}").replace("accept", "other"),
+        )
+        .unwrap();
+        assert!(bad.cases.is_disjoint(&renamed.cases));
+        assert_ne!(
+            bad.runner,
+            parse("cargo test -p another", 0, PASS, &format!("{BUILD}{BIN}"))
+                .unwrap()
+                .runner
+        );
+    }
+
+    #[test]
+    fn rejects_inconsistent_or_ambiguous_cargo_suites() {
+        let err = format!("{BUILD}{BIN}");
+        for output in [
+            PASS.replace("running 2", "running 3"),
+            PASS.replace("2 passed", "1 passed"),
+            PASS.replace("0 filtered", "1 filtered"),
+            PASS.replace("valid", "edge"),
+            PASS.replace("edge ... ok", "edge ... ignored"),
+            PASS.replace("running 2", "noise\nrunning 2"),
+            PASS.trim_end().to_owned(),
+            format!("{PASS}{EMPTY}"),
+        ] {
+            assert!(parse(ALL, 0, &output, &err).is_none());
+        }
+        for stderr in [
+            format!("{err}{DOCS}"),
+            format!("{err}{LIB}"),
+            format!("{err}{BIN}"),
+            err.replace("tests/accept", "tests/another"),
+        ] {
+            assert!(parse(ALL, 0, &format!("{PASS}{PASS}"), &stderr).is_none());
+        }
+        assert!(parse(ONE, 0, PASS, &err).is_none());
+        assert!(parse(&format!("{ALL} --lib"), 0, PASS, &err).is_none());
+        assert!(parse(ALL, 0, PASS, &err.replace("tests/accept", "tests/another")).is_none());
+    }
+
+    #[test]
+    fn warnings_belong_to_the_build_and_not_the_test_output() {
+        let warning = "warning: build setting unavailable\n  |\n  = note: using default\n\n";
+        let build = BUILD.replace("    Finished", &format!("{warning}    Finished"));
+        assert!(parse(ALL, 0, PASS, &format!("{build}{BIN}")).is_some());
+        assert!(parse(ONE, 101, FAIL, &format!("{build}{BIN}{RERUN}")).is_some());
+        assert!(parse(ALL, 0, PASS, &format!("{BUILD}{warning}{BIN}")).is_none());
+        assert!(parse(ALL, 0, PASS, &format!("{warning}{BIN}")).is_none());
+        assert!(parse(ALL, 0, PASS, &format!("{warning}{LIB}{BUILD}{BIN}")).is_none());
+    }
+
+    #[test]
+    fn requires_one_exact_failure_and_matching_cargo_footer() {
+        let err = format!("{BUILD}{BIN}{RERUN}");
+        for output in [
+            FAIL.replace("    parser::edge", "    other"),
+            FAIL.replace("parser::edge ...", "edge ..."),
+            FAIL.replace("---- parser::edge", "---- other"),
+            FAIL.replace("1 failed", "2 failed"),
+            FAIL.replace("assertion failed", "running 2 tests"),
+            FAIL.replace("assertion failed", "assertion failed\nnoise"),
+            FAIL.replace("tests/accept.rs:9:1", "tests/accept.rs:9"),
+            FAIL.replace("running 1 test", "running 2 tests"),
+        ] {
+            assert!(parse(ONE, 101, &output, &err).is_none());
+        }
+        for cmd in [
+            ALL,
+            "cargo test -p my-crate edge",
+            "cargo test -p my-crate --test wrong parser::edge",
+        ] {
+            assert!(parse(cmd, 101, FAIL, &err).is_none());
+        }
+        assert!(parse(
+            ONE,
+            101,
+            FAIL,
+            &err.replace("--test accept", "--test other")
+        )
+        .is_none());
+        assert!(parse(ONE, 101, FAIL, &format!("{BUILD}{BIN}")).is_none());
+        assert!(parse(ONE, 1, FAIL, &err).is_none());
+    }
+}
