@@ -163,7 +163,9 @@ pub(super) async fn replay_started_context(
             stale_tests: !trace.stale_test_reports.is_empty()
                 || !trace.stale_test_commands.is_empty(),
             final_instruction: tools.final_instruction.as_deref(),
-            step_notice: tools.step_notice,
+            step_notice: tools.step_notice(
+                !trace.failed_test_commands.is_empty() || !trace.stale_test_commands.is_empty(),
+            ),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,
