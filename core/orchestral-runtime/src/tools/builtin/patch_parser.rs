@@ -667,6 +667,42 @@ mod tests {
     }
 
     #[test]
+    fn distant_identical_rewrites_preserve_the_unique_bracket_and_separators() {
+        let edits = "-a\n+A\n+extra\n@@\n-b\n+B\n@@\n-c\n+C";
+        let repeat = " d\n-e\n+e\n f";
+        for end in ["", "\n"] {
+            let original = format!("b\na\nb\r\nc\nd\r\ne\nf{end}");
+            let result = update(&original, &format!("{edits}\n@@\n{repeat}")).unwrap();
+            assert_eq!(result, format!("b\nA\nextra\nB\r\nC\nd\r\ne\nf{end}"));
+            let original = format!("d\r\ne\nf\na\nb\r\nc\nb{end}");
+            let result = update(&original, &format!("{repeat}\n@@\n{edits}")).unwrap();
+            assert_eq!(result, format!("d\r\ne\nf\nA\nextra\nB\r\nC\nb{end}"));
+        }
+    }
+
+    #[test]
+    fn identical_rewrites_cannot_anchor_or_retarget_an_ambiguous_edit() {
+        let edits = "-a\n+A\n@@\n-b\n+B\n@@\n-c\n+C";
+        for original in [
+            "a\nb\nb\nc\nd",
+            "b\na\nb\nc\nd\nd",
+            "b\na\nb\nc",
+            "d\nb\na\nb\nc",
+        ] {
+            assert!(update(original, &format!("{edits}\n@@\n-d\n+d")).is_err());
+        }
+        let input = "b\na\nb\nc\nd";
+        for same in ["-a\n+A", "-b\n+B", "-c\n+C"] {
+            let replacement = same.to_lowercase();
+            let patch = format!("{edits}\n@@\n-d\n+D").replace(same, &replacement);
+            assert!(update(input, &patch).is_err(), "{patch}");
+        }
+        // Moving a repeated line across context can change CRLF to LF
+        // even when the old and new logical lines compare equal.
+        assert!(update("b\na\nb\nc\nr\r\nr\n", &format!("{edits}\n@@\n-r\n r\n+r")).is_err());
+    }
+
+    #[test]
     fn newly_joined_lines_are_not_evidence_for_an_ordered_placement() {
         let parsed = parse_patch(
             "*** Begin Patch\n*** Update File: f\n@@\n-remove\n@@\n-x\n-y\n+updated\n@@\n-end\n+final\n*** End Patch",
