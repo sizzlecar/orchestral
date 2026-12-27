@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- Session searches now show the first matching part of a long payload.
+  Use the optional `match_offset` as `offset` without a JSON pointer to
+  read from that match. The offset counts bytes in the readable record.
+  Finish interrupted Runs with the prior binary before upgrading. SDK
+  callers constructing `SessionReadHit` must supply the new optional field,
+  and strict readers must be updated before consuming new search receipts.
+
 - On follow-up, a summary of observations from before a user correction
   no longer takes priority over later tool results from that Run. This
   includes summaries saved after the correction. History and token limits

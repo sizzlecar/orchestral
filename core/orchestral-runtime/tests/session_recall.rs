@@ -586,3 +586,45 @@ async fn recall_can_jump_to_a_late_match_in_the_projected_record() {
     assert!(chunk.content.starts_with("Target=原文🙂"));
     assert_eq!(json!(chunk.digest), hit["digest"]);
 }
+
+#[tokio::test]
+async fn recall_preserves_the_match_and_page_cursor_with_a_small_output_budget() {
+    let mut f = Fixture::new().await;
+    f.bounds.max_output_bytes = Some(1152);
+    for n in 0..2 {
+        f.sessions
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(format!("budget-{n}")),
+                session_id: AgentSessionId::new("a"),
+                run_id: f.run.clone(),
+                payload: AgentSessionEvent::RunInputCommitted {
+                    message: ModelMessage::text(
+                        ModelRole::User,
+                        format!("{}needle-{n}{}", "🙂".repeat(300), "🙂".repeat(300)),
+                    ),
+                },
+            })
+            .await
+            .unwrap();
+    }
+    let first = output(
+        f.call("first-budget", json!({"query":"needle-"}), true)
+            .await,
+    );
+    assert_eq!(first["complete"], false);
+    let second = output(f.call("second-budget",json!({
+        "query":"needle-","after_seq":first["next_after_seq"],"through_seq":first["through_seq"]
+    }),true).await);
+    assert_eq!(second["complete"], true);
+    for (n, page) in [first, second].iter().enumerate() {
+        assert!(serde_jcs::to_vec(page).unwrap().len() <= 1152);
+        assert_eq!(page["records"].as_array().unwrap().len(), 1);
+        let hit = &page["records"][0];
+        assert_eq!(hit["session_seq"], page["next_after_seq"]);
+        assert_eq!(hit["truncated"], true);
+        assert!(hit["preview"]
+            .as_str()
+            .unwrap()
+            .contains(&format!("needle-{n}")));
+    }
+}
