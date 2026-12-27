@@ -628,3 +628,144 @@ async fn recall_preserves_the_match_and_page_cursor_with_a_small_output_budget()
             .contains(&format!("needle-{n}")));
     }
 }
+
+async fn append_recall_exchange(f: &Fixture, mixed: bool) -> u64 {
+    let recall = ModelToolCallId::new("history");
+    let mut calls = vec![ModelContent::ToolCall {
+        call_id: recall.clone(),
+        name: "session_read".into(),
+        arguments: json!({"query": "query-copy"}),
+        extensions: Default::default(),
+    }];
+    let mut results = vec![ModelContent::ToolResult {
+        call_id: recall,
+        result: json!({"preview": "receipt-copy and board-温度=old"}),
+        is_error: false,
+    }];
+    if mixed {
+        let other = ModelToolCallId::new("measurement");
+        calls.insert(
+            0,
+            ModelContent::ToolCall {
+                call_id: other.clone(),
+                name: "read_sensor".into(),
+                arguments: json!({"channel": "visible-argument"}),
+                extensions: Default::default(),
+            },
+        );
+        results.push(ModelContent::ToolResult {
+            call_id: other,
+            result: json!({"text": "board-温度=new"}),
+            is_error: false,
+        });
+    }
+    let key = if mixed { "mixed" } else { "recall" };
+    f.sessions
+        .append(AgentSessionEventDraft {
+            event_id: AgentSessionEventId::new(key),
+            session_id: AgentSessionId::new("a"),
+            run_id: f.run.clone(),
+            payload: AgentSessionEvent::ToolExchangeCommitted {
+                request_id: ModelRequestId::new(key),
+                retained_artifacts: vec![],
+                usage: None,
+                assistant: ModelMessage {
+                    role: ModelRole::Assistant,
+                    content: calls,
+                },
+                tool: ModelMessage {
+                    role: ModelRole::Tool,
+                    content: results,
+                },
+            },
+        })
+        .await
+        .unwrap()
+        .record
+        .session_seq
+}
+
+#[tokio::test]
+async fn search_omits_the_opening_question_and_recall_copies_but_keeps_originals_readable() {
+    let f = Fixture::new().await;
+    let seq = append_recall_exchange(&f, false).await;
+    for (i, query) in ["Keep names unchanged", "query-copy", "receipt-copy"]
+        .iter()
+        .enumerate()
+    {
+        let page = output(
+            f.call(&format!("search-{i}"), json!({"query":query}), true)
+                .await,
+        );
+        assert_eq!(page["records"], json!([]), "{query}");
+        assert_eq!(page["next_after_seq"], seq);
+        assert_eq!(page["complete"], true);
+    }
+    let list = output(f.call("list", json!({"query":""}), true).await);
+    assert_eq!(list["records"][0]["session_seq"], 1);
+    assert_eq!(
+        list["records"].as_array().unwrap().last().unwrap()["session_seq"],
+        seq
+    );
+    for (n, expected) in [(1, "Keep names unchanged"), (seq, "receipt-copy")] {
+        let chunk = output(
+            f.call(&format!("direct-{n}"), json!({"session_seq":n}), true)
+                .await,
+        );
+        assert!(chunk["content"].as_str().unwrap().contains(expected));
+    }
+    f.append().await;
+    let correction = output(
+        f.call("later", json!({"query":"user correction"}), true)
+            .await,
+    );
+    assert_eq!(correction["records"][0]["session_seq"], seq + 1);
+    let frozen = output(
+        f.call(
+            "frozen",
+            json!({"query":"keep names", "through_seq":seq}),
+            true,
+        )
+        .await,
+    );
+    assert_eq!(frozen["records"], json!([]));
+}
+
+#[tokio::test]
+async fn mixed_recall_exchanges_search_other_calls_and_locate_their_original_results_by_id() {
+    let f = Fixture::new().await;
+    let seq = append_recall_exchange(&f, true).await;
+    let end = append_recall_exchange(&f, false).await;
+    let page = output(
+        f.call("mixed-first", json!({"query":"BOARD-温度","limit":1}), true)
+            .await,
+    );
+    assert_eq!(page["records"][0]["session_seq"], seq);
+    assert_eq!(page["next_after_seq"], end);
+    assert_eq!(page["complete"], true);
+    let offset = page["records"][0]["match_offset"].as_u64().unwrap();
+    let chunk = output(
+        f.call(
+            "mixed-direct",
+            json!({"session_seq":seq, "offset":offset}),
+            true,
+        )
+        .await,
+    );
+    assert!(chunk["content"]
+        .as_str()
+        .unwrap()
+        .starts_with("board-温度=new"));
+    let args = output(
+        f.call("other-args", json!({"query":"visible-argument"}), true)
+            .await,
+    );
+    assert_eq!(args["records"][0]["session_seq"], seq);
+    for query in ["query-copy", "receipt-copy"] {
+        let hidden = output(
+            f.call(query, json!({"query":query,"through_seq":end}), true)
+                .await,
+        );
+        assert_eq!(hidden["records"], json!([]));
+    }
+}
