@@ -129,6 +129,7 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
     };
     let (requested, filter) = match (exit, args) {
         (0, []) => (None, None),
+        (0, ["--test", test]) if name(test) => (Some(*test), None),
         (0 | 101, [case]) => (None, Some(*case)),
         (0 | 101, ["--test", test, case]) if name(test) => (Some(*test), Some(*case)),
         _ => return None,
@@ -177,7 +178,11 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
             return None;
         }
         if let Some(docs) = header.strip_prefix("   Doc-tests ") {
-            if docs != package.replace('-', "_") || count != 0 || err.peek().is_some() {
+            if requested.is_some()
+                || docs != package.replace('-', "_")
+                || count != 0
+                || err.peek().is_some()
+            {
                 return None;
             }
             summary(out.next()?, 0, false, false)?;
@@ -264,6 +269,20 @@ mod tests {
             .unwrap()
             .cases
             .is_disjoint(&original.cases));
+    }
+
+    #[test]
+    fn a_complete_integration_target_can_recheck_only_its_own_cases() {
+        let cmd = format!("{ALL} --test accept");
+        let original = parse(ONE, 101, FAIL, &format!("{BUILD}{BIN}{RERUN}")).unwrap();
+        let err = format!("{BUILD}{BIN}");
+        let passed = parse(&cmd, 0, PASS, &err).unwrap();
+        assert_eq!(original.runner, passed.runner);
+        assert!(original.cases.is_subset(&passed.cases));
+        assert!(parse(&cmd.replace("accept", "other"), 0, PASS, &err).is_none());
+        assert!(parse(&cmd, 0, PASS, &format!("{BUILD}{LIB}")).is_none());
+        assert!(parse(&cmd, 0, &format!("{PASS}{EMPTY}"), &format!("{err}{DOCS}")).is_none());
+        assert!(parse(&cmd, 0, &PASS.replace("0 filtered", "1 filtered"), &err).is_none());
     }
 
     #[test]
