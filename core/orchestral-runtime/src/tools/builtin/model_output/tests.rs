@@ -230,7 +230,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v10"
+        "orchestral.builtin-text-search-model-output/v11"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -1246,6 +1246,43 @@ fn plain_text_matches_share_columns_without_losing_order_or_positions() {
     assert!(clipped.get("match_columns").is_none());
     assert_eq!(clipped["matches"][2]["preview_truncated"], true);
     assert_eq!(clipped["matches"][2]["context_before"], json!(["before"]));
+}
+
+#[test]
+fn wide_partial_search_shares_overlapping_lines_without_losing_test_locations() {
+    let hits: Vec<_> = (0..9)
+        .flat_map(|i| {
+            let mut hits = adjacent_search_hits();
+            for hit in &mut hits {
+                hit["path"] = json!(format!("src/{i}.rs"));
+            }
+            hits[2]["nearby_test"] = json!({"line_number":1,"name":format!("test_{i}")});
+            hits
+        })
+        .collect();
+    let mut view = Map::new();
+    view.insert("completeness".into(), json!("partial"));
+    project_text_hits(&hits, &mut view);
+    assert_eq!(view["completeness"], "partial");
+    assert!(!view.contains_key("file_columns"));
+    assert!(!view.contains_key("match_start_byte"));
+    assert_eq!(view["matches"].as_array().unwrap().len(), 9);
+    for (i, group) in view["matches"].as_array().unwrap().iter().enumerate() {
+        assert_eq!(group["path"], format!("src/{i}.rs"));
+        assert_eq!(
+            group["nearby_tests"],
+            json!([hits[i * 5 + 2]["nearby_test"]])
+        );
+        let lines = group["lines"].as_array().unwrap();
+        assert_eq!(lines.len(), 9);
+        for j in 0..5 {
+            let hit = &hits[i * 5 + j];
+            assert_eq!(
+                lines[j + 2],
+                json!([j + 3, hit["preview"], [5, 4, 10, 2, 2]])
+            );
+        }
+    }
 }
 
 #[test]

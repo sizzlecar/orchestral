@@ -74,29 +74,29 @@ impl AgentSessionCompactor {
             .load_checked_session(&request.session_id)
             .await?;
         let groups = engine.request_groups(&records, &request)?;
-        let measure = |groups: &BTreeMap<u64, MessageGroup>| {
-            let selected = groups
-                .values()
-                .filter(|group| group.pinned)
-                .map(|group| group.key)
-                .collect();
+        let pinned = || groups.values().filter(|group| group.pinned);
+        let copy_group = |group: &MessageGroup| (group.key, group.clone());
+        let measure = |mut view: BTreeMap<u64, MessageGroup>| {
+            // Rebuild references after replacing a range. A retained reread
+            // may need its body again if its original is now in the summary.
+            // Keep the raw groups intact for summarization and later trials.
+            repeated_reads::compact(&mut view);
+            let selected = view.keys().copied().collect();
             engine.context_input_tokens(
-                &engine.assemble(&records, &request, groups, &selected),
+                &engine.assemble(&records, &request, &view, &selected),
                 &request.tools,
                 policy,
             )
         };
-        let before = measure(&groups)?;
+        let before = measure(pinned().map(copy_group).collect())?;
         let budget = request.max_context_tokens - request.reserved_output_tokens;
         if before <= budget {
             return Ok(None);
         }
-        let immutable = groups
-            .iter()
-            .filter(|(_, group)| !is_current_compactable(group, &records, &request.current_run_id))
-            .map(|(key, group)| (*key, group.clone()))
-            .collect();
-        if policy == ContextTokenPolicy::UpperBound && measure(&immutable)? > budget {
+        let immutable = pinned()
+            .filter(|group| !is_current_compactable(group, &records, &request.current_run_id))
+            .map(copy_group);
+        if policy == ContextTokenPolicy::UpperBound && measure(immutable.collect())? > budget {
             // Task, Skills, retained artifacts and safety facts cannot be
             // removed to manufacture space, even if tool history is available.
             return Ok(None);
@@ -269,10 +269,12 @@ impl AgentSessionCompactor {
                 let next_seq = records.len() as u64 + 1;
                 let replacement =
                     placement::summary_group(&groups, &source, next_seq, summary, true, true)?;
-                let mut candidate = groups.clone();
-                candidate.retain(|_, group| !source.contains(group.producer_seq));
-                candidate.insert(next_seq, replacement);
-                let used = measure(&candidate)?;
+                let candidate = pinned()
+                    .filter(|group| !source.contains(group.producer_seq))
+                    .map(copy_group)
+                    .chain([(next_seq, replacement)])
+                    .collect();
+                let used = measure(candidate)?;
                 if used < best_tokens {
                     best_tokens = used;
                     best = Some((source.clone(), generation.clone()));
