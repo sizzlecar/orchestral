@@ -54,10 +54,7 @@ fn target<'a>(header: &'a str, package: &str) -> Option<(&'a str, String)> {
 }
 
 fn failed_case<'a>(out: &mut impl Iterator<Item = &'a str>, case: &str) -> Option<()> {
-    if out.next()? != format!("test {case} ... FAILED")
-        || out.next()? != "failures:"
-        || out.next()? != format!("---- {case} stdout ----")
-    {
+    if out.next()? != "failures:" || out.next()? != format!("---- {case} stdout ----") {
         return None;
     }
     // Require one panic diagnostic. Never scan past arbitrary untrusted
@@ -127,11 +124,16 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
     let ["cargo", "test", "-p", package, args @ ..] = words.as_slice() else {
         return None;
     };
-    let (requested, filter) = match (exit, args) {
-        (0, []) => (None, None),
-        (0, ["--test", test]) if name(test) => (Some(*test), None),
-        (0 | 101, [case]) => (None, Some(*case)),
-        (0 | 101, ["--test", test, case]) if name(test) => (Some(*test), Some(*case)),
+    let (requested, args) = match args {
+        ["--test", test, rest @ ..] if name(test) => (Some(*test), rest),
+        _ => (None, args),
+    };
+    let (filter, exact) = match (exit, args) {
+        (0, []) => (None, false),
+        (0 | 101, [case]) => (Some(*case), false),
+        (0 | 101, [case, "--", "--exact"] | ["--", "--exact", case] | ["--", case, "--exact"]) => {
+            (Some(*case), true)
+        }
         _ => return None,
     };
     if !name(package) || filter.is_some_and(|id| !case_name(id)) {
@@ -195,31 +197,36 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
         {
             return None;
         }
-        if let Some(id) = filter {
+        if let Some(filter) = filter {
             if count == 0 {
                 summary(out.next()?, 0, false, true)?;
                 continue;
             }
-            if exit == 0 {
-                // Cargo's positional filter is a substring. Do not let
-                // a replacement or additional sibling stand in for id.
-                if count != 1 || out.next()? != format!("test {id} ... ok") {
-                    return None;
-                }
-                summary(out.next()?, 1, false, true)?;
-                cases.insert(format!("{header}\0{id}"));
-                continue;
-            }
-            if count != 1
-                || err.next()?
-                    != format!("error: test failed, to rerun pass `-p {package} {selector}`")
-                || err.next().is_some()
-            {
+            // The positional argument selects tests by substring unless
+            // libtest receives --exact. Only the complete reported name
+            // identifies a case across runs, even with the same command.
+            if count != 1 {
                 return None;
             }
-            failed_case(&mut out, id)?;
-            summary(out.next()?, count, true, true)?;
+            let suffix = if exit == 0 { " ... ok" } else { " ... FAILED" };
+            let id = out.next()?.strip_prefix("test ")?.strip_suffix(suffix)?;
+            if !case_name(id) || !id.contains(filter) || (exact && id != filter) {
+                return None;
+            }
+            if exit != 0 {
+                if err.next()?
+                    != format!("error: test failed, to rerun pass `-p {package} {selector}`")
+                    || err.peek().is_some()
+                {
+                    return None;
+                }
+                failed_case(&mut out, id)?;
+            }
+            summary(out.next()?, 1, exit != 0, true)?;
             cases.insert(format!("{header}\0{id}"));
+            if exit == 0 {
+                continue;
+            }
             break;
         }
         for _ in 0..count {
@@ -253,17 +260,78 @@ mod tests {
     const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
 
     #[test]
-    fn a_substring_match_cannot_replace_a_named_case() {
-        let result = PASS
-            .replace("test parser::valid ... ok\n", "")
+    fn filtered_retry_uses_the_observed_qualified_name() {
+        let cmd = "cargo test -p my-crate --test accept edge";
+        let err = format!("{BUILD}{BIN}");
+        let original = parse(cmd, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+        let retry = single_pass();
+        let replaced = retry.replace("parser::edge", "parser::edge_other");
+        assert_eq!(original.cases, parse(cmd, 0, &retry, &err).unwrap().cases);
+        assert!(original
+            .cases
+            .is_disjoint(&parse(cmd, 0, &replaced, &err).unwrap().cases));
+        assert!(original
+            .cases
+            .is_subset(&parse(ALL, 0, PASS, &err).unwrap().cases));
+        let wrong = cmd.replace("edge", "unrelated");
+        assert!(parse(&wrong, 101, FAIL, &format!("{err}{RERUN}")).is_none());
+        assert!(parse(&wrong, 0, &retry, &err).is_none());
+    }
+
+    #[test]
+    fn exact_selection_can_be_rechecked_by_the_same_complete_target() {
+        let err = format!("{BUILD}{BIN}");
+        let suite = format!("{ALL} --test accept");
+        let green = parse(&suite, 0, PASS, &err).unwrap();
+        for args in [
+            "parser::edge -- --exact",
+            "-- --exact parser::edge",
+            "-- parser::edge --exact",
+        ] {
+            let cmd = format!("{suite} {args}");
+            let red = parse(&cmd, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+            assert!(red.cases.is_subset(&green.cases));
+            assert_eq!(
+                red.cases,
+                parse(&cmd, 0, &single_pass(), &err).unwrap().cases
+            );
+            let partial = cmd.replace("parser::edge", "edge");
+            assert!(parse(&partial, 101, FAIL, &format!("{err}{RERUN}")).is_none());
+            assert!(parse(&partial, 0, &single_pass(), &err).is_none());
+        }
+        for args in [
+            "-- --exact",
+            "edge -- --exact parser::edge",
+            "-- --skip parser::edge",
+        ] {
+            assert!(parse(
+                &format!("{suite} {args}"),
+                101,
+                FAIL,
+                &format!("{err}{RERUN}")
+            )
+            .is_none());
+        }
+    }
+
+    fn single_pass() -> String {
+        PASS.replace("test parser::valid ... ok\n", "")
             .replace("2 tests", "1 test")
             .replace("2 passed", "1 passed")
-            .replace("0 filtered", "1 filtered");
+            .replace("0 filtered", "1 filtered")
+    }
+
+    #[test]
+    fn a_substring_match_cannot_replace_a_named_case() {
+        let result = single_pass();
         let err = format!("{BUILD}{BIN}");
         let original = parse(ONE, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
         assert_eq!(parse(ONE, 0, &result, &err).unwrap().cases, original.cases);
         let sibling = result.replace("parser::edge", "parser::edge_sibling");
-        assert!(parse(ONE, 0, &sibling, &err).is_none());
+        assert!(original
+            .cases
+            .is_disjoint(&parse(ONE, 0, &sibling, &err).unwrap().cases));
+        assert!(parse(&format!("{ONE} -- --exact"), 0, &sibling, &err).is_none());
         let changed = err.replace("abcdef01", "12345678");
         assert!(parse(ONE, 0, &result, &changed)
             .unwrap()
@@ -378,7 +446,8 @@ mod tests {
         }
         for cmd in [
             ALL,
-            "cargo test -p my-crate edge",
+            "cargo test -p my-crate other",
+            "cargo test -p my-crate edge -- --exact",
             "cargo test -p my-crate --test wrong parser::edge",
         ] {
             assert!(parse(cmd, 101, FAIL, &err).is_none());
