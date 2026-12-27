@@ -7,6 +7,7 @@ mod guarded_pty;
 mod guarded_schedule;
 mod guarded_search;
 mod guarded_session;
+mod json_page;
 mod model_output;
 mod patch_parser;
 mod support;

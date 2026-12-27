@@ -69,6 +69,10 @@ struct Fixture {
 
 impl Fixture {
     async fn new() -> Self {
+        Self::with_inline_limit(None).await
+    }
+
+    async fn with_inline_limit(limit: Option<u64>) -> Self {
         let runs = Arc::new(InMemoryAgentJournalStore::default());
         let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
         let provider = InternalGenericAgentProvider::new_with_session_journal(
@@ -119,7 +123,10 @@ impl Fixture {
                 guarded_session_read_descriptor(ToolRestriction {
                     bounds: bounds.clone(),
                 }),
-                Arc::new(GuardedSessionReadExecutor::new(runs, sessions.clone())),
+                Arc::new(
+                    GuardedSessionReadExecutor::new(runs, sessions.clone())
+                        .with_inline_output_limit(limit),
+                ),
             )
             .unwrap();
         Self {
@@ -627,4 +634,113 @@ async fn recall_preserves_the_match_and_page_cursor_with_a_small_output_budget()
             .unwrap()
             .contains(&format!("needle-{n}")));
     }
+}
+
+#[tokio::test]
+async fn explicit_recall_can_read_the_whole_field_when_the_encoded_chunk_fits() {
+    let f = Fixture::new().await;
+    let page = output(
+        f.call(
+            "whole-field",
+            json!({"session_seq":1,
+        "json_pointer":"/payload/message/content/0/text","max_bytes":4096}),
+            true,
+        )
+        .await,
+    );
+    assert!(serde_jcs::to_vec(&page).unwrap().len() <= 4096);
+    let chunk: SessionReadChunk = serde_json::from_value(page).unwrap();
+    assert_eq!(chunk.next_offset, chunk.total_bytes);
+    assert!(chunk.complete);
+    assert_eq!(
+        serde_json::from_str::<String>(&chunk.content).unwrap(),
+        "Keep names unchanged. 中文🙂".repeat(60)
+    );
+}
+
+#[tokio::test]
+async fn recall_fits_the_longest_escaped_utf8_prefix_and_can_reassemble_it() {
+    let mut f = Fixture::new().await;
+    let text = "\"🌍\\\n中".repeat(220);
+    let record = f
+        .sessions
+        .append(AgentSessionEventDraft {
+            event_id: AgentSessionEventId::new("escaped"),
+            session_id: AgentSessionId::new("a"),
+            run_id: f.run.clone(),
+            payload: AgentSessionEvent::RunInputCommitted {
+                message: ModelMessage::text(ModelRole::User, &text),
+            },
+        })
+        .await
+        .unwrap()
+        .record;
+    let encoded = serde_jcs::to_string(&text).unwrap();
+    let limit = 1200;
+    f.bounds.max_output_bytes = Some(limit as u64);
+    let mut assembled = String::new();
+    loop {
+        let start = assembled.len();
+        let page = output(
+            f.call(
+                &format!("escaped-{start}"),
+                json!({
+                    "session_seq":record.session_seq, "offset":start, "max_bytes":8192,
+                    "json_pointer":"/payload/message/content/0/text"
+                }),
+                true,
+            )
+            .await,
+        );
+        assert!(serde_jcs::to_vec(&page).unwrap().len() <= limit);
+        let mut chunk: SessionReadChunk = serde_json::from_value(page).unwrap();
+        assert_eq!(chunk.offset, start as u64);
+        assembled.push_str(&chunk.content);
+        assert_eq!(chunk.next_offset, assembled.len() as u64);
+        if chunk.complete {
+            break;
+        }
+        assert!(assembled.len() > start);
+        let ch = encoded[assembled.len()..].chars().next().unwrap();
+        chunk.content.push(ch);
+        chunk.next_offset += ch.len_utf8() as u64;
+        chunk.complete = chunk.next_offset == chunk.total_bytes;
+        assert!(serde_jcs::to_vec(&chunk).unwrap().len() > limit);
+    }
+    assert_eq!(assembled, encoded);
+}
+
+#[tokio::test]
+async fn recall_obeys_the_inline_budget_and_rejects_a_nonprogressing_chunk() {
+    let f = Fixture::with_inline_limit(Some(640)).await;
+    let page = output(
+        f.call(
+            "read-inline",
+            json!({"session_seq":1,"max_bytes": 10_000}),
+            true,
+        )
+        .await,
+    );
+    assert!(serde_jcs::to_vec(&page).unwrap().len() <= 640);
+    let first: SessionReadChunk = serde_json::from_value(page).unwrap();
+    assert!(!first.complete && first.next_offset > 0);
+    let eof = output(
+        f.call(
+            "read-eof",
+            json!({"session_seq":1,"offset":first.total_bytes}),
+            true,
+        )
+        .await,
+    );
+    assert_eq!(eof["content"], "");
+    assert_eq!(eof["complete"], true);
+    let tiny = Fixture::with_inline_limit(Some(16)).await;
+    let result = tiny.call("no-space", json!({"session_seq":1}), true).await;
+    assert!(matches!(
+        result,
+        GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { .. },
+            ..
+        }
+    ));
 }

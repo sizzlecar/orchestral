@@ -27,6 +27,7 @@ use projection::ReadableRecord;
 pub struct GuardedSessionReadExecutor {
     runs: Arc<dyn AgentJournalStore>,
     sessions: Arc<dyn AgentSessionJournalStore>,
+    inline_limit: Option<u64>,
 }
 
 impl GuardedSessionReadExecutor {
@@ -34,7 +35,18 @@ impl GuardedSessionReadExecutor {
         runs: Arc<dyn AgentJournalStore>,
         sessions: Arc<dyn AgentSessionJournalStore>,
     ) -> Self {
-        Self { runs, sessions }
+        Self {
+            runs,
+            sessions,
+            inline_limit: None,
+        }
+    }
+
+    /// Limit direct reads to the Host's inline model budget so a requested
+    /// history chunk does not itself spill to an artifact.
+    pub fn with_inline_output_limit(mut self, limit: Option<u64>) -> Self {
+        self.inline_limit = limit;
+        self
     }
 
     async fn read(&self, execution: &GuardedToolExecution) -> Result<Value, String> {
@@ -81,11 +93,6 @@ impl GuardedSessionReadExecutor {
             .max_output_bytes
             .unwrap_or(16_384)
             .min(16_384) as usize;
-        // JSON escaping can expand one content byte into six output bytes.
-        let chunk_limit = output_limit.saturating_sub(1024) / 6;
-        if chunk_limit < 4 {
-            return Err("Host output budget is too small for Session recall".to_owned());
-        }
         if let Some(sequence) = args.session_seq {
             if sequence == 0 || sequence > through {
                 return Err("session_seq is outside the recorded prefix".to_owned());
@@ -109,30 +116,36 @@ impl GuardedSessionReadExecutor {
             while !content.is_char_boundary(start) {
                 start -= 1;
             }
-            let requested = args.max_bytes.unwrap_or(4096).clamp(4, chunk_limit as u64) as usize;
-            let mut end = start.saturating_add(requested).min(content.len());
-            while !content.is_char_boundary(end) {
-                end -= 1;
-            }
-            let chunk = SessionReadChunk {
-                through_seq: through,
-                session_seq: sequence,
-                digest,
-                json_pointer: pointer,
-                offset: start as u64,
-                next_offset: end as u64,
-                total_bytes: content.len() as u64,
-                complete: end == content.len(),
-                content: content[start..end].to_owned(),
-            };
-            if serde_jcs::to_vec(&chunk)
-                .map_err(|error| error.to_string())?
-                .len()
-                > output_limit
-            {
-                return Err("selected field metadata exceeds the Host output budget".to_owned());
-            }
+            // Keep the ordinary page at 2.5 KiB. An explicit read can use
+            // the remaining allowance after encoding its actual envelope.
+            let limit = self
+                .inline_limit
+                .unwrap_or(u64::MAX)
+                .min(output_limit as u64);
+            let requested = args.max_bytes.unwrap_or(2560).min(limit) as usize;
+            let end =
+                content.floor_char_boundary(start.saturating_add(requested).min(content.len()));
+            let chunk = super::json_page::fit(&content, start, end, limit, |end| {
+                SessionReadChunk {
+                    through_seq: through,
+                    session_seq: sequence,
+                    digest: digest.clone(),
+                    json_pointer: pointer.clone(),
+                    offset: start as u64,
+                    next_offset: end as u64,
+                    total_bytes: content.len() as u64,
+                    complete: end == content.len(),
+                    content: content[start..end].to_owned(),
+                }
+            })
+            .ok_or(
+                "Host output budget cannot fit the Session page metadata and one UTF-8 character",
+            )?;
             return serde_json::to_value(chunk).map_err(|error| error.to_string());
+        }
+        // Keep the existing minimum budget for listing and search pages.
+        if output_limit < 1_048 {
+            return Err("Host output budget is too small for Session recall".to_owned());
         }
         let query = args.query.unwrap_or_default().to_lowercase();
         let limit = args.limit.unwrap_or(8).clamp(1, 20);
@@ -198,6 +211,13 @@ impl GuardedSessionReadExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedSessionReadExecutor {
+    fn planning_contract(&self) -> Value {
+        json!({
+            "contract": "orchestral.session-read/page-envelope/v2",
+            "inline_output_limit": self.inline_limit,
+        })
+    }
+
     async fn execute(&self, execution: GuardedToolExecution) -> ToolOutcome {
         if execution.cancellation.is_cancelled() {
             return ToolOutcome::Cancelled;
