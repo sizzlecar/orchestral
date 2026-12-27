@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Session searches skip copied history from prior `session_read` calls and
+  the current Run's opening prompt until another user input arrives.
+  Other tools in the same batch remain searchable. Omit the query to list
+  entries or read any record by sequence. Finish interrupted Runs with
+  the prior binary before upgrading to the revised tool definition.
+
 - After an edit, rerunning a command with fewer or different named tests
   keeps the original selection pending for review in the same Run. This
   covers recognized Cargo and verbose unittest reports, including delayed

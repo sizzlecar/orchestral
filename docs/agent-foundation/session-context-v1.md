@@ -165,8 +165,14 @@ CLI Host 注册 `orchestral/session_read/v1`，模型可见名称为 `session_re
 
 - Session 身份从调用 Run 的 Host registration 解析，不接受模型指定 Session 或日志路径。
 - 查询与读取经过统一 GuardedToolRuntime、Run grant、取消、输出预算和 Tool Effect journal。
-- `query` 是对记录的可读投影 canonical JSON 的大小写不敏感字面搜索。摘要不参与搜索，避免
-  同一来源以摘要形式重复命中；按 `session_seq` 仍可读取任何记录。
+- `query` 在可读投影的 canonical JSON 上做大小写不敏感的字面搜索。摘要不参与列举或搜索。
+  非空搜索排除 `session_read` 调用和回执，避免重复引用上次检索的结果。同一批包含回查
+  和其他内容时，按调用 ID 识别回执，只在其他可读内容项内逐项搜索。预览限于命中项，
+  并标记为截断。命中位置仍相对于原可读记录。
+- 固定前缀内，若调用 Run 仅有一条用户输入，非空搜索省略当前上下文中已固定的这条提问。
+  同一 Run 收到后续输入后，新前缀中的首问与追加要求都可搜索。其他 Run 的输入、当前
+  Run 的普通工具结果均可搜索。省略 `query` 或传入空字符串可列举提问和回执。
+  按 `session_seq` 仍可读取任何记录。
 - `after_seq` 与返回的 `next_after_seq` 是排他分页游标。首次返回 `through_seq`；后续
   复用它固定历史前缀，新追加记录不会改变这一查询范围。
 - 搜索结果包含原始序号、Run、事件类型、完整记录 digest 和明确标记截断的 preview。

@@ -12,7 +12,9 @@ pub struct SessionReadRequest {
     pub after_seq: u64,
     /// Inclusive immutable upper cursor; reuse the returned value across pages.
     pub through_seq: Option<u64>,
-    /// Case-insensitive literal search over the model-readable record projection.
+    /// Case-insensitive literal search over model-readable source material.
+    /// Nonempty searches omit session_read calls and results, plus the invoking
+    /// Run's opening prompt until another user input in that Run. Omit to list.
     pub query: Option<String>,
     /// Select one record's readable projection for exact, paginated reading.
     pub session_seq: Option<u64>,
