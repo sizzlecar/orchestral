@@ -1451,6 +1451,107 @@ done
         assert!(!evidence.needs_review());
     }
 
+    const FOCUS: &str = "python3 -B -m unittest -v test_items.Items.test_add";
+    const SUITE: &str = "python3 -B -m unittest -v test_items";
+    const ONE_FAILED: &str = concat!(
+        "test_add (test_items.Items.test_add) ... FAIL\n\n",
+        "======================================================================\n",
+        "FAIL: test_add (test_items.Items.test_add)\n",
+        "----------------------------------------------------------------------\n",
+        "Traceback (most recent call last):\n",
+        "  File \"test_items.py\", line 4, in test_add\n    self.assertTrue(False)\n",
+        "AssertionError: False is not true\n\n",
+        "----------------------------------------------------------------------\n",
+        "Ran 1 test in 0.001s\n\nFAILED (failures=1)\n",
+    );
+    const BOTH_PASSED: &str = concat!(
+        "test_add (test_items.Items.test_add) ... ok\n",
+        "test_remove (test_items.Items.test_remove) ... ok\n\n",
+        "----------------------------------------------------------------------\n",
+        "Ran 2 tests in 0.001s\n\nOK\n",
+    );
+
+    fn report(exit: i64, stderr: &str, truncated: bool) -> ToolOutcome {
+        ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":exit, "stdout":"", "stderr":stderr,
+                "dropped_bytes":0, "truncated":truncated
+            })),
+        }
+    }
+
+    #[tokio::test]
+    async fn broader_named_recheck_settles_only_the_matching_local_failure() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("red", FOCUS), &fail).await;
+        assert!(evidence.needs_review());
+        let prior = evidence.history();
+        evidence.edited();
+        evidence.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(!evidence.needs_review());
+        assert!(evidence.history().failed.is_empty());
+        assert_eq!(evidence.history().fresh, BTreeSet::from([list_identity(SUITE)]));
+        evidence.edited();
+        assert!(evidence.needs_review());
+        let mut resumed = CommandEvidence::continuing(prior);
+        resumed.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(resumed.has_prior_failure());
+        assert!(resumed.needs_review());
+    }
+
+    #[tokio::test]
+    async fn named_recheck_requires_complete_later_results_in_the_same_scope() {
+        let rt = runtime();
+        let run = |id, args| call(id, EXEC_COMMAND_ID, args);
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        for args in [
+            json!({"cmd": SUITE, "workdir":"other"}),
+            json!({"cmd": SUITE, "sandbox_permissions":"require_escalated"}),
+            json!({"cmd": SUITE.replace("python3", "python")}),
+            json!({"cmd": format!("{SUITE} && true")}),
+            json!({"cmd": format!("echo ignored && {SUITE}")}),
+            json!({"cmd": format!("NO_COLOR=1 {SUITE}")}),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence.observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail).await;
+            evidence.observe(&rt, &run("new", args), &pass).await;
+            assert!(evidence.needs_review());
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
+        for partial in [
+            report(0, BOTH_PASSED, true),
+            report(0, &BOTH_PASSED.replace("test_add", "test_update"), false),
+            report(0, &BOTH_PASSED.replace("Items.", "Other."), false),
+            report(0, &BOTH_PASSED.replace(" ... ok", " ... skipped"), false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence.observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail).await;
+            evidence.observe(&rt, &run("new", json!({"cmd": SUITE})), &partial).await;
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
+        for start_first in [false, true] {
+            let mut evidence = CommandEvidence::default();
+            let launch = run("launch", json!({"cmd":SUITE}));
+            let check = run("red", json!({"cmd":FOCUS}));
+            if start_first {
+                evidence.observe(&rt, &launch, &result("", Some(1), false)).await;
+                evidence.observe(&rt, &check, &fail).await;
+            } else {
+                evidence.observe(&rt, &check, &fail).await;
+                evidence.observe(&rt, &launch, &result("", Some(1), false)).await;
+                evidence.edited();
+            }
+            let poll = call("late", WRITE_STDIN_ID, json!({"session_id":1}));
+            evidence.observe(&rt, &poll, &pass).await;
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
+    }
+
     #[tokio::test]
     async fn failed_check_needs_a_complete_matching_retry_started_after_failure() {
         let rt = runtime();
