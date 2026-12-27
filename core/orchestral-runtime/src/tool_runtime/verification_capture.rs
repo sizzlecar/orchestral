@@ -7,6 +7,7 @@ use serde_json::Value;
 mod libtest;
 mod node;
 mod pytest;
+mod recheck;
 mod unittest;
 
 // Match the CLI's default Host capture, independent of the model preview.

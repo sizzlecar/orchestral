@@ -1394,7 +1394,14 @@ fn failed_check_leaves_room_for_a_review_without_disabling_tools() {
         let request = &requests[i].body;
         assert!(!request["tools"].as_array().unwrap().is_empty());
         assert_ne!(request["tool_choice"], "none");
-        let message = request["input"].as_array().unwrap().last().unwrap();
+        let messages = request["input"].as_array().unwrap();
+        assert!(!messages.iter().any(|m| {
+            m["role"] == "system"
+                && m["content"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("reported symptom"))
+        }));
+        let message = messages.last().unwrap();
         assert_eq!(message["role"], "system");
         let notice = message["content"].as_str().unwrap();
         assert!(

@@ -81,6 +81,9 @@ pub(super) struct TestReceipt {
     pub(super) stale: bool,
     pub(super) kind: ReceiptKind,
     complete: bool,
+    // Within this Run only. A focused failure carries one case identity.
+    // A successful suite carries its exact command and set of test names.
+    named: Option<Digest>,
 }
 
 // Only command identities can outlive a Run. Never carry a receipt
@@ -97,6 +100,20 @@ pub(super) struct TestHistory {
 impl TestHistory {
     pub(super) fn needs_review(&self) -> bool {
         !self.stale.is_empty() || !self.failed.is_empty() || !self.incomplete.is_empty()
+    }
+
+    // A local failure is evidence for the next decision, not permission
+    // to edit. Never replay this advice from another Run's failed commands.
+    pub(super) fn planning_notice(
+        &self,
+        local_stale: bool,
+        local_failed: bool,
+    ) -> Option<&'static str> {
+        self.recheck_notice(local_stale).or_else(|| {
+            (local_failed && !self.failed.is_empty() && self.fresh.is_empty()).then_some(
+                "Distinguish the reported symptom from the requested outcome. Compare the failure with both. If asked to fix the behavior it exposes, repair and recheck within scope. For diagnosis only, leave files unchanged.",
+            )
+        })
     }
 
     // A different command can supply newer results without settling the
@@ -151,6 +168,9 @@ pub(super) struct CommandEvidence {
     tests: Vec<TestReceipt>,
     // Nonzero exits without a subsequent matching successful run.
     failed: BTreeSet<ModelToolCallId>,
+    // A broad run can establish that a focused failure was rechecked.
+    // Remember the dependency so a later edit also invalidates that case.
+    covered: BTreeMap<ModelToolCallId, Digest>,
     // Successful exits before a write that lack a matching later rerun.
     stale: BTreeSet<ModelToolCallId>,
     prior: TestHistory,
@@ -186,10 +206,25 @@ impl CommandEvidence {
             .collect()
     }
 
-    // Empty and ambiguous tests need a review even after a successful
-    // retry. A failed or stale test alone can still be resolved by a tool.
+    // Preserve the last tool opportunity for a lone failure or stale
+    // report. Once one failing case has actually passed but another check
+    // failed, leave room to report both outcomes and review the draft.
     pub(super) fn reserve_review_step(&self) -> bool {
-        self.review && !self.unsettled()
+        if self.unsettled() {
+            return false;
+        }
+        if self.review {
+            return true;
+        }
+        if self.failed.is_empty() || self.covered.is_empty() {
+            return false;
+        }
+        let history = self.history();
+        self.tests.iter().any(|test| {
+            self.covered.contains_key(&test.call)
+                && !self.failed.contains(&test.call)
+                && history.fresh.contains(&test.command.identity())
+        })
     }
 
     pub(super) fn needs_review(&self) -> bool {
@@ -231,6 +266,10 @@ impl CommandEvidence {
             }
             if self.failed.contains(&test.call) {
                 history.failed.insert(test.command.identity());
+            } else if self.covered.contains_key(&test.call) {
+                // Only the original identity travels to the next Run. It
+                // cannot be cleared there by a suite that drops the case.
+                history.fresh.insert(test.command.identity());
             } else if self.stale.contains(&test.call) {
                 history.stale.insert(test.command.identity());
             } else if test.exit == 0
@@ -259,6 +298,7 @@ impl CommandEvidence {
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
         self.prior.stale.append(&mut self.prior.fresh);
+        self.failed.extend(self.covered.keys().cloned());
         for launch in self.pending.values_mut() {
             launch.changed = true;
         }
@@ -340,7 +380,50 @@ impl CommandEvidence {
         })
     }
 
-    fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize, has_output: bool) {
+    // Only compare direct, local evidence that was available at launch.
+    // A check-only prefix may refresh a stale, identical suite, but cannot
+    // resolve a direct failure. Never resolve a failed command list here.
+    fn match_recheck(
+        &mut self,
+        test: &TestReceipt,
+        receipts_at_launch: usize,
+        capture: &VerificationCapture,
+    ) -> Option<Digest> {
+        if test.stale || self.empty.contains(&test.call) {
+            return None;
+        }
+        let names = capture.named_recheck(&test.command.cmd, test.exit)?;
+        if test.exit == 0 && (!self.failed.is_empty() || !self.stale.is_empty()) {
+            for earlier in self.tests.iter().take(receipts_at_launch) {
+                let Some(key) = &earlier.named else { continue };
+                if earlier.command.workdir != test.command.workdir
+                    || earlier.command.escalated != test.command.escalated
+                {
+                    continue;
+                }
+                if earlier.exit == 0 {
+                    if key == &names.fingerprint {
+                        self.stale.remove(&earlier.call);
+                    }
+                } else if (test.kind == ReceiptKind::Direct
+                    || self.covered.get(&earlier.call) == Some(&names.fingerprint))
+                    && names.passed.contains(key)
+                    && self.failed.remove(&earlier.call)
+                {
+                    self.covered
+                        .insert(earlier.call.clone(), names.fingerprint.clone());
+                }
+            }
+        }
+        (test.kind == ReceiptKind::Direct).then_some(names.fingerprint)
+    }
+
+    fn record_test(
+        &mut self,
+        mut test: TestReceipt,
+        receipts_at_launch: usize,
+        capture: &VerificationCapture,
+    ) {
         if self.empty.contains(&test.call) || test.kind == ReceiptKind::IncompleteSelection {
             self.incomplete
                 .insert(test.command.identity(), self.tests.len() + 1);
@@ -352,6 +435,7 @@ impl CommandEvidence {
             self.tests.push(test);
             return;
         }
+        test.named = self.match_recheck(&test, receipts_at_launch, capture);
         if test.exit != 0 {
             self.failed.insert(test.call.clone());
         } else if !self.empty.contains(&test.call) {
@@ -385,7 +469,7 @@ impl CommandEvidence {
                 // Never clear a later empty selection with a delayed poll of
                 // an earlier launch, or with a silent exit. Removing the
                 // review obligation does not certify a test as passed.
-                if has_output {
+                if !capture.is_silent() {
                     self.prior.incomplete.remove(&key);
                     if self
                         .incomplete
@@ -398,11 +482,14 @@ impl CommandEvidence {
                 self.prior.stale.remove(&key);
                 self.prior.failed.remove(&key);
                 self.prior.fresh.remove(&key);
-                if !self.failed.is_empty() {
+                if !self.failed.is_empty() || !self.covered.is_empty() {
                     // Receiving the last chunk of an older process is not
                     // a retry. Only settle failures known at launch.
                     for earlier in self.tests.iter().take(receipts_at_launch) {
-                        if earlier.command == test.command {
+                        // A positional filter can now select a sibling. Once
+                        // a failing case is known, only match_recheck can settle
+                        // it, even if the command itself is identical.
+                        if earlier.named.is_none() && earlier.command == test.command {
                             self.failed.remove(&earlier.call);
                         }
                     }
@@ -699,9 +786,10 @@ impl CommandEvidence {
                                 kind,
                                 stale: changed && code == 0 && !empty,
                                 complete: capture.is_complete(),
+                                named: None,
                             },
                             receipts_at_launch,
-                            !capture.is_silent(),
+                            &capture,
                         );
                     }
                 }
@@ -1449,6 +1537,243 @@ done
             .observe(&rt, &call("repeat", EXEC_COMMAND_ID, original), &pass)
             .await;
         assert!(!evidence.needs_review());
+    }
+
+    const FOCUS: &str = "python3 -B -m unittest -v test_items.Items.test_add";
+    const SUITE: &str = "python3 -B -m unittest -v test_items";
+    const ONE_FAILED: &str = concat!(
+        "test_add (test_items.Items.test_add) ... FAIL\n\n",
+        "======================================================================\n",
+        "FAIL: test_add (test_items.Items.test_add)\n",
+        "----------------------------------------------------------------------\n",
+        "Traceback (most recent call last):\n",
+        "  File \"test_items.py\", line 4, in test_add\n    self.assertTrue(False)\n",
+        "AssertionError: False is not true\n\n",
+        "----------------------------------------------------------------------\n",
+        "Ran 1 test in 0.001s\n\nFAILED (failures=1)\n",
+    );
+    const BOTH_PASSED: &str = concat!(
+        "test_add (test_items.Items.test_add) ... ok\n",
+        "test_remove (test_items.Items.test_remove) ... ok\n\n",
+        "----------------------------------------------------------------------\n",
+        "Ran 2 tests in 0.001s\n\nOK\n",
+    );
+
+    fn report(exit: i64, stderr: &str, truncated: bool) -> ToolOutcome {
+        ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":exit, "stdout":"", "stderr":stderr,
+                "dropped_bytes":0, "truncated":truncated
+            })),
+        }
+    }
+
+    #[tokio::test]
+    async fn reserve_review_after_a_verified_repair_and_independent_failure() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("red", FOCUS), &fail).await;
+        assert!(!evidence.reserve_review_step());
+        evidence.edited();
+        assert!(!evidence.reserve_review_step());
+        evidence.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(!evidence.reserve_review_step());
+        let other = "python3 -B -m unittest -v test_other";
+        evidence.observe(&rt, &run("blocked", other), &fail).await;
+        assert!(evidence.reserve_review_step());
+        let next = CommandEvidence::continuing(evidence.history());
+        assert!(!next.reserve_review_step());
+        evidence.outstanding.insert(42);
+        assert!(!evidence.reserve_review_step());
+        evidence.outstanding.clear();
+        assert!(evidence.reserve_review_step());
+        evidence.observe(&rt, &run("retry", other), &pass).await;
+        assert!(!evidence.reserve_review_step());
+        assert!(!evidence.needs_review());
+        evidence.observe(&rt, &run("again", other), &fail).await;
+        evidence.edited();
+        assert!(!evidence.reserve_review_step());
+    }
+
+    #[tokio::test]
+    async fn failure_guidance_only_applies_to_unresolved_local_reports() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd": FOCUS}));
+        evidence
+            .observe(&rt, &run("red"), &report(1, ONE_FAILED, false))
+            .await;
+        let failed = evidence.history();
+        let local = !evidence.failed_reports().is_empty();
+        let hint = failed.planning_notice(false, local).unwrap();
+        assert!(hint.contains("requested outcome") && hint.contains("diagnosis only"));
+        let next = CommandEvidence::continuing(failed.clone());
+        assert!(next
+            .history()
+            .planning_notice(false, !next.failed_reports().is_empty())
+            .is_none());
+        assert_eq!(
+            failed.planning_notice(true, true),
+            failed.recheck_notice(true)
+        );
+        evidence.edited();
+        evidence
+            .observe(
+                &rt,
+                &call("suite", EXEC_COMMAND_ID, json!({"cmd": SUITE})),
+                &report(0, BOTH_PASSED, false),
+            )
+            .await;
+        assert!(evidence.history().planning_notice(false, true).is_none());
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn same_command_requires_the_observed_failing_case_on_retry() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":FOCUS}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("original"), &report(1, ONE_FAILED, false))
+            .await;
+        evidence.edited();
+        let passed = BOTH_PASSED
+            .replace("test_remove (test_items.Items.test_remove) ... ok\n", "")
+            .replace("Ran 2 tests", "Ran 1 test");
+        let sibling = passed.replace("test_add", "test_additional");
+        evidence
+            .observe(&rt, &run("sibling"), &report(0, &sibling, false))
+            .await;
+        assert!(evidence.needs_review());
+        evidence
+            .observe(&rt, &run("confirmed"), &report(0, &passed, false))
+            .await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn broader_named_recheck_settles_only_the_matching_local_failure() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("red", FOCUS), &fail).await;
+        assert!(evidence.needs_review());
+        let prior = evidence.history();
+        evidence.edited();
+        evidence.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(!evidence.needs_review());
+        assert!(evidence.history().failed.is_empty());
+        assert_eq!(
+            evidence.history().fresh,
+            BTreeSet::from([list_identity(FOCUS), list_identity(SUITE)])
+        );
+        evidence.edited();
+        assert!(evidence.needs_review());
+        let mut resumed = CommandEvidence::continuing(prior);
+        resumed.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(resumed.has_prior_failure());
+        assert!(resumed.needs_review());
+    }
+
+    #[tokio::test]
+    async fn covered_case_is_required_again_after_an_edit_even_when_the_suite_exits_zero() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("fail", FOCUS), &report(1, ONE_FAILED, false))
+            .await;
+        evidence.edited();
+        evidence
+            .observe(&rt, &run("full", SUITE), &report(0, BOTH_PASSED, false))
+            .await;
+        assert!(!evidence.needs_review());
+        let mut next = CommandEvidence::continuing(evidence.history());
+        // The test was renamed or removed since the first full run. The
+        // invocation is identical and exits zero, but the case is absent.
+        let changed = report(0, &BOTH_PASSED.replace("test_add", "test_replace"), false);
+        for scope in [&mut evidence, &mut next] {
+            scope.edited();
+            scope.observe(&rt, &run("changed", SUITE), &changed).await;
+            assert!(scope.needs_review());
+        }
+        assert_eq!(
+            evidence.history().failed,
+            BTreeSet::from([list_identity(FOCUS)])
+        );
+        assert_eq!(next.history().stale, BTreeSet::from([list_identity(FOCUS)]));
+        // Only this Run still has complete identities for a named retry.
+        for scope in [&mut evidence, &mut next] {
+            scope
+                .observe(&rt, &run("restored", SUITE), &report(0, BOTH_PASSED, false))
+                .await;
+        }
+        assert!(!evidence.needs_review());
+        assert!(next.needs_review());
+    }
+
+    #[tokio::test]
+    async fn named_recheck_requires_complete_later_results_in_the_same_scope() {
+        let rt = runtime();
+        let run = |id, args| call(id, EXEC_COMMAND_ID, args);
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        for args in [
+            json!({"cmd": SUITE, "workdir":"other"}),
+            json!({"cmd": SUITE, "sandbox_permissions":"require_escalated"}),
+            json!({"cmd": SUITE.replace("python3", "python")}),
+            json!({"cmd": format!("{SUITE} && true")}),
+            json!({"cmd": format!("echo ignored && {SUITE}")}),
+            json!({"cmd": format!("NO_COLOR=1 {SUITE}")}),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail)
+                .await;
+            evidence.observe(&rt, &run("new", args), &pass).await;
+            assert!(evidence.needs_review());
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
+        for partial in [
+            report(0, BOTH_PASSED, true),
+            report(0, &BOTH_PASSED.replace("test_add", "test_update"), false),
+            report(0, &BOTH_PASSED.replace("Items.", "Other."), false),
+            report(0, &BOTH_PASSED.replace(" ... ok", " ... skipped"), false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(&rt, &run("red", json!({"cmd": FOCUS})), &fail)
+                .await;
+            evidence
+                .observe(&rt, &run("new", json!({"cmd": SUITE})), &partial)
+                .await;
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
+        for start_first in [false, true] {
+            let mut evidence = CommandEvidence::default();
+            let launch = run("launch", json!({"cmd":SUITE}));
+            let check = run("red", json!({"cmd":FOCUS}));
+            if start_first {
+                evidence
+                    .observe(&rt, &launch, &result("", Some(1), false))
+                    .await;
+                evidence.observe(&rt, &check, &fail).await;
+            } else {
+                evidence.observe(&rt, &check, &fail).await;
+                evidence
+                    .observe(&rt, &launch, &result("", Some(1), false))
+                    .await;
+                evidence.edited();
+            }
+            let poll = call("late", WRITE_STDIN_ID, json!({"session_id":1}));
+            evidence.observe(&rt, &poll, &pass).await;
+            assert_eq!(evidence.history().failed.len(), 1);
+        }
     }
 
     #[tokio::test]
