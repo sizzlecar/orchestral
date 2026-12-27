@@ -244,26 +244,30 @@ impl CommandEvidence {
             })
     }
 
-    // Only the first literal command is classified. Never parse a later
-    // script as another test or infer that any part succeeded from "&&".
+    // Optional review context never marks a test as passed. A successful
+    // literal AND list reached its later checks. On failure, only identify
+    // a test at the head, since a preceding command may have stopped it.
     fn related_test_chain(&self, command: &TestCommand, success: bool) -> bool {
-        let Some((head, tail)) = command.cmd.split_once("&&") else {
-            return false;
-        };
-        let Some(entry) = DirectTest::classify(head, false) else {
-            return false;
-        };
-        // A broader suite can have a different selector from an empty or
-        // failed check. Only accept complete literal AND lists for this case.
-        if tail.trim().is_empty()
-            || (success
-                // There is one optional slot. A passing sibling must never
-                // evict an observed failure and its partial results.
-                && (self.supplemental.as_ref().is_some_and(|chain| chain.exit != 0)
-                    || entry == DirectTest::OptionalNpm
-                    || DirectTest::conjunction_head(&command.cmd).is_none()))
-        {
-            return false;
+        if success {
+            // A passing sibling must never displace a failed chain.
+            if self
+                .supplemental
+                .as_ref()
+                .is_some_and(|chain| chain.exit != 0)
+                || matches!(
+                    DirectTest::after_checks(&command.cmd),
+                    None | Some(DirectTest::OptionalNpm)
+                )
+            {
+                return false;
+            }
+        } else {
+            let Some((head, tail)) = command.cmd.split_once("&&") else {
+                return false;
+            };
+            if tail.trim().is_empty() || DirectTest::classify(head, false).is_none() {
+                return false;
+            }
         }
         self.tests.iter().any(|test| {
             test.command.workdir == command.workdir
@@ -1196,6 +1200,71 @@ mod tests {
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
             .is_none());
+        evidence.edited();
+        assert!(evidence.supplemental.is_none());
+    }
+
+    #[tokio::test]
+    async fn checks_before_a_test_supply_context_without_settling_stale_or_failed_checks() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let suite = "cargo test -p parser";
+        let chain = "cargo fmt --all -- --check && cargo test -p parser && cargo test -p tools && git diff --check";
+        let pass = result("test result: ok. 3 passed; 0 failed", None, false);
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"1 failed","stderr":"",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("alone", chain), &pass).await;
+        assert!(!evidence.needs_review() && evidence.supplemental.is_none());
+        evidence
+            .observe(&rt, &run("red", "cargo test --workspace"), &failed)
+            .await;
+        evidence.observe(&rt, &run("prior", suite), &pass).await;
+        evidence.edited();
+        for (i, cmd) in [
+            "cat results && cargo test",
+            "printf ok && cargo test",
+            "cargo fmt --all && cargo test",
+            "cargo fmt -- --check && echo 'cargo test'",
+            "git diff --check && cargo test --no-run",
+            "git diff --check && npm test --if-present",
+            "git diff --check && cargo test || true",
+            "git diff --check && cargo test &&",
+            "git diff --check && cargo test && cat $(pwd)",
+        ]
+        .iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(&format!("other-{i}"), EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                    &pass,
+                )
+                .await;
+            assert!(evidence.supplemental.is_none(), "{cmd}");
+        }
+        evidence
+            .observe(&rt, &run("failed-check", chain), &failed)
+            .await;
+        evidence
+            .observe(&rt, &run("partial", chain), &result("3 passed", None, true))
+            .await;
+        assert!(evidence.supplemental.is_none());
+        for (id, cmd) in [("fresh", chain), ("other", "git diff --check && pytest -q")] {
+            evidence.observe(&rt, &run(id, cmd), &pass).await;
+            let extra = evidence.supplemental.as_ref().expect("fresh test output");
+            assert_eq!(extra.call.as_str(), id);
+            assert_eq!(extra.command.cmd, cmd);
+            assert_eq!(evidence.tests().len(), 2);
+            assert_eq!(evidence.stale_reports().len(), 1);
+            assert_eq!(evidence.failed_reports().len(), 1);
+            assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
+        }
         evidence.edited();
         assert!(evidence.supplemental.is_none());
     }
