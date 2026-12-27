@@ -166,6 +166,7 @@ async fn recompaction_across_a_shadowed_producer_keeps_checkpoint_ranges_disjoin
             stale_test_reports: Default::default(),
             failed_test_reports: Default::default(),
             ambiguous_test_reports: Default::default(),
+            reserve_review_step: false,
             stale_test_commands: Default::default(),
             failed_test_commands: Default::default(),
             fresh_test_commands: Default::default(),

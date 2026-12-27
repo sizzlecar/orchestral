@@ -530,6 +530,7 @@ pub(super) fn model_context_trace(
         stale_test_reports: stale_test_reports.cloned().unwrap_or_default(),
         failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
         ambiguous_test_reports,
+        reserve_review_step: false,
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
         fresh_test_commands: tests.fresh,
