@@ -7,7 +7,7 @@ const PREVIEW_CHARS: usize = 256;
 // Lowercasing may change the UTF-8 length and even expand one scalar
 // into several (e.g. İ). Map a match inside an expansion to its source.
 // Context-sensitive final sigma has the same encoded length as σ.
-fn match_start(text: &str, lower_query: &str) -> Option<usize> {
+pub(super) fn match_start(text: &str, lower_query: &str) -> Option<usize> {
     let folded = text.to_lowercase().find(lower_query)?;
     if text.get(..folded).is_some_and(str::is_ascii) {
         return Some(folded);
@@ -28,10 +28,21 @@ pub(super) struct Preview {
     // Byte offset relative to the payload, not to the containing record.
     position: Option<usize>,
     query_chars: usize,
+    partial: bool,
     pub(super) match_offset: Option<u64>,
 }
 
 impl Preview {
+    pub(super) fn from_part(slot: &str, start: usize, base: usize, query: &str) -> Self {
+        Self {
+            payload: slot.to_owned(),
+            position: Some(start),
+            query_chars: query.chars().count(),
+            partial: true,
+            match_offset: Some((base + start) as u64),
+        }
+    }
+
     pub(super) fn search(record: &ReadableRecord, query: &str) -> Result<Option<Self>, String> {
         let encode = |v: &Value| serde_jcs::to_string(v).map_err(|e| e.to_string());
         // Reject misses before encoding a second copy of a large payload.
@@ -63,6 +74,7 @@ impl Preview {
             payload,
             position,
             match_offset,
+            partial: false,
             query_chars: query.chars().count(),
         }))
     }
@@ -82,7 +94,7 @@ impl Preview {
                 .map_or(pos, |(i, _)| i);
         }
         let text: String = self.payload[start..].chars().take(limit).collect();
-        let truncated = text.len() != self.payload.len();
+        let truncated = self.partial || text.len() != self.payload.len();
         (text, truncated)
     }
 }
@@ -132,6 +144,7 @@ mod tests {
         let mut preview = Preview {
             position: payload.find('x'),
             query_chars: 400,
+            partial: false,
             payload,
             match_offset: None,
         };

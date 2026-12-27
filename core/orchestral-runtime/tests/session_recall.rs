@@ -639,7 +639,7 @@ async fn append_recall_exchange(f: &Fixture, mixed: bool) -> u64 {
     }];
     let mut results = vec![ModelContent::ToolResult {
         call_id: recall,
-        result: json!({"preview": "receipt-copy and board-温度=old"}),
+        result: json!({"preview": "receipt-copy and board-温度=old", "shared": "same-值"}),
         is_error: false,
     }];
     if mixed {
@@ -655,7 +655,7 @@ async fn append_recall_exchange(f: &Fixture, mixed: bool) -> u64 {
         );
         results.push(ModelContent::ToolResult {
             call_id: other,
-            result: json!({"text": "board-温度=new"}),
+            result: json!({"text": "board-温度=new", "shared": "same-值"}),
             is_error: false,
         });
     }
@@ -720,6 +720,11 @@ async fn search_omits_the_opening_question_and_recall_copies_but_keeps_originals
             .await,
     );
     assert_eq!(correction["records"][0]["session_seq"], seq + 1);
+    let restored = output(
+        f.call("restored", json!({"query":"keep names"}), true)
+            .await,
+    );
+    assert_eq!(restored["records"][0]["session_seq"], 1);
     let frozen = output(
         f.call(
             "frozen",
@@ -743,6 +748,9 @@ async fn mixed_recall_exchanges_search_other_calls_and_locate_their_original_res
     assert_eq!(page["records"][0]["session_seq"], seq);
     assert_eq!(page["next_after_seq"], end);
     assert_eq!(page["complete"], true);
+    let preview = page["records"][0]["preview"].as_str().unwrap();
+    assert!(preview.contains("board-温度=new") && !preview.contains("board-温度=old"));
+    assert_eq!(page["records"][0]["truncated"], true);
     let offset = page["records"][0]["match_offset"].as_u64().unwrap();
     let chunk = output(
         f.call(
@@ -761,6 +769,21 @@ async fn mixed_recall_exchanges_search_other_calls_and_locate_their_original_res
             .await,
     );
     assert_eq!(args["records"][0]["session_seq"], seq);
+    let identical = output(
+        f.call("same-content", json!({"query":"same-值"}), true)
+            .await,
+    );
+    let original = f
+        .sessions
+        .load_session(&AgentSessionId::new("a"))
+        .await
+        .unwrap();
+    let canonical = serde_jcs::to_string(&original[(seq - 1) as usize]).unwrap();
+    assert_eq!(canonical.matches("same-值").count(), 2);
+    assert_eq!(
+        identical["records"][0]["match_offset"],
+        canonical.rfind("same-值").unwrap()
+    );
     for query in ["query-copy", "receipt-copy"] {
         let hidden = output(
             f.call(query, json!({"query":query,"through_seq":end}), true)
