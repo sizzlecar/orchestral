@@ -3,7 +3,7 @@
 //! Observing a process exit does not establish that the command succeeded.
 use super::process_status::ProcessStatus;
 use super::*;
-use crate::tool_runtime::VerificationCapture;
+use crate::tool_runtime::{test_command::DirectTest, VerificationCapture};
 use crate::tools::{
     CommandLaunch, APPLY_PATCH_ID, EXEC_COMMAND_ID, FILE_EDIT_ID, FILE_WRITE_ID, WRITE_STDIN_ID,
 };
@@ -19,72 +19,6 @@ const MAX_PENDING: usize = 8;
 // No optional store lookup may hold up the Run indefinitely. Share the
 // artifact wait allowance across all commands in the Run.
 const IO_BUDGET: Duration = Duration::from_millis(250);
-
-// Only narrow the review trigger. Command syntax cannot establish where
-// the report came from, whether a check passed or what the user requested.
-fn direct_test_command(command: &str, script_report: bool) -> bool {
-    if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')']) {
-        return false;
-    }
-    let Ok(words) = shell_words::split(command) else {
-        return false;
-    };
-    let mut args = words.iter().map(String::as_str).peekable();
-    while args
-        .next_if(|s| matches!(*s, "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1" | "NO_COLOR=1"))
-        .is_some()
-    {}
-    let Some(program) = args.next() else {
-        return false;
-    };
-    if args.clone().any(|arg| {
-        matches!(
-            arg,
-            "--list" | "--no-run" | "--collect-only" | "--co" | "--help" | "--version"
-        )
-    }) {
-        return false;
-    }
-    let name = program.rsplit('/').next().unwrap_or_default();
-    match name {
-        "cargo" => {
-            args.next_if(|arg| arg.starts_with('+'));
-            args.next() == Some("test")
-        }
-        "pytest" | "py.test" => true,
-        "node" => args.next() == Some("--test"),
-        // Package managers typically run tests through a child process.
-        // Identify the direct test entry point, never an arbitrary script
-        // or a package whose name happens to be "test". Keep the original
-        // command (including suite selectors) as the retry identity.
-        "npm" | "pnpm" | "yarn" | "bun" => {
-            args.next_if_eq(&"--silent");
-            let test = match args.next() {
-                Some("test") => true,
-                Some("t") => name == "npm",
-                Some("run") => args.next() == Some("test"),
-                Some("run-script") => name == "npm" && args.next() == Some("test"),
-                _ => false,
-            };
-            test && !args
-                .any(|arg| matches!(arg, "-h" | "--if-present" | "--dry-run" | "--listTests"))
-        }
-        _ if matches!(name, "python" | "python3")
-            || name
-                .strip_prefix("python3.")
-                .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit())) =>
-        {
-            args.next_if_eq(&"-B");
-            match args.next() {
-                Some("-m") => matches!(args.next(), Some("unittest" | "pytest")),
-                Some(script) => script_report && !script.is_empty() && !script.starts_with('-'),
-                None => false,
-            }
-        }
-        // A directly launched libtest binary can have any file name.
-        _ => program.contains('/') && args.take_while(|s| *s != "--").any(|s| s == "--exact"),
-    }
-}
 
 // Keep the launch identity across polls. A command started before a
 // mutation cannot verify it, even if the terminal poll comes afterwards.
@@ -471,17 +405,26 @@ impl CommandEvidence {
                 }) = report
                 {
                     let call = ModelToolCallId::new(invocation.call_id.as_str());
-                    let empty = code == 0 && capture.empty_tests_for(&command.cmd);
+                    let empty_report = code == 0 && capture.empty_tests_for(&command.cmd);
+                    let entry = if required {
+                        DirectTest::classify(
+                            &command.cmd,
+                            empty_report || capture.has_unittest_summary(),
+                        )
+                    } else {
+                        None
+                    };
+                    // An optional package script can exit successfully without
+                    // running anything. Do not let that settle an earlier failure.
+                    let empty = empty_report
+                        || (code == 0
+                            && entry == Some(DirectTest::OptionalNpm)
+                            && capture.no_script_output());
                     if empty {
                         self.empty.insert(call.clone());
                     }
                     // Success on a sibling isn't evidence for the empty suite.
-                    if required
-                        && direct_test_command(
-                            &command.cmd,
-                            empty || capture.has_unittest_summary(),
-                        )
-                    {
+                    if entry.is_some() {
                         self.review |= empty;
                         self.record_test(
                             TestReceipt {
@@ -1076,7 +1019,7 @@ mod tests {
             "python3.12 -B 'a file'",
             "node --test spec.js",
         ] {
-            assert!(direct_test_command(cmd, true), "{cmd}");
+            assert!(DirectTest::classify(cmd, true).is_some(), "{cmd}");
         }
         for cmd in [
             "cat tests.log",
@@ -1095,15 +1038,24 @@ mod tests {
             "./suite",
             "pytest 'unterminated",
         ] {
-            assert!(!direct_test_command(cmd, true), "{cmd}");
+            assert!(DirectTest::classify(cmd, true).is_none(), "{cmd}");
         }
     }
 
     #[test]
     fn package_test_commands_are_distinct_from_installation_listing_and_other_scripts() {
+        assert_eq!(
+            DirectTest::classify("npm run test -- --if-present", false),
+            Some(DirectTest::Npm)
+        );
+        assert_eq!(
+            DirectTest::classify("npm --silent run-script --if-present test", false),
+            Some(DirectTest::OptionalNpm)
+        );
         for cmd in [
             "npm test",
             "npm t -- --runInBand",
+            "npm test --if-present",
             "npm run test -- --watch=false",
             "/opt/bin/npm --silent run-script test",
             "pnpm test",
@@ -1113,14 +1065,13 @@ mod tests {
             "bun test",
             "bun run test",
         ] {
-            assert!(direct_test_command(cmd, false), "{cmd}");
+            assert!(DirectTest::classify(cmd, false).is_some(), "{cmd}");
         }
         for cmd in [
             "npm install test",
             "npm run",
             "npm run test:setup",
             "npm start test",
-            "npm test --if-present",
             "npm test --dry-run",
             "npm test -- --listTests",
             "npm run test -- --help",
@@ -1131,8 +1082,79 @@ mod tests {
             "yarn add test",
             "bun run test.js",
         ] {
-            assert!(!direct_test_command(cmd, true), "{cmd}");
+            assert!(DirectTest::classify(cmd, true).is_none(), "{cmd}");
         }
+    }
+
+    #[tokio::test]
+    async fn optional_test_cannot_erase_a_failure_when_no_script_runs() {
+        let rt = runtime();
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"failed",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        for cmd in [
+            "npm run test --if-present",
+            "npm --if-present test",
+            "npm run --if-present test",
+        ] {
+            let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, &run("fail"), &failed).await;
+            assert!(first.needs_review(), "{cmd}");
+            assert_eq!(first.history().failed.len(), 1);
+
+            let mut retry = CommandEvidence::continuing(first.history());
+            retry
+                .observe(&rt, &run("absent"), &result("", None, false))
+                .await;
+            assert!(retry.has_prior_failure() && retry.needs_review(), "{cmd}");
+            assert!(retry.history().fresh.is_empty());
+            assert_eq!(retry.empty_reports().len(), 1);
+
+            let mut fixed = CommandEvidence::continuing(retry.history());
+            fixed
+                .observe(
+                    &rt,
+                    &run("fixed"),
+                    &result("\n> test\n> node --test\n\npassed\n", None, false),
+                )
+                .await;
+            assert!(!fixed.needs_review(), "{cmd}");
+            assert_eq!(fixed.history().fresh.len(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn skipped_package_retry_never_clears_the_original_failure() {
+        let rt = runtime();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"npm test"}));
+        let mut evidence = CommandEvidence::default();
+        let failure = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"failed",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        evidence.observe(&rt, &check("failed"), &failure).await;
+        evidence
+            .observe(
+                &rt,
+                &check("retry"),
+                &result("\n> test\n> node --test\n", Some(42), false),
+            )
+            .await;
+        let poll = call("done", WRITE_STDIN_ID, json!({"session_id":42,"chars":""}));
+        let report = "\n﹣ offline (1ms) # SKIP\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 5\n";
+        evidence
+            .observe(&rt, &poll, &result(report, None, false))
+            .await;
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.empty_reports().len(), 1);
+        assert_eq!(evidence.history().failed.len(), 1);
+        assert!(evidence.history().fresh.is_empty());
     }
 
     #[tokio::test]

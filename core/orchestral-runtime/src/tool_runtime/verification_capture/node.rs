@@ -1,6 +1,7 @@
 //! Negative evidence for flat, uncolored node:test spec and TAP reports.
 //! Never infer a pass or failure from a bare count or an individual test name.
 
+use crate::tool_runtime::test_command::DirectTest;
 use std::iter::Peekable;
 use std::str::Lines;
 
@@ -96,8 +97,42 @@ fn report(lines: &mut Peekable<Lines<'_>>) -> Option<()> {
     .then_some(())
 }
 
-pub(super) fn no_pass(stream: &str) -> bool {
+// npm prints one test banner before the child output. Consume exactly
+// that preamble, never arbitrary log lines leading up to a summary.
+fn npm_banner(command: &str, lines: &mut Peekable<Lines<'_>>) -> Option<()> {
+    if !matches!(
+        DirectTest::classify(command, false)?,
+        DirectTest::Npm | DirectTest::OptionalNpm
+    ) {
+        return None;
+    }
+    if !lines.next()?.is_empty() {
+        return None;
+    }
+    let title = lines.next()?.strip_prefix("> ")?;
+    if title != "test" {
+        let label = title.strip_suffix(" test")?;
+        let (package, version) = label.rsplit_once('@')?;
+        if package.is_empty() || version.is_empty() || label.contains(char::is_whitespace) {
+            return None;
+        }
+    }
+    let script = lines.next()?.strip_prefix("> ")?;
+    if DirectTest::classify(script, false)? != DirectTest::Node || !lines.next()?.is_empty() {
+        return None;
+    }
+    Some(())
+}
+
+pub(super) fn no_pass(stream: &str, command: Option<&str>) -> bool {
     let mut lines = stream.lines().peekable();
+    if lines.peek() == Some(&"")
+        && command
+            .and_then(|cmd| npm_banner(cmd, &mut lines))
+            .is_none()
+    {
+        return false;
+    }
     // Multiple runners may share a stream. Every byte must belong to a
     // complete report, with its own test numbering and matching totals.
     while report(&mut lines).is_some() {
