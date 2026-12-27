@@ -112,6 +112,10 @@ pub struct GenericModelContextTrace {
     /// Nonzero test exits without a successful retry in this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
+    /// Calls whose compound output needs review without declaring every
+    /// suite empty. Like other call IDs, these are local to this Run.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
     /// Stale test identities, including prior turns. No command text,
     /// output, process handles or cross-Run model call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -138,6 +142,23 @@ pub struct GenericModelContextTrace {
 }
 
 impl GenericModelContextTrace {
+    fn has_review_evidence(&self) -> bool {
+        let reports = [
+            &self.empty_test_reports,
+            &self.stale_test_reports,
+            &self.failed_test_reports,
+            &self.ambiguous_test_reports,
+        ];
+        let pending = !self.stale_test_commands.is_empty()
+            || !self.failed_test_commands.is_empty()
+            || reports.iter().any(|set| !set.is_empty());
+        pending
+            && reports.iter().enumerate().all(|(index, set)| {
+                set.iter().all(|id| !id.is_empty())
+                    && reports[..index].iter().all(|other| set.is_disjoint(other))
+            })
+    }
+
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
         if self.stale_test_commands.iter().any(|key| !key.is_sha256()) {
             return Err(GenericCheckpointError::InvalidData(
@@ -1150,31 +1171,12 @@ fn replay_checkpoint(
                     && observation.finish_reason == ModelFinishReason::Stop
                     && !observation.response.trim().is_empty()
                     && observation.tool_calls.is_empty())
-                    || !started_context.as_ref().is_some_and(|(context, _)| {
-                        (!context.empty_test_reports.is_empty()
-                            || !context.stale_test_reports.is_empty()
-                            || !context.failed_test_reports.is_empty()
-                            || !context.stale_test_commands.is_empty()
-                            || !context.failed_test_commands.is_empty())
-                            && context
-                                .empty_test_reports
-                                .is_disjoint(&context.stale_test_reports)
-                            && context
-                                .failed_test_reports
-                                .is_disjoint(&context.stale_test_reports)
-                            && context
-                                .failed_test_reports
-                                .is_disjoint(&context.empty_test_reports)
-                            && context
-                                .empty_test_reports
-                                .iter()
-                                .chain(&context.stale_test_reports)
-                                .chain(&context.failed_test_reports)
-                                .all(|id| !id.is_empty())
-                    })
+                    || !started_context
+                        .as_ref()
+                        .is_some_and(|(context, _)| context.has_review_evidence())
                 {
                     return Err(GenericCheckpointError::InvalidData(
-                        "draft review requires the preceding text answer and an empty, failed or stale test report"
+                        "draft review requires the preceding text answer and a negative or ambiguous test report"
                             .to_owned(),
                     ));
                 }
@@ -1572,6 +1574,7 @@ mod tests {
             empty_test_reports: Default::default(),
             stale_test_reports: Default::default(),
             failed_test_reports: Default::default(),
+            ambiguous_test_reports: Default::default(),
             stale_test_commands: Default::default(),
             failed_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
@@ -1780,6 +1783,29 @@ mod tests {
             *data.pointer_mut(field).unwrap() = value;
             let events: Vec<GenericCheckpointEvent> = serde_json::from_value(data).unwrap();
             assert!(review_phase(&events).is_err(), "{field}");
+        }
+    }
+
+    #[test]
+    fn ambiguous_lists_require_a_distinct_local_receipt_for_review() {
+        for (id, keep_empty, valid) in [
+            ("list", false, true),
+            ("", false, false),
+            ("poll", true, false),
+        ] {
+            let mut events = review_events();
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            if !keep_empty {
+                context.empty_test_reports.clear();
+            }
+            context
+                .ambiguous_test_reports
+                .insert(ModelToolCallId::new(id));
+            let stored = serde_json::to_vec(&events).unwrap();
+            let recovered: Vec<GenericCheckpointEvent> = serde_json::from_slice(&stored).unwrap();
+            assert_eq!(review_phase(&recovered).is_ok(), valid);
         }
     }
 
