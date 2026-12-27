@@ -409,7 +409,7 @@ impl CommandEvidence {
         })
     }
 
-    // Only compare direct, local evidence that was available at launch.
+    // Compare local receipts available at launch and exact inherited identities.
     // A check-only prefix may refresh a stale, identical suite, but cannot
     // resolve a direct failure. Never resolve a failed command list here.
     fn match_recheck(
@@ -422,6 +422,15 @@ impl CommandEvidence {
             return None;
         }
         let names = capture.named_recheck(&test.command.cmd, test.exit)?;
+        // Earlier Runs retain command identities, not output. A complete
+        // named result after read-only checks can refresh that exact direct
+        // command in the same scope. Keep failed and incomplete identities.
+        if test.exit == 0 && !self.prior.stale.is_empty() {
+            let direct = DirectTest::report_command(&test.command.cmd);
+            if direct != test.command.cmd {
+                self.prior.stale.remove(&test.command.identity_for(direct));
+            }
+        }
         if test.exit == 0 && (!self.failed.is_empty() || !self.stale.is_empty()) {
             for earlier in self.tests.iter().take(receipts_at_launch) {
                 let Some(key) = &earlier.named else { continue };
@@ -1830,6 +1839,92 @@ done
         assert!(evidence
             .failed_reports()
             .contains(&ModelToolCallId::new("red")));
+    }
+
+    #[tokio::test]
+    async fn checked_prefix_refreshes_only_the_same_prior_passing_command() {
+        let rt = runtime();
+        let mut first = CommandEvidence::default();
+        let pass = cargo_pass(COMPLETE, MAIN_LOG, false);
+        let run = |id, args| call(id, EXEC_COMMAND_ID, args);
+        first
+            .observe(&rt, &run("once", json!({"cmd":PACKAGE})), &pass)
+            .await;
+        let full = format!("cargo fmt --all -- --check && {PACKAGE}");
+        first
+            .observe(&rt, &run("again", json!({"cmd":full})), &pass)
+            .await;
+        let mut next = CommandEvidence::continuing(first.history());
+        next.edited();
+        assert_eq!(next.history().stale.len(), 2);
+        next.observe(
+            &rt,
+            &run("format-failed", json!({"cmd":full})),
+            &report(1, "format mismatch", false),
+        )
+        .await;
+        next.edited();
+        for (id, args) in [
+            ("cwd", json!({"cmd":full,"workdir":"sub"})),
+            (
+                "permission",
+                json!({"cmd":full,"sandbox_permissions":"require_escalated"}),
+            ),
+            ("writer", json!({"cmd":format!("cargo fmt && {PACKAGE}")})),
+            (
+                "tail",
+                json!({"cmd":format!("{PACKAGE} && git diff --check")}),
+            ),
+        ] {
+            next.observe(&rt, &run(id, args), &pass).await;
+            assert!(next.history().stale.contains(&list_identity(PACKAGE)));
+        }
+        next.observe(
+            &rt,
+            &run(
+                "other",
+                json!({"cmd":format!("git diff --check && {GROUP}")}),
+            ),
+            &cargo_pass(SELECTED, MAIN_LOG, false),
+        )
+        .await;
+        assert!(next.history().stale.contains(&list_identity(PACKAGE)));
+        next.observe(&rt, &run("rechecked", json!({"cmd":full})), &pass)
+            .await;
+        assert!(!next.needs_review());
+        assert!(next.history().stale.is_empty());
+        next.edited();
+        assert!(next.needs_review());
+    }
+
+    #[tokio::test]
+    async fn checked_prefix_needs_complete_evidence_and_cannot_resolve_an_inherited_failure() {
+        let rt = runtime();
+        let direct = call("initial", EXEC_COMMAND_ID, json!({"cmd":PACKAGE}));
+        let retry = call(
+            "retry",
+            EXEC_COMMAND_ID,
+            json!({"cmd":format!("git diff --check && {PACKAGE}")}),
+        );
+        let pass = cargo_pass(COMPLETE, MAIN_LOG, false);
+        let mut previous = CommandEvidence::default();
+        previous.observe(&rt, &direct, &pass).await;
+        for bad in [
+            cargo_pass(COMPLETE, MAIN_LOG, true),
+            cargo_pass("", "", false),
+            cargo_pass("unrecognized\n", MAIN_LOG, false),
+        ] {
+            let mut next = CommandEvidence::continuing(previous.history());
+            next.edited();
+            next.observe(&rt, &retry, &bad).await;
+            assert!(next.has_prior_stale());
+        }
+        let mut red = CommandEvidence::default();
+        red.observe(&rt, &direct, &report(1, "failure", false))
+            .await;
+        let mut next = CommandEvidence::continuing(red.history());
+        next.observe(&rt, &retry, &pass).await;
+        assert!(next.has_prior_failure());
     }
 
     const RED_CASE: &str = "cargo test -p counters --test limits cap";

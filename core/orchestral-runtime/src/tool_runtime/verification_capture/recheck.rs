@@ -90,9 +90,9 @@ impl VerificationCapture {
         let can_settle_failure = strict.is_some();
         let report = match strict {
             Some(report) => report,
-            None if cargo && exit == 0 && cmd == command => {
-                cargo::refresh(command, &self.stdout, &self.stderr)?
-            }
+            // report_command strips only recognized check-only prefixes
+            // before a single final test. Refresh never settles failures.
+            None if cargo && exit == 0 => cargo::refresh(cmd, &self.stdout, &self.stderr)?,
             None => return None,
         };
         if exit != 0 {

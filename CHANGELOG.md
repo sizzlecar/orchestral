@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- In a follow-up, a complete named test report after read-only checks
+  can refresh the same previously passing command in the same scope.
+  Earlier failures and incomplete test selections still require review.
+  Finish interrupted runs on the previous binary before upgrading the
+  review evidence contract to v10.
+
 - When a previous test failure is unresolved and a later check has
   visible results, the reply reviewer compares each claim with the
   command it names. A separate passing check still cannot clear the
