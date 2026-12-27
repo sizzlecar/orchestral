@@ -27,7 +27,16 @@ pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
     }
 }
 
-const OUTPUT_CAP: u64 = 512;
+// Reasoning tokens share the generation limit with the short verdict.
+// Keep a separate ceiling, even on Runs with a larger ordinary output cap.
+pub(super) const OUTPUT_CAP: u64 = 2048;
+
+fn review_output_cap(reserve: u64, original: Option<u64>, context: u64, input: u64) -> u64 {
+    OUTPUT_CAP
+        .min(reserve)
+        .min(original.unwrap_or(OUTPUT_CAP))
+        .min(context.saturating_sub(input))
+}
 const INPUT_BYTES: usize = 32768;
 pub(super) const ISSUE: &str = "verification_empty: A test report showed no confirmed passes. Could not validate the draft against the recorded results. Check test selection and skips.";
 
@@ -221,15 +230,13 @@ impl Review<'_> {
             .context_engine
             .count_request_input(&messages, &[])
             .ok()?;
-        let cap = output_reserve_tokens(config, run, total)
-            .ok()?
-            .min(OUTPUT_CAP)
-            .min(self.original.max_output_tokens.unwrap_or(OUTPUT_CAP));
-        if cap == 0
-            || input == 0
-            || input.saturating_add(cap) > backend_context_limit(inner)
-            || self.input_capacity.is_some_and(|limit| input > limit)
-        {
+        let cap = review_output_cap(
+            output_reserve_tokens(config, run, total).ok()?,
+            self.original.max_output_tokens,
+            backend_context_limit(inner),
+            input,
+        );
+        if cap == 0 || input == 0 || self.input_capacity.is_some_and(|limit| input > limit) {
             return None;
         }
         let budget = model_dispatch_budget(config, run, total, input, cap).ok()?;
@@ -366,6 +373,17 @@ async fn collect(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn verdict_must_fit_remaining_run_output_original_request_and_context() {
+        assert_eq!(review_output_cap(8192, None, 16384, 4000), 2048);
+        assert_eq!(review_output_cap(8192, Some(768), 16384, 4000), 768);
+        assert_eq!(review_output_cap(128, Some(768), 16384, 4000), 128);
+        assert_eq!(review_output_cap(4096, Some(4096), 8192, 7680), 512);
+        assert_eq!(review_output_cap(4096, None, 8192, 8192), 0);
+        assert_eq!(review_output_cap(4096, None, 8192, u64::MAX), 0);
+        assert_eq!(review_output_cap(0, None, 8192, 32), 0);
+    }
 
     #[test]
     fn ordinary_packet_is_byte_identical() {
