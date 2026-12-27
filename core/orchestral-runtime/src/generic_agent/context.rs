@@ -148,8 +148,12 @@ impl<'a> RoundTools<'a> {
     // A pending failure or stale pass can require another model step
     // after the draft. Keep tools available to collect an exit or resolve
     // the outstanding check. This advice never changes the actual limits.
-    pub(super) fn step_notice(&self, review_pending: bool) -> Option<&'static str> {
-        match (self.notice_steps?, review_pending) {
+    pub(super) fn step_notice(
+        &self,
+        reserved: bool,
+        history: &test_reports::TestHistory,
+    ) -> Option<&'static str> {
+        match (self.notice_steps?, reserved || history.needs_review()) {
             (1, true) => Some(concat!(
                 "Unresolved test results require a review step after your reply. ",
                 "If possible, answer now and report failures and gaps. ",
@@ -165,6 +169,13 @@ impl<'a> RoundTools<'a> {
                 "Allow separate rounds for changes and verification if needed."
             )),
             (2, false) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
+            // A write can turn settled checks back into a mandatory review.
+            // Keep the tool opportunity for work required by the user.
+            (1, false) if !history.fresh.is_empty() => Some(concat!(
+                "Last tool opportunity. Editing now can invalidate recorded tests, ",
+                "leaving no step to review your answer. Finish required work. ",
+                "If only optional changes remain, report the results and gaps now."
+            )),
             (1, false) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
             _ => None,
         }

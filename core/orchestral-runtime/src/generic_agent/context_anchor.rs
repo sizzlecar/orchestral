@@ -174,8 +174,7 @@ pub(super) async fn replay_started_context(
                 tools.can_plan_repair() && !trace.failed_test_reports.is_empty(),
             ),
             final_instruction: tools.final_instruction.as_deref(),
-            step_notice: tools
-                .step_notice(trace.reserve_review_step || test_history.needs_review()),
+            step_notice: tools.step_notice(trace.reserve_review_step, &test_history),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,
