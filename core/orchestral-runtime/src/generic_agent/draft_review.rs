@@ -25,7 +25,7 @@ const INCOMPLETE_CONTEXT: &str = " prior_incomplete means a previous test proces
 pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
     if reports.has_prior_failure() || !reports.failed_reports().is_empty() {
         "verification_failed: A test command exited unsuccessfully. Could not validate the draft against the recorded results. Check the failure before claiming success."
-    } else if reports.has_prior_incomplete() {
+    } else if reports.has_prior_incomplete() || reports.has_partial_selection() {
         "verification_incomplete: A test selection lacked confirmed passes. Check which tests ran before claiming success."
     } else if reports.stale_reports().is_empty() && !reports.has_prior_stale() {
         ISSUE
@@ -164,6 +164,9 @@ fn messages(
             combined = true;
             receipt["combined"] = json!(true);
         }
+        if test.kind == ReceiptKind::IncompleteSelection {
+            receipt["incomplete_selection"] = json!(true);
+        }
         if test.kind == ReceiptKind::AmbiguousList {
             receipt["ambiguous_list"] = json!(true);
             ambiguous_list = true;
@@ -228,6 +231,8 @@ fn messages(
             || reports.has_prior_failure()
             || reports.has_prior_incomplete())
             && reports.failed_reports().is_empty()
+            && !reports.has_partial_selection()
+            && !ambiguous_list
             && reports.empty_reports().is_empty()
             && reports.stale_reports().is_empty();
         let mut instruction = if inherited_only && reports.has_prior_failure() {
@@ -240,6 +245,9 @@ fn messages(
             INSTRUCTION
         }
         .to_owned();
+        if reports.has_partial_selection() {
+            instruction.push_str(" An incomplete_selection receipt confirms some passes but not all exact targets. Reject claims that all selected tests passed based on it. Allow results limited to the confirmed tests, disclosed gaps and later supported retries.");
+        }
         if ambiguous_list {
             instruction.push_str(" An ambiguous_list may include an empty selection or a skipped optional script plus other output. Check each reported suite separately. Require its own visible test results. Allow accurate accounts of mixed results.");
         }

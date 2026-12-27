@@ -112,8 +112,9 @@ pub struct GenericModelContextTrace {
     /// Nonzero test exits without a successful retry in this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
-    /// Calls whose compound output needs review without declaring every
-    /// suite empty. Like other call IDs, these are local to this Run.
+    /// Calls with mixed results (compound output or an incomplete exact
+    /// selection). They need review without declaring the suite empty.
+    /// Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
     /// A settled empty or ambiguous test requires a review even after

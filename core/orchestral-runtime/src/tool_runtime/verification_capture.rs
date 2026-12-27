@@ -4,6 +4,7 @@
 use super::test_command::DirectTest;
 use serde_json::Value;
 
+mod libtest;
 mod node;
 mod pytest;
 mod unittest;
@@ -86,6 +87,14 @@ impl VerificationCapture {
     pub(crate) fn has_unittest_summary(&self) -> bool {
         !self.incomplete
             && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
+    }
+
+    /// Flag a partial exact selection for claim review only. The process
+    /// status and the empty-suite verifier remain separate observations.
+    pub(crate) fn incomplete_exact_selection(&self, command: &str) -> bool {
+        self.is_complete()
+            && command.contains("--exact")
+            && libtest::incomplete_selection(command, &self.stdout, &self.stderr)
     }
 
     pub(crate) fn empty_tests_for(&self, command: &str) -> bool {
@@ -247,86 +256,8 @@ fn cargo_progress(line: &str) -> bool {
         && !detail.trim().is_empty()
 }
 
-// A selected test may be ignored. Require every selected name or terse
-// marker and the final counts to agree before withholding verification.
 fn unexecuted_suite<'a>(heading: &str, lines: &mut impl Iterator<Item = &'a str>) -> bool {
-    let selected = match heading {
-        "running 0 tests" => 0,
-        "running 1 test" => 1,
-        _ => {
-            let Some(n) = heading
-                .strip_prefix("running ")
-                .and_then(|s| s.strip_suffix(" tests"))
-                .filter(|s| !s.starts_with('0') && s.bytes().all(|b| b.is_ascii_digit()))
-                .and_then(|s| s.parse::<usize>().ok())
-                .filter(|&n| n >= 2)
-            else {
-                return false;
-            };
-            n
-        }
-    };
-
-    let mut ignored = 0;
-    let mut terse = None;
-    while ignored < selected {
-        let Some(line) = lines.next() else {
-            return false;
-        };
-        let markers = line.starts_with('i');
-        if *terse.get_or_insert(markers) != markers {
-            return false;
-        }
-        if markers {
-            // libtest appends cumulative progress on wrapped --quiet lines.
-            let (marks, progress) = line
-                .split_once(' ')
-                .map_or((line, None), |(m, p)| (m, Some(p)));
-            if !marks.bytes().all(|b| b == b'i') || marks.len() > selected - ignored {
-                return false;
-            }
-            ignored += marks.len();
-            if let Some(progress) = progress {
-                if progress != format!("{ignored}/{selected}") {
-                    return false;
-                }
-            } else if ignored != selected {
-                return false;
-            }
-        } else {
-            let Some((name, suffix)) = line
-                .strip_prefix("test ")
-                .and_then(|s| s.split_once(" ... ignored"))
-            else {
-                return false;
-            };
-            if name.trim().is_empty() || !(suffix.is_empty() || suffix.starts_with(", ")) {
-                return false;
-            }
-            ignored += 1;
-        }
-    }
-    lines
-        .next()
-        .is_some_and(|line| empty_summary(line, ignored))
-}
-
-fn empty_summary(line: &str, ignored: usize) -> bool {
-    let Some((count, time)) = line
-        .strip_prefix(
-            format!("test result: ok. 0 passed; 0 failed; {ignored} ignored; 0 measured; ")
-                .as_str(),
-        )
-        .and_then(|summary| summary.strip_suffix('s'))
-        .and_then(|summary| summary.split_once(" filtered out; finished in "))
-    else {
-        return false;
-    };
-    let digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
-    digits(count)
-        && time
-            .split_once('.')
-            .is_some_and(|(sec, frac)| digits(sec) && digits(frac))
+    libtest::suite(heading, lines, |_| {}) == Some(0)
 }
 
 #[cfg(test)]

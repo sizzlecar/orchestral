@@ -57,6 +57,9 @@ pub(super) enum ReceiptKind {
     // A complete zero exit can become stale after a write. Until then
     // it must not consume space reserved for required review evidence.
     ObservedList,
+    // Partial results require review but cannot settle a check, even
+    // when the process returned zero and some tests did pass.
+    IncompleteSelection,
     // These two kinds supply context only. Neither can settle any check.
     RetryContext,
     AmbiguousList,
@@ -64,7 +67,10 @@ pub(super) enum ReceiptKind {
 
 impl ReceiptKind {
     fn context_only(self) -> bool {
-        matches!(self, Self::RetryContext | Self::AmbiguousList)
+        matches!(
+            self,
+            Self::RetryContext | Self::AmbiguousList | Self::IncompleteSelection
+        )
     }
 }
 
@@ -161,10 +167,21 @@ impl CommandEvidence {
         &self.empty
     }
 
+    pub(super) fn has_partial_selection(&self) -> bool {
+        self.tests
+            .iter()
+            .any(|test| test.kind == ReceiptKind::IncompleteSelection)
+    }
+
     pub(super) fn ambiguous_reports(&self) -> BTreeSet<ModelToolCallId> {
         self.tests
             .iter()
-            .filter(|test| test.kind == ReceiptKind::AmbiguousList)
+            .filter(|test| {
+                matches!(
+                    test.kind,
+                    ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
+                )
+            })
             .map(|test| test.call.clone())
             .collect()
     }
@@ -321,7 +338,7 @@ impl CommandEvidence {
     }
 
     fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize, has_output: bool) {
-        if self.empty.contains(&test.call) {
+        if self.empty.contains(&test.call) || test.kind == ReceiptKind::IncompleteSelection {
             self.incomplete
                 .insert(test.command.identity(), self.tests.len() + 1);
         }
@@ -615,7 +632,13 @@ impl CommandEvidence {
                     if empty {
                         self.empty.insert(call.clone());
                     }
-                    let kind = if entry.is_some() {
+                    let kind = if code == 0
+                        && !empty
+                        && (entry.is_some() || list.is_some())
+                        && capture.incomplete_exact_selection(&command.cmd)
+                    {
+                        Some(ReceiptKind::IncompleteSelection)
+                    } else if entry.is_some() {
                         Some(ReceiptKind::Direct)
                     } else if list.is_some()
                         && code == 0
@@ -660,7 +683,11 @@ impl CommandEvidence {
                         });
                     }
                     if let Some(kind) = kind {
-                        self.review |= empty || kind == ReceiptKind::AmbiguousList;
+                        self.review |= empty
+                            || matches!(
+                                kind,
+                                ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
+                            );
                         self.record_test(
                             TestReceipt {
                                 call,
@@ -900,6 +927,48 @@ mod tests {
         assert!(!resumed.needs_review());
         assert!(resumed.history().incomplete.is_empty());
         assert!(resumed.history().fresh.contains(&list_identity(cmd)));
+    }
+
+    #[tokio::test]
+    async fn missing_exact_target_survives_an_edit_and_poll_until_a_complete_retry() {
+        let rt = runtime();
+        let cmd = "./suite --exact alpha beta";
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(
+                &rt,
+                &run("start"),
+                &result("running 1 test\ntest alpha ... ok\n", Some(32), false),
+            )
+            .await;
+        evidence.observe(&rt, &call("finish",WRITE_STDIN_ID,json!({"session_id":32})), &result("test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n",None,false)).await;
+        assert!(evidence.has_partial_selection() && evidence.reserve_review_step());
+        assert_eq!(
+            evidence.ambiguous_reports(),
+            BTreeSet::from([ModelToolCallId::new("finish")])
+        );
+        assert!(evidence.empty_reports().is_empty());
+        evidence.edited();
+        assert!(evidence.history().fresh.is_empty() && evidence.history().stale.is_empty());
+        let mut next = CommandEvidence::continuing(evidence.history());
+        assert!(next.needs_review() && next.has_prior_incomplete());
+        let one = result("running 1 test\ntest beta ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        next.observe(
+            &rt,
+            &call(
+                "start",
+                EXEC_COMMAND_ID,
+                json!({"cmd":"./suite --exact beta"}),
+            ),
+            &one,
+        )
+        .await;
+        assert!(next.needs_review());
+        let both = result("running 2 tests\ntest alpha ... ok\ntest beta ... ok\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n", None, false);
+        next.observe(&rt, &run("full"), &both).await;
+        assert!(!next.needs_review());
+        assert!(next.history().fresh.contains(&list_identity(cmd)));
     }
 
     #[tokio::test]
