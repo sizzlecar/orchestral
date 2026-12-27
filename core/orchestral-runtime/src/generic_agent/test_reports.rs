@@ -2146,6 +2146,8 @@ done
         let local = !evidence.failed_reports().is_empty();
         let hint = failed.planning_notice(false, local).unwrap();
         assert!(hint.contains("requested outcome") && hint.contains("diagnosis only"));
+        assert!(hint.contains("implementation-only") && hint.contains("failing test unchanged"));
+        assert!(hint.contains("fix the test instead"));
         let next = CommandEvidence::continuing(failed.clone());
         assert!(next
             .history()
