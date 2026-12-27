@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Keep a broader test report visible to reply review after an empty
+  selection, failed check or edit, even when another command follows
+  the tests with `&&`. Earlier failures take priority. If the optional
+  report exceeds the review budget, use the original receipts alone.
+
 - On Unix the command tool can tell the agent when PATH has only
   `python3` or `nodejs` in place of the usual short name. This hint
   never rewrites the command. Finish interrupted Runs on the original
