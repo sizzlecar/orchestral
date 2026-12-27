@@ -14,11 +14,11 @@ use orchestral_core::agent_protocol::{
     reference::AgentRunStatus,
     spi::{AgentJournalStore, InMemoryAgentJournalStore},
     wire::{
-        AgentCommand, AgentCommandEnvelope, AgentRunState, AgentSessionId, AgentTelemetry,
-        AgentTerminalState, ApprovalDecision, BindingRequirement, CommandAckState, CommandId,
-        Content, ContentBody, Digest, IncompleteReason, PendingRequest, PendingRequestPayload,
-        ProviderBindingRef, RequestId, RequestResolution, ResourceBinding, ResourceBindingId,
-        ResourceBindingMode, ResourceKind, ResourceRef, ResourceRevision, RunId,
+        AgentCommand, AgentCommandEnvelope, AgentProtocolErrorCode, AgentRunState, AgentSessionId,
+        AgentTelemetry, AgentTerminalState, ApprovalDecision, BindingRequirement, CommandAckState,
+        CommandId, Content, ContentBody, Digest, IncompleteReason, PendingRequest,
+        PendingRequestPayload, ProviderBindingRef, RequestId, RequestResolution, ResourceBinding,
+        ResourceBindingId, ResourceBindingMode, ResourceKind, ResourceRef, ResourceRevision, RunId,
     },
 };
 use orchestral_core::agent_session::{AgentSessionJournalStore, InMemoryAgentSessionJournalStore};
@@ -65,13 +65,13 @@ use orchestral_runtime::tools::{
     GuardedWriteStdinExecutor, SessionGoalRegistry, SessionScheduleRegistry,
 };
 use orchestral_runtime::{
-    AgentClient, AgentControlEvent, AgentController, AgentSessionSummarizer, ContinuationPolicy,
-    DeterministicExtractiveSessionSummarizer, GenericAgentCheckpointStore, GenericAgentConfig,
-    GuardedMcpServerConfig, GuardedToolRuntime, InMemoryBlobStore,
-    InMemoryGenericAgentCheckpointStore, InMemoryHostApprovalBroker, InternalGenericAgentProvider,
-    McpToolsAdapterRegistry, ModelAssistedSessionSummarizer, ModelTokenMeter, ProcessSupervisor,
-    SessionCompactionPolicy, StdioMcpSandboxPolicy, StdioMcpTransportFactory, ToolArtifactStore,
-    WorkspacePermissionPolicy,
+    AgentClient, AgentControlError, AgentControlEvent, AgentController, AgentSdkError,
+    AgentSessionSummarizer, ContinuationPolicy, DeterministicExtractiveSessionSummarizer,
+    GenericAgentCheckpointStore, GenericAgentConfig, GuardedMcpServerConfig, GuardedToolRuntime,
+    InMemoryBlobStore, InMemoryGenericAgentCheckpointStore, InMemoryHostApprovalBroker,
+    InternalGenericAgentProvider, McpToolsAdapterRegistry, ModelAssistedSessionSummarizer,
+    ModelTokenMeter, ProcessSupervisor, SessionCompactionPolicy, StdioMcpSandboxPolicy,
+    StdioMcpTransportFactory, ToolArtifactStore, WorkspacePermissionPolicy,
 };
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio_util::sync::CancellationToken;
@@ -2340,6 +2340,28 @@ pub(crate) fn build_model_backend(
     }
 }
 
+async fn recovery_failure_after_command_error(
+    handle: &orchestral_runtime::AgentRunHandle,
+    error: AgentSdkError,
+) -> Result<AgentRunState, AgentSdkError> {
+    // Recovery can finish between inspection and submitting the command.
+    // Surface the durable failure, but never infer permission to retry input.
+    if let AgentSdkError::Control(AgentControlError::Protocol(protocol)) = &error {
+        if protocol.code == AgentProtocolErrorCode::TerminalRun {
+            let state = handle.inspect().await?.state;
+            if matches!(
+                state,
+                AgentRunState::Terminal {
+                    terminal: AgentTerminalState::Failed { .. }
+                }
+            ) {
+                return Ok(state);
+            }
+        }
+    }
+    Err(error)
+}
+
 async fn start_or_continue_turn(
     client: &AgentClient,
     resumed: Option<orchestral_runtime::AgentRunHandle>,
@@ -2389,7 +2411,7 @@ async fn start_or_continue_turn(
                         .await?
                         .state
                 }
-                Err(error) => return Err(error.into()),
+                Err(error) => recovery_failure_after_command_error(&handle, error).await?,
             }
         };
         // Report a recovery failure once, including when it races a rejected
@@ -2750,6 +2772,70 @@ mod entry_mode_tests {
     use std::path::PathBuf;
 
     use super::{select_entry_mode, unique_id, CliWorkspaceSet, EntryMode, InputMode};
+
+    #[tokio::test]
+    async fn failed_recovery_wins_a_race_with_follow_up_input() {
+        use super::*;
+        use orchestral_agent_protocol_testkit::{
+            ProviderFixtureFactory, ProviderScenario, ScriptedStatelessFactory, TestProbes,
+        };
+        use orchestral_core::agent_protocol::wire::{AgentEvent, AgentFailure};
+
+        let factory = ScriptedStatelessFactory::conformant().unwrap();
+        for fails in [true, false] {
+            let mut scenario = ProviderScenario::standard(&factory.descriptor()).unwrap();
+            if fails {
+                scenario.immediate_events[1].payload = AgentEvent::RunFailed {
+                    failure: AgentFailure {
+                        code: "tool_unknown_effect".into(),
+                        message: "unresolved effect".into(),
+                        retryable: false,
+                        details: Default::default(),
+                    },
+                };
+            }
+            let request = scenario.start_request.clone();
+            let controller = Arc::new(
+                AgentController::new(
+                    factory.create(scenario, TestProbes::default()),
+                    request.provider_binding,
+                )
+                .unwrap(),
+            );
+            let execution = controller.start(request.run).await.unwrap();
+            let client = AgentClient::new(controller, execution.session_id);
+            // Force termination between the initial inspection and the command.
+            let before = client
+                .controller()
+                .wait_for_terminal(&execution.run_id)
+                .await
+                .unwrap();
+            let handle = client.resume_run(&execution.run_id).await.unwrap();
+            let err = handle.steer_text("continue").await.unwrap_err();
+            let result = recovery_failure_after_command_error(&handle, err).await;
+            if fails {
+                assert!(matches!(
+                    before.state,
+                    AgentRunState::Terminal {
+                        terminal: AgentTerminalState::Failed { .. }
+                    }
+                ));
+                assert_eq!(result.unwrap(), before.state);
+                let invalid = handle.steer_text("").await.unwrap_err();
+                assert!(matches!(
+                    recovery_failure_after_command_error(&handle, invalid).await,
+                    Err(AgentSdkError::InvalidInput(_))
+                ));
+            } else {
+                // A provider error alone is never authority to resend the input.
+                assert!(result.is_err());
+            }
+            assert_eq!(
+                handle.inspect().await.unwrap().last_run_seq,
+                before.last_run_seq
+            );
+        }
+    }
 
     #[test]
     fn input_mode_uses_the_reply_channel_not_headless_output() {
