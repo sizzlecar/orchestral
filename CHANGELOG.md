@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- After an edit, a successful Cargo package run can refresh an earlier
+  passing filter when every selected test and executable still matches.
+  A missing, renamed or additional match still needs review. Finish
+  interrupted runs on the previous binary before upgrading the review
+  evidence contract to v9.
+
 - The agent can reserve time to answer and review when a previously
   failing Cargo integration test passes in a full target and a second
   target fails in the same command. Both failures stay on record.
