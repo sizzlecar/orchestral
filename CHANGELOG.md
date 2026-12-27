@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- A redundant rewrite elsewhere in a patch no longer blocks a repeated
+  edit uniquely located between two real changes. The surrounding spans
+  must still be unique, ordered and disjoint. Finish interrupted Runs on
+  the previous binary before switching patch planning contracts.
+
 - Session recall shows the Host's verification notice in place of a
   withheld answer, including search previews and JSON pointer reads.
   Original drafts remain available in the journal for auditing. Previously
