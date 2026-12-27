@@ -33,8 +33,8 @@ impl DirectTest {
         let (first, rest) = command.split_once("&&")?;
         Self::words(first)?;
         for part in rest.split("&&") {
-            // Only the head is classified as a test. Later commands may
-            // contain parentheses in arguments such as inline scripts.
+            // Later commands may contain parentheses in arguments such as
+            // inline scripts. Test identification still uses stricter words.
             // Still reject shell groups, substitutions and empty operands.
             let words = Self::list_segment(part)?;
             if words[0].is_empty() || words[0].contains(['(', ')']) {
@@ -44,14 +44,29 @@ impl DirectTest {
         Some(first.trim())
     }
 
-    // A successful AND list can run checks before reaching its tests.
-    // Recognize only explicit check modes, never arbitrary shell prefixes
-    // (which might print a saved report). For review context only.
+    // Identify a test at the head or after explicit checks only. Arbitrary
+    // prefixes could print a saved report. A match does not establish that
+    // the shell reached the test or that the test passed.
     pub(crate) fn after_checks(command: &str) -> Option<Self> {
+        Self::test_list(command).map(|(kind, _)| kind)
+    }
+
+    // Quiet pytest and npm banners require a matching invocation. Only
+    // bind a single final test after check-only prefixes. A second runner
+    // or any tail could have produced the observed output instead.
+    pub(crate) fn report_command(command: &str) -> &str {
+        match Self::test_list(command) {
+            Some((_, Some(only))) => only,
+            _ => command,
+        }
+    }
+
+    fn test_list(command: &str) -> Option<(Self, Option<&str>)> {
         Self::conjunction_head(command)?;
-        for part in command.split("&&") {
+        let mut parts = command.split("&&");
+        while let Some(part) = parts.next() {
             if let Some(test) = Self::classify(part, false) {
-                return Some(test);
+                return Some((test, parts.next().is_none().then_some(part.trim())));
             }
             let words = Self::words(part)?;
             let args: Vec<_> = words.iter().map(String::as_str).collect();

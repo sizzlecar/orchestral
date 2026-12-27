@@ -1,6 +1,7 @@
 //! Negative evidence for an explicitly required check. A report can withhold
 //! credit, never establish process status or turn a failure into a pass.
 
+use super::test_command::DirectTest;
 use serde_json::Value;
 
 mod node;
@@ -127,6 +128,7 @@ impl VerificationCapture {
         stdout: &str,
         stderr: &str,
     ) -> Option<bool> {
+        let command = command.map(DirectTest::report_command);
         if stdout
             .lines()
             .chain(stderr.lines())
@@ -392,6 +394,7 @@ mod tests {
                     "/bin/npm run test --if-present",
                     "npm t",
                     "npm run-script test",
+                    "git diff --check && npm test",
                 ] {
                     assert_eq!(
                         VerificationCapture::runner_evidence(Some(cmd), &text, ""),
@@ -411,6 +414,8 @@ mod tests {
                     Some("node --test"),
                     Some("npm run other"),
                     Some("npm test && npm test"),
+                    Some("git diff --check && npm test && true"),
+                    Some("cat report && npm test"),
                     Some("cat result"),
                 ] {
                     assert_eq!(

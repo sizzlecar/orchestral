@@ -523,14 +523,11 @@ impl CommandEvidence {
                 }) = report
                 {
                     let call = ModelToolCallId::new(invocation.call_id.as_str());
-                    // Only literal AND lists led by a test are eligible. Keep
-                    // the complete command as the identity, including its tail.
-                    let list = if required {
-                        DirectTest::conjunction_head(&command.cmd)
-                            .and_then(|head| DirectTest::classify(head, false))
-                    } else {
-                        None
-                    };
+                    // A check can short-circuit before the first test. Track
+                    // failures against the complete AND list, never a member.
+                    let list = required
+                        .then(|| DirectTest::after_checks(&command.cmd))
+                        .flatten();
                     let empty_report = code == 0 && capture.empty_tests_for(&command.cmd);
                     let entry = if required {
                         DirectTest::classify(
@@ -1289,6 +1286,108 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn check_prefixes_review_empty_and_ambiguous_reports_including_polls() {
+        let rt = runtime();
+        let empty = "running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
+        for (cmd, output, ambiguous) in [
+            ("cargo fmt --all -- --check && cargo test absent", empty.to_owned(), false),
+            ("git diff --check && python3 -m unittest", "s\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK (skipped=1)\n".to_owned(), false),
+            ("git diff --check && cargo test missing && echo done", format!("{empty}done\n"), true),
+            ("git diff --check && npm test --if-present", "ready\n".to_owned(), true),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let run = call("start", EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            evidence.observe(&rt, &run, &result(&output[..3], Some(14), false)).await;
+            assert!(evidence.unsettled() && !evidence.needs_review());
+            let poll = call("end", WRITE_STDIN_ID, json!({"session_id":14,"chars":""}));
+            evidence.observe(&rt, &poll, &result(&output[3..], None, false)).await;
+            assert!(evidence.needs_review() && !evidence.unsettled(), "{cmd}");
+            let [receipt] = evidence.tests() else { panic!("expected one list for {cmd}") };
+            assert_eq!(receipt.command.cmd, cmd);
+            assert_eq!(receipt.call.as_str(), "end");
+            assert_eq!(evidence.empty_reports().contains(&receipt.call), !ambiguous);
+            assert_eq!(evidence.ambiguous_reports().contains(&receipt.call), ambiguous);
+            assert!(evidence.history().fresh.is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn skipped_quiet_retry_after_checks_keeps_the_failed_list_across_runs() {
+        let rt = runtime();
+        let command = "git diff --check && pytest -qq";
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":command}));
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"F [100%]\n","stderr":"",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("failed"), &failed).await;
+        let history = evidence.history();
+        assert_eq!(history.failed.len(), 1);
+        let mut next = CommandEvidence::continuing(history.clone());
+        next.observe(&rt, &run("skipped"), &result("s [100%]\n", None, false))
+            .await;
+        assert!(next.needs_review() && next.has_prior_failure());
+        assert_eq!(next.empty_reports().len(), 1);
+        assert_eq!(next.history().failed, history.failed);
+        assert!(next.history().fresh.is_empty());
+        let mut last = CommandEvidence::continuing(next.history());
+        last.observe(&rt, &run("passed"), &result(". [100%]\n", None, false))
+            .await;
+        assert!(!last.needs_review());
+    }
+
+    #[tokio::test]
+    async fn check_prefix_failure_belongs_to_the_list_even_when_tests_never_started() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let chain = "git diff --check && cargo fmt --check && cargo test";
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":2,"stdout":"trailing whitespace","stderr":"",
+                "dropped_bytes":0,"truncated":false
+            })),
+        };
+        let pass = result("test result: ok. 1 passed; 0 failed", None, false);
+        for (i, cmd) in [
+            "cat report && cargo test",
+            "echo 'git diff --check && cargo test'",
+            "git diff --check && cargo test || true",
+            "git diff --check && cargo test --no-run",
+            "git diff --check && cargo test | cat",
+            "cargo fmt --all && cargo test",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(&format!("other-{i}"), EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                    &failed,
+                )
+                .await;
+        }
+        assert!(evidence.tests().is_empty() && !evidence.needs_review());
+        evidence.observe(&rt, &run("red", chain), &failed).await;
+        assert!(evidence.needs_review());
+        let [receipt] = evidence.tests() else {
+            panic!("expected failure of whole command")
+        };
+        assert_eq!(receipt.kind, ReceiptKind::List);
+        assert_eq!(receipt.exit, 2);
+        assert_eq!(receipt.command.cmd, chain);
+        let mut next = CommandEvidence::continuing(evidence.history());
+        next.observe(&rt, &run("part", "cargo test"), &pass).await;
+        assert!(next.has_prior_failure() && next.needs_review());
+        next.observe(&rt, &run("exact", chain), &pass).await;
+        assert!(!next.needs_review());
+    }
+
+    #[tokio::test]
     async fn checks_before_a_test_supply_context_without_settling_stale_or_failed_checks() {
         let rt = runtime();
         let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
@@ -1315,7 +1414,6 @@ mod tests {
             "cargo fmt --all && cargo test",
             "cargo fmt -- --check && echo 'cargo test'",
             "git diff --check && cargo test --no-run",
-            "git diff --check && npm test --if-present",
             "git diff --check && cargo test || true",
             "git diff --check && cargo test &&",
             "git diff --check && cargo test && cat $(pwd)",
@@ -1332,9 +1430,22 @@ mod tests {
                 .await;
             assert!(evidence.supplemental.is_none(), "{cmd}");
         }
-        evidence
+        // A failed list and its exact retry are primary evidence. Keep
+        // them separate from a successful sibling added as context only.
+        let mut retry = CommandEvidence::continuing(evidence.history());
+        retry
             .observe(&rt, &run("failed-check", chain), &failed)
             .await;
+        assert!(retry.supplemental.is_none());
+        assert_eq!(retry.history().failed.len(), 2);
+        retry
+            .observe(&rt, &run("partial", chain), &result("3 passed", None, true))
+            .await;
+        assert_eq!(retry.history().failed.len(), 2);
+        retry.observe(&rt, &run("fresh", chain), &pass).await;
+        assert_eq!(retry.history().failed, evidence.history().failed);
+        assert_eq!(retry.history().stale, evidence.history().stale);
+        assert!(retry.needs_review() && retry.supplemental.is_none());
         evidence
             .observe(&rt, &run("partial", chain), &result("3 passed", None, true))
             .await;
