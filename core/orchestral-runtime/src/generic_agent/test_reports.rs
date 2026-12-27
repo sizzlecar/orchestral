@@ -22,7 +22,7 @@ const IO_BUDGET: Duration = Duration::from_millis(250);
 
 // Keep the launch identity across polls. A command started before a
 // mutation cannot verify it, even if the terminal poll comes afterwards.
-#[derive(PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub(super) struct TestCommand {
     pub(super) cmd: String,
     pub(super) workdir: Option<String>,
@@ -54,6 +54,9 @@ pub(super) enum ReceiptKind {
     Direct,
     // Only the entire list has an exit status and a retry identity.
     List,
+    // A complete zero exit can become stale after a write. Until then
+    // it must not consume space reserved for required review evidence.
+    ObservedList,
     // These two kinds supply context only. Neither can settle any check.
     RetryContext,
     AmbiguousList,
@@ -298,17 +301,29 @@ impl CommandEvidence {
         if test.exit != 0 {
             self.failed.insert(test.call.clone());
         } else if !self.empty.contains(&test.call) {
-            let mut matching = self
-                .tests
-                .iter()
-                .filter(|other| other.command == test.command);
             if test.stale {
-                if !matching.any(|other| {
-                    other.exit == 0
+                // A later launch can finish first. Keep the newer receipt
+                // visible alongside the stale one in any subsequent review.
+                let fresh = self.tests.iter_mut().rev().find(|other| {
+                    other.command == test.command
+                        && !other.kind.context_only()
+                        && other.exit == 0
                         && other.complete
                         && !other.stale
                         && !self.empty.contains(&other.call)
-                }) {
+                });
+                if let Some(other) = fresh {
+                    if other.kind == ReceiptKind::ObservedList {
+                        other.kind = ReceiptKind::List;
+                        if self
+                            .supplemental
+                            .as_ref()
+                            .is_some_and(|extra| extra.call == other.call)
+                        {
+                            self.supplemental = None;
+                        }
+                    }
+                } else {
                     self.stale.insert(test.call.clone());
                 }
             } else if test.complete {
@@ -326,7 +341,11 @@ impl CommandEvidence {
                     }
                 }
                 if !self.stale.is_empty() {
-                    for other in matching {
+                    for other in self
+                        .tests
+                        .iter()
+                        .filter(|other| other.command == test.command)
+                    {
                         self.stale.remove(&other.call);
                     }
                 }
@@ -571,9 +590,25 @@ impl CommandEvidence {
                     {
                         // A terminal poll may only contain an output suffix.
                         Some(ReceiptKind::RetryContext)
+                    } else if list.is_some() && capture.is_complete() {
+                        Some(ReceiptKind::ObservedList)
                     } else {
                         None
                     };
+                    if matches!(kind, None | Some(ReceiptKind::ObservedList))
+                        && required
+                        && !empty
+                        && prior.is_none()
+                        && !changed
+                        && capture.is_complete()
+                        && self.related_test_chain(&command, code == 0)
+                    {
+                        self.supplemental = Some(TestChain {
+                            call: call.clone(),
+                            command: command.clone(),
+                            exit: code,
+                        });
+                    }
                     if let Some(kind) = kind {
                         self.review |= empty || kind == ReceiptKind::AmbiguousList;
                         self.record_test(
@@ -587,18 +622,6 @@ impl CommandEvidence {
                             },
                             receipts_at_launch,
                         );
-                    } else if required
-                        && !empty
-                        && prior.is_none()
-                        && !changed
-                        && capture.is_complete()
-                        && self.related_test_chain(&command, code == 0)
-                    {
-                        self.supplemental = Some(TestChain {
-                            call,
-                            command,
-                            exit: code,
-                        });
                     }
                 }
             }
@@ -772,6 +795,15 @@ mod tests {
         }
     }
 
+    fn list_identity(cmd: &str) -> Digest {
+        TestCommand {
+            cmd: cmd.into(),
+            workdir: None,
+            escalated: false,
+        }
+        .identity()
+    }
+
     #[tokio::test]
     async fn successful_test_before_edit_requires_review_until_repeated() {
         let rt = runtime();
@@ -789,6 +821,145 @@ mod tests {
         // A replayed edit is not a new write.
         evidence.observe(&rt, &edit, &result("", None, false)).await;
         assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn later_writes_invalidate_the_whole_successful_test_list_only() {
+        let rt = runtime();
+        let pass = result("1 passed", None, false);
+        for cmd in [
+            "git diff --check && pytest -q",
+            "pytest -q && git diff --check",
+        ] {
+            let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, &run("green"), &pass).await;
+            assert!(!first.needs_review());
+            let key = list_identity(cmd);
+            let history = first.history();
+            assert_eq!(history.fresh, BTreeSet::from([key.clone()]));
+            let mut resumed = CommandEvidence::continuing(history);
+            for (checks, inherited) in [(&mut first, false), (&mut resumed, true)] {
+                checks
+                    .observe(&rt, &call("write", FILE_EDIT_ID, json!({})), &pass)
+                    .await;
+                assert!(checks.needs_review());
+                assert_eq!(checks.has_prior_stale(), inherited);
+                assert_eq!(checks.stale_reports().len(), usize::from(!inherited));
+                assert_eq!(checks.history().stale, BTreeSet::from([key.clone()]));
+                for (id, args) in [
+                    ("member", json!({"cmd":"pytest -q"})),
+                    ("cwd", json!({"cmd":cmd,"workdir":"sub"})),
+                    (
+                        "grant",
+                        json!({"cmd":cmd,"sandbox_permissions":"require_escalated"}),
+                    ),
+                ] {
+                    checks
+                        .observe(&rt, &call(id, EXEC_COMMAND_ID, args), &pass)
+                        .await;
+                    assert!(checks.needs_review());
+                }
+                checks
+                    .observe(&rt, &run("cut"), &result("1 pass", None, true))
+                    .await;
+                assert!(checks.needs_review());
+                checks.observe(&rt, &run("exact"), &pass).await;
+                assert!(!checks.needs_review());
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn successful_list_polled_after_an_edit_still_predates_the_change() {
+        let rt = runtime();
+        let mut checks = CommandEvidence::default();
+        let cmd = "cargo fmt --check && cargo test --lib";
+        let run = call("start", EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        checks
+            .observe(&rt, &run, &result("", Some(55), false))
+            .await;
+        checks.edited();
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":55,"chars":""}));
+        checks
+            .observe(&rt, &poll, &result("1 passed", None, false))
+            .await;
+        assert!(checks.needs_review() && !checks.unsettled());
+        assert_eq!(
+            checks.stale_reports(),
+            &BTreeSet::from([ModelToolCallId::new("end")])
+        );
+        assert_eq!(checks.history().stale.len(), 1);
+        assert!(checks.history().fresh.is_empty());
+    }
+
+    #[tokio::test]
+    async fn ambiguous_list_never_supersedes_a_test_started_before_an_edit() {
+        let rt = runtime();
+        let cmd = "git diff --check && cargo test missing && echo done";
+        let launch = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":42,"chars":""}));
+        let empty = result(
+            "running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s
+done
+",
+            None,
+            false,
+        );
+        let pass = result("1 passed", None, false);
+        for poll_first in [false, true] {
+            let mut checks = CommandEvidence::default();
+            checks
+                .observe(&rt, &launch("start"), &result("", Some(42), false))
+                .await;
+            checks.edited();
+            if poll_first {
+                checks.observe(&rt, &poll, &pass).await;
+            }
+            checks.observe(&rt, &launch("ambiguous"), &empty).await;
+            if !poll_first {
+                checks.observe(&rt, &poll, &pass).await;
+            }
+            assert_eq!(checks.ambiguous_reports().len(), 1);
+            assert_eq!(checks.stale_reports().len(), 1);
+            let mut later = CommandEvidence::continuing(checks.history());
+            assert!(later.has_prior_stale());
+            later.observe(&rt, &launch("exact"), &pass).await;
+            assert!(!later.needs_review());
+        }
+    }
+
+    #[tokio::test]
+    async fn polling_order_cannot_hide_the_fresh_retest_of_a_stale_list() {
+        let rt = runtime();
+        let cmd = "pytest -q && git diff --check";
+        let launch = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let poll = call(
+            "old-end",
+            WRITE_STDIN_ID,
+            json!({"session_id":18,"chars":""}),
+        );
+        let pass = result("1 passed", None, false);
+        for poll_first in [false, true] {
+            let mut checks = CommandEvidence::default();
+            checks
+                .observe(&rt, &launch("old"), &result("", Some(18), false))
+                .await;
+            checks.edited();
+            if poll_first {
+                checks.observe(&rt, &poll, &pass).await;
+            }
+            checks.observe(&rt, &launch("fresh"), &pass).await;
+            if !poll_first {
+                checks.observe(&rt, &poll, &pass).await;
+            }
+            assert!(!checks.needs_review());
+            assert_eq!(checks.history().fresh, BTreeSet::from([list_identity(cmd)]));
+            let current = checks.tests().iter().find(|r| !r.stale).unwrap();
+            assert_eq!(current.call.as_str(), "fresh");
+            assert_eq!(current.kind, ReceiptKind::List);
+        }
     }
 
     #[tokio::test]
@@ -1199,10 +1370,14 @@ mod tests {
         assert_eq!(extra.call.as_str(), "chain");
         assert_eq!(extra.command.cmd, chain);
         assert_eq!(extra.exit, 7);
-        assert_eq!(evidence.tests().len(), 1);
+        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.tests()[1].kind, ReceiptKind::ObservedList);
         assert!(evidence.needs_review());
         assert_eq!(evidence.history().failed.len(), 1);
-        assert!(evidence.history().fresh.is_empty());
+        assert_eq!(
+            evidence.history().fresh,
+            BTreeSet::from([list_identity("pytest -k other && git diff --check")])
+        );
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
             .is_none());
@@ -1402,7 +1577,11 @@ mod tests {
         };
         let mut evidence = CommandEvidence::default();
         evidence.observe(&rt, &run("alone", chain), &pass).await;
-        assert!(!evidence.needs_review() && evidence.supplemental.is_none());
+        assert!(evidence.supplemental.is_none() && !evidence.needs_review());
+        assert_eq!(evidence.history().fresh.len(), 1);
+        // Start separately so the list below is a sibling, not an
+        // exact rerun of a check invalidated by the edit.
+        let mut evidence = CommandEvidence::default();
         evidence
             .observe(&rt, &run("red", "cargo test --workspace"), &failed)
             .await;
@@ -1455,10 +1634,15 @@ mod tests {
             let extra = evidence.supplemental.as_ref().expect("fresh test output");
             assert_eq!(extra.call.as_str(), id);
             assert_eq!(extra.command.cmd, cmd);
-            assert_eq!(evidence.tests().len(), 2);
+            assert_eq!(
+                evidence.tests().last().unwrap().kind,
+                ReceiptKind::ObservedList
+            );
             assert_eq!(evidence.stale_reports().len(), 1);
             assert_eq!(evidence.failed_reports().len(), 1);
-            assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
+            assert!(evidence.needs_review());
+            assert!(evidence.history().fresh.contains(&list_identity(cmd)));
+            assert!(!evidence.history().fresh.contains(&list_identity(suite)));
         }
         evidence.edited();
         assert!(evidence.supplemental.is_none());
@@ -1473,6 +1657,10 @@ mod tests {
         let pass = result("running 2 tests\ntest one ... ok\ntest two ... ok\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n",None,false);
         evidence.observe(&rt, &run("alone", suite), &pass).await;
         assert!(evidence.supplemental.is_none() && !evidence.needs_review());
+        assert_eq!(evidence.history().fresh.len(), 1);
+        // Start separately so the list below is a sibling, not an
+        // exact rerun of a check invalidated by the edit.
+        let mut evidence = CommandEvidence::default();
         let empty = result("running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n", None, false);
         evidence
             .observe(&rt, &run("empty", "cargo test -p lib absent"), &empty)
@@ -1511,12 +1699,24 @@ mod tests {
         let extra = evidence.supplemental.as_ref().unwrap();
         assert_eq!(extra.command.cmd, suite);
         assert_eq!(extra.exit, 0);
-        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(
+            evidence
+                .tests()
+                .iter()
+                .filter(|r| r.kind != ReceiptKind::ObservedList)
+                .count(),
+            2
+        );
         assert_eq!(evidence.empty_reports().len(), 2);
         assert!(evidence
             .empty_reports()
             .contains(&ModelToolCallId::new("zero")));
-        assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
+        assert!(evidence.needs_review());
+        assert!(evidence.history().fresh.contains(&list_identity(suite)));
+        assert!(!evidence
+            .history()
+            .fresh
+            .contains(&list_identity("cargo test -p lib")));
         assert!(CommandEvidence::continuing(evidence.history())
             .supplemental
             .is_none());
@@ -1577,7 +1777,8 @@ mod tests {
         evidence
             .observe(&rt, &poll, &result("1 passed", None, false))
             .await;
-        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.tests().len(), 3);
+        assert_eq!(evidence.tests()[2].kind, ReceiptKind::ObservedList);
         assert_eq!(evidence.failed_reports().len(), 2);
     }
 
@@ -1621,7 +1822,17 @@ mod tests {
                 &result("passed", None, true),
             )
             .await;
-        assert_eq!(evidence.tests().len(), 1);
+        // A different suite, directory or grant has its own edit marker,
+        // but supplies no retry context for this test.
+        assert_eq!(evidence.tests().len(), 4);
+        assert!(evidence.tests()[1..]
+            .iter()
+            .all(|t| t.kind == ReceiptKind::ObservedList));
+        assert_eq!(evidence.history().fresh.len(), 3);
+        assert!(evidence
+            .supplemental
+            .as_ref()
+            .is_none_or(|extra| extra.command.cmd != cmd));
         evidence
             .observe(
                 &rt,
@@ -1629,11 +1840,13 @@ mod tests {
                 &result("passed", None, false),
             )
             .await;
-        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.tests().len(), 5);
+        assert_eq!(evidence.tests()[4].kind, ReceiptKind::RetryContext);
         assert!(evidence.needs_review());
         evidence.edited();
-        assert!(evidence.tests()[1].stale);
-        assert_eq!(evidence.history().stale.len(), 1);
+        assert!(evidence.tests()[4].stale);
+        assert_eq!(evidence.history().stale.len(), 4);
+        assert!(!evidence.history().stale.contains(&list_identity(cmd)));
     }
 
     #[tokio::test]
@@ -1656,7 +1869,12 @@ mod tests {
                 .observe(&rt, &run, &result(&text, None, false))
                 .await;
             assert_eq!(evidence.needs_review(), review, "{text}");
-            assert!(evidence.history().fresh.is_empty());
+            let expected = if review {
+                BTreeSet::new()
+            } else {
+                BTreeSet::from([list_identity(cmd)])
+            };
+            assert_eq!(evidence.history().fresh, expected);
             if review {
                 assert_eq!(evidence.tests().len(), 1);
                 assert_eq!(evidence.tests()[0].command.cmd, cmd);

@@ -145,6 +145,11 @@ fn messages(
     let mut failed_list = false;
     let mut ambiguous_list = false;
     for test in reports.tests() {
+        // A clean list observation can already be supplied as optional
+        // context. Only promote it to a required receipt after an edit.
+        if test.kind == ReceiptKind::ObservedList && !test.stale {
+            continue;
+        }
         let id = &test.call;
         let mut receipt = json!({"command":{"cmd":test.command.cmd},"exit":test.exit});
         if test.kind == ReceiptKind::RetryContext {
