@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- On follow-up, a summary of observations from before a user correction
+  no longer takes priority over later tool results from that Run. This
+  includes summaries saved after the correction. History and token limits
+  are unchanged. Finish interrupted Runs with the old binary before
+  upgrading to context projection v21.
+
 - When an answer is withheld after a test check, the CLI and session
   journal distinguish an explicit rejection from a review timeout,
   interrupted stream, output limit, invalid verdict or skipped review.

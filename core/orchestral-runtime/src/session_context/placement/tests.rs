@@ -483,6 +483,174 @@ async fn artifact_exchanges_compact_atomically_and_keep_references_across_recomp
     );
 }
 
+async fn followup_after_correction(summary_after: u64) {
+    let fixture = Fixture::new();
+    append_input(
+        &fixture.store,
+        1,
+        "current",
+        "Inspect the original source".into(),
+    )
+    .await;
+    append_tool_exchange(&fixture.store, 1, "current", 3000).await;
+    let correction = "Use the replacement source instead.";
+    for position in 2..=4 {
+        if position == summary_after {
+            fixture
+                .append_summary(single_range(2), ModelRole::Assistant)
+                .await;
+        }
+        match position {
+            2 => append_input(&fixture.store, 2, "current", correction.into()).await,
+            3 => append_tool_exchange(&fixture.store, 2, "current", 1800).await,
+            _ => {}
+        }
+    }
+    fixture
+        .append(AgentSessionEvent::RunOutputCommitted {
+            request_id: ModelRequestId::new("updated"),
+            message: ModelMessage::text(ModelRole::Assistant, "I checked the replacement."),
+            usage: None,
+        })
+        .await;
+    append_input(&fixture.store, 3, "next", "What did you find?".into()).await;
+    let request = |budget| SessionContextRequest {
+        current_run_id: RunId::new("next"),
+        ..fixture.request(budget)
+    };
+    let full = fixture.engine().project(request(64_000)).await.unwrap();
+    let mut expected = full.messages.clone();
+    expected.retain(|m| !is_summary_context(m));
+    assert_eq!(full.messages.len(), expected.len() + 1);
+    let budget = JsonSizeTokenMeter::default()
+        .count_request_input(&expected, &[])
+        .unwrap();
+    assert!(budget < 4096);
+    let projected = fixture.engine().project(request(budget)).await.unwrap();
+    let restarted = fixture
+        .restart()
+        .await
+        .engine()
+        .project(request(budget))
+        .await
+        .unwrap();
+    assert_eq!(projected.messages, restarted.messages);
+    assert_eq!(projected.included_ranges, restarted.included_ranges);
+    assert_eq!(projected.deferred_ranges, restarted.deferred_ranges);
+    assert!(projected
+        .messages
+        .contains(&ModelMessage::text(ModelRole::User, correction)));
+    assert!(
+        projected.messages.iter().any(|m| m.role == ModelRole::Tool),
+        "lost the replacement source after a correction"
+    );
+    assert_eq!(projected.messages, expected);
+    assert_eq!(projected.used_input_tokens, budget);
+    assert_eq!(projected.deferred_ranges, [single_range(2)]);
+}
+
+#[tokio::test]
+async fn active_summary_before_a_correction_cannot_displace_later_evidence() {
+    followup_after_correction(2).await;
+}
+
+#[tokio::test]
+async fn delayed_summary_of_old_evidence_respects_the_correction() {
+    for position in [3, 4] {
+        followup_after_correction(position).await;
+    }
+}
+
+#[tokio::test]
+async fn correction_still_prefers_a_summary_of_the_updated_source() {
+    let fixture = Fixture::new();
+    append_input(
+        &fixture.store,
+        1,
+        "current",
+        "Read the initial source.".into(),
+    )
+    .await;
+    append_tool_exchange(&fixture.store, 1, "current", 3000).await;
+    append_input(&fixture.store, 2, "current", "Use the replacement.".into()).await;
+    append_tool_exchange(&fixture.store, 2, "current", 3000).await;
+    fixture
+        .append_summary(single_range(4), ModelRole::Assistant)
+        .await;
+    append_tool_exchange(&fixture.store, 3, "current", 1800).await;
+    // An older observation is compacted last. Both summaries have the
+    // same text, so assert selection using their original source ranges.
+    fixture
+        .append_summary(single_range(2), ModelRole::Assistant)
+        .await;
+    append_input(&fixture.store, 3, "next", "Which version?".into()).await;
+    let request = |limit, budget| SessionContextRequest {
+        current_run_id: RunId::new("next"),
+        history_limit: limit,
+        ..fixture.request(budget)
+    };
+    let engine = fixture.engine();
+    let tight = engine.project(request(8, 600)).await.unwrap();
+    assert!(tight.included_ranges.contains(&single_range(4)));
+    assert!(tight.deferred_ranges.contains(&single_range(2)));
+    assert!(tight.deferred_ranges.contains(&single_range(6)));
+    // A tight history limit still restricts eligibility by producer.
+    let bounded = engine.project(request(2, 64_000)).await.unwrap();
+    assert!(bounded.included_ranges.contains(&single_range(3)));
+    assert!(bounded.deferred_ranges.contains(&single_range(4)));
+    assert!(bounded.deferred_ranges.contains(&single_range(6)));
+}
+
+#[tokio::test]
+async fn correction_orders_active_and_historical_summaries_by_source() {
+    let fixture = Fixture::new();
+    append_input(&fixture.store, 1, "old", "Inspect the workspace.".into()).await;
+    append_input(&fixture.store, 2, "old", "Check both sources.".into()).await;
+    append_tool_exchange(&fixture.store, 1, "old", 64).await;
+    append_input(
+        &fixture.store,
+        3,
+        "current",
+        "Read the initial source.".into(),
+    )
+    .await;
+    append_tool_exchange(&fixture.store, 2, "current", 3000).await;
+    append_input(&fixture.store, 4, "current", "Use the replacement.".into()).await;
+    append_tool_exchange(&fixture.store, 3, "current", 1800).await;
+    // History maintenance and pressure compaction both publish in the
+    // current Run, even though their sources precede the correction.
+    fixture
+        .compactor()
+        .compact_if_needed(&AgentSessionId::new("session-1"), &RunId::new("current"))
+        .await
+        .unwrap()
+        .unwrap();
+    fixture
+        .append_summary(single_range(5), ModelRole::Assistant)
+        .await;
+    append_input(&fixture.store, 5, "next", "Which version?".into()).await;
+
+    // The two summaries, the correction and the corrected tool result
+    // share the history window. Only the latter pair fits the token cap.
+    let request = |budget| SessionContextRequest {
+        current_run_id: RunId::new("next"),
+        history_limit: 4,
+        ..fixture.request(budget)
+    };
+    let engine = fixture.engine();
+    let mut expected = engine.project(request(64_000)).await.unwrap().messages;
+    expected.retain(|m| !is_summary_context(m));
+    let budget = JsonSizeTokenMeter::default()
+        .count_request_input(&expected, &[])
+        .unwrap();
+    let tight = engine.project(request(budget)).await.unwrap();
+    assert!(
+        tight.included_ranges.contains(&single_range(7)),
+        "intervening compaction displaced the new read"
+    );
+    assert_eq!(tight.messages, expected);
+}
+
 #[tokio::test]
 async fn late_summary_producers_cannot_move_observations_across_surviving_facts() {
     for barrier in barriers() {

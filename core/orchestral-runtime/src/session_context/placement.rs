@@ -7,26 +7,55 @@ use super::*;
 pub(super) fn prefer_active_summary(
     window: &mut [&MessageGroup],
     records: &[AgentSessionRecord],
-    prior: &RunId,
+    anchor: u64,
 ) {
+    // The selected user input is already reserved, so it is absent from
+    // this window. Stop at its original position, including a later Steer
+    // within the same Run. Keep the original history limit and membership.
+    let prior = &records[(anchor - 1) as usize].run_id;
     let mut first_tool = 0;
+    let mut promotion = None;
+    let mut may_promote = true;
+    let mut delayed = false;
+    let mut end = 0;
     for (index, group) in window.iter().enumerate() {
         let Some(record) = group.producer(records) else {
-            return;
+            break;
         };
-        if &record.run_id != prior {
-            return;
+        if group.producer_seq <= anchor || &record.run_id != prior {
+            break;
         }
         match record.payload {
             AgentSessionEvent::RunOutputCommitted { .. }
             | AgentSessionEvent::RunOutputUnverified { .. } => first_tool = index + 1,
             AgentSessionEvent::ToolExchangeCommitted { .. } => {}
             AgentSessionEvent::ActiveRunCompactionCommitted { .. } => {
-                window[first_tool..=index].rotate_right(1);
-                return;
+                if group.logical_source.first_session_seq <= anchor {
+                    delayed = true;
+                } else if may_promote && promotion.is_none() {
+                    promotion = Some(first_tool..=index);
+                }
             }
-            _ => return,
+            AgentSessionEvent::CompactionCommitted { .. }
+                if group.logical_source.last_session_seq < anchor =>
+            {
+                // History maintenance is a barrier for promotion. Its
+                // publication must not hide newer evidence in this Run.
+                may_promote = false;
+                delayed = true;
+            }
+            _ => break,
         }
+        end = index + 1;
+    }
+    if let Some(span) = promotion {
+        window[span].rotate_right(1);
+    }
+    if delayed {
+        // A summary published after a correction can still represent only
+        // earlier observations. Defer those behind post-input evidence,
+        // preserving relative priority on each side of the boundary.
+        window[..end].sort_by_key(|g| g.logical_source.first_session_seq <= anchor);
     }
 }
 
