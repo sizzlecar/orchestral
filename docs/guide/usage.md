@@ -37,6 +37,8 @@ Direct package test entries include `test` and `run test` with npm, pnpm, Yarn a
 
 A failing `npm run test --if-present` also triggers review. A zero exit without script output cannot clear an earlier failure. A silent script may also trigger review. The runtime recognizes a standard npm test banner followed by a complete, flat, uncolored `node --test` report on stdout. Additional logs or mixed streams can prevent recognition.
 
+A pending review can also see the result of a successful `&&` chain starting with the same failed or stale check in the same directory and permission scope. For example, after a failed `cargo test`, the Agent might fix the code and run `cargo test && git diff --check`. Only a chain completed in one call with visible output can supplement the review. The combined exit alone cannot prove a test passed, clear the earlier failure, or satisfy an explicit requirement for the standalone test.
+
 For example, suppose the login test failed on the previous turn and only the date test ran on this turn. An accurate reply could say “The date test passed. The login test failed earlier and has not been rerun.” Those results do not establish that all tests passed.
 
 The Agent remembers the identities of direct tests that exited zero with a complete capture and no detected empty report. These records alone never satisfy a required check or trigger review. A read-only follow-up leaves them unchanged. If a later turn edits a file using a built-in editing tool, the earlier results become stale even after a restart. A successful retry clears only the matching command. Where several checks ran, the Agent may still report exactly what it tested and when.

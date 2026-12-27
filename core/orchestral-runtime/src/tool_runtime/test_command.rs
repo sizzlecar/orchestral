@@ -10,11 +10,29 @@ pub(crate) enum DirectTest {
 }
 
 impl DirectTest {
-    pub(crate) fn classify(command: &str, script_report: bool) -> Option<Self> {
+    fn words(command: &str) -> Option<Vec<String>> {
         if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')']) {
             return None;
         }
-        let words = shell_words::split(command).ok()?;
+        shell_words::split(command)
+            .ok()
+            .filter(|words| !words.is_empty())
+    }
+
+    // Restrict supplementary context to literal, nonempty AND lists.
+    // Split sections must parse independently, excluding quoted delimiters.
+    // This is not a shell evaluator or a source of verification credit.
+    pub(crate) fn conjunction_head(command: &str) -> Option<&str> {
+        let (first, rest) = command.split_once("&&")?;
+        Self::words(first)?;
+        for part in rest.split("&&") {
+            Self::words(part)?;
+        }
+        Some(first.trim())
+    }
+
+    pub(crate) fn classify(command: &str, script_report: bool) -> Option<Self> {
+        let words = Self::words(command)?;
         let mut args = words.iter().map(String::as_str).peekable();
         while args
             .next_if(|s| matches!(*s, "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1" | "NO_COLOR=1"))

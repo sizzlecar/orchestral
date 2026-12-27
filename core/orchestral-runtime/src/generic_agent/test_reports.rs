@@ -33,7 +33,11 @@ impl TestCommand {
     // Only this identity crosses a Run boundary. Model call IDs, background
     // process IDs, command text and output are all local to one Run.
     fn identity(&self) -> Digest {
-        let key = ("test-command/v1", &self.cmd, &self.workdir, self.escalated);
+        self.identity_for(&self.cmd)
+    }
+
+    fn identity_for(&self, cmd: &str) -> Digest {
+        let key = ("test-command/v1", cmd, &self.workdir, self.escalated);
         Digest::sha256(serde_json::to_vec(&key).expect("strings and booleans serialize"))
     }
 }
@@ -50,6 +54,9 @@ pub(super) struct TestReceipt {
     pub(super) command: TestCommand,
     pub(super) exit: i64,
     pub(super) stale: bool,
+    // An AND-list can help explain a result to the reviewer. Its exit
+    // status belongs to the whole list, never to a standalone retry.
+    pub(super) combined: bool,
     complete: bool,
 }
 
@@ -135,6 +142,9 @@ impl CommandEvidence {
     pub(super) fn history(&self) -> TestHistory {
         let mut history = self.prior.clone();
         for test in &self.tests {
+            if test.combined {
+                continue;
+            }
             if self.failed.contains(&test.call) {
                 history.failed.insert(test.command.identity());
             } else if self.stale.contains(&test.call) {
@@ -166,17 +176,40 @@ impl CommandEvidence {
             launch.changed = true;
         }
         for test in &mut self.tests {
-            if test.exit == 0 && !self.empty.contains(&test.call) {
+            if test.combined {
+                test.stale = true;
+            } else if test.exit == 0 && !self.empty.contains(&test.call) {
                 test.stale = true;
                 self.stale.insert(test.call.clone());
             }
         }
     }
 
+    // Keep the original scope and launch order. Do not include arbitrary
+    // commands in a review just because they contain the word "test".
+    fn combined_retry(&self, command: &TestCommand) -> bool {
+        let Some(first) = DirectTest::conjunction_head(&command.cmd) else {
+            return false;
+        };
+        let key = command.identity_for(first);
+        self.prior.failed.contains(&key)
+            || self.prior.stale.contains(&key)
+            || self.tests.iter().any(|previous| {
+                (self.failed.contains(&previous.call) || self.stale.contains(&previous.call))
+                    && previous.command.cmd == first
+                    && previous.command.workdir == command.workdir
+                    && previous.command.escalated == command.escalated
+            })
+    }
+
     fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize) {
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
         // that began before it. Keep both observations for other reviews.
+        if test.combined {
+            self.tests.push(test);
+            return;
+        }
         if test.exit != 0 {
             self.failed.insert(test.call.clone());
         } else if !self.empty.contains(&test.call) {
@@ -424,13 +457,25 @@ impl CommandEvidence {
                         self.empty.insert(call.clone());
                     }
                     // Success on a sibling isn't evidence for the empty suite.
-                    if entry.is_some() {
+                    // Only a single completed launch has its whole observation
+                    // on the same visible call. A late poll may contain only a
+                    // suffix or predate another failure received in the meantime.
+                    let combined = required
+                        && prior.is_none()
+                        && entry.is_none()
+                        && code == 0
+                        && !changed
+                        && self.needs_review()
+                        && capture.is_complete()
+                        && self.combined_retry(&command);
+                    if entry.is_some() || combined {
                         self.review |= empty;
                         self.record_test(
                             TestReceipt {
                                 call,
                                 command,
                                 exit: code,
+                                combined,
                                 stale: changed && code == 0 && !empty,
                                 complete: capture.is_complete(),
                             },
@@ -964,6 +1009,118 @@ mod tests {
         last.observe(&rt, &other("c"), &pass).await;
         assert!(!last.needs_review());
         assert!(!CommandEvidence::continuing(last.history()).needs_review());
+    }
+
+    #[tokio::test]
+    async fn combined_retry_supplies_context_but_never_resolves_a_failed_test() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"failed","dropped_bytes":0,"truncated":false
+            })),
+        };
+        let cmd = "cargo test --lib";
+        evidence.observe(&rt, &run("before", cmd), &failed).await;
+        let combined = "cargo test --lib && git diff --check";
+        let pass=result("running 1 test\ntest sample ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n",None,false);
+        evidence.observe(&rt, &run("after", combined), &pass).await;
+        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.tests()[1].command.cmd, combined);
+        assert!(evidence.needs_review());
+        assert_eq!(evidence.history().failed.len(), 1);
+        assert!(evidence.history().fresh.is_empty());
+        let mut resumed = CommandEvidence::continuing(evidence.history());
+        resumed.observe(&rt, &run("rerun", combined), &pass).await;
+        assert_eq!(resumed.tests().len(), 1);
+        assert!(resumed.has_prior_failure());
+        resumed.observe(&rt, &run("direct", cmd), &pass).await;
+        assert!(!resumed.needs_review());
+        assert_eq!(resumed.history().fresh.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn combined_retry_cannot_supersede_a_failure_observed_after_launch() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"pytest -q"}));
+        let failure = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"failed","dropped_bytes":0,"truncated":false
+            })),
+        };
+        evidence.observe(&rt, &check("first"), &failure).await;
+        let background = call(
+            "combined",
+            EXEC_COMMAND_ID,
+            json!({"cmd":"pytest -q && git diff --check"}),
+        );
+        evidence
+            .observe(&rt, &background, &result("", Some(21), false))
+            .await;
+        evidence.observe(&rt, &check("later"), &failure).await;
+        let poll = call("last", WRITE_STDIN_ID, json!({"session_id":21,"chars":""}));
+        evidence
+            .observe(&rt, &poll, &result("1 passed", None, false))
+            .await;
+        assert_eq!(evidence.tests().len(), 2);
+        assert_eq!(evidence.failed_reports().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn combined_retry_requires_the_same_scope_and_a_complete_conjunction() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let initial = call("start", EXEC_COMMAND_ID, json!({"cmd":"pytest -q"}));
+        evidence
+            .observe(&rt, &initial, &result("passed", None, false))
+            .await;
+        evidence.edited();
+        let cmd = "pytest -q && git status";
+        for (i, args) in [
+            json!({"cmd":"pytest -q || git status"}),
+            json!({"cmd":"pytest -q && git status; true"}),
+            json!({"cmd":"pytest -q && git status || true"}),
+            json!({"cmd":"pytest -q && git status | cat"}),
+            json!({"cmd":"pytest -q &&"}),
+            json!({"cmd":"pytest -q other && git status"}),
+            json!({"cmd":"pytest -q && 'unfinished"}),
+            json!({"cmd":cmd,"workdir":"other"}),
+            json!({"cmd":cmd,"sandbox_permissions":"require_escalated"}),
+            json!({"cmd":cmd,"session":{"kind":"tty"}}),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(&format!("other-{i}"), EXEC_COMMAND_ID, args),
+                    &result("passed", None, false),
+                )
+                .await;
+        }
+        evidence
+            .observe(
+                &rt,
+                &call("truncated", EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                &result("passed", None, true),
+            )
+            .await;
+        assert_eq!(evidence.tests().len(), 1);
+        evidence
+            .observe(
+                &rt,
+                &call("valid", EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                &result("passed", None, false),
+            )
+            .await;
+        assert_eq!(evidence.tests().len(), 2);
+        assert!(evidence.needs_review());
+        evidence.edited();
+        assert!(evidence.tests()[1].stale);
+        assert_eq!(evidence.history().stale.len(), 1);
     }
 
     #[tokio::test]

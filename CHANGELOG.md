@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Show a later successful command beginning with the same test followed
+  by `&&` to an already pending reply review. The combined output can
+  support an accurate report, but does not clear the recorded failure
+  or replace an explicitly required command.
+
 - Show absolute source line numbers for eligible `file_read` pages in the
   OpenAI-compatible default text format. Journals and edit inputs retain
   the original bytes. The text encoding and its recovery identity changed.
