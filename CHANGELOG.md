@@ -39,6 +39,11 @@
   The new draft review checkpoint events require an updated runtime.
   Complete interrupted work on the original version before upgrading.
 
+- Include direct package test commands such as `npm test`, `npm run test`,
+  `pnpm test`, `yarn test` and `bun test` in the default draft review.
+  A failed check or an edit after a successful check can trigger review.
+  A passing run of a different command cannot clear that check's failure.
+  Finish interrupted runs on the original version before upgrading.
 - Ask the model to overlap independent slow checks when safe, collect each
   exit and keep dependent commands sequential. The default instructions have
   changed. Resume interrupted runs with their original configuration.
