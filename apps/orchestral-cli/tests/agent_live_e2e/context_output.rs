@@ -198,7 +198,11 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
                     !additional
                 );
                 assert!(system.contains("Default to foreground with cmd alone"));
+                assert!(system.contains("wait in the same call even for a slow test"));
+                assert!(!system.contains("return_after_ms="));
+                assert!(!system.contains("Host verification"));
                 assert!(system.contains("independent slow checks safe to overlap"));
+                assert!(system.contains("sharing writable resources sequential"));
                 assert!(system.contains("batch write_stdin exit polls for all live checks"));
                 assert!(system.contains("Confirm success before dependent steps"));
                 let exec = request.body["tools"]

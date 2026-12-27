@@ -111,6 +111,7 @@ fn verification_arguments_follow_the_workspace_default_and_execute_at_the_primar
         assert_eq!(requests.len(), 2);
         assert_last_exit_zero(&requests[1].body);
         let system = requests[0].body["messages"][0]["content"].as_str().unwrap();
+        assert_eq!(system.matches("Host verification required").count(), 1);
         assert!(
             system.contains(&expected),
             "expected {expected} in {system}"
