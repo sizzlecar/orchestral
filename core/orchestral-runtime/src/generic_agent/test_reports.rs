@@ -88,6 +88,20 @@ pub(super) struct TestReceipt {
     // Within this Run only. A focused failure carries one case identity.
     // A successful suite carries its exact command and set of test names.
     named: Option<Digest>,
+    // Bounded, Run-local evidence for additions to a previously passing suite.
+    passed_cases: BTreeSet<Digest>,
+}
+
+impl TestReceipt {
+    // Once a passing selection is known, an unchanged command is insufficient:
+    // it might select a sibling after an edit. Compare in both poll orders.
+    fn refreshes_same_command(&self, earlier: &Self) -> bool {
+        self.command == earlier.command
+            && (earlier.named.is_none()
+                || self.named == earlier.named
+                || (!earlier.passed_cases.is_empty()
+                    && earlier.passed_cases.is_subset(&self.passed_cases)))
+    }
 }
 
 // Only command identities can outlive a Run. Never carry a receipt
@@ -414,24 +428,27 @@ impl CommandEvidence {
     // resolve a direct failure. Never resolve a failed command list here.
     fn match_recheck(
         &mut self,
-        test: &TestReceipt,
+        test: &mut TestReceipt,
         receipts_at_launch: usize,
         capture: &VerificationCapture,
     ) -> Option<Digest> {
-        if test.stale || self.empty.contains(&test.call) {
+        if self.empty.contains(&test.call) || (test.stale && test.exit != 0) {
             return None;
         }
         let names = capture.named_recheck(&test.command.cmd, test.exit)?;
+        // A late successful poll can describe a pre-edit selection, but
+        // cannot itself refresh any earlier command.
+        let current_pass = !test.stale && test.exit == 0;
         // Earlier Runs retain command identities, not output. A complete
         // named result after read-only checks can refresh that exact direct
         // command in the same scope. Keep failed and incomplete identities.
-        if test.exit == 0 && !self.prior.stale.is_empty() {
+        if current_pass && !self.prior.stale.is_empty() {
             let direct = DirectTest::report_command(&test.command.cmd);
             if direct != test.command.cmd {
                 self.prior.stale.remove(&test.command.identity_for(direct));
             }
         }
-        if test.exit == 0 && (!self.failed.is_empty() || !self.stale.is_empty()) {
+        if current_pass && (!self.failed.is_empty() || !self.stale.is_empty()) {
             for earlier in self.tests.iter().take(receipts_at_launch) {
                 let Some(key) = &earlier.named else { continue };
                 if earlier.command.workdir != test.command.workdir
@@ -449,7 +466,7 @@ impl CommandEvidence {
                     }
                 } else if (test.kind == ReceiptKind::Direct
                     || self.covered.get(&earlier.call) == Some(&names.fingerprint))
-                    && names.passed.contains(key)
+                    && names.settles_failure(key)
                     && self.failed.remove(&earlier.call)
                 {
                     self.covered
@@ -457,7 +474,12 @@ impl CommandEvidence {
                 }
             }
         }
-        (test.kind == ReceiptKind::Direct).then_some(names.fingerprint)
+        if test.kind != ReceiptKind::Direct {
+            return None;
+        }
+        let (key, cases) = names.into_selection();
+        test.passed_cases = cases;
+        Some(key)
     }
 
     fn mixed_repair(
@@ -498,7 +520,7 @@ impl CommandEvidence {
             self.tests.push(test);
             return;
         }
-        test.named = self.match_recheck(&test, receipts_at_launch, capture);
+        test.named = self.match_recheck(&mut test, receipts_at_launch, capture);
         if test.exit != 0 {
             self.failed.insert(test.call.clone());
         } else if !self.empty.contains(&test.call) {
@@ -506,7 +528,7 @@ impl CommandEvidence {
                 // A later launch can finish first. Keep the newer receipt
                 // visible alongside the stale one in any subsequent review.
                 let fresh = self.tests.iter_mut().rev().find(|other| {
-                    other.command == test.command
+                    other.refreshes_same_command(&test)
                         && !other.kind.context_only()
                         && other.exit == 0
                         && other.complete
@@ -561,7 +583,7 @@ impl CommandEvidence {
                     for other in self
                         .tests
                         .iter()
-                        .filter(|other| other.command == test.command)
+                        .filter(|other| test.refreshes_same_command(other))
                     {
                         self.stale.remove(&other.call);
                     }
@@ -874,6 +896,7 @@ impl CommandEvidence {
                                 stale: changed && !empty,
                                 complete: capture.is_complete(),
                                 named: None,
+                                passed_cases: BTreeSet::new(),
                             },
                             receipts_at_launch,
                             &capture,
@@ -1743,6 +1766,34 @@ done
                 evidence.observe(&rt, &run("restored"), &initial).await;
                 assert!(!evidence.needs_review());
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn oversized_selections_require_an_exact_recheck_instead_of_partial_coverage() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":PACKAGE}));
+        let suite = |n| {
+            let mut body = format!("running {n} tests\n");
+            for i in 0..n {
+                body.push_str(&format!("test numbers::case_{i} ... ok\n"));
+            }
+            body.push_str(&format!("\ntest result: ok. {n} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n"));
+            cargo_pass(&body, MAIN_LOG, false)
+        };
+        for (count, retained) in [(256, 256), (257, 0)] {
+            let mut evidence = CommandEvidence::default();
+            let pass = suite(count);
+            evidence.observe(&rt, &run("old"), &pass).await;
+            assert!(evidence.tests()[0].named.is_some());
+            assert_eq!(evidence.tests()[0].passed_cases.len(), retained);
+            evidence.edited();
+            evidence
+                .observe(&rt, &run("fewer"), &suite(count - 1))
+                .await;
+            assert!(evidence.needs_review());
+            evidence.observe(&rt, &run("same"), &pass).await;
+            assert!(!evidence.needs_review());
         }
     }
 

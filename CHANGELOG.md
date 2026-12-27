@@ -4,6 +4,14 @@
 
 ### Generic Agent
 
+- After an edit, rerunning a command with fewer or different named tests
+  keeps the original selection pending for review in the same Run. This
+  covers recognized Cargo and verbose unittest reports, including delayed
+  background results. Additions can be verified directly for selections
+  of up to 256 cases. Larger selections require an exact match to skip
+  review. Finish interrupted Runs with the prior binary before upgrading
+  to review evidence v12.
+
 - Session searches now show the first matching part of a long payload.
   Use the optional `match_offset` as `offset` without a JSON pointer to
   read from that match. The offset counts bytes in the readable record.
