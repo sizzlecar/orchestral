@@ -206,10 +206,25 @@ impl CommandEvidence {
             .collect()
     }
 
-    // Empty and ambiguous tests need a review even after a successful
-    // retry. A failed or stale test alone can still be resolved by a tool.
+    // Preserve the last tool opportunity for a lone failure or stale
+    // report. Once one failing case has actually passed but another check
+    // failed, leave room to report both outcomes and review the draft.
     pub(super) fn reserve_review_step(&self) -> bool {
-        self.review && !self.unsettled()
+        if self.unsettled() {
+            return false;
+        }
+        if self.review {
+            return true;
+        }
+        if self.failed.is_empty() || self.covered.is_empty() {
+            return false;
+        }
+        let history = self.history();
+        self.tests.iter().any(|test| {
+            self.covered.contains_key(&test.call)
+                && !self.failed.contains(&test.call)
+                && history.fresh.contains(&test.command.identity())
+        })
     }
 
     pub(super) fn needs_review(&self) -> bool {

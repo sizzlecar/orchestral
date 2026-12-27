@@ -117,8 +117,8 @@ pub struct GenericModelContextTrace {
     /// Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
-    /// A settled empty or ambiguous test requires a review even after
-    /// another tool call. Preserve the decision without rereading artifacts.
+    /// Reserve review for empty, ambiguous, or mixed repair results.
+    /// Preserve the decision without rereading artifacts.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reserve_review_step: bool,
     /// Stale test identities, including prior turns. No command text,
@@ -170,8 +170,16 @@ impl GenericModelContextTrace {
     }
 
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
+        // The runtime determines whether a local recheck covered the
+        // original failure. The checkpoint must retain both sides of a
+        // mixed result. Prior command identities alone are insufficient.
+        let mixed_repair = !self.failed_test_reports.is_empty()
+            && !self.failed_test_commands.is_empty()
+            && !self.fresh_test_commands.is_empty();
         if self.reserve_review_step
-            && ((self.empty_test_reports.is_empty() && self.ambiguous_test_reports.is_empty())
+            && ((!mixed_repair
+                && self.empty_test_reports.is_empty()
+                && self.ambiguous_test_reports.is_empty())
                 || !self.has_review_evidence())
         {
             return Err(GenericCheckpointError::InvalidData(
@@ -1873,6 +1881,30 @@ mod tests {
             let recovered: Vec<GenericCheckpointEvent> = serde_json::from_slice(&stored).unwrap();
             assert_eq!(review_phase(&recovered).is_ok(), valid);
         }
+    }
+
+    #[test]
+    fn mixed_repair_reservation_requires_local_failure_and_separate_current_result() {
+        let mut context = context_trace();
+        context.reserve_review_step = true;
+        let failed = Digest::sha256("failed");
+        context.failed_test_commands.insert(failed.clone());
+        context.fresh_test_commands.insert(Digest::sha256("passed"));
+        assert!(context.validate().is_err());
+        context
+            .failed_test_reports
+            .insert(ModelToolCallId::new("local"));
+        context.validate().unwrap();
+        let saved = serde_json::to_vec(&context).unwrap();
+        let restored: GenericModelContextTrace = serde_json::from_slice(&saved).unwrap();
+        restored.validate().unwrap();
+        assert_eq!(context, restored);
+        context.fresh_test_commands.clear();
+        assert!(context.validate().is_err());
+        context.fresh_test_commands.insert(failed);
+        assert!(context.validate().is_err());
+        context.failed_test_commands.clear();
+        assert!(context.validate().is_err());
     }
 
     #[test]
