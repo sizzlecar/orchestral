@@ -35,6 +35,8 @@ A recognized noninteractive test command that exits nonzero also triggers review
 
 Direct package test entries include `test` and `run test` with npm, pnpm, Yarn and Bun, plus `npm t` and `npm run-script test`. The full command matters. For example, passing `npm run test -- unit` leaves a previous failure of `npm run test -- integration` unresolved. Install commands, arbitrary script names, shell pipelines and compound commands fall outside this recognition. The command name alone cannot establish that a test ran.
 
+A failing `npm run test --if-present` also triggers review. A zero exit without script output cannot clear an earlier failure. A silent script may also trigger review. The runtime recognizes a standard npm test banner followed by a complete, flat, uncolored `node --test` report on stdout. Additional logs or mixed streams can prevent recognition.
+
 For example, suppose the login test failed on the previous turn and only the date test ran on this turn. An accurate reply could say “The date test passed. The login test failed earlier and has not been rerun.” Those results do not establish that all tests passed.
 
 The Agent remembers the identities of direct tests that exited zero with a complete capture and no detected empty report. These records alone never satisfy a required check or trigger review. A read-only follow-up leaves them unchanged. If a later turn edits a file using a built-in editing tool, the earlier results become stale even after a restart. A successful retry clears only the matching command. Where several checks ran, the Agent may still report exactly what it tested and when.

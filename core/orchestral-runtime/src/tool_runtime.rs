@@ -5,6 +5,7 @@
 
 mod artifact_observation;
 mod read_precondition;
+pub(crate) mod test_command;
 mod verification_capture;
 pub(crate) use artifact_observation::artifact_model_output;
 pub use artifact_observation::ArtifactReadObservation;

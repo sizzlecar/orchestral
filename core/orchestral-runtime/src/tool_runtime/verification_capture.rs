@@ -26,6 +26,18 @@ impl VerificationCapture {
         !self.incomplete
     }
 
+    // npm may emit diagnostics on stderr even when no script was found.
+    // A silent child is indistinguishable from a missing script. Only use
+    // this as a default review trigger, not an explicit verification failure.
+    pub(crate) fn no_script_output(&self) -> bool {
+        self.is_complete()
+            && self.stdout.trim().is_empty()
+            && self
+                .stderr
+                .lines()
+                .all(|line| line.trim().is_empty() || line.starts_with("npm "))
+    }
+
     pub(crate) fn unavailable(&mut self) {
         self.incomplete = true;
     }
@@ -95,8 +107,8 @@ impl VerificationCapture {
         {
             return Some(
                 stdout.len().saturating_add(stderr.len()) <= LIMIT
-                    && ((stderr.is_empty() && node::no_pass(stdout))
-                        || (stdout.is_empty() && node::no_pass(stderr))),
+                    && ((stderr.is_empty() && node::no_pass(stdout, command))
+                        || (stdout.is_empty() && node::no_pass(stderr, None))),
             );
         }
         if stdout.len().saturating_add(stderr.len()) <= LIMIT
@@ -337,6 +349,68 @@ mod tests {
         capture.observe(&output("", "x"));
         assert!(capture.incomplete);
         assert!(!capture.empty_tests());
+    }
+
+    #[test]
+    fn npm_preamble_requires_a_direct_test_and_a_complete_node_report() {
+        for report in [NODE_SPEC, NODE_TAP] {
+            for label in [
+                "test",
+                "reader@1.0.0 test",
+                "@tools/parser@2.0.0-beta.3 test",
+            ] {
+                let text = format!("\n> {label}\n> node --test tests/*.test.js\n\n{report}");
+                for cmd in [
+                    "npm test",
+                    "/bin/npm run test --if-present",
+                    "npm t",
+                    "npm run-script test",
+                ] {
+                    assert_eq!(
+                        VerificationCapture::runner_evidence(Some(cmd), &text, ""),
+                        Some(true)
+                    );
+                    assert_eq!(
+                        VerificationCapture::runner_evidence(
+                            Some(cmd),
+                            &text.replace('\n', "\r\n"),
+                            ""
+                        ),
+                        Some(true)
+                    );
+                }
+                for cmd in [
+                    None,
+                    Some("node --test"),
+                    Some("npm run other"),
+                    Some("npm test && npm test"),
+                    Some("cat result"),
+                ] {
+                    assert_eq!(
+                        VerificationCapture::runner_evidence(cmd, &text, ""),
+                        Some(false)
+                    );
+                }
+                for other in [
+                    text.replace("node --test", "echo node --test"),
+                    text.replace("node --test", "node --test && node --test"),
+                    text.replace("node --test", "node --test-only"),
+                    text.replacen(label, "pretest", 1),
+                    format!("extra\n{text}"),
+                    format!("{text}{PASS}"),
+                    text.replace("pass 0", "pass 1"),
+                ] {
+                    assert_eq!(
+                        VerificationCapture::runner_evidence(Some("npm test"), &other, ""),
+                        Some(false)
+                    );
+                }
+                assert_eq!(
+                    VerificationCapture::runner_evidence(Some("npm test"), &text, "other"),
+                    Some(false)
+                );
+            }
+        }
     }
 
     #[test]
