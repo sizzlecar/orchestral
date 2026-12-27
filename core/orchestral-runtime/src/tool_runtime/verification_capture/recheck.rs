@@ -13,16 +13,32 @@ struct NamedRun {
     cases: BTreeSet<String>,
 }
 
-/// Keep only digests past parsing. A receipt retains a single fingerprint,
-/// not the full test log or a list of potentially thousands of names.
+/// Retain at most this many case digests per successful direct receipt.
+/// Larger suites can still be matched by their exact fingerprint.
+const MAX_TRACKED_CASES: usize = 256;
+
 pub(crate) struct Recheck {
     pub(crate) fingerprint: Digest,
-    pub(crate) passed: BTreeSet<Digest>,
+    passed: BTreeSet<Digest>,
+    can_settle_failure: bool,
     // Discarded after comparing this command with earlier receipts.
     package: Option<NamedRun>,
 }
 
 impl Recheck {
+    pub(crate) fn settles_failure(&self, key: &Digest) -> bool {
+        self.can_settle_failure && self.passed.contains(key)
+    }
+
+    pub(crate) fn into_selection(self) -> (Digest, BTreeSet<Digest>) {
+        let cases = if self.passed.len() <= MAX_TRACKED_CASES {
+            self.passed
+        } else {
+            BTreeSet::new()
+        };
+        (self.fingerprint, cases)
+    }
+
     pub(crate) fn refreshes(&self, command: &str, earlier: &Digest) -> bool {
         let Some(package) = &self.package else {
             return false;
@@ -102,18 +118,15 @@ impl VerificationCapture {
             return Some(Recheck {
                 fingerprint: report.key(report.cases.first()?),
                 passed: BTreeSet::new(),
+                can_settle_failure: false,
                 package: None,
             });
         }
-        let passed = if can_settle_failure {
-            report.cases.iter().map(|name| report.key(name)).collect()
-        } else {
-            BTreeSet::new()
-        };
         Some(Recheck {
             fingerprint: fingerprint(cmd, &report.cases),
+            passed: report.cases.iter().map(|name| report.key(name)).collect(),
+            can_settle_failure,
             package: (cargo && command == report.runner).then_some(report),
-            passed,
         })
     }
 }
