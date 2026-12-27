@@ -760,6 +760,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                             Some(format!("{} ({})", issue, failure.code));
                                         review_failure = Some(failure);
                                     }
+                                    None if model_step_limit == Some(round) => {
+                                        verification_issue =
+                                            Some(draft_review::step_limit_issue(evidence));
+                                    }
                                     Some(draft_review::Verdict::Reject) | None => {
                                         verification_issue = Some(issue.to_owned());
                                     }

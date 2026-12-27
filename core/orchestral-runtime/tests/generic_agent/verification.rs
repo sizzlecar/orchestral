@@ -4,6 +4,7 @@ use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerifi
 #[derive(Clone, Copy, PartialEq)]
 enum Review {
     Reject,
+    NoSteps,
     MissingUsage,
     Allow,
     Truncated,
@@ -52,6 +53,7 @@ impl ModelBackend for VerificationModel {
             assert_eq!(request.messages.len(), 2);
             let (cap, verdict, reason) = match self.review {
                 Review::Reject => (2048, "REJECT", ModelFinishReason::Stop),
+                Review::NoSteps => panic!("review exceeded the model step limit"),
                 Review::MissingUsage => (64 - 2 * 4, "ALLOW", ModelFinishReason::Stop),
                 Review::Allow => {
                     output_tokens = 900;
@@ -118,10 +120,11 @@ impl ModelBackend for VerificationModel {
 async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    use Review::{Allow, MissingUsage, Reject, Truncated};
+    use Review::{Allow, MissingUsage, NoSteps, Reject, Truncated};
     for (explicit, exit, stdout, review, expected_issue, calls) in [
         (true, 7, "", Reject, Some("verification_failed:"), 2),
         (false, 7, "", Reject, Some("verification_failed:"), 3),
+        (false, 7, "", NoSteps, Some("verification_failed:"), 2),
         (false, 7, "", Allow, None, 3),
         (false, 7, "", Truncated, Some("verification_failed:"), 3),
         (true, 0, empty, Reject, Some("verification_empty:"), 2),
@@ -180,6 +183,9 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         });
         if review == Truncated {
             config.reserved_output_tokens = 1024;
+        }
+        if review == NoSteps {
+            config.continuation.max_model_steps = Some(2);
         }
         let omit_review_usage = review == MissingUsage;
         let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
@@ -257,6 +263,10 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                     } => {
                         assert!(!omit_review_usage);
                         assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
+                        assert_eq!(
+                            reason.contains("No model steps remained"),
+                            review == NoSteps
+                        );
                         assert!(outputs.is_empty());
                         let usage = partial.usage.unwrap();
                         assert_eq!(usage.input_tokens, Some(calls * 11));

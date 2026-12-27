@@ -238,6 +238,14 @@ impl CommandEvidence {
         &self.failed
     }
 
+    // Only edited() puts a covered failure back into the pending set.
+    // A new failure has its own call ID, even for the same command.
+    pub(super) fn failures_only_from_edits(&self) -> bool {
+        !self.failed.is_empty()
+            && !self.has_prior_failure()
+            && self.failed.iter().all(|id| self.covered.contains_key(id))
+    }
+
     pub(super) fn continuing(prior: TestHistory) -> Self {
         Self {
             prior,
@@ -1674,6 +1682,16 @@ done
         );
         evidence.edited();
         assert!(evidence.needs_review());
+        let issue = draft_review::step_limit_issue(&evidence);
+        assert!(issue.starts_with("verification_failed:"));
+        assert!(issue.contains("passed before the last edit"));
+        assert!(issue.contains("No model steps remained"));
+        evidence
+            .observe(&rt, &run("failed-again", FOCUS), &fail)
+            .await;
+        let issue = draft_review::step_limit_issue(&evidence);
+        assert!(issue.contains("exited unsuccessfully"));
+        assert!(!issue.contains("passed before the last edit"));
         let mut resumed = CommandEvidence::continuing(prior);
         resumed.observe(&rt, &run("green", SUITE), &pass).await;
         assert!(resumed.has_prior_failure());
