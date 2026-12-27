@@ -119,12 +119,33 @@ pub(super) fn same_effect(
     use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
     use std::path::Path;
 
-    if !matches!(tool_id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
+    if tool_id == WRITE_STDIN_ID {
+        // A send followed by EOF can have partially completed. A retry
+        // must not repeat either action by changing the other argument.
+        let Some(id) = prior["session_id"].as_u64() else {
+            return prior == next;
+        };
+        if next["session_id"] != id {
+            return false;
+        }
+        return match (
+            crate::tools::session_input(prior),
+            crate::tools::session_input(next),
+        ) {
+            (Ok(None), Ok(None)) => true,
+            (Ok(Some(left)), Ok(Some(right))) => {
+                (left.close_stdin && right.close_stdin)
+                    || (!left.chars.is_empty() && left.chars == right.chars)
+            }
+            _ => prior == next,
+        };
+    }
+    if tool_id != EXEC_COMMAND_ID {
         return prior == next;
     }
     let identity = |args: &serde_json::Value| {
         let mut args = args.clone();
-        if tool_id == EXEC_COMMAND_ID && args.get("session").is_some() {
+        if args.get("session").is_some() {
             let Ok(launch) = crate::tools::CommandLaunch::parse(&args) else {
                 return args;
             };
@@ -136,27 +157,25 @@ pub(super) fn same_effect(
             for key in ["wait_mode", "yield_time_ms", "max_output_tokens"] {
                 map.remove(key);
             }
-            if tool_id == EXEC_COMMAND_ID {
-                map.remove("justification");
-                // Both forms require the same default workspace. Compare only
-                // dot components, without resolving links or parent paths.
-                if map
-                    .get("workdir")
-                    .and_then(|value| value.as_str())
-                    .is_some_and(|dir| Path::new(dir) == Path::new("."))
-                {
-                    map.remove("workdir");
-                }
-                map.entry("tty").or_insert(false.into());
-                // A PTY supplies its own input. For a pipe the default is closed.
-                if map.get("tty") == Some(&serde_json::Value::Bool(true)) {
-                    map.remove("stdin_open");
-                } else {
-                    map.entry("stdin_open").or_insert(false.into());
-                }
-                map.entry("sandbox_permissions")
-                    .or_insert("use_default".into());
+            map.remove("justification");
+            // Both forms require the same default workspace. Compare only
+            // dot components, without resolving links or parent paths.
+            if map
+                .get("workdir")
+                .and_then(|value| value.as_str())
+                .is_some_and(|dir| Path::new(dir) == Path::new("."))
+            {
+                map.remove("workdir");
             }
+            map.entry("tty").or_insert(false.into());
+            // A PTY supplies its own input. For a pipe the default is closed.
+            if map.get("tty") == Some(&serde_json::Value::Bool(true)) {
+                map.remove("stdin_open");
+            } else {
+                map.entry("stdin_open").or_insert(false.into());
+            }
+            map.entry("sandbox_permissions")
+                .or_insert("use_default".into());
         }
         args
     };
@@ -283,6 +302,47 @@ mod tests {
                 kind == "background"
             );
         }
+    }
+
+    #[test]
+    fn stdin_retry_cannot_repeat_the_same_input_or_close_via_another_form() {
+        use crate::tools::WRITE_STDIN_ID;
+        let poll = json!({"session_id":3});
+        let close = json!({"session_id":3,"close_stdin":true});
+        let send = json!({"session_id":3,"chars":"one"});
+        let both = json!({"session_id":3,"chars":"one","close_stdin":true});
+        for (prior, next) in [
+            (
+                &poll,
+                json!({"session_id":3,"chars":"","close_stdin":false}),
+            ),
+            (
+                &close,
+                json!({"session_id":3,"chars":"","close_stdin":true,"wait_mode":"output"}),
+            ),
+            (
+                &send,
+                json!({"session_id":3,"chars":"one","close_stdin":false,"yield_time_ms":50}),
+            ),
+            (&send, both.clone()),
+            (&close, both.clone()),
+        ] {
+            assert!(same_effect(WRITE_STDIN_ID, prior, &next));
+            assert!(same_effect(WRITE_STDIN_ID, &next, prior));
+        }
+        assert!(!same_effect(WRITE_STDIN_ID, &poll, &close));
+        assert!(!same_effect(WRITE_STDIN_ID, &poll, &both));
+        assert!(!same_effect(WRITE_STDIN_ID, &send, &close));
+        assert!(!same_effect(
+            WRITE_STDIN_ID,
+            &send,
+            &json!({"session_id":3,"chars":"two"})
+        ));
+        assert!(!same_effect(
+            WRITE_STDIN_ID,
+            &both,
+            &json!({"session_id":4,"chars":"one","close_stdin":true})
+        ));
     }
 
     #[test]

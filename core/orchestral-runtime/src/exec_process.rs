@@ -122,6 +122,14 @@ pub enum ExecProcessError {
     Io(String),
 }
 
+/// A single input operation. For pipes the optional final bytes and EOF
+/// share the same write lock. An ordinary poll carries no operation.
+#[derive(Clone, Copy)]
+pub(crate) struct ExecInput<'a> {
+    pub chars: &'a str,
+    pub close_stdin: bool,
+}
+
 type SessionKey = (RunId, ExecSessionId);
 
 #[derive(Clone)]
@@ -357,22 +365,26 @@ impl PipeSession {
         }))
     }
 
-    async fn send(&self, input: &str) -> Result<(), ExecProcessError> {
-        if input.is_empty() {
-            return Ok(());
-        }
-        let mut stdin = self.stdin.lock().await;
-        let stdin = stdin
+    async fn send(&self, input: ExecInput<'_>) -> Result<(), ExecProcessError> {
+        let mut guard = self.stdin.lock().await;
+        let stdin = guard
             .as_mut()
-            .ok_or_else(|| ExecProcessError::Io("exec stdin is closed".to_owned()))?;
-        stdin
-            .write_all(input.as_bytes())
-            .await
-            .map_err(|error| ExecProcessError::Io(error.to_string()))?;
-        stdin
-            .flush()
-            .await
-            .map_err(|error| ExecProcessError::Io(error.to_string()))
+            .ok_or_else(|| ExecProcessError::Invalid("exec stdin is closed".to_owned()))?;
+        if !input.chars.is_empty() {
+            stdin
+                .write_all(input.chars.as_bytes())
+                .await
+                .map_err(|error| ExecProcessError::Io(error.to_string()))?;
+            stdin
+                .flush()
+                .await
+                .map_err(|error| ExecProcessError::Io(error.to_string()))?;
+        }
+        if input.close_stdin {
+            // Drop only the writer. Keep draining the child and its output.
+            guard.take();
+        }
+        Ok(())
     }
 
     async fn poll(
@@ -725,6 +737,10 @@ impl ProcessSupervisor {
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
     ) -> Result<ExecPollResult, ExecProcessError> {
+        let input = input.map(|chars| ExecInput {
+            chars,
+            close_stdin: false,
+        });
         self.poll_with_stream_position(run_id, session_id, input, options, cancellation, None)
             .await
             .map(|(result, _)| result)
@@ -738,7 +754,7 @@ impl ProcessSupervisor {
         &self,
         run_id: &RunId,
         session_id: ExecSessionId,
-        input: Option<&str>,
+        input: Option<ExecInput<'_>>,
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
         idle_limit: Option<Duration>,
@@ -755,7 +771,12 @@ impl ProcessSupervisor {
         // Subscribe before checking the status. Closing the Run must also
         // release a pending writer when the child isn't reading its pipe.
         let status_changed = session.lifecycle.changed.notified();
-        let requested_input = input.filter(|input| !input.is_empty());
+        if session.tty && input.is_some_and(|input| input.close_stdin) {
+            return Err(ExecProcessError::Invalid(
+                "close_stdin requires a pipe".to_owned(),
+            ));
+        }
+        let requested_input = input.filter(|input| input.close_stdin || !input.chars.is_empty());
         let input_to_deliver = if requested_input.is_some() {
             match session.lifecycle.status()? {
                 ExecSessionStatus::Running => requested_input,
@@ -806,7 +827,7 @@ impl ProcessSupervisor {
                     let pty = self.pty.clone();
                     let run_id = run_id.clone();
                     let process_id = process_id.clone();
-                    let input = input.to_owned();
+                    let input = input.chars.to_owned();
                     tokio::task::spawn_blocking(move || pty.send(&run_id, &process_id, &input))
                         .await
                         .map_err(|error| ExecProcessError::Io(error.to_string()))?

@@ -765,7 +765,7 @@ impl CommandEvidence {
             Some(id) => self
                 .pending
                 .remove(&id)
-                .filter(|_| args.get("chars").is_none_or(|s| s == "")),
+                .filter(|_| super::verification::is_stdin_poll(args)),
             None if !self.metadata_only => args["cmd"].as_str().map(|cmd| PendingCommand {
                 command: TestCommand {
                     cmd: cmd.to_owned(),
@@ -3799,6 +3799,43 @@ done
             .await;
         assert!(reports.needs_review());
         assert!(!reports.unsettled());
+    }
+
+    #[tokio::test]
+    async fn closing_stdin_breaks_test_evidence_even_if_exit_arrives_on_a_later_poll() {
+        let rt = runtime();
+        for (args, passive) in [
+            (json!({"session_id":7,"close_stdin":false}), true),
+            (json!({"session_id":7,"close_stdin":true}), false),
+            (json!({"session_id":7,"chars":"","close_stdin":true}), false),
+            (
+                json!({"session_id":7,"chars":"data","close_stdin":true}),
+                false,
+            ),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let run = call("start", EXEC_COMMAND_ID, json!({"cmd":"pytest -q"}));
+            evidence
+                .observe(&rt, &run, &result("", Some(7), false))
+                .await;
+            let input = call("input", WRITE_STDIN_ID, args);
+            evidence
+                .observe(&rt, &input, &result("", Some(7), false))
+                .await;
+            assert!(evidence.unsettled());
+            let done = call("done", WRITE_STDIN_ID, json!({"session_id":7}));
+            evidence
+                .observe(&rt, &done, &result("1 passed in 0.01s", None, false))
+                .await;
+            assert!(!evidence.unsettled());
+            assert_eq!(
+                evidence
+                    .history()
+                    .fresh
+                    .contains(&list_identity("pytest -q")),
+                passive
+            );
+        }
     }
 
     #[tokio::test]
