@@ -1126,6 +1126,74 @@ fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
 }
 
 #[test]
+fn explicit_pipe_eof_drains_the_same_process_with_or_without_final_input() {
+    let _guard = local_e2e_guard();
+    for final_input in [None, Some("last")] {
+        let workspace = TestWorkspace::new("pipe-eof");
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                // Pause after emitting the EOF marker to distinguish waiting for exit
+                // from returning as soon as the first output chunk is available.
+                openai_tool_response(
+                    "launch",
+                    "exec_command",
+                    json!({
+                        "cmd": "echo start >> starts; printf ready; cat; printf eof; sleep 0.2; exit 7",
+                        "session": {"kind": "pipe"}
+                    }),
+                )
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let output = &results.last().unwrap()["result"];
+                assert_eq!(output["alive"], true, "{output}");
+                assert_eq!(output["stdout"], "ready");
+                openai_tool_response(
+                    "first",
+                    "write_stdin",
+                    json!({"session_id":output["session_id"],"chars":"first"}),
+                )
+            }),
+            Box::new(move |request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let output = &results.last().unwrap()["result"];
+                assert_eq!(output["alive"], true, "{output}");
+                assert_eq!(output["stdout"], "first");
+                let mut args = json!({
+                    "session_id": output["session_id"], "close_stdin": true, "yield_time_ms": 5000
+                });
+                if let Some(chars) = final_input {
+                    args["chars"] = json!(chars);
+                }
+                openai_tool_response("finish", "write_stdin", args)
+            }),
+            Box::new(move |request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let output = &results.last().unwrap()["result"];
+                assert_eq!(output["exit_code"], 7, "{output}");
+                assert_eq!(
+                    output["stdout"],
+                    format!("{}eof", final_input.unwrap_or_default())
+                );
+                assert!(output.get("session_id").is_none());
+                openai_text_response("Observed failure")
+            }),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "pipe-eof", "Observe the command", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(server.join().unwrap().len(), 4);
+        assert_eq!(
+            fs::read_to_string(workspace.path("starts")).unwrap(),
+            "start\n"
+        );
+    }
+}
+
+#[test]
 fn tui_steer_yields_the_running_command_without_restarting_it() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("command-steer");

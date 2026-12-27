@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- A command started with an open pipe can now receive EOF via
+  `write_stdin` with `close_stdin: true`. The same call can send the last
+  bytes. Empty polls keep the pipe open. Closing a pipe uses the original
+  command's permissions and cannot count as passive test observation.
+  Finish interrupted runs with the previous binary before upgrading the
+  command tool contract.
+
 - After an edit in a later turn, rerunning the same command must still
   cover the original named tests to skip draft review. This applies to
   recognized Cargo and verbose unittest reports, including a retry after

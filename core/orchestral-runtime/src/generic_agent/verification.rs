@@ -8,6 +8,12 @@ use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 use orchestral_core::tool_protocol::EffectScope;
 use serde_json::Value;
 
+// Closing a pipe can cause the child to act even when no bytes are sent.
+// A malformed historical argument cannot establish a passive observation.
+pub(super) fn is_stdin_poll(args: &Value) -> bool {
+    matches!(crate::tools::session_input(args), Ok(None))
+}
+
 /// Host-selected command required for delivery in each Run on this provider.
 /// The model sees the command and, when required, its directory. Do not embed secrets.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -50,7 +56,7 @@ impl CommandVerification {
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \
-             Wait for exit code 0. Empty or entirely ignored test suites do not verify a change. If still running, poll its session with write_stdin and empty chars. \
+             Wait for exit code 0. Empty or entirely ignored test suites do not verify a change. If still running, poll its session with write_stdin without sending input or closing stdin. \
              Investigate failures, fix and rerun within budget. If blocked, explain the blocker. \
              All Host permissions and approvals still apply."
         )
@@ -199,7 +205,7 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             let poll = id == WRITE_STDIN_ID
                 && name == "write_stdin"
                 && matches!(evidence, Evidence::Pending(session) if arguments["session_id"] == session)
-                && arguments.get("chars").is_none_or(|chars| chars == "");
+                && is_stdin_poll(arguments);
             let verification = (check && id == EXEC_COMMAND_ID) || poll;
             if !verification
                 && effect.prepared.effect_scopes.iter().all(|scope| {
@@ -278,4 +284,29 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
         }
     }
     evidence.issue()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_stdin_poll;
+    use serde_json::json;
+
+    #[test]
+    fn only_observation_can_continue_a_pending_verification() {
+        for args in [
+            json!({"session_id":1}),
+            json!({"session_id":1, "chars":"", "close_stdin":false, "wait_mode":"completion"}),
+        ] {
+            assert!(is_stdin_poll(&args));
+        }
+        for args in [
+            json!({"session_id":1, "chars":"input"}),
+            json!({"session_id":1, "close_stdin":true}),
+            json!({"session_id":1, "chars":"", "close_stdin":true}),
+            json!({"session_id":1, "chars":null}),
+            json!({"session_id":1, "close_stdin":"false"}),
+        ] {
+            assert!(!is_stdin_poll(&args));
+        }
+    }
 }

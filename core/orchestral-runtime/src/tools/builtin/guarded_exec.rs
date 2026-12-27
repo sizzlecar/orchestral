@@ -16,7 +16,7 @@ use orchestral_core::tool_protocol::{
 use serde_json::{json, Map, Value};
 
 use crate::exec_process::{
-    ExecPollResult, ExecProcessError, ExecSessionId, ExecSessionStatus, ExecSpawnSpec,
+    ExecInput, ExecPollResult, ExecProcessError, ExecSessionId, ExecSessionStatus, ExecSpawnSpec,
     ExecWaitMode, ExecWaitOptions, ProcessSupervisor,
 };
 use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor, ToolArtifactStore};
@@ -975,6 +975,46 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 }
 
+pub(crate) fn session_input(arguments: &Value) -> Result<Option<ExecInput<'_>>, ToolOutcome> {
+    let chars = match arguments.get("chars") {
+        Some(Value::String(input)) => input.as_str(),
+        Some(_) => return Err(rejected("exec_input_invalid", "chars must be a string")),
+        None => "",
+    };
+    let close_stdin = match arguments.get("close_stdin") {
+        Some(Value::Bool(value)) => *value,
+        Some(_) => {
+            return Err(rejected(
+                "exec_input_invalid",
+                "close_stdin must be a boolean",
+            ))
+        }
+        None => false,
+    };
+    Ok((close_stdin || !chars.is_empty()).then_some(ExecInput { chars, close_stdin }))
+}
+
+fn input_summary(session_id: u64, input: Option<ExecInput<'_>>) -> String {
+    match input {
+        None => format!("Poll exec session {session_id}"),
+        Some(ExecInput {
+            chars: "",
+            close_stdin: true,
+        }) => format!("Close stdin for exec session {session_id}"),
+        Some(input) => {
+            let action = if input.close_stdin {
+                "Send final input and close stdin for"
+            } else {
+                "Send input to"
+            };
+            format!(
+                "{action} exec session {session_id}: {}",
+                display_payload(input.chars)
+            )
+        }
+    }
+}
+
 #[async_trait]
 impl GuardedToolExecutor for GuardedWriteStdinExecutor {
     fn model_output_contract(&self) -> Value {
@@ -999,7 +1039,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
 
     fn planning_contract(&self) -> Value {
         json!({
-            "contract": "orchestral.write-stdin-operation-planner/v3"
+            "contract": "orchestral.write-stdin-operation-planner/v4"
         })
     }
 
@@ -1019,17 +1059,20 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
                 "session_id must be a positive integer",
             ));
         };
-        let has_input = invocation
-            .arguments
-            .get("chars")
-            .and_then(Value::as_str)
-            .is_some_and(|chars| !chars.is_empty());
+        let input = session_input(&invocation.arguments)?;
+        let has_input = input.is_some();
         let session_id = ExecSessionId::new(session_id)
             .map_err(|error| rejected("exec_session_invalid", error.to_string()))?;
         let snapshot = self
             .manager
             .snapshot(&invocation.run_id, session_id)
             .map_err(|error| rejected("exec_session_unavailable", error.to_string()))?;
+        if snapshot.tty && input.is_some_and(|input| input.close_stdin) {
+            return Err(rejected(
+                "exec_input_invalid",
+                "close_stdin requires a pipe",
+            ));
+        }
         let session_is_running = snapshot.status == ExecSessionStatus::Running;
         let session_has_exited = matches!(snapshot.status, ExecSessionStatus::Exited { .. });
         if has_input && !session_is_running && !session_has_exited {
@@ -1048,24 +1091,21 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         } else {
             CapabilityRequest::from_effects(BTreeSet::from([EffectScope::Process]))
         };
-        let input_preview = invocation
-            .arguments
-            .get("chars")
-            .and_then(Value::as_str)
-            .map(display_payload);
         let operation = ToolOperationPlan {
             required_capabilities,
-            risk: ToolOperationRisk::Routine,
+            risk: if input_will_be_delivered {
+                origin.risk
+            } else {
+                ToolOperationRisk::Routine
+            },
             session_approval_scope: None,
             summary: if has_input && session_has_exited {
                 format!(
                     "Read final output from exited exec session {}; requested input will not be delivered",
                     session_id.get()
                 )
-            } else if let Some(input) = input_preview {
-                format!("Send input to exec session {}: {input}", session_id.get())
             } else {
-                format!("Poll exec session {}", session_id.get())
+                input_summary(session_id.get(), input)
             },
         };
         operation
@@ -1080,12 +1120,9 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             .get("session_id")
             .and_then(Value::as_u64)
             .unwrap_or_default();
-        match invocation.arguments.get("chars").and_then(Value::as_str) {
-            Some(chars) if !chars.is_empty() => format!(
-                "Send input to exec session {session_id}: {}",
-                display_payload(chars)
-            ),
-            _ => format!("Poll exec session {session_id}"),
+        match session_input(&invocation.arguments) {
+            Ok(input) => input_summary(session_id, input),
+            Err(_) => format!("Invalid input for exec session {session_id}"),
         }
     }
 
@@ -1109,10 +1146,9 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             Ok(session_id) => session_id,
             Err(error) => return rejected("exec_session_invalid", error.to_string()),
         };
-        let input = match execution.invocation.arguments.get("chars") {
-            Some(Value::String(input)) => Some(input.as_str()),
-            Some(_) => return rejected("exec_input_invalid", "chars must be a string"),
-            None => None,
+        let input = match session_input(&execution.invocation.arguments) {
+            Ok(input) => input,
+            Err(outcome) => return outcome,
         };
         let snapshot = match self
             .manager
@@ -1124,7 +1160,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         let mode = match wait_mode(
             &execution.invocation.arguments,
             snapshot.tty,
-            input.is_some_and(|value| !value.is_empty()),
+            input.is_some_and(|input| !input.close_stdin),
         ) {
             Ok(mode) => mode,
             Err(outcome) => return outcome,
@@ -1294,8 +1330,8 @@ pub fn guarded_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolD
     build_write_stdin_descriptor(restriction)
 }
 
-/// Interactive CLI profile. Empty polls auto-run; non-empty input is planned
-/// as elevated and is reviewed by the workspace permission policy.
+/// Interactive CLI profile. Pure polls auto-run. Sending bytes or EOF
+/// requires the capabilities of the original session.
 pub fn workspace_write_stdin_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     build_write_stdin_descriptor(restriction)
 }
@@ -1318,6 +1354,10 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
                 "properties": {
                     "session_id": { "type": "integer", "minimum": 1 },
                     "chars": { "type": "string" },
+                    "close_stdin": {
+                        "type": "boolean",
+                        "description": "Pipe only. Send EOF after optional final chars and wait for exit by default."
+                    },
                     "wait_mode": wait_mode_schema(),
                     "yield_time_ms": yield_time_schema(),
                     "max_output_tokens": {
@@ -2664,6 +2704,114 @@ mod tests {
 
     #[cfg(unix)]
     #[tokio::test]
+    async fn closing_a_pipe_preserves_input_authority_and_rejects_tty_before_sending() {
+        use super::{ExecSpawnSpec, GuardedWriteStdinExecutor, ProcessSupervisor};
+        use crate::tool_runtime::GuardedToolExecutor;
+        use orchestral_core::agent_protocol::wire::RunId;
+        use orchestral_core::tool_protocol::{
+            CapabilityRequest, EffectScope, EffectiveToolPolicy, HostToolPolicy, RunToolGrant,
+            ToolCallId, ToolId, ToolInvocation, ToolOperationPlan, ToolOperationRisk,
+        };
+        use tokio_util::sync::CancellationToken;
+
+        let manager = std::sync::Arc::new(ProcessSupervisor::new(1024).unwrap());
+        let executor = GuardedWriteStdinExecutor::new(manager.clone());
+        let bounds = ToolPolicyBounds {
+            allowed_effects: exec_effects(),
+            ..Default::default()
+        };
+        let descriptor = workspace_write_stdin_descriptor(ToolRestriction {
+            bounds: bounds.clone(),
+        });
+        let policy = EffectiveToolPolicy::resolve(
+            &HostToolPolicy {
+                bounds: bounds.clone(),
+            },
+            &RunToolGrant { bounds },
+            &descriptor.restriction,
+        )
+        .unwrap();
+        let origin = ToolOperationPlan {
+            required_capabilities: CapabilityRequest::from_effects(
+                [EffectScope::Process, EffectScope::FilesystemWrite]
+                    .into_iter()
+                    .collect(),
+            ),
+            risk: ToolOperationRisk::Elevated,
+            session_approval_scope: None,
+            summary: "accept input".to_owned(),
+        };
+        let run = RunId::new("input-end");
+        for tty in [false, true] {
+            let id = manager
+                .spawn(ExecSpawnSpec {
+                    run_id: run.clone(),
+                    program: "/bin/sh".to_owned(),
+                    args: vec![
+                        "-c".into(),
+                        "read line && printf 'actual:%s' \"$line\"".into(),
+                    ],
+                    cwd: std::fs::canonicalize(".").unwrap(),
+                    environment: Default::default(),
+                    tty,
+                    backend_starts_new_session: false,
+                    operation: origin.clone(),
+                })
+                .await
+                .unwrap();
+            let plan = |mut arguments: serde_json::Value| {
+                arguments["session_id"] = json!(id.get());
+                let call = ToolInvocation {
+                    run_id: run.clone(),
+                    call_id: ToolCallId::new("input"),
+                    tool_id: ToolId::new(super::WRITE_STDIN_ID),
+                    arguments,
+                };
+                executor.plan_operation(&call, &descriptor, &policy)
+            };
+            let poll = plan(json!({"chars":"","close_stdin":false})).unwrap();
+            assert_eq!(poll.risk, ToolOperationRisk::Routine);
+            assert!(!poll
+                .required_capabilities
+                .requires(EffectScope::FilesystemWrite));
+            assert!(plan(json!({"close_stdin":"true"})).is_err());
+            for chars in ["", "payload\n"] {
+                let action = plan(json!({"chars":chars,"close_stdin":true}));
+                if tty {
+                    assert!(action.is_err());
+                } else {
+                    let operation = action.unwrap();
+                    assert_eq!(
+                        operation.required_capabilities,
+                        origin.required_capabilities
+                    );
+                    assert_eq!(operation.risk, origin.risk);
+                    assert!(operation.summary.to_lowercase().contains("close stdin"));
+                }
+            }
+            // Terminal echo can arrive before the shell's own response.
+            let result = manager
+                .write_and_poll_with_options(
+                    &run,
+                    id,
+                    Some("ok\n"),
+                    super::ExecWaitOptions {
+                        mode: super::ExecWaitMode::Completion,
+                        duration: Duration::from_secs(3),
+                        yield_requested: CancellationToken::new(),
+                    },
+                    &CancellationToken::new(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(result.exit_code, Some(0));
+            assert!(result.stdout.contains("actual:ok"));
+        }
+        manager.close_run(&run).await.unwrap();
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
     async fn command_completion_observes_exit_after_the_previous_default_window() {
         use super::{command_wait, wait_mode, ExecWaitOptions};
         use crate::exec_process::{ExecSpawnSpec, ProcessSupervisor};
@@ -2970,7 +3118,10 @@ mod tests {
             .poll_with_stream_position(
                 &run_id,
                 session,
-                Some("finish\n"),
+                Some(crate::exec_process::ExecInput {
+                    chars: "finish\n",
+                    close_stdin: false,
+                }),
                 ExecWaitOptions {
                     duration: Duration::from_secs(1),
                     mode: ExecWaitMode::Completion,

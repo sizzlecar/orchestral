@@ -501,6 +501,12 @@ use `wait_mode` to choose `completion` or `output` and `yield_time_ms` to set th
 Host limits can shorten either wait. Steer input can return control early without stopping
 or replaying the process.
 
+For a `pipe` session, set `close_stdin` to `true` on the final `write_stdin`
+call when the program reads until EOF. Include any final text in `chars`.
+The call closes only the input stream and waits for exit by default. If the
+session remains alive, poll for more output. An empty poll leaves input open.
+Closing input is irreversible and is unavailable for a TTY.
+
 In output mode, a result without exit status includes `output_wait_ms`, the elapsed milliseconds
 for this observation. A pause in output can end even a long wait early. To check the exit code,
 poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit `chars`.
