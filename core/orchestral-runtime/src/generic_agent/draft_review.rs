@@ -167,6 +167,7 @@ fn messages(
     let mut chunk_bytes = 0;
     let mut combined = false;
     let mut failed_list = false;
+    let mut current_result = false;
     let mut ambiguous_list = false;
     for test in reports.tests() {
         // A clean list observation can already be supplied as optional
@@ -206,6 +207,7 @@ fn messages(
         if reports.empty_reports().contains(id) {
             receipt["no_pass"] = json!(true);
         } else if let Some(output) = visible.get(id) {
+            current_result |= test.exit == 0 && !test.stale;
             receipt["observation"] = (*output).clone();
             if with_polls && output["exit_code"].as_i64() == Some(test.exit) {
                 if let Some(chunks) =
@@ -311,6 +313,16 @@ fn messages(
             && (!inherited_only || reports.has_prior_failure() || reports.has_prior_incomplete())
         {
             instruction.push_str(" prior_stale means an earlier successful test process predates an edit and still lacks a matching successful rerun. Earlier receipts are deliberately omitted. Do not reject a success explicitly limited to that earlier version for lack of its receipt. Apply all checks to claims about this turn and the edited version.");
+        }
+        // A new result can support a specific claim while an earlier
+        // failure remains unresolved. Never transfer credit between them.
+        if inherited_only && reports.has_prior_failure() && current_result {
+            instruction.push_str(concat!(
+                " Evaluate each test claim against the invocation it names. ",
+                "A specific result for a current command need not assert that an earlier command was retried. ",
+                "Compare reported counts and scope to the current output. Reject any unsupported claim of ",
+                "a successful rerun or of all checks passing. Other operations may be absent from the receipts."
+            ));
         }
         vec![
             ModelMessage::text(ModelRole::System, instruction),

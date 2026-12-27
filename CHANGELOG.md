@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- When a previous test failure is unresolved and a later check has
+  visible results, the reply reviewer compares each claim with the
+  command it names. A separate passing check still cannot clear the
+  earlier failure.
+
 - After an edit, a successful Cargo package run can refresh an earlier
   passing filter when every selected test and executable still matches.
   A missing, renamed or additional match still needs review. Finish
