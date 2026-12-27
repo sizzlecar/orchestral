@@ -1135,6 +1135,53 @@ fn assert_prior_stale_review(review: &Value) {
 }
 
 #[test]
+fn prior_edit_review_distinguishes_visible_current_results_from_old_checks() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("current-results");
+    install_passing_check(&ws);
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact previous"}),
+        ),
+        Box::new(|_| openai_text_response("Checked the baseline.")),
+        tool(
+            "edit",
+            "file_write",
+            json!({"path":"changed","mode":"create","content":"after"}),
+        ),
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact current"}),
+        ),
+        Box::new(|_| openai_text_response("The current command exited successfully.")),
+        Box::new(|_| openai_text_response("ALLOW")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    for prompt in ["Check the baseline.", "Edit and check a different case."] {
+        let result = run_to_completion(
+            local_default_agent_command(&ws, "current", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(result.status.success(), "{}", result.stderr_text());
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 6);
+    let messages = &requests[5].body["messages"];
+    let instruction = messages[0]["content"].as_str().unwrap();
+    assert!(instruction.contains("current receipts"));
+    let packet: Value = serde_json::from_str(messages[1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(packet["prior_stale"], true);
+    let receipts = packet["receipts"].as_array().unwrap();
+    assert_eq!(receipts.len(), 1);
+    assert_eq!(receipts[0]["command"]["cmd"], "./checks --exact current");
+    assert_eq!(receipts[0]["exit"], 0);
+    assert!(receipts[0].get("stale").is_none());
+}
+
+#[test]
 fn default_review_carries_only_stale_identity_until_matching_rerun() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("followup-stale");
