@@ -171,11 +171,8 @@ pub(super) async fn replay_started_context(
             empty_test_reports: Some(&trace.empty_test_reports),
             recheck_notice: test_history.recheck_notice(!trace.stale_test_reports.is_empty()),
             final_instruction: tools.final_instruction.as_deref(),
-            step_notice: tools.step_notice(
-                trace.reserve_review_step
-                    || !trace.failed_test_commands.is_empty()
-                    || !trace.stale_test_commands.is_empty(),
-            ),
+            step_notice: tools
+                .step_notice(trace.reserve_review_step || test_history.needs_review()),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,

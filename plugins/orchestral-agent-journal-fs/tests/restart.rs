@@ -277,6 +277,7 @@ fn checkpoint_fixture() -> (
                 reserve_review_step: false,
                 stale_test_commands: Default::default(),
                 failed_test_commands: Default::default(),
+                incomplete_test_commands: Default::default(),
                 fresh_test_commands: Default::default(),
                 through_session_seq: 1,
                 included_ranges: vec![SessionSourceRange {
