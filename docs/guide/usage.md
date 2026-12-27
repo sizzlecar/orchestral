@@ -37,6 +37,8 @@ A recognized noninteractive test command that exits nonzero also triggers review
 
 Within one Run, a broader suite can also clear a single failed case. Both executions need complete reports in the same working directory and permission scope. The runtime matches Python verbose unittest results by interpreter options and the fully qualified method. For a Cargo package, it matches the package, test executable, target and full case name. The broader command must run directly and report every selected case passing. Logs over 64 KiB, incomplete results, skips and ambiguous names cannot establish this match.
 
+A complete Cargo integration target or the whole package can cover the original failure. If a named case now passes but a separate test still fails, the Agent reserves its final two model steps for the answer and its review once all commands finish. An isolated failure alone leaves tools available for a retry.
+
 After another edit, the original case must be covered again. A suite following only read-only checks such as `cargo fmt --all -- --check` can refresh a previously observed suite when the terminal test command and its full set of named results match. A later Run knows only command identities and requires an exact retry. Explicit Host verification still requires its specified command.
 
 Direct package test entries include `test` and `run test` with npm, pnpm, Yarn and Bun, plus `npm t` and `npm run-script test`. The full command matters. For example, passing `npm run test -- unit` leaves a previous failure of `npm run test -- integration` unresolved. Install commands, arbitrary script names, shell pipelines and compound commands fall outside this recognition. The command name alone cannot establish that a test ran.
