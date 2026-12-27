@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- After an edit in a later turn, rerunning the same command must still
+  cover the original named tests to skip draft review. This applies to
+  recognized Cargo and verbose unittest reports, including a retry after
+  read-only checks. Checkpoints carry scoped selection digests. Finish
+  interrupted Runs with the prior binary before upgrading to review
+  evidence v13.
+
 - A redundant rewrite elsewhere in a patch no longer blocks a repeated
   edit uniquely located between two real changes. The surrounding spans
   must still be unique, ordered and disjoint. Finish interrupted Runs on

@@ -41,8 +41,8 @@ pub use generic_agent_checkpoint::{
     GenericAgentRunRegistration, GenericCheckpointDraft, GenericCheckpointError,
     GenericCheckpointEvent, GenericCheckpointEventId, GenericCheckpointPhase,
     GenericCheckpointRecord, GenericLoopBoundary, GenericModelContextTrace,
-    GenericModelObservation, GenericObservedToolCall, InMemoryGenericAgentCheckpointStore,
-    StoredGenericAgentRun,
+    GenericModelObservation, GenericObservedToolCall, GenericTestSelection,
+    InMemoryGenericAgentCheckpointStore, StoredGenericAgentRun,
 };
 pub use in_memory_blob::InMemoryBlobStore;
 pub use orchestral_core::model_protocol::{ModelTokenMeter, ModelTokenMeterDescriptor};

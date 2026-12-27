@@ -96,6 +96,32 @@ pub struct GenericModelObservation {
     pub tool_calls: Vec<GenericObservedToolCall>,
 }
 
+/// Opaque selection constraints for a command across turns. These
+/// identify what a retry must cover, never proof that a test passed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum GenericTestSelection {
+    /// Runner-qualified identities for a bounded selection.
+    Cases(BTreeSet<Digest>),
+    /// Larger selections require the exact same canonical suite.
+    Exact(Digest),
+}
+
+impl GenericTestSelection {
+    pub(crate) const MAX_CASES: usize = 256;
+
+    fn valid(&self) -> bool {
+        match self {
+            Self::Cases(cases) => {
+                !cases.is_empty()
+                    && cases.len() <= Self::MAX_CASES
+                    && cases.iter().all(Digest::is_sha256)
+            }
+            Self::Exact(key) => key.is_sha256(),
+        }
+    }
+}
+
 /// Durable provenance for the exact Session Context projected before one
 /// model attempt. The request digest proves bytes; this trace explains which
 /// Journal ranges and Host limits produced those bytes.
@@ -138,6 +164,10 @@ pub struct GenericModelContextTrace {
     /// identities cannot satisfy verification or trigger review on their own.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub fresh_test_commands: BTreeSet<Digest>,
+    /// Optional named constraints keyed by the same scoped identities.
+    /// Older checkpoints without names retain command-only matching.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub test_selections: BTreeMap<Digest, GenericTestSelection>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -204,6 +234,16 @@ impl GenericModelContextTrace {
         {
             return Err(GenericCheckpointError::InvalidData(
                 "invalid incomplete test identity".to_owned(),
+            ));
+        }
+        if self.test_selections.iter().any(|(key, selection)| {
+            !selection.valid()
+                || !(self.fresh_test_commands.contains(key)
+                    || self.stale_test_commands.contains(key)
+                    || self.failed_test_commands.contains(key))
+        }) {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid or unscoped test selection".to_owned(),
             ));
         }
         if self.fresh_test_commands.iter().any(|key| !key.is_sha256())
@@ -1623,6 +1663,7 @@ mod tests {
             failed_test_commands: Default::default(),
             incomplete_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
+            test_selections: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -1963,6 +2004,40 @@ mod tests {
             context.failed_test_commands.clear();
             context.incomplete_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
+        }
+    }
+
+    #[test]
+    fn named_selections_must_be_bounded_and_attached_to_known_commands() {
+        use GenericTestSelection::{Cases, Exact};
+        let mut events = review_events();
+        let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+            unreachable!()
+        };
+        let key = Digest::sha256("command");
+        context
+            .test_selections
+            .insert(key.clone(), Exact(Digest::sha256("suite")));
+        assert!(context.validate().is_err());
+        context.fresh_test_commands.insert(key.clone());
+        assert!(context.validate().is_ok());
+        let json = serde_json::to_value(&context).unwrap();
+        assert_eq!(
+            serde_json::from_value::<GenericModelContextTrace>(json).unwrap(),
+            *context
+        );
+        for invalid in [
+            Exact(Digest::new("invalid")),
+            Cases(BTreeSet::new()),
+            Cases(BTreeSet::from([Digest::new("invalid")])),
+            Cases(
+                (0..=GenericTestSelection::MAX_CASES)
+                    .map(|n| Digest::sha256(n.to_string()))
+                    .collect(),
+            ),
+        ] {
+            context.test_selections.insert(key.clone(), invalid);
+            assert!(context.validate().is_err());
         }
     }
 
