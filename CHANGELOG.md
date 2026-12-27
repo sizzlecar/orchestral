@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Foreground commands that keep printing can wait up to 120 seconds for
+  exit. After 60 seconds of silence the agent regains control. Background
+  sessions, interactive input, explicit delays and later polls keep their
+  own limits. Finish interrupted runs with the previous binary before
+  switching to command planner v18.
+
 - A complete, broader Cargo or verbose Python unittest recheck can resolve a
   single named failure within a Run without an extra model request. An edit
   invalidates the evidence for that case. Partial, skipped, or mismatched
