@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- On Unix the command tool can tell the agent when PATH has only
+  `python3` or `nodejs` in place of the usual short name. This hint
+  never rewrites the command. Finish interrupted Runs on the original
+  binary and environment before changing tool descriptions.
+
 - Let the default reviewer distinguish a passing test suite from a
   later failure in the same shell command. Keep the nonzero exit and
   prior failures intact. The optional context never replaces the primary

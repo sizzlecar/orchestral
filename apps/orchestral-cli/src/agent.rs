@@ -222,6 +222,8 @@ struct CliJournalStores {
 
 struct CliExecHost {
     shell: PathBuf,
+    #[cfg(unix)]
+    launcher_hint: String,
     allow_host_execution: bool,
     runtime_readable_roots: Vec<PathBuf>,
     runtime_readable_files: Vec<PathBuf>,
@@ -1471,6 +1473,11 @@ fn build_cli_tool_runtime(
         } else {
             approved_host_exec_command_descriptor(restriction)
         };
+        #[cfg(unix)]
+        descriptor
+            .model_schema
+            .description
+            .push_str(&exec_host.launcher_hint);
         let full_access =
             config.tools.permissions == orchestral_core::config::PermissionPreset::FullAccess;
         let executor = GuardedExecCommandExecutor::new(
@@ -1689,10 +1696,38 @@ fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliE
         runtime_readable_roots: exec_runtime_readable_roots(&shell),
         runtime_readable_files: exec_runtime_readable_files(),
         shell,
+        #[cfg(unix)]
+        launcher_hint: launcher_hint(values.get("PATH").map(String::as_str)),
         environment: CommandEnvironmentSnapshot::from_values(values),
         environment_names,
         network_targets: config.tools.exec.network_targets.iter().cloned().collect(),
     }))
+}
+
+// Only describe alternate executable names from the command environment.
+// Never run a probe, expose PATH entries or rewrite a requested command.
+#[cfg(unix)]
+fn launcher_hint(path: Option<&str>) -> String {
+    let Some(path) = path else {
+        return String::new();
+    };
+    let directories: Vec<_> = std::env::split_paths(path).collect();
+    // Empty and relative entries depend on the command workdir.
+    if directories.iter().any(|dir| !dir.is_absolute()) {
+        return String::new();
+    }
+    let found = |name: &str| {
+        directories
+            .iter()
+            .any(|dir| host_executable_file(&dir.join(name)))
+    };
+    let mut hint = String::new();
+    for (common, alternate) in [("python", "python3"), ("node", "nodejs")] {
+        if !found(common) && found(alternate) {
+            hint.push_str(&format!(" Initial PATH has {alternate} but no {common}."));
+        }
+    }
+    hint
 }
 
 fn exec_runtime_readable_files() -> Vec<PathBuf> {
@@ -2911,6 +2946,37 @@ mod entry_mode_tests {
         config.tools.exec.allow_host_execution = true;
         config.tools.exec.shell = Some("/bin/sh".to_owned());
         assert!(super::configured_exec_host(&config).unwrap().is_some());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn launcher_hint_reports_only_missing_names_with_executable_alternatives() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        let root = std::env::temp_dir().join(unique_id("cli-path", 0));
+        let first = root.join("private-first");
+        let second = root.join("private-second");
+        for dir in [&first, &second] {
+            std::fs::create_dir_all(dir).unwrap();
+        }
+        let path = std::env::join_paths([&first, &second]).unwrap();
+        let hint = || super::launcher_hint(path.to_str());
+        let program = first.join("python3");
+        std::fs::write(&program, "#!/bin/sh\nexit 42").unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(hint().is_empty());
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(hint(), " Initial PATH has python3 but no python.");
+        symlink(&program, second.join("python")).unwrap();
+        assert!(hint().is_empty());
+        symlink(&program, first.join("nodejs")).unwrap();
+        assert_eq!(hint(), " Initial PATH has nodejs but no node.");
+        assert!(super::launcher_hint(None).is_empty());
+        for prefix in ["", ".", "relative"] {
+            let mixed =
+                std::env::join_paths([std::path::Path::new(prefix), first.as_path()]).unwrap();
+            assert!(super::launcher_hint(mixed.to_str()).is_empty());
+        }
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[cfg(unix)]
