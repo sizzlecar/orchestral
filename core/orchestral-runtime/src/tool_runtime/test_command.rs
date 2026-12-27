@@ -33,8 +33,8 @@ impl DirectTest {
         let (first, rest) = command.split_once("&&")?;
         Self::words(first)?;
         for part in rest.split("&&") {
-            // Only the head is classified as a test. Later commands may
-            // contain parentheses in arguments such as inline scripts.
+            // Later commands may contain parentheses in arguments such as
+            // inline scripts. Test identification still uses stricter words.
             // Still reject shell groups, substitutions and empty operands.
             let words = Self::list_segment(part)?;
             if words[0].is_empty() || words[0].contains(['(', ')']) {
@@ -44,9 +44,9 @@ impl DirectTest {
         Some(first.trim())
     }
 
-    // A successful AND list can run checks before reaching its tests.
-    // Recognize only explicit check modes, never arbitrary shell prefixes
-    // (which might print a saved report). For review context only.
+    // Identify a test at the head or after explicit checks only. Arbitrary
+    // prefixes could print a saved report. A match does not establish that
+    // the shell reached the test or that the test passed.
     pub(crate) fn after_checks(command: &str) -> Option<Self> {
         Self::conjunction_head(command)?;
         for part in command.split("&&") {
