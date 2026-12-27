@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- When the agent discovers project documentation, it now prompts for the
+  narrowest public check that exercises the behavior and for all required
+  checks. It asks for additional tests only for a remaining risk. Finish
+  interrupted runs on the previous binary before upgrading to context
+  projection v21.
+
 - Foreground commands that keep printing can wait up to 120 seconds for
   exit. After 60 seconds of silence the agent regains control. Background
   sessions, interactive input, explicit delays and later polls keep their

@@ -88,8 +88,11 @@ Run 设置累计 input/output token 或 cost 上限时，Generic Agent 不调用
 group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展开原始来源时沿向后引用去重，
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
-相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v18` 绑定。
+相同检查。历史份额的分配顺序、投影、审批后的工具可见性和自动发现项目文档时的验证提示通过
+`context_projection_contract = source-positioned-summary+denial+history-retention/v21` 绑定。
+自动发现文档时，提示模型优先选择能覆盖变更的最小公开入口，执行必需的检查。
+新测试已经覆盖变更和相关回归时，只有仍存在具体风险才追加检查。这条提示不会代替宿主配置的
+验收检查，也不限制工具权限。升级前请先用原版本完成中断的运行。
 若最后几轮仍有未解决的失败或过期测试，步数提示会提醒模型为答复复核留出一轮。
 恢复时按检查点中保留的失败和过期命令标识重建同一提示，工具权限和预算不变。
 
