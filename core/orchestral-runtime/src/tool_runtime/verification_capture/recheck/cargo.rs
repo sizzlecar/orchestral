@@ -139,9 +139,19 @@ pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Opt
     if !name(package) || filter.is_some_and(|id| !case_name(id)) {
         return None;
     }
-    let mut err = stderr.lines().peekable();
-    // rustc can emit diagnostics even on a successful build. Only allow
-    // warning blocks before Cargo's explicit boundary with test execution.
+    // Concurrent Cargo commands may wait for more than one lock. Ignore
+    // only these exact notices at the start of the build log.
+    let mut err = stderr
+        .lines()
+        .skip_while(|line| {
+            matches!(
+                *line,
+                "    Blocking waiting for file lock on package cache"
+                    | "    Blocking waiting for file lock on build directory"
+            )
+        })
+        .peekable();
+    // rustc may emit warnings before Cargo starts the harness.
     loop {
         if let Some(line) = err.next_if(|s| s.starts_with("   Compiling ")) {
             let (crate_name, version) = line.strip_prefix("   Compiling ")?.split_once(" v")?;
@@ -258,6 +268,43 @@ mod tests {
     const FAIL: &str = "\nrunning 1 test\ntest parser::edge ... FAILED\n\nfailures:\n\n---- parser::edge stdout ----\n\nthread 'parser::edge' (42) panicked at tests/accept.rs:9:1:\nassertion failed\n\nfailures:\n    parser::edge\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s\n\n";
     const ALL: &str = "cargo test -p my-crate";
     const ONE: &str = "cargo test -p my-crate --test accept parser::edge";
+
+    #[test]
+    fn lock_notices_before_build_preserve_the_exact_test_identity() {
+        let cache = "    Blocking waiting for file lock on package cache\n";
+        let build = "    Blocking waiting for file lock on build directory\n";
+        let red = parse(ONE, 101, FAIL, &format!("{BUILD}{BIN}{RERUN}")).unwrap();
+        for prefix in [
+            cache.to_owned(),
+            build.to_owned(),
+            format!("{cache}{cache}{build}"),
+        ] {
+            let err = format!("{prefix}{BUILD}{BIN}");
+            let failed = parse(ONE, 101, FAIL, &format!("{err}{RERUN}")).unwrap();
+            assert_eq!(failed.cases, red.cases);
+            let green = parse(ALL, 0, PASS, &err).unwrap();
+            assert!(red.cases.is_subset(&green.cases));
+            let other = err.replace("abcdef0123456789", "fedcba9876543210");
+            assert!(red
+                .cases
+                .is_disjoint(&parse(ALL, 0, PASS, &other).unwrap().cases));
+        }
+    }
+
+    #[test]
+    fn reject_nonstandard_or_misplaced_lock_notices() {
+        let cache = "    Blocking waiting for file lock on package cache\n";
+        for err in [
+            format!("    Blocking waiting for file lock on package cache extra\n{BUILD}{BIN}"),
+            format!("    Blocking waiting for file lock on workspace\n{BUILD}{BIN}"),
+            format!("{BUILD}{cache}{BIN}"),
+            format!("{BUILD}{BIN}{cache}"),
+            format!("{cache}{BIN}"),
+        ] {
+            assert!(parse(ALL, 0, PASS, &err).is_none());
+            assert!(parse(ONE, 101, FAIL, &format!("{err}{RERUN}")).is_none());
+        }
+    }
 
     #[test]
     fn filtered_retry_uses_the_observed_qualified_name() {
