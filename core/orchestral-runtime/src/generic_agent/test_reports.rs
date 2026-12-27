@@ -3,6 +3,7 @@
 //! Observing a process exit does not establish that the command succeeded.
 use super::process_status::ProcessStatus;
 use super::*;
+use crate::generic_agent_checkpoint::GenericTestSelection;
 use crate::tool_runtime::{test_command::DirectTest, VerificationCapture};
 use crate::tools::{
     CommandLaunch, APPLY_PATCH_ID, EXEC_COMMAND_ID, FILE_EDIT_ID, FILE_WRITE_ID, WRITE_STDIN_ID,
@@ -30,7 +31,7 @@ pub(super) struct TestCommand {
 }
 
 impl TestCommand {
-    // Only this identity crosses a Run boundary. Model call IDs, background
+    // Only digests cross a Run boundary. Model call IDs, background
     // process IDs, command text and output are all local to one Run.
     fn identity(&self) -> Digest {
         self.identity_for(&self.cmd)
@@ -85,14 +86,25 @@ pub(super) struct TestReceipt {
     pub(super) kind: ReceiptKind,
     pub(super) earlier: Vec<ModelToolCallId>,
     complete: bool,
-    // Within this Run only. A focused failure carries one case identity.
+    // A focused failure carries one case identity.
     // A successful suite carries its exact command and set of test names.
     named: Option<Digest>,
-    // Bounded, Run-local evidence for additions to a previously passing suite.
+    // Bounded case identities allow additions to a previously passing suite.
     passed_cases: BTreeSet<Digest>,
 }
 
 impl TestReceipt {
+    fn selection(&self) -> Option<GenericTestSelection> {
+        let key = self.named.as_ref()?;
+        Some(if self.exit != 0 {
+            GenericTestSelection::Cases(BTreeSet::from([key.clone()]))
+        } else if self.passed_cases.is_empty() {
+            GenericTestSelection::Exact(key.clone())
+        } else {
+            GenericTestSelection::Cases(self.passed_cases.clone())
+        })
+    }
+
     // Once a passing selection is known, an unchanged command is insufficient:
     // it might select a sibling after an edit. Compare in both poll orders.
     fn refreshes_same_command(&self, earlier: &Self) -> bool {
@@ -104,7 +116,7 @@ impl TestReceipt {
     }
 }
 
-// Only command identities can outlive a Run. Never carry a receipt
+// Only command and selection digests can outlive a Run. Never carry a receipt
 // (including its model call ID) into another Run's review.
 #[derive(Clone, Default)]
 pub(super) struct TestHistory {
@@ -113,6 +125,7 @@ pub(super) struct TestHistory {
     pub(super) incomplete: BTreeSet<Digest>,
     // A possible future invalidation, never evidence that a test passed.
     pub(super) fresh: BTreeSet<Digest>,
+    pub(super) selections: BTreeMap<Digest, GenericTestSelection>,
 }
 
 impl TestHistory {
@@ -154,6 +167,7 @@ impl From<&GenericModelContextTrace> for TestHistory {
             failed: trace.failed_test_commands.clone(),
             incomplete: trace.incomplete_test_commands.clone(),
             fresh: trace.fresh_test_commands.clone(),
+            selections: trace.test_selections.clone(),
         }
     }
 }
@@ -304,20 +318,34 @@ impl CommandEvidence {
             if test.kind.context_only() {
                 continue;
             }
-            if self.failed.contains(&test.call) {
-                history.failed.insert(test.command.identity());
-            } else if self.covered.contains_key(&test.call) {
-                // Only the original identity travels to the next Run. It
-                // cannot be cleared there by a suite that drops the case.
-                history.fresh.insert(test.command.identity());
-            } else if self.stale.contains(&test.call) {
-                history.stale.insert(test.command.identity());
-            } else if test.exit == 0
-                && test.complete
-                && !test.stale
-                && !self.empty.contains(&test.call)
+            let failed = self.failed.contains(&test.call);
+            let stale = self.stale.contains(&test.call);
+            let key = test.command.identity();
+            if failed {
+                history.failed.insert(key.clone());
+            } else if stale {
+                history.stale.insert(key.clone());
+            } else if self.covered.contains_key(&test.call)
+                || (test.exit == 0
+                    && test.complete
+                    && !test.stale
+                    && !self.empty.contains(&test.call))
             {
-                history.fresh.insert(test.command.identity());
+                history.fresh.insert(key.clone());
+            } else {
+                continue;
+            }
+            // A successful substitution must not replace the unresolved
+            // selection when saving the next turn's starting evidence.
+            if let Some(selection) = test.selection() {
+                if failed || stale {
+                    history.selections.entry(key).or_insert(selection);
+                } else if !history.failed.contains(&key)
+                    && !history.stale.contains(&key)
+                    && !self.prior.selections.contains_key(&key)
+                {
+                    history.selections.insert(key, selection);
+                }
             }
         }
         // A delayed poll of an older process can follow a newer failure.
@@ -325,6 +353,11 @@ impl CommandEvidence {
             !history.failed.contains(key)
                 && !history.stale.contains(key)
                 && !history.incomplete.contains(key)
+        });
+        history.selections.retain(|key, _| {
+            history.fresh.contains(key)
+                || history.stale.contains(key)
+                || history.failed.contains(key)
         });
         history
     }
@@ -439,19 +472,48 @@ impl CommandEvidence {
         // A late successful poll can describe a pre-edit selection, but
         // cannot itself refresh any earlier command.
         let current_pass = !test.stale && test.exit == 0;
-        // Earlier Runs retain command identities, not output. A complete
-        // named result after read-only checks can refresh that exact direct
-        // command in the same scope. Keep failed and incomplete identities.
+
+        if current_pass && !self.prior.selections.is_empty() {
+            let key = test.command.identity();
+            if self
+                .prior
+                .selections
+                .get(&key)
+                .is_some_and(|selection| names.covers(selection, self.prior.failed.contains(&key)))
+            {
+                // record_test can now resolve this exact command.
+                self.prior.selections.remove(&key);
+            }
+        }
+        // A check-only prefix can refresh a stale direct invocation.
+        // Keep failed and incomplete identities and never do the reverse.
         if current_pass && !self.prior.stale.is_empty() {
             let direct = DirectTest::report_command(&test.command.cmd);
             if direct != test.command.cmd {
-                self.prior.stale.remove(&test.command.identity_for(direct));
+                let key = test.command.identity_for(direct);
+                if self.prior.stale.contains(&key) {
+                    if self
+                        .prior
+                        .selections
+                        .get(&key)
+                        .is_none_or(|s| names.covers(s, false))
+                    {
+                        self.prior.stale.remove(&key);
+                        if !self.prior.failed.contains(&key) {
+                            self.prior.selections.remove(&key);
+                        }
+                    } else if test.kind == ReceiptKind::ObservedList {
+                        // Show the current (different) selection to review.
+                        test.kind = ReceiptKind::List;
+                    }
+                }
             }
         }
         if current_pass && (!self.failed.is_empty() || !self.stale.is_empty()) {
             for earlier in self.tests.iter().take(receipts_at_launch) {
                 let Some(key) = &earlier.named else { continue };
-                if earlier.command.workdir != test.command.workdir
+                if earlier.kind != ReceiptKind::Direct
+                    || earlier.command.workdir != test.command.workdir
                     || earlier.command.escalated != test.command.escalated
                 {
                     continue;
@@ -473,9 +535,6 @@ impl CommandEvidence {
                         .insert(earlier.call.clone(), names.fingerprint.clone());
                 }
             }
-        }
-        if test.kind != ReceiptKind::Direct {
-            return None;
         }
         let (key, cases) = names.into_selection();
         test.passed_cases = cases;
@@ -564,9 +623,13 @@ impl CommandEvidence {
                         self.incomplete.remove(&key);
                     }
                 }
-                self.prior.stale.remove(&key);
-                self.prior.failed.remove(&key);
-                self.prior.fresh.remove(&key);
+                // A recognized selection needs a matching named report.
+                // Silence or a different set of tests cannot erase it.
+                if !self.prior.selections.contains_key(&key) {
+                    self.prior.stale.remove(&key);
+                    self.prior.failed.remove(&key);
+                    self.prior.fresh.remove(&key);
+                }
                 if !self.failed.is_empty() || !self.covered.is_empty() {
                     // Receiving the last chunk of an older process is not
                     // a retry. Only settle failures known at launch.
@@ -1787,13 +1850,14 @@ done
             evidence.observe(&rt, &run("old"), &pass).await;
             assert!(evidence.tests()[0].named.is_some());
             assert_eq!(evidence.tests()[0].passed_cases.len(), retained);
-            evidence.edited();
-            evidence
-                .observe(&rt, &run("fewer"), &suite(count - 1))
-                .await;
-            assert!(evidence.needs_review());
-            evidence.observe(&rt, &run("same"), &pass).await;
-            assert!(!evidence.needs_review());
+            let mut next = CommandEvidence::continuing(evidence.history());
+            for scope in [&mut evidence, &mut next] {
+                scope.edited();
+                scope.observe(&rt, &run("fewer"), &suite(count - 1)).await;
+                assert!(scope.needs_review());
+                scope.observe(&rt, &run("same"), &pass).await;
+                assert!(!scope.needs_review());
+            }
         }
     }
 
@@ -2295,6 +2359,62 @@ done
     }
 
     #[tokio::test]
+    async fn inherited_selection_survives_a_different_or_unrecognized_recheck() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let prefix = format!("git diff --check && {SUITE}");
+        let pass = report(0, BOTH_PASSED, false);
+        let changed = BOTH_PASSED.replace("test_add", "test_additional");
+        for original in [SUITE, &prefix] {
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, &run("one", original), &pass).await;
+            let retries = if original == SUITE {
+                vec![SUITE, &prefix]
+            } else {
+                vec![original]
+            };
+            for retry in retries {
+                for output in [&changed[..], "", "unrecognized"] {
+                    let mut next = CommandEvidence::continuing(first.history());
+                    next.edited();
+                    next.observe(&rt, &run("two", retry), &report(0, output, false))
+                        .await;
+                    assert!(next.has_prior_stale(), "{original} / {retry} / {output}");
+                    assert!(next.stale_reports().is_empty());
+                    let mut later = CommandEvidence::continuing(next.history());
+                    later
+                        .observe(&rt, &run("three", original), &report(0, &changed, false))
+                        .await;
+                    assert!(later.has_prior_stale());
+                    later.observe(&rt, &run("four", original), &pass).await;
+                    assert!(!later.needs_review());
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn inherited_failure_requires_the_original_case_on_direct_retry() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":FOCUS}));
+        let mut first = CommandEvidence::default();
+        first
+            .observe(&rt, &run("one"), &report(1, ONE_FAILED, false))
+            .await;
+        let mut next = CommandEvidence::continuing(first.history());
+        let passed = BOTH_PASSED
+            .replace("test_remove (test_items.Items.test_remove) ... ok\n", "")
+            .replace("Ran 2 tests", "Ran 1 test");
+        let sibling = passed.replace("test_add", "test_additional");
+        next.observe(&rt, &run("two"), &report(0, &sibling, false))
+            .await;
+        assert!(next.has_prior_failure());
+        next.observe(&rt, &run("three"), &report(0, &passed, false))
+            .await;
+        assert!(!next.needs_review());
+    }
+
+    #[tokio::test]
     async fn same_command_requires_the_observed_failing_case_on_retry() {
         let rt = runtime();
         let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":FOCUS}));
@@ -2379,15 +2499,18 @@ done
             evidence.history().failed,
             BTreeSet::from([list_identity(FOCUS)])
         );
-        assert_eq!(next.history().stale, BTreeSet::from([list_identity(FOCUS)]));
-        // Only this Run still has complete identities for a named retry.
+        assert_eq!(
+            next.history().stale,
+            BTreeSet::from([list_identity(FOCUS), list_identity(SUITE)])
+        );
+        // Only a local failure can be cleared by a different command.
         for scope in [&mut evidence, &mut next] {
             scope
                 .observe(&rt, &run("restored", SUITE), &report(0, BOTH_PASSED, false))
                 .await;
         }
         assert!(!evidence.needs_review());
-        assert!(next.needs_review());
+        assert_eq!(next.history().stale, BTreeSet::from([list_identity(FOCUS)]));
     }
 
     #[tokio::test]

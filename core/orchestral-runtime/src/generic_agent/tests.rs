@@ -1371,6 +1371,7 @@ mod context_planning_tests {
         assert!(legacy.get("failed_test_commands").is_none());
         assert!(legacy.get("incomplete_test_commands").is_none());
         assert!(legacy.get("fresh_test_commands").is_none());
+        assert!(legacy.get("test_selections").is_none());
         assert!(serde_json::from_value::<GenericModelContextTrace>(legacy)
             .unwrap()
             .empty_test_reports

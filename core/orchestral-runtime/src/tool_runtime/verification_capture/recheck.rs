@@ -1,7 +1,8 @@
-//! Optional, Run-local identities for a focused failure and a complete
+//! Optional, content-derived identities for a focused failure and a complete
 //! recheck. Never used to decide an exit code or a Host verification result.
 
 use super::{DirectTest, VerificationCapture};
+use crate::generic_agent_checkpoint::GenericTestSelection;
 use orchestral_core::agent_protocol::wire::Digest;
 use std::collections::BTreeSet;
 
@@ -12,10 +13,6 @@ struct NamedRun {
     runner: String,
     cases: BTreeSet<String>,
 }
-
-/// Retain at most this many case digests per successful direct receipt.
-/// Larger suites can still be matched by their exact fingerprint.
-const MAX_TRACKED_CASES: usize = 256;
 
 pub(crate) struct Recheck {
     pub(crate) fingerprint: Digest,
@@ -30,8 +27,18 @@ impl Recheck {
         self.can_settle_failure && self.passed.contains(key)
     }
 
+    pub(crate) fn covers(&self, selection: &GenericTestSelection, failed: bool) -> bool {
+        if failed && !self.can_settle_failure {
+            return false;
+        }
+        match selection {
+            GenericTestSelection::Cases(cases) => cases.is_subset(&self.passed),
+            GenericTestSelection::Exact(key) => &self.fingerprint == key,
+        }
+    }
+
     pub(crate) fn into_selection(self) -> (Digest, BTreeSet<Digest>) {
-        let cases = if self.passed.len() <= MAX_TRACKED_CASES {
+        let cases = if self.passed.len() <= GenericTestSelection::MAX_CASES {
             self.passed
         } else {
             BTreeSet::new()

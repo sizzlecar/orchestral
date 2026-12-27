@@ -541,6 +541,7 @@ pub(super) fn model_context_trace(
         failed_test_commands: tests.failed,
         incomplete_test_commands: tests.incomplete,
         fresh_test_commands: tests.fresh,
+        test_selections: tests.selections,
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),
         deferred_ranges: projection.deferred_ranges.clone(),
