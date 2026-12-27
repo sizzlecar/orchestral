@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Parallel Cargo checks can report that they are waiting for a package
+  cache or build directory lock. These notices at the start of a build
+  no longer hide a complete passing retry from the agent. The same test
+  name and executable must still match. Finish interrupted runs on the
+  previous binary before upgrading the review evidence contract to v7.
+
 - Foreground commands that keep printing can wait up to 120 seconds for
   exit. After 60 seconds of silence the agent regains control. Background
   sessions, interactive input, explicit delays and later polls keep their
