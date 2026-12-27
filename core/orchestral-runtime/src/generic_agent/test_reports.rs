@@ -1554,6 +1554,36 @@ done
     }
 
     #[tokio::test]
+    async fn reserve_review_after_a_verified_repair_and_independent_failure() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let fail = report(1, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &run("red", FOCUS), &fail).await;
+        assert!(!evidence.reserve_review_step());
+        evidence.edited();
+        assert!(!evidence.reserve_review_step());
+        evidence.observe(&rt, &run("green", SUITE), &pass).await;
+        assert!(!evidence.reserve_review_step());
+        let other = "python3 -B -m unittest -v test_other";
+        evidence.observe(&rt, &run("blocked", other), &fail).await;
+        assert!(evidence.reserve_review_step());
+        let next = CommandEvidence::continuing(evidence.history());
+        assert!(!next.reserve_review_step());
+        evidence.outstanding.insert(42);
+        assert!(!evidence.reserve_review_step());
+        evidence.outstanding.clear();
+        assert!(evidence.reserve_review_step());
+        evidence.observe(&rt, &run("retry", other), &pass).await;
+        assert!(!evidence.reserve_review_step());
+        assert!(!evidence.needs_review());
+        evidence.observe(&rt, &run("again", other), &fail).await;
+        evidence.edited();
+        assert!(!evidence.reserve_review_step());
+    }
+
+    #[tokio::test]
     async fn failure_guidance_only_applies_to_unresolved_local_reports() {
         let rt = runtime();
         let mut evidence = CommandEvidence::default();
