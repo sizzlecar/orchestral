@@ -341,9 +341,6 @@ mod context_planning_tests {
         let trace = model_context_trace(
             &projection,
             provider.inner.config.history_limit,
-            None,
-            None,
-            None,
             Default::default(),
             Default::default(),
         );
@@ -686,7 +683,7 @@ mod context_planning_tests {
             description: "Read".into(),
             input_schema: serde_json::json!({"type": "object"}),
         }];
-        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
+        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None, false);
         assert_eq!(regular.definitions.as_ref(), tools);
         assert!(regular.step_notice(false).is_none());
         let mode = RoundTools::new(
@@ -696,6 +693,7 @@ mod context_planning_tests {
             3,
             1,
             Some(OutputRecovery::after("short", 1)),
+            false,
         );
         let model = mode.request(
             &request,
@@ -904,12 +902,14 @@ mod context_planning_tests {
                 request_input_definition(),
                 skill_read_definition(),
             ];
-            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
+            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None, false);
             // Grouping independent observations would consume this entire
             // call budget before the suggested edit and check rounds.
-            assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
-                .step_notice(false)
-                .is_none());
+            assert!(
+                RoundTools::new(&provider.inner, &req, &defs, 1, 0, None, false)
+                    .step_notice(false)
+                    .is_none()
+            );
             assert!(view(1).step_notice(false).is_some());
             assert!(view(1).step_notice(true).unwrap().contains("answer now"));
             assert!(!view(1).step_notice(false).unwrap().contains("review step"));
@@ -921,6 +921,7 @@ mod context_planning_tests {
                 3,
                 1,
                 Some(OutputRecovery::Resume),
+                false,
             );
             assert!(resume.step_notice(false).is_none());
             assert!(resume.final_instruction.unwrap().contains("output limit"));
@@ -930,7 +931,7 @@ mod context_planning_tests {
                 [defs[0].clone(), defs[2].clone(), defs[3].clone()]
             );
             assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
-            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
+            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None, false);
             assert!(none.step_notice(false).is_none());
             assert!(none.definitions.is_empty());
             assert!(none.final_instruction.unwrap().contains("unverified"));
@@ -941,6 +942,7 @@ mod context_planning_tests {
                 3,
                 2,
                 Some(OutputRecovery::after("partial", 1)),
+                false,
             );
             let retry = last.request(
                 &req,
@@ -953,6 +955,55 @@ mod context_planning_tests {
             retry.validate().unwrap();
             assert!(last.final_instruction.unwrap().contains("output space"));
         }
+    }
+
+    #[tokio::test]
+    async fn mandatory_review_keeps_a_draft_slot_under_either_step_limit() {
+        for (host, run, capped) in [(3, 6, false), (6, 3, false), (3, 3, true)] {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.continuation.max_model_steps = Some(host);
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                Arc::new(TailBackend::default()),
+                config,
+                Arc::new(InMemoryAgentSessionJournalStore::default()),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_model_steps: Some(run),
+                    max_input_tokens: capped.then_some(4000),
+                    ..RunLimits::default()
+                },
+            );
+            let defs = [ModelToolDefinition {
+                name: "inspect".into(),
+                description: "read".into(),
+                input_schema: serde_json::json!({"type":"object"}),
+            }];
+            let view = |round, reserve| {
+                RoundTools::new(&provider.inner, &req, &defs, round, 1, None, reserve)
+            };
+            assert!(view(1, true).final_instruction.is_none());
+            assert!(view(2, false).final_instruction.is_none());
+            let draft = view(2, true);
+            assert!(draft
+                .final_instruction
+                .as_deref()
+                .unwrap()
+                .contains("reserved for review"));
+            let message = draft.request(
+                &req,
+                2,
+                &[ModelMessage::text(ModelRole::User, "question")],
+                None,
+            );
+            assert_eq!(message.tools.is_empty(), capped);
+            assert_eq!(message.tool_calls_suppressed(), !capped);
+            message.validate().unwrap();
+        }
+        assert!(!review_draft_step(None, u64::MAX, true));
     }
 
     #[tokio::test]
@@ -1069,7 +1120,7 @@ mod context_planning_tests {
                 input_schema: serde_json::json!({"type":"object"}),
             }];
             let redraft = Some(OutputRecovery::after("incomplete", 1));
-            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft);
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft, false);
             assert!(tools.definitions.is_empty());
             let projection = project_model_context(
                 &provider.inner,
@@ -1186,10 +1237,10 @@ mod context_planning_tests {
         let trace = model_context_trace(
             &projection,
             provider.inner.config.history_limit,
-            Some(&reports),
-            None,
-            None,
-            Default::default(),
+            LocalTestReports {
+                empty: Some(&reports),
+                ..Default::default()
+            },
             Default::default(),
         );
         trace.validate().unwrap();
@@ -1228,9 +1279,6 @@ mod context_planning_tests {
         let legacy = serde_json::to_value(model_context_trace(
             &plain,
             128,
-            None,
-            None,
-            None,
             Default::default(),
             Default::default(),
         ))
@@ -1239,6 +1287,7 @@ mod context_planning_tests {
         assert!(legacy.get("stale_test_reports").is_none());
         assert!(legacy.get("failed_test_reports").is_none());
         assert!(legacy.get("ambiguous_test_reports").is_none());
+        assert!(legacy.get("reserve_review_step").is_none());
         assert!(legacy.get("stale_test_commands").is_none());
         assert!(legacy.get("failed_test_commands").is_none());
         assert!(legacy.get("fresh_test_commands").is_none());
@@ -1343,18 +1392,12 @@ mod context_planning_tests {
             model_context_trace(
                 &projection,
                 provider.inner.config.history_limit,
-                None,
-                None,
-                None,
                 Default::default(),
                 Default::default()
             ),
             model_context_trace(
                 &replay,
                 provider.inner.config.history_limit,
-                None,
-                None,
-                None,
                 Default::default(),
                 Default::default()
             ),

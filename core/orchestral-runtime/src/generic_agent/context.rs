@@ -47,6 +47,12 @@ fn affordable_tools(
     }
 }
 
+// Use the same boundary for selection, live dispatch and recovered tool calls.
+// Limit only the draft. The review itself can spend the final model step.
+pub(super) fn review_draft_step(limit: Option<u64>, round: u64, reserved: bool) -> bool {
+    reserved && limit.and_then(|cap| cap.checked_sub(round)) == Some(1)
+}
+
 /// Use the identical definition set for selection, accounting, dispatch
 /// and WAL replay. A constrained Run must not spend its remaining hard
 /// input or cost allowance on optional tool definitions.
@@ -65,19 +71,22 @@ impl<'a> RoundTools<'a> {
         round: u64,
         tool_call_count: u64,
         recovery: Option<OutputRecovery>,
+        reserve_review_step: bool,
     ) -> Self {
         let limits = &request.run.spec.limits;
         // continuation_limit rejects a batch before dispatch on the last
         // model step. Don't offer actions the Host can no longer perform.
-        let steps_after_this = inner
+        let limit = inner
             .config
             .continuation
-            .effective_model_steps(limits.max_model_steps)
-            .and_then(|cap| cap.checked_sub(round));
+            .effective_model_steps(limits.max_model_steps);
+        let steps_after_this = limit.and_then(|cap| cap.checked_sub(round));
         let final_instruction = if let Some(OutputRecovery::Redraft { target_chars }) = recovery {
             Some(format!(
                 "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {target_chars} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools."
             ))
+        } else if review_draft_step(limit, round, reserve_review_step) {
+            Some("The last step is reserved for review. Answer now from the evidence available. Identify unfinished work, failed checks and anything unverified. No tools.".to_owned())
         } else if steps_after_this == Some(0) && !tools.is_empty() {
             Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
         } else {

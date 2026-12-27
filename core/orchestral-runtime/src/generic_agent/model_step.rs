@@ -191,6 +191,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
         let available = available_tools(&inner, &model_tools, run_restricted(&inner, &run_id));
+        let reserve_review_step = reports
+            .as_ref()
+            .is_some_and(test_reports::CommandEvidence::reserve_review_step);
         let round_tools = RoundTools::new(
             &inner,
             &request,
@@ -198,6 +201,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             round,
             tool_call_count,
             output_recovery,
+            reserve_review_step,
         );
         let empty_test_reports = reports
             .as_ref()
@@ -220,8 +224,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 empty_test_reports,
                 stale_tests: !test_history.stale.is_empty(),
                 final_instruction: round_tools.final_instruction.as_deref(),
-                step_notice: round_tools
-                    .step_notice(!test_history.failed.is_empty() || !test_history.stale.is_empty()),
+                step_notice: round_tools.step_notice(
+                    reserve_review_step
+                        || !test_history.failed.is_empty()
+                        || !test_history.stale.is_empty(),
+                ),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()
@@ -297,15 +304,18 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let context_trace = model_context_trace(
             &model_context,
             inner.config.history_limit,
-            empty_test_reports,
-            stale_test_reports,
-            reports
-                .as_ref()
-                .map(test_reports::CommandEvidence::failed_reports),
-            reports
-                .as_ref()
-                .map(test_reports::CommandEvidence::ambiguous_reports)
-                .unwrap_or_default(),
+            LocalTestReports {
+                empty: empty_test_reports,
+                stale: stale_test_reports,
+                failed: reports
+                    .as_ref()
+                    .map(test_reports::CommandEvidence::failed_reports),
+                ambiguous: reports
+                    .as_ref()
+                    .map(test_reports::CommandEvidence::ambiguous_reports)
+                    .unwrap_or_default(),
+                reserve_review_step,
+            },
             test_history,
         );
         model_messages = model_context.messages;
@@ -672,7 +682,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     if let Some(recovery) = &mut context_recovery {
                         recovery.generation_observed();
                     }
-                    if output_recovery.is_some_and(OutputRecovery::text_only)
+                    let review_draft =
+                        review_draft_step(model_step_limit, round, reserve_review_step);
+                    if (review_draft || output_recovery.is_some_and(OutputRecovery::text_only))
                         && !tool_calls.is_empty()
                     {
                         emit_failure(&inner, &request, &user_message, agent_failure(
@@ -887,6 +899,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         // recovery within the original Run limits.
                         ModelFinishReason::Length
                             if output_recovery.is_none()
+                                && !review_draft
                                 && tool_calls.is_empty()
                                 && (tool_call_count > 0
                                     || model_messages

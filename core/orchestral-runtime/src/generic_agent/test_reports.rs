@@ -143,6 +143,12 @@ impl CommandEvidence {
             .collect()
     }
 
+    // Empty and ambiguous tests need a review even after a successful
+    // retry. A failed or stale test alone can still be resolved by a tool.
+    pub(super) fn reserve_review_step(&self) -> bool {
+        self.review && !self.unsettled()
+    }
+
     pub(super) fn needs_review(&self) -> bool {
         self.review
             || !self.failed.is_empty()
@@ -1721,6 +1727,7 @@ mod tests {
                 .await;
             assert_eq!(evidence.needs_review(), review);
             assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+            assert_eq!(evidence.reserve_review_step(), review);
             assert_eq!(evidence.tests().len(), usize::from(review));
         }
         let mut evidence = CommandEvidence::default();
@@ -1730,6 +1737,32 @@ mod tests {
             .await;
         assert!(!evidence.needs_review());
         assert!(evidence.issue().is_none());
+    }
+
+    #[tokio::test]
+    async fn an_unavoidable_review_reserves_a_step_only_after_processes_settle() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"cargo test"}));
+        evidence
+            .observe(
+                &rt,
+                &check("empty"),
+                &result(&format!("{START}{END}"), None, false),
+            )
+            .await;
+        assert!(evidence.reserve_review_step());
+        evidence
+            .observe(&rt, &check("retry"), &result("", Some(41), false))
+            .await;
+        assert!(evidence.needs_review());
+        assert!(!evidence.reserve_review_step());
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":41,"chars":""}));
+        evidence
+            .observe(&rt, &poll, &result("passed", None, false))
+            .await;
+        assert!(evidence.reserve_review_step());
+        assert!(!CommandEvidence::continuing(evidence.history()).reserve_review_step());
     }
 
     #[tokio::test]
