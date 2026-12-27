@@ -171,7 +171,7 @@ pub(super) async fn replay_started_context(
             empty_test_reports: Some(&trace.empty_test_reports),
             recheck_notice: test_history.planning_notice(
                 !trace.stale_test_reports.is_empty(),
-                !trace.failed_test_reports.is_empty(),
+                tools.can_plan_repair() && !trace.failed_test_reports.is_empty(),
             ),
             final_instruction: tools.final_instruction.as_deref(),
             step_notice: tools

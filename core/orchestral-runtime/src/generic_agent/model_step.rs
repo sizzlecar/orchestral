@@ -224,9 +224,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 empty_test_reports,
                 recheck_notice: test_history.planning_notice(
                     stale_test_reports.is_some_and(|reports| !reports.is_empty()),
-                    reports
-                        .as_ref()
-                        .is_some_and(|r| !r.failed_reports().is_empty()),
+                    round_tools.can_plan_repair()
+                        && reports
+                            .as_ref()
+                            .is_some_and(|r| !r.failed_reports().is_empty()),
                 ),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools

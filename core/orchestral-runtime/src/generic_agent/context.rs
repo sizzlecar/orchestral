@@ -137,6 +137,14 @@ impl<'a> RoundTools<'a> {
         }
     }
 
+    // Late in a run the model needs to finish checks or answer, rather
+    // than start a new investigation in response to a failed check.
+    pub(super) fn can_plan_repair(&self) -> bool {
+        self.notice_steps.is_none()
+            && self.final_instruction.is_none()
+            && !self.definitions.is_empty()
+    }
+
     // A pending failure or stale pass can require another model step
     // after the draft. Keep tools available to collect an exit or resolve
     // the outstanding check. This advice never changes the actual limits.
