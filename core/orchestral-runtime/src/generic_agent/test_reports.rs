@@ -1538,6 +1538,29 @@ done
     }
 
     #[tokio::test]
+    async fn same_command_requires_the_observed_failing_case_on_retry() {
+        let rt = runtime();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":FOCUS}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("original"), &report(1, ONE_FAILED, false))
+            .await;
+        evidence.edited();
+        let passed = BOTH_PASSED
+            .replace("test_remove (test_items.Items.test_remove) ... ok\n", "")
+            .replace("Ran 2 tests", "Ran 1 test");
+        let sibling = passed.replace("test_add", "test_additional");
+        evidence
+            .observe(&rt, &run("sibling"), &report(0, &sibling, false))
+            .await;
+        assert!(evidence.needs_review());
+        evidence
+            .observe(&rt, &run("confirmed"), &report(0, &passed, false))
+            .await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
     async fn broader_named_recheck_settles_only_the_matching_local_failure() {
         let rt = runtime();
         let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
