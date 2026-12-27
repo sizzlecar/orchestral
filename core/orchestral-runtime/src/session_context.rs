@@ -416,8 +416,7 @@ impl AgentSessionContextEngine {
                 )
                 .collect::<Vec<_>>();
             if let Some(anchor) = retained_anchor {
-                let previous = &records[(anchor - 1) as usize].run_id;
-                placement::prefer_active_summary(&mut ordinary, records, previous);
+                placement::prefer_active_summary(&mut ordinary, records, anchor);
             }
             let mut ordinary = ordinary.into_iter();
             while let Some((group, retry)) = ordinary
