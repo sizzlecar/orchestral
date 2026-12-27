@@ -45,6 +45,9 @@ impl TestCommand {
 struct PendingCommand {
     command: TestCommand,
     capture: VerificationCapture,
+    // IDs only. The reviewer may reuse earlier visible chunks, never
+    // archived output that was not shown to the drafting model.
+    earlier: Option<Vec<ModelToolCallId>>,
     changed: bool,
     receipts_at_launch: usize,
 }
@@ -80,6 +83,7 @@ pub(super) struct TestReceipt {
     pub(super) exit: i64,
     pub(super) stale: bool,
     pub(super) kind: ReceiptKind,
+    pub(super) earlier: Vec<ModelToolCallId>,
     complete: bool,
     // Within this Run only. A focused failure carries one case identity.
     // A successful suite carries its exact command and set of test names.
@@ -311,9 +315,11 @@ impl CommandEvidence {
             launch.changed = true;
         }
         for test in &mut self.tests {
-            if test.kind.context_only() {
+            // A failed process can include passing subtests. The private
+            // receipt predates the edit even though its exit remains failed.
+            if test.kind.context_only() || test.exit != 0 {
                 test.stale = true;
-            } else if test.exit == 0 && !self.empty.contains(&test.call) {
+            } else if !self.empty.contains(&test.call) {
                 test.stale = true;
                 self.stale.insert(test.call.clone());
             }
@@ -638,6 +644,7 @@ impl CommandEvidence {
                     escalated: args["sandbox_permissions"] == "require_escalated",
                 },
                 capture: VerificationCapture::default(),
+                earlier: Some(Vec::new()),
                 changed: false,
                 receipts_at_launch: self.tests.len(),
             }),
@@ -667,6 +674,7 @@ impl CommandEvidence {
         }
         // Review can see just the terminal call. It contains the entire
         // report only if all earlier observations were intact and silent.
+        let previous_bytes = report.as_ref().map_or(0, |r| r.capture.output_bytes());
         let silent_until_now = report.as_ref().is_some_and(|r| r.capture.is_silent());
         let observe = ProcessStatus::observe(
             runtime,
@@ -689,7 +697,17 @@ impl CommandEvidence {
                 if required {
                     self.outstanding.insert(id);
                 }
-                if let Some(report) = report {
+                if let Some(mut report) = report {
+                    if report.capture.output_bytes() > previous_bytes {
+                        if let Some(earlier) = &mut report.earlier {
+                            if earlier.len() < 16 {
+                                earlier.push(ModelToolCallId::new(invocation.call_id.as_str()));
+                            } else {
+                                // Never present a suffix as an uninterrupted sequence.
+                                report.earlier = None;
+                            }
+                        }
+                    }
                     if self.pending.remove(&id).is_none() && self.pending.len() < MAX_PENDING {
                         self.pending.insert(id, report);
                     }
@@ -702,6 +720,7 @@ impl CommandEvidence {
                 if let Some(PendingCommand {
                     command,
                     capture,
+                    earlier,
                     changed,
                     receipts_at_launch,
                 }) = report
@@ -792,7 +811,10 @@ impl CommandEvidence {
                                 command,
                                 exit: code,
                                 kind,
-                                stale: changed && code == 0 && !empty,
+                                earlier: earlier
+                                    .filter(|_| code != 0 && capture.is_complete())
+                                    .unwrap_or_default(),
+                                stale: changed && !empty,
                                 complete: capture.is_complete(),
                                 named: None,
                             },

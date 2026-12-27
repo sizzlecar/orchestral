@@ -111,3 +111,34 @@ fn page_limits_never_splice_or_truncate_results() {
         MAX_PAGES
     );
 }
+
+#[test]
+fn earlier_process_output_requires_visible_complete_chunks_in_order() {
+    let ids = [ModelToolCallId::new("one"), ModelToolCallId::new("two")];
+    let first = json!({"alive":true,"session_id":7,"stdout":"ok","stderr":"","extra":"omit"});
+    let next = json!({"alive":true,"session_id":7,"stdout":"","stderr":"warn"});
+    let visible = BTreeMap::from([(&ids[1], &next), (&ids[0], &first)]);
+    let mut used = 0;
+    assert_eq!(
+        earlier_chunks(&ids, &visible, &mut used),
+        Some(json!([
+            {"stdout":"ok","stderr":""},{"stdout":"","stderr":"warn"}
+        ]))
+    );
+    assert_eq!(used, 6);
+    for replacement in [
+        json!({"alive":true,"session_id":8,"stdout":"foreign","stderr":""}),
+        json!({"alive":true,"session_id":7,"stdout":"cut","stderr":"","truncated":true}),
+        json!({"alive":false,"session_id":7,"stdout":"done","stderr":""}),
+        json!({"kind":"artifact"}),
+    ] {
+        let mut changed = visible.clone();
+        changed.insert(&ids[1], &replacement);
+        assert!(earlier_chunks(&ids, &changed, &mut used).is_none());
+    }
+    assert!(earlier_chunks(&ids, &BTreeMap::from([(&ids[0], &first)]), &mut used).is_none());
+    assert_eq!(used, 6);
+    used = MAX_BYTES - 5;
+    assert!(earlier_chunks(&ids, &visible, &mut used).is_none());
+    assert_eq!(used, MAX_BYTES - 5);
+}

@@ -6,6 +6,40 @@ use serde_json::Value;
 const MAX_PAGES: usize = 4;
 const MAX_BYTES: usize = 16 * 1024;
 
+// Keep earlier process observations separate and in order. A missing
+// observation, artifact or truncated page makes this optional group unusable.
+pub(super) fn earlier_chunks(
+    ids: &[ModelToolCallId],
+    visible: &BTreeMap<&ModelToolCallId, &Value>,
+    used: &mut usize,
+) -> Option<Value> {
+    let mut size = *used;
+    let mut chunks = Vec::new();
+    let mut session = None;
+    for id in ids {
+        let result = visible.get(id)?;
+        let current = result["session_id"].as_u64()?;
+        if result["alive"] != true
+            || result["truncated"] == true
+            || session.replace(current).is_some_and(|old| old != current)
+        {
+            return None;
+        }
+        let out = result["stdout"].as_str()?;
+        let err = result["stderr"].as_str()?;
+        if out.is_empty() && err.is_empty() {
+            continue;
+        }
+        size += out.len() + err.len();
+        if size > MAX_BYTES {
+            return None;
+        }
+        chunks.push(json!({"stdout":out,"stderr":err}));
+    }
+    *used = size;
+    (!chunks.is_empty()).then_some(Value::Array(chunks))
+}
+
 fn matching_page(summary: &Value, result: &Value) -> Option<(u64, u64)> {
     let artifact = summary.get("artifact")?;
     let offset = result.get("offset")?.as_u64()?;
