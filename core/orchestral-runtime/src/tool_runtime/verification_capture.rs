@@ -89,12 +89,17 @@ impl VerificationCapture {
             && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
     }
 
-    /// Flag a partial exact selection for claim review only. The process
-    /// status and the empty-suite verifier remain separate observations.
+    /// Only recognized exact selections need per-name evidence. Missing
+    /// evidence triggers review, without asserting a particular test failed.
     pub(crate) fn incomplete_exact_selection(&self, command: &str) -> bool {
-        self.is_complete()
-            && command.contains("--exact")
-            && libtest::incomplete_selection(command, &self.stdout, &self.stderr)
+        if !command.contains("--exact") {
+            return false;
+        }
+        match libtest::coverage(command, &self.stdout, &self.stderr) {
+            libtest::Coverage::NotApplicable => false,
+            libtest::Coverage::Complete => !self.is_complete(),
+            libtest::Coverage::Partial | libtest::Coverage::Unknown => true,
+        }
     }
 
     pub(crate) fn empty_tests_for(&self, command: &str) -> bool {

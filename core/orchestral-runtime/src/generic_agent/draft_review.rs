@@ -246,7 +246,7 @@ fn messages(
         }
         .to_owned();
         if reports.has_partial_selection() {
-            instruction.push_str(" An incomplete_selection receipt confirms some passes but not all exact targets. Reject claims that all selected tests passed based on it. Allow results limited to the confirmed tests, disclosed gaps and later supported retries.");
+            instruction.push_str(" An incomplete_selection receipt lacks per-test confirmation for one or more exact targets. Reject claims that all selected tests passed based on it. Allow results limited to the confirmed tests, disclosed gaps and later supported retries.");
         }
         if ambiguous_list {
             instruction.push_str(" An ambiguous_list may include an empty selection or a skipped optional script plus other output. Check each reported suite separately. Require its own visible test results. Allow accurate accounts of mixed results.");

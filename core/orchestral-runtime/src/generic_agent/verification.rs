@@ -99,7 +99,7 @@ impl Evidence {
                 "verification_empty: command exited 0 without a confirmed passing test. Check filters, skips, TODOs, expected failures and subtest results".into()
             }
             Self::IncompleteTests => {
-                "verification_incomplete: not all exact test selections passed. Check the requested names and ignored tests".into()
+                "verification_incomplete: could not confirm all exact test selections. Check names, ignored tests and per-test output".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")

@@ -5,31 +5,38 @@ use std::collections::BTreeSet;
 
 use super::{cargo_progress, DirectTest};
 
-pub(super) fn incomplete_selection(command: &str, stdout: &str, stderr: &str) -> bool {
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Coverage {
+    NotApplicable,
+    Complete,
+    Partial,
+    Unknown,
+}
+
+pub(super) fn coverage(command: &str, stdout: &str, stderr: &str) -> Coverage {
     let command = DirectTest::report_command(command);
     if command.contains([
         '\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')', '*', '?', '[', '{', '~',
     ]) {
-        return false;
+        return Coverage::NotApplicable;
     }
     let Ok(words) = shell_words::split(command) else {
-        return false;
+        return Coverage::NotApplicable;
     };
     let Some(mut pending) = selection(&words) else {
-        return false;
+        return Coverage::NotApplicable;
     };
-    // Cargo prints build progress on stderr. Reject another report, or a
-    // split suite, rather than counting only the names visible on stdout.
+    // After recognizing a selection, a broken transcript cannot prove a
+    // retry. For instance --nocapture can interleave diagnostics with rows.
     if stderr.lines().any(|line| {
         let text = line.trim_start();
         text.starts_with("running ") || text.starts_with("test ")
     }) {
-        return false;
+        return Coverage::Unknown;
     }
-
     let mut lines = stdout.lines().filter(|s| !s.trim().is_empty());
-    let mut passes = 0;
-    let mut anonymous = 0;
+    let mut anonymous = false;
+    let mut observed = false;
     while let Some(heading) = lines.next() {
         if cargo_progress(heading) {
             continue;
@@ -39,14 +46,20 @@ pub(super) fn incomplete_selection(command: &str, stdout: &str, stderr: &str) ->
             named += 1;
             pending.remove(name);
         }) else {
-            return false;
+            return Coverage::Unknown;
         };
-        passes += count;
-        anonymous += count - named;
+        observed = true;
+        anonymous |= count > named;
     }
-    // A terse pass could cover any one of the remaining names. A zero-pass
-    // invocation is already handled by the empty-suite verifier.
-    passes > 0 && pending.len() > anonymous
+    // Anonymous passes on separate targets can refer to the same test.
+    // Keep the transcript for review without asserting that a name failed.
+    if pending.is_empty() {
+        Coverage::Complete
+    } else if !observed || anonymous {
+        Coverage::Unknown
+    } else {
+        Coverage::Partial
+    }
 }
 
 fn selection(words: &[String]) -> Option<BTreeSet<&str>> {
@@ -222,6 +235,14 @@ mod tests {
 
     #[test]
     fn exact_selection_requires_each_distinct_name_across_all_targets() {
+        use super::{coverage, Coverage};
+        assert_eq!(coverage(CMD, ONE, ""), Coverage::Partial);
+        assert_eq!(coverage(CMD, BOTH, ""), Coverage::Complete);
+        assert_eq!(
+            coverage("cargo test --lib", ONE, ""),
+            Coverage::NotApplicable
+        );
+        assert_eq!(coverage(CMD, "", ""), Coverage::Unknown);
         let other = ONE.replace("green", "outer::other");
         for out in [
             ONE.to_owned(),
@@ -242,7 +263,7 @@ mod tests {
         ] {
             assert!(!capture(&out).incomplete_exact_selection(CMD), "{out}");
         }
-        assert!(!capture(EMPTY).incomplete_exact_selection(CMD));
+        assert!(capture(EMPTY).incomplete_exact_selection(CMD));
         assert!(capture(EMPTY).empty_tests_for(CMD));
     }
 
@@ -280,7 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn exact_terse_reports_bound_possible_passes_without_naming_them() {
+    fn exact_terse_reports_cannot_confirm_distinct_names() {
         let cmd = "cargo test -q -- --exact green outer::other";
         let partial = MIXED.replace(
             "test green ... ok\ntest outer::other ... ignored, run separately",
@@ -289,13 +310,13 @@ mod tests {
         let anonymous = ONE.replace("test green ... ok", ".");
         assert!(capture(&partial).incomplete_exact_selection(cmd));
         assert!(capture(&partial.replace(".i", ". 1/2\ni")).incomplete_exact_selection(cmd));
-        assert!(!capture(&partial.replace(".i", ". 2/2\ni")).incomplete_exact_selection(cmd));
-        assert!(!capture(&format!("{ONE}{anonymous}")).incomplete_exact_selection(cmd));
-        assert!(!capture(&format!("{anonymous}{anonymous}")).incomplete_exact_selection(cmd));
+        assert!(capture(&partial.replace(".i", ". 2/2\ni")).incomplete_exact_selection(cmd));
+        assert!(capture(&format!("{ONE}{anonymous}")).incomplete_exact_selection(cmd));
+        assert!(capture(&format!("{anonymous}{anonymous}")).incomplete_exact_selection(cmd));
     }
 
     #[test]
-    fn exact_selection_discards_gaps_and_inconsistent_reports() {
+    fn exact_selection_preserves_uncertainty_on_inconsistent_reports() {
         for out in [
             format!("{ONE}running 1 test\n"),
             format!("other output\n{ONE}"),
@@ -304,11 +325,12 @@ mod tests {
             MIXED.replace("1 ignored", "0 ignored"),
             MIXED.replace("run separately", "run separately\nunknown"),
         ] {
-            assert!(!capture(&out).incomplete_exact_selection(CMD), "{out}");
+            assert!(capture(&out).incomplete_exact_selection(CMD), "{out}");
+            assert_eq!(super::coverage(CMD, &out, ""), super::Coverage::Unknown);
         }
         let mut record = capture(ONE);
         record.stderr = ONE.replace("green", "outer::other");
-        assert!(!record.incomplete_exact_selection(CMD));
+        assert!(record.incomplete_exact_selection(CMD));
         for i in 0..=MIXED.len() {
             let mut joined = VerificationCapture::default();
             for part in [&MIXED[..i], &MIXED[i..]] {
@@ -318,7 +340,7 @@ mod tests {
             }
             assert!(joined.incomplete_exact_selection(CMD));
             joined.unavailable();
-            assert!(!joined.incomplete_exact_selection(CMD));
+            assert!(joined.incomplete_exact_selection(CMD));
         }
     }
 }

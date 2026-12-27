@@ -318,7 +318,8 @@ impl CommandEvidence {
                 };
                 // This exact scope may be inherited from an earlier Run,
                 // whose call IDs and receipts are intentionally absent.
-                return self.unresolved(command, retry);
+                return self.unresolved(command, retry)
+                    || self.incomplete.contains_key(&command.identity_for(retry));
             }
         } else {
             let Some((head, tail)) = command.cmd.split_once("&&") else {
@@ -333,7 +334,9 @@ impl CommandEvidence {
                 && test.command.escalated == command.escalated
                 && (self.failed.contains(&test.call)
                     || (success
-                        && (self.empty.contains(&test.call) || self.stale.contains(&test.call))))
+                        && (self.empty.contains(&test.call)
+                            || self.stale.contains(&test.call)
+                            || test.kind == ReceiptKind::IncompleteSelection)))
         })
     }
 
@@ -965,7 +968,19 @@ mod tests {
         )
         .await;
         assert!(next.needs_review());
+        let diagnostic = result("running 1 test\ntest alpha ... diagnostic\nok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", None, false);
+        next.observe(&rt, &run("noisy"), &diagnostic).await;
+        assert!(next.has_prior_incomplete() && !next.history().fresh.contains(&list_identity(cmd)));
+        let mut next = CommandEvidence::continuing(next.history());
         let both = result("running 2 tests\ntest alpha ... ok\ntest beta ... ok\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n", None, false);
+        let retry = call(
+            "fmt",
+            EXEC_COMMAND_ID,
+            json!({"cmd":format!("cargo fmt --all && {cmd}")}),
+        );
+        evidence.observe(&rt, &retry, &both).await;
+        assert!(evidence.supplemental.is_some());
+        assert!(evidence.history().incomplete.contains(&list_identity(cmd)));
         next.observe(&rt, &run("full"), &both).await;
         assert!(!next.needs_review());
         assert!(next.history().fresh.contains(&list_identity(cmd)));
