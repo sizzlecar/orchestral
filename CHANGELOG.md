@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Let the default reviewer distinguish a passing test suite from a
+  later failure in the same shell command. Keep the nonzero exit and
+  prior failures intact. The optional context never replaces the primary
+  test records.
+
 - Reserve up to 2,048 output tokens for the single test-result review.
   This includes any reasoning the provider counts before returning a verdict.
   Smaller model, context, Run and cost limits still apply. A truncated

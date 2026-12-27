@@ -39,6 +39,8 @@ A failing `npm run test --if-present` also triggers review. A zero exit without 
 
 A pending review can also see the result of a successful `&&` chain starting with the same failed or stale check in the same directory and permission scope. For example, after a failed `cargo test`, the Agent might fix the code and run `cargo test && git diff --check`. Only a chain completed in one call with visible output can supplement the review. The combined exit alone cannot prove a test passed, clear the earlier failure, or satisfy an explicit requirement for the standalone test.
 
+After a test fails in this turn, a review can also see the latest failed `&&` chain starting with a recognized test in the same directory and permission scope. If a suite passed before a formatter failed, the draft may report those results separately. The chain still failed. This context requires complete output visible in one call and expires on edit. It cannot trigger review, clear failures or displace the primary test records.
+
 For example, suppose the login test failed on the previous turn and only the date test ran on this turn. An accurate reply could say “The date test passed. The login test failed earlier and has not been rerun.” Those results do not establish that all tests passed.
 
 The Agent remembers the identities of direct tests that exited zero with a complete capture and no detected empty report. These records alone never satisfy a required check or trigger review. A read-only follow-up leaves them unchanged. If a later turn edits a file using a built-in editing tool, the earlier results become stale even after a restart. A successful retry clears only the matching command. Where several checks ran, the Agent may still report exactly what it tested and when.

@@ -271,6 +271,7 @@ pub(super) fn generic_config_digest(
             "runtime_contract_digest": &tools.runtime_contract_digest,
             "command_exit": "noninteractive-observation/v1",
             "draft_review_output_cap": draft_review::OUTPUT_CAP,
+            "draft_review_evidence": "failed-test-chain/v1",
             "repeat_guard": "authorized-read-recheck+undispatched-receipt/v1",
             "run_grant": &tools.run_grant,
             "model_definitions": &tools.model_definitions,

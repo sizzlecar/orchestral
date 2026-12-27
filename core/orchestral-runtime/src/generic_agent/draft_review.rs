@@ -80,6 +80,21 @@ fn bounded_packet(packet: serde_json::Value) -> Option<(String, bool)> {
     None
 }
 
+fn with_context(
+    mut packet: serde_json::Value,
+    supplemental: Option<serde_json::Value>,
+) -> Option<(String, bool, bool)> {
+    if let Some(extra) = supplemental {
+        packet["supplemental"] = extra;
+        let input = serde_json::to_string(&packet).ok()?;
+        if input.len() <= INPUT_BYTES {
+            return Some((input, false, true));
+        }
+        packet.as_object_mut()?.remove("supplemental");
+    }
+    bounded_packet(packet).map(|(input, shortened)| (input, shortened, false))
+}
+
 // Only reuse data already visible to this model. Don't copy provider state,
 // system instructions, unrelated file contents or hidden artifact bodies.
 fn messages(
@@ -149,7 +164,21 @@ fn messages(
     if reports.has_prior_failure() {
         packet["prior_failed"] = json!(true);
     }
-    let (input, shortened) = bounded_packet(packet)?;
+    // Never displace the primary receipts or shrink their visible output
+    // for optional context. Only the most recent complete, visible failed
+    // chain after the last edit can qualify.
+    let supplemental = reports.supplemental.as_ref().and_then(|chain| {
+        let observation = visible.get(&chain.call)?;
+        let mut cmd = json!({"cmd": chain.command.cmd});
+        if let Some(dir) = &chain.command.workdir {
+            cmd["workdir"] = json!(dir);
+        }
+        if chain.command.escalated {
+            cmd["sandbox_permissions"] = json!("require_escalated");
+        }
+        Some(json!({"command":cmd,"exit":chain.exit,"observation":observation}))
+    });
+    let (input, shortened, partial) = with_context(packet, supplemental)?;
     Some({
         // The usual rule requires receipts for every reported pass. Only
         // current-turn receipts are supplied here. Applying that rule to
@@ -169,11 +198,14 @@ fn messages(
         if combined {
             instruction.push_str(" A combined receipt shows a later command beginning with the same check. Its output and exit cover the entire command. Require test results supporting that check. A different suite or the combined exit alone cannot establish that it passed.");
         }
+        if partial {
+            instruction.push_str(" The supplemental command failed as a whole. A clearly attributed test report before a later error can support that specific suite passing. Never infer success from shell syntax, transfer a pass to another suite, or accept a claim that the entire command succeeded.");
+        }
         if shortened {
             instruction.push_str(" Some process streams show only a prefix and suffix separated by omitted_bytes. Treat them as separate excerpts. Missing text is not evidence of a pass. Require visible support for each claimed success.");
         }
         if !reports.failed_reports().is_empty() {
-            instruction.push_str(" A nonzero exit means the command did not pass, even if some individual tests passed. Allow accurate failure reports, partial results and explanations of what remains unverified. A different successful check does not establish that the failed command passed.");
+            instruction.push_str(" Evaluate only claims about tests. Other operations may be absent from these receipts. A nonzero exit means that invocation failed. Allow accurate partial results and success limited to a different, supported invocation, even if an earlier executable was unavailable. A different check cannot establish that the failed one passed.");
         }
         if !reports.stale_reports().is_empty() {
             instruction.push(' ');
@@ -383,6 +415,26 @@ mod tests {
         assert_eq!(review_output_cap(4096, None, 8192, 8192), 0);
         assert_eq!(review_output_cap(4096, None, 8192, u64::MAX), 0);
         assert_eq!(review_output_cap(0, None, 8192, 32), 0);
+    }
+
+    #[test]
+    fn optional_context_never_displaces_a_primary_receipt() {
+        let packet = json!({"task":["check"],"receipts":[{"exit":1,"observation":{"stderr":"a".repeat(8192)}}],"draft":"partial"});
+        let extra = json!({"exit":7,"observation":{"stdout":"ok"}});
+        let (text, shortened, included) =
+            with_context(packet.clone(), Some(extra.clone())).unwrap();
+        assert!(included && !shortened);
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&text).unwrap()["supplemental"],
+            extra
+        );
+        let (text, shortened, included) = with_context(
+            packet.clone(),
+            Some(json!({"exit":7,"observation":{"stdout":"z".repeat(INPUT_BYTES)}})),
+        )
+        .unwrap();
+        assert!(!included && !shortened);
+        assert_eq!(text, serde_json::to_string(&packet).unwrap());
     }
 
     #[test]
