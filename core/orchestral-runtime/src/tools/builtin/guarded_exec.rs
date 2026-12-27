@@ -301,6 +301,13 @@ impl GuardedExecCommandExecutor {
             .and_then(Value::as_str)
             .filter(|cmd| !cmd.trim().is_empty())
             .ok_or_else(|| rejected("exec_command_missing", "cmd must be a non-empty string"))?;
+        if cmd.contains('\0') {
+            return Err(rejected(
+                "exec_command_invalid",
+                "cmd cannot contain a NUL byte",
+            ));
+        }
+        validate_workdir_argument(arguments.get("workdir"))?;
         let requested = self.requested_host_execution(arguments)?;
         let justification = escalation_justification(arguments, requested && !self.full_access)?;
         let launch = CommandLaunch::parse(arguments)?;
@@ -473,7 +480,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         }
         let (host_execution, sandboxed_cwd, implicit_escalation_reason) =
             if self.full_access || explicitly_requested_host_execution {
-                validate_host_workdir_argument(invocation.arguments.get("workdir"))?;
                 (true, None, None)
             } else {
                 match resolve_workdir(
@@ -1829,8 +1835,12 @@ fn exec_output_schema() -> Value {
     })
 }
 
-fn validate_host_workdir_argument(value: Option<&Value>) -> Result<(), ToolOutcome> {
+fn validate_workdir_argument(value: Option<&Value>) -> Result<(), ToolOutcome> {
     match value {
+        Some(Value::String(path)) if path.contains('\0') => Err(rejected(
+            "exec_workdir_invalid",
+            "workdir cannot contain a NUL byte",
+        )),
         Some(Value::String(path)) if !path.trim().is_empty() => Ok(()),
         Some(_) => Err(rejected(
             "exec_workdir_invalid",

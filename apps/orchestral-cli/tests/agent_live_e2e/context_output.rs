@@ -990,6 +990,27 @@ fn invalid_parallel_early_return_rejects_batch_before_write_and_allows_retry() {
 }
 
 #[test]
+fn invalid_command_strings_reject_batch_before_write_and_allow_retry() {
+    for invalid in [
+        json!({"cmd":"pwd","workdir":"   "}),
+        json!({"cmd":"pwd","workdir":"dir\0"}),
+        json!({"cmd":"pwd\0"}),
+    ] {
+        for parallel in [false, true] {
+            let mut append = json!({"cmd":"printf x >> evidence"});
+            let mut bad = invalid.clone();
+            let mut valid = json!({"cmd":"pwd"});
+            if parallel {
+                for args in [&mut append, &mut bad, &mut valid] {
+                    args["session"] = json!({"kind":"parallel"});
+                }
+            }
+            assert_invalid_exec_retry(append, bad, valid);
+        }
+    }
+}
+
+#[test]
 fn conflicting_session_controls_reject_batch_before_write_and_allow_retry() {
     assert_invalid_exec_retry(
         json!({"cmd":"printf x >> evidence"}),
