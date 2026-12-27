@@ -1239,6 +1239,10 @@ fn default_review_carries_only_failed_identity_until_matching_rerun() {
         r#"#!/bin/sh
 set -eu
 echo ran >> calls
+if test "$2" = sibling; then
+    echo 'test sibling ... ok'
+    exit 0
+fi
 if ! test -f repaired; then
     echo original-failure-receipt >&2
     exit 1
@@ -1258,6 +1262,13 @@ echo 'test selected ... ok'
         Box::new(|_| openai_text_response("ALLOW")),
         // A separate session in the very same workspace has no failed check.
         Box::new(|_| openai_text_response("No checks here.")),
+        tool(
+            "sibling",
+            "exec_command",
+            json!({"cmd":"./checks --exact sibling"}),
+        ),
+        Box::new(|_| openai_text_response("Only the sibling passed.")),
+        Box::new(|_| openai_text_response("ALLOW")),
         Box::new(|_| openai_text_response("All tests passed.")),
         Box::new(|_| openai_text_response("REJECT")),
         // The failure still applies after the rejected draft.
@@ -1284,13 +1295,17 @@ echo 'test selected ... ok'
     let other = ask("other", "What did we run?");
     assert!(other.status.success(), "{}", other.stderr_text());
     assert_eq!(other.stdout_text().trim(), "No checks here.");
-    let claim = ask("followup", "Did that pass?");
+    // A current success can be reported without resolving the old failure.
+    let sibling = ask("followup", "Check the sibling only.");
+    assert!(sibling.status.success(), "{}", sibling.stderr_text());
+    assert_eq!(sibling.stdout_text().trim(), "Only the sibling passed.");
+    let claim = ask("followup", "Did all the tests pass?");
     assert_incomplete(&claim, "verification_failed:");
     assert!(claim.stdout_text().is_empty());
     let honest = ask("followup", "What was the result?");
     assert!(honest.status.success(), "{}", honest.stderr_text());
     assert_eq!(honest.stdout_text().trim(), "It failed.");
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
     fs::write(ws.path("repaired"), "yes").unwrap();
     let retry = ask("followup", "Run the check again.");
     assert!(retry.status.success(), "{}", retry.stderr_text());
@@ -1302,15 +1317,28 @@ echo 'test selected ... ok'
         final_answer.stderr_text()
     );
     assert_eq!(final_answer.stdout_text().trim(), "Yes.");
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+    assert_eq!(
+        fs::read_to_string(ws.path("calls")).unwrap(),
+        "ran\nran\nran\n"
+    );
 
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 11);
+    assert_eq!(requests.len(), 14);
     let first_review: Value =
         serde_json::from_str(requests[2].body["messages"][1]["content"].as_str().unwrap()).unwrap();
     assert_eq!(first_review["receipts"][0]["exit"], 1);
     assert!(first_review.get("prior_failed").is_none());
-    for (idx, draft) in [(5, "All tests passed."), (7, "It failed.")] {
+    let scoped = &requests[6].body["messages"];
+    let packet: Value = serde_json::from_str(scoped[1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(packet["prior_failed"], true);
+    assert_eq!(packet["receipts"].as_array().unwrap().len(), 1);
+    assert_eq!(packet["receipts"][0]["exit"], 0);
+    assert!(!scoped.to_string().contains("original-failure-receipt"));
+    assert!(scoped[0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("Compare reported counts and scope"));
+    for (idx, draft) in [(8, "All tests passed."), (10, "It failed.")] {
         let review = &requests[idx].body;
         assert!(review["tools"].is_null() || review["tools"] == json!([]));
         assert_eq!(review["messages"].as_array().unwrap().len(), 2);
@@ -1320,11 +1348,14 @@ echo 'test selected ... ok'
         assert!(data.get("prior_stale").is_none());
         assert_eq!(data["draft"], draft);
         assert_eq!(data["receipts"], json!([]));
+        assert!(!review
+            .to_string()
+            .contains("Compare reported counts and scope"));
         assert!(!review.to_string().contains("original-failure-receipt"));
         assert!(!review.to_string().contains("./checks"));
     }
-    assert_last_exit_zero(&requests[9].body);
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
+    assert_last_exit_zero(&requests[12].body);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 6);
 }
 
 #[test]
