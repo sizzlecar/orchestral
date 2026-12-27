@@ -895,6 +895,93 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
 }
 
 #[test]
+fn invalid_command_strings_reject_batch_before_write_and_allow_retry() {
+    for invalid in [
+        json!({"cmd":"   "}),
+        json!({"cmd":"pwd","workdir":"   "}),
+        json!({"cmd":"pwd","workdir":"dir\0"}),
+        json!({"cmd":"pwd\0"}),
+    ] {
+        assert_invalid_exec_retry(invalid);
+    }
+}
+
+#[test]
+fn conflicting_session_controls_reject_batch_before_write_and_allow_retry() {
+    assert_invalid_exec_retry(json!({"cmd":"pwd","session":{"kind":"pipe"},"tty":true}));
+}
+
+#[test]
+fn missing_escalation_reason_rejects_batch_before_write_and_allows_retry() {
+    assert_invalid_exec_retry(json!({"cmd":"pwd","sandbox_permissions":"require_escalated"}));
+}
+
+fn assert_invalid_exec_retry(invalid: Value) {
+    let _guard = local_e2e_guard();
+    let ws = std::sync::Arc::new(TestWorkspace::new("argument-retry"));
+    let before_retry = ws.clone();
+    let (snapshot, observed) = std::sync::mpsc::channel();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| {
+            session_history::batch_response(&[
+                (
+                    "append",
+                    "exec_command",
+                    json!({"cmd":"printf x >> evidence"}),
+                ),
+                ("inspect", "exec_command", invalid.clone()),
+            ])
+        }),
+        Box::new(move |_| {
+            snapshot
+                .send((
+                    before_retry.path("evidence").try_exists().unwrap(),
+                    journal_files(&before_retry, "effect-"),
+                ))
+                .unwrap();
+            session_history::batch_response(&[
+                (
+                    "retry-append",
+                    "exec_command",
+                    json!({"cmd":"printf x >> evidence"}),
+                ),
+                ("retry-inspect", "exec_command", json!({"cmd":"pwd"})),
+            ])
+        }),
+        Box::new(|_| openai_text_response("Recorded once.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let mut command =
+        local_default_agent_command(&ws, "argument-retry", "Record and inspect", true, true);
+    command.args(["--permissions", "auto", "--input-mode", "none"]);
+    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    let (written, effects) = observed.try_recv().unwrap();
+    assert!(!written, "invalid batch wrote the file");
+    assert!(effects.is_empty(), "{effects:?}");
+    let rejected = model_tool_result_envelopes(&requests[1].body);
+    assert_eq!(rejected.len(), 2);
+    for item in rejected {
+        assert_eq!(item["is_error"], true);
+        assert_eq!(item["result"]["status"], "rejected");
+        assert_eq!(item["result"]["code"], "input_schema_violation");
+        let reason = item["result"]["message"].as_str().unwrap();
+        assert!(reason.contains("call 2 (exec_command)"), "{reason}");
+        assert!(reason.contains("No calls in this batch ran"), "{reason}");
+    }
+    let results = model_tool_result_envelopes(&requests[2].body);
+    assert_eq!(results.len(), 4);
+    for item in &results[2..] {
+        assert_eq!(item["is_error"], false);
+        assert_completed_exec_result(&item["result"]);
+    }
+    assert_eq!(fs::read_to_string(ws.path("evidence")).unwrap(), "x");
+    assert_eq!(journal_files(&ws, "effect-").len(), 2);
+}
+
+#[test]
 fn archived_pipe_exposes_the_missing_stream_and_accepts_input_without_a_second_launch() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("archived-pipe");

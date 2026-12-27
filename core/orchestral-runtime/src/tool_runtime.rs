@@ -180,6 +180,17 @@ pub trait GuardedToolExecutor: Send + Sync {
         false
     }
 
+    /// Pure cross-field validation after checking the full execution schema.
+    /// Use only deterministic argument rules shared with the planner. No
+    /// policy decisions, filesystem lookups or effects may happen here.
+    /// Include changes to these rules in the executor's planning contract.
+    fn validate_batch_arguments(
+        &self,
+        _arguments: &serde_json::Value,
+    ) -> Result<(), ToolProtocolError> {
+        Ok(())
+    }
+
     /// Optional input aliases accepted for direct calls and replay but omitted
     /// from the model's tool list. The original descriptor validates every call.
     fn hidden_model_arguments(&self) -> &'static [&'static str] {
@@ -2725,6 +2736,7 @@ where
             .descriptor
             .model_schema()
             .validate_arguments(arguments)
+            .and_then(|()| tool.executor.validate_batch_arguments(arguments))
             .err())
     }
 

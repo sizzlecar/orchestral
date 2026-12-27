@@ -55,6 +55,19 @@ Model ToolCall
 5. 大结果统一进入 [Tool Artifact v1](./tool-artifact-v1.md)，不能由 Adapter 绕过。
 6. Hook failure policy 显式选择 fail-open/fail-closed；hook 本身不能扩大权限。
 
+## 批次参数预检
+
+Generic Agent 一轮提出多个工具调用，且有调用可能产生副作用时，先按完整的执行
+schema 检查参数，再调用执行器的 `validate_batch_arguments`。内置 `exec_command`
+与规划器共用解析逻辑。命令或工作目录为空白、包含 NUL 字节、会话参数冲突，
+或提权请求缺少必要理由时，整批返回 `input_schema_violation`，不启动命令，
+也不写入效果日志。模型修正参数后可以重新提交整批调用。
+
+预检只使用调用参数与固定配置。目录是否存在、权限、审批和进程退出状态仍在
+逐条调用时处理。后续调用在执行时失败不会回滚已经完成的操作。
+自定义执行器可以覆盖默认空检查，规则变化应更新 `planning_contract`。
+内置命令规划合同从 v16 升级到 v17，升级前请用原程序完成中断的 Run。
+
 ## 最小注册与调用
 
 ```rust

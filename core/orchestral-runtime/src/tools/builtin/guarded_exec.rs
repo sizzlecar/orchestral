@@ -11,7 +11,7 @@ use orchestral_core::config::ShellPipelineExitStatus;
 use orchestral_core::tool_protocol::{
     ApprovalPolicy, CapabilityRequest, CapabilitySelector, EffectScope, ModelToolSchema,
     ToolConcurrency, ToolDescriptor, ToolId, ToolIdempotency, ToolInvocation, ToolOperationPlan,
-    ToolOperationRisk, ToolOutcome, ToolRestriction,
+    ToolOperationRisk, ToolOutcome, ToolProtocolError, ToolProtocolErrorCode, ToolRestriction,
 };
 use serde_json::{json, Map, Value};
 
@@ -97,6 +97,13 @@ fn default_python_cache(
     // launches and from existing timestamp caches in the workspace.
     let cache = runtime_temp.join(format!("pycache-{}", uuid::Uuid::new_v4().simple()));
     environment.insert(PREFIX.to_owned(), cache.to_string_lossy().into_owned());
+}
+
+struct CommandArguments<'a> {
+    cmd: &'a str,
+    requested: bool,
+    justification: Option<&'a str>,
+    launch: CommandLaunch,
 }
 
 #[derive(Clone)]
@@ -282,6 +289,35 @@ impl GuardedExecCommandExecutor {
         Ok(requested)
     }
 
+    // Keep semantic argument validation separate from permission and path
+    // resolution. A rejected group must be replayable without I/O.
+    fn command_arguments<'a>(
+        &self,
+        arguments: &'a Value,
+    ) -> Result<CommandArguments<'a>, ToolOutcome> {
+        let cmd = arguments
+            .get("cmd")
+            .and_then(Value::as_str)
+            .filter(|cmd| !cmd.trim().is_empty())
+            .ok_or_else(|| rejected("exec_command_missing", "cmd must be a non-empty string"))?;
+        if cmd.contains('\0') {
+            return Err(rejected(
+                "exec_command_invalid",
+                "cmd cannot contain a NUL byte",
+            ));
+        }
+        validate_workdir_argument(arguments.get("workdir"))?;
+        let requested = self.requested_host_execution(arguments)?;
+        let justification = escalation_justification(arguments, requested && !self.full_access)?;
+        let launch = CommandLaunch::parse(arguments)?;
+        Ok(CommandArguments {
+            cmd,
+            requested,
+            justification,
+            launch,
+        })
+    }
+
     fn workspace_roots(&self, roots: &BTreeSet<String>) -> Result<Vec<PathBuf>, String> {
         let temp_root = self.manager.runtime_temp_root();
         let roots = canonical_roots(
@@ -318,6 +354,18 @@ impl GuardedWriteStdinExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
+    fn validate_batch_arguments(&self, arguments: &Value) -> Result<(), ToolProtocolError> {
+        self.command_arguments(arguments)
+            .map(|_| ())
+            .map_err(|outcome| {
+                let message = match outcome {
+                    ToolOutcome::Rejected { message, .. } => message,
+                    _ => "Invalid command arguments".into(),
+                };
+                ToolProtocolError::new(ToolProtocolErrorCode::SchemaViolation, message)
+            })
+    }
+
     fn isolated_workspace_inspection(
         &self,
         invocation: &ToolInvocation,
@@ -366,7 +414,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v16",
+            "contract": "orchestral.exec-command-operation-planner/v17",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -407,23 +455,12 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         descriptor: &ToolDescriptor,
         effective_policy: &orchestral_core::tool_protocol::EffectiveToolPolicy,
     ) -> Result<ToolOperationPlan, ToolOutcome> {
-        let Some(cmd) = invocation
-            .arguments
-            .get("cmd")
-            .and_then(Value::as_str)
-            .filter(|cmd| !cmd.trim().is_empty())
-        else {
-            return Err(rejected(
-                "exec_command_missing",
-                "cmd must be a non-empty string",
-            ));
-        };
-        let explicitly_requested_host_execution =
-            self.requested_host_execution(&invocation.arguments)?;
-        let justification = escalation_justification(
-            &invocation.arguments,
-            explicitly_requested_host_execution && !self.full_access,
-        )?;
+        let CommandArguments {
+            cmd,
+            requested: explicitly_requested_host_execution,
+            justification,
+            launch,
+        } = self.command_arguments(&invocation.arguments)?;
         let readable_roots = self
             .workspace_roots(&effective_policy.bounds().filesystem.readable_roots)
             .map_err(|message| rejected("exec_read_root_invalid", message))?;
@@ -438,7 +475,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         }
         let (host_execution, sandboxed_cwd, implicit_escalation_reason) =
             if self.full_access || explicitly_requested_host_execution {
-                validate_host_workdir_argument(invocation.arguments.get("workdir"))?;
                 (true, None, None)
             } else {
                 match resolve_workdir(
@@ -479,7 +515,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             return Err(rejected("exec_host_execution_denied", message));
         };
         let classification = classify_command(cmd);
-        let launch = CommandLaunch::parse(&invocation.arguments)?;
         let interactive = launch.tty || launch.stdin_open;
         let strictly_read_only = classification.read_only && !interactive;
         let mut required_capabilities = CapabilityRequest::from_effects(BTreeSet::from([
@@ -1777,8 +1812,12 @@ fn exec_output_schema() -> Value {
     })
 }
 
-fn validate_host_workdir_argument(value: Option<&Value>) -> Result<(), ToolOutcome> {
+fn validate_workdir_argument(value: Option<&Value>) -> Result<(), ToolOutcome> {
     match value {
+        Some(Value::String(path)) if path.contains('\0') => Err(rejected(
+            "exec_workdir_invalid",
+            "workdir cannot contain a NUL byte",
+        )),
         Some(Value::String(path)) if !path.trim().is_empty() => Ok(()),
         Some(_) => Err(rejected(
             "exec_workdir_invalid",

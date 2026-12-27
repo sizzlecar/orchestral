@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Reject the whole tool batch before any write when a command has invalid
+  session controls, a blank or NUL-containing command or directory, or a
+  missing required escalation reason. A corrected retry can run without
+  repeating earlier writes. Finish interrupted runs with the previous
+  binary before upgrading the command planner to v17.
+
 - When the latest session timestamps tie, `resume --last` asks for a session ID
   before sending any follow-up or writing to either conversation.
 
