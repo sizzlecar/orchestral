@@ -522,13 +522,14 @@ pub(super) fn model_context_trace(
     empty_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     stale_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     failed_test_reports: Option<&BTreeSet<ModelToolCallId>>,
+    ambiguous_test_reports: BTreeSet<ModelToolCallId>,
     tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
         empty_test_reports: empty_test_reports.cloned().unwrap_or_default(),
         stale_test_reports: stale_test_reports.cloned().unwrap_or_default(),
         failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
-        ambiguous_test_reports: Default::default(),
+        ambiguous_test_reports,
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
         fresh_test_commands: tests.fresh,
