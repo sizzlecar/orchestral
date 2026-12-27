@@ -185,7 +185,7 @@ impl<'a> RoundTools<'a> {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
-    pub(super) stale_tests: bool,
+    pub(super) recheck_notice: Option<&'static str>,
     pub(super) empty_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
     pub(super) final_instruction: Option<&'a str>,
     pub(super) step_notice: Option<&'static str>,
@@ -507,12 +507,12 @@ pub(super) async fn project_model_context(
                             notice,
                         );
                     }
-                    if budget.stale_tests {
+                    if let Some(notice) = budget.recheck_notice {
                         inner.context_engine.try_append_notice(
                             &mut projection,
                             model_definitions,
                             high_watermark,
-                            "Files changed after a test started. Recheck affected tests before claiming they pass on the final version, or state what remains unverified.",
+                            notice,
                         );
                     }
                 }
@@ -659,7 +659,7 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
-            stale_tests: false,
+            recheck_notice: None,
             empty_test_reports: None,
             final_instruction: None,
             step_notice: None,

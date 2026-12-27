@@ -1185,6 +1185,56 @@ mod context_planning_tests {
     }
 
     #[tokio::test]
+    async fn mixed_recheck_hint_replays_from_test_identities_without_entering_history() {
+        let (provider, journal, _) = fixture();
+        let request = request(&provider, RunLimits::default());
+        let baseline = initial_projection(&provider, &request).await.unwrap();
+        let session = &request.run.spec.session_id;
+        let before = journal.load_session(session).await.unwrap();
+        let mut history = test_reports::TestHistory::default();
+        history.stale.insert(Digest::sha256("old"));
+        history.fresh.insert(Digest::sha256("current"));
+        let project = |cursor, notice| {
+            project_model_context(
+                &provider.inner,
+                &request,
+                &[],
+                None,
+                None,
+                cursor,
+                ModelContextBudget {
+                    recheck_notice: notice,
+                    ..Default::default()
+                },
+            )
+        };
+        let hint = history.recheck_notice(false).unwrap();
+        let live = project(None, Some(hint)).await.unwrap();
+        let mut expected = baseline.messages;
+        expected.push(ModelMessage::text(ModelRole::System, hint));
+        assert_eq!(live.messages, expected);
+        let trace = model_context_trace(
+            &live,
+            provider.inner.config.history_limit,
+            LocalTestReports::default(),
+            history,
+        );
+        trace.validate().unwrap();
+        let trace: GenericModelContextTrace =
+            serde_json::from_value(serde_json::to_value(trace).unwrap()).unwrap();
+        let restored = test_reports::TestHistory::from(&trace);
+        let replay = project(
+            Some(trace.through_session_seq),
+            restored.recheck_notice(!trace.stale_test_reports.is_empty()),
+        )
+        .await
+        .unwrap();
+        assert_eq!(replay.messages, live.messages);
+        assert_eq!(replay.used_input_tokens, trace.used_input_tokens);
+        assert_eq!(journal.load_session(session).await.unwrap(), before);
+    }
+
+    #[tokio::test]
     async fn empty_test_notice_is_part_of_the_measured_request_and_replays_without_tool_io() {
         let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
         let backend = Arc::new(PlanningModel {
