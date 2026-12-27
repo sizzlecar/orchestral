@@ -10,7 +10,7 @@ fn live_polls_preserve_utf8_crossing_the_read_boundary() {
     let stream = SharedOutput::new(64);
     let bytes = "错😀".as_bytes();
     stream.push(&bytes[..2]);
-    assert!(!stream.snapshot().unwrap().2);
+    assert!(!stream.snapshot().unwrap().readable);
     assert_eq!(stream.drain().unwrap(), (String::new(), 0));
     stream.push(&bytes[2..4]);
     assert_eq!(stream.drain().unwrap(), ("错".into(), 0));
@@ -28,7 +28,7 @@ fn incomplete_utf8_is_flushed_at_eof_and_counts_towards_the_buffer_limit() {
     assert_eq!(stream.drain().unwrap(), ("end".into(), 3));
     stream.push(&[0xf0, 0x9f]);
     stream.close();
-    assert!(stream.snapshot().unwrap().2);
+    assert!(stream.snapshot().unwrap().readable);
     assert_eq!(stream.drain().unwrap(), ("�".into(), 0));
     assert_eq!(stream.drain().unwrap(), (String::new(), 0));
 }
@@ -98,6 +98,94 @@ fn completion_options(duration: Duration) -> ExecWaitOptions {
 }
 
 #[tokio::test(start_paused = true)]
+async fn foreground_idle_deadline_follows_bytes_not_eof_or_observation_time() {
+    for last_write in [None, Some(0), Some(35)] {
+        let stdout = SharedOutput::new(128);
+        let stderr = SharedOutput::new(128);
+        let lifecycle = SessionLifecycle::running();
+        let options = completion_options(Duration::from_secs(120));
+        let cancellation = CancellationToken::new();
+        let start = tokio::time::Instant::now();
+        let wait = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &cancellation,
+            Some(Duration::from_secs(60)),
+        );
+        let (result, ()) = tokio::join!(wait, async {
+            if let Some(at) = last_write {
+                tokio::time::sleep_until(start + Duration::from_secs(at)).await;
+                stderr.push(b"progress");
+            }
+            tokio::time::sleep_until(start + Duration::from_secs(50)).await;
+            stdout.close();
+        });
+        let result = result.unwrap();
+        assert_eq!(start.elapsed().as_secs(), last_write.unwrap_or(0) + 60);
+        assert!(result.alive);
+        assert_eq!(
+            result.stderr,
+            if last_write.is_some() { "progress" } else { "" }
+        );
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn foreground_progress_preserves_exit_hard_limit_yield_and_cancel() {
+    for finish in ["exit", "deadline", "yield", "cancel"] {
+        let stdout = SharedOutput::new(128);
+        let stderr = SharedOutput::new(128);
+        let lifecycle = SessionLifecycle::running();
+        let options = completion_options(Duration::from_secs(120));
+        let cancellation = CancellationToken::new();
+        let start = tokio::time::Instant::now();
+        let wait = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &cancellation,
+            Some(Duration::from_secs(60)),
+        );
+        let (result, ()) = tokio::join!(wait, async {
+            tokio::time::sleep(Duration::from_secs(40)).await;
+            stdout.push(b"first");
+            tokio::time::sleep(Duration::from_secs(40)).await;
+            stderr.push(b"second");
+            match finish {
+                "exit" => {
+                    stdout.close();
+                    stderr.close();
+                    lifecycle
+                        .transition(ExecSessionStatus::Exited { exit_code: 7 })
+                        .unwrap();
+                }
+                "yield" => options.yield_requested.cancel(),
+                "cancel" => cancellation.cancel(),
+                _ => {}
+            }
+        });
+        assert_eq!(
+            start.elapsed().as_secs(),
+            if finish == "deadline" { 120 } else { 80 }
+        );
+        if finish == "cancel" {
+            assert!(matches!(result, Err(ExecProcessError::Cancelled)));
+            continue;
+        }
+        let result = result.unwrap();
+        assert_eq!(result.alive, finish != "exit");
+        assert_eq!(result.exit_code, (finish == "exit").then_some(7));
+        assert_eq!(result.stdout, "first");
+        assert_eq!(result.stderr, "second");
+    }
+}
+
+#[tokio::test(start_paused = true)]
 async fn pipe_waits_only_wake_for_relevant_changes() {
     for (mode, progress) in [
         (ExecWaitMode::Completion, false),
@@ -119,6 +207,7 @@ async fn pipe_waits_only_wake_for_relevant_changes() {
             Instant::now(),
             &options,
             &cancellation,
+            progress.then_some(Duration::from_secs(30)),
         );
         tokio::pin!(wait);
         let mut polls = 0;
@@ -180,6 +269,7 @@ async fn output_pause_after_exit_waits_for_the_last_pipe_reader() {
             Instant::now(),
             &options,
             &stop,
+            None,
         );
         tokio::pin!(result);
         // Hold one reader beyond the interactive quiet interval. The process
@@ -208,18 +298,34 @@ async fn pipe_exit_waits_for_both_readers_across_poll_deadlines() {
     let cancellation = CancellationToken::new();
     let short = completion_options(Duration::from_millis(1));
 
-    let pending = poll_pipe_output(&stdout, &stderr, &lifecycle, started, &short, &cancellation)
-        .await
-        .unwrap();
+    let pending = poll_pipe_output(
+        &stdout,
+        &stderr,
+        &lifecycle,
+        started,
+        &short,
+        &cancellation,
+        None,
+    )
+    .await
+    .unwrap();
     assert!(pending.alive, "exit cannot discard readers waiting to run");
     assert_eq!(pending.exit_code, None);
     assert!(pending.stdout.is_empty() && pending.stderr.is_empty());
 
     release_stdout.send(()).unwrap();
     stdout.wait_closed().await.unwrap();
-    let partial = poll_pipe_output(&stdout, &stderr, &lifecycle, started, &short, &cancellation)
-        .await
-        .unwrap();
+    let partial = poll_pipe_output(
+        &stdout,
+        &stderr,
+        &lifecycle,
+        started,
+        &short,
+        &cancellation,
+        None,
+    )
+    .await
+    .unwrap();
     assert!(partial.alive, "stderr EOF is independently required");
     assert_eq!(partial.stdout, "stdout tail");
     assert!(partial.stderr.is_empty());
@@ -232,6 +338,7 @@ async fn pipe_exit_waits_for_both_readers_across_poll_deadlines() {
         started,
         &completion_options(Duration::from_secs(1)),
         &cancellation,
+        None,
     )
     .await
     .unwrap();
@@ -259,6 +366,7 @@ async fn pipe_exit_yield_preserves_unfinished_readers_for_the_next_poll() {
         Instant::now(),
         &options,
         &CancellationToken::new(),
+        None,
     )
     .await
     .unwrap();
@@ -274,6 +382,7 @@ async fn pipe_exit_yield_preserves_unfinished_readers_for_the_next_poll() {
         Instant::now(),
         &completion_options(Duration::from_secs(1)),
         &CancellationToken::new(),
+        None,
     )
     .await
     .unwrap();
@@ -303,6 +412,7 @@ async fn inherited_pipe_keeps_polls_bounded_until_explicit_reader_cleanup() {
             Instant::now(),
             &completion_options(Duration::from_millis(10)),
             &CancellationToken::new(),
+            None,
         ),
     )
     .await
@@ -321,7 +431,7 @@ async fn inherited_pipe_keeps_polls_bounded_until_explicit_reader_cleanup() {
     })
     .await
     .expect("explicit cleanup completes both readers");
-    assert!(stdout.snapshot().unwrap().1 && stderr.snapshot().unwrap().1);
+    assert!(stdout.snapshot().unwrap().closed && stderr.snapshot().unwrap().closed);
     assert!(inherited_writer.write_all(b"after closure").await.is_err());
     assert!(stdout.drain().unwrap().0.is_empty());
 }
@@ -338,7 +448,7 @@ async fn reader_error_still_completes_the_pipe_drain() {
     })
     .await
     .expect("I/O errors must close reader completion markers");
-    assert!(stdout.snapshot().unwrap().1 && stderr.snapshot().unwrap().1);
+    assert!(stdout.snapshot().unwrap().closed && stderr.snapshot().unwrap().closed);
     assert!(!stop.is_cancelled(), "reader errors need no drain timeout");
 }
 

@@ -149,7 +149,15 @@ struct OutputState {
     tail: VecDeque<u8>,
     dropped_bytes: u64,
     generation: u64,
+    last_write: Option<tokio::time::Instant>,
     closed: bool,
+}
+
+struct OutputSnapshot {
+    generation: u64,
+    last_write: Option<tokio::time::Instant>,
+    closed: bool,
+    readable: bool,
 }
 
 const TAIL_PREVIEW_MAX_BYTES: usize = 2048;
@@ -170,7 +178,11 @@ impl SharedOutput {
     }
 
     fn push(&self, bytes: &[u8]) {
+        if bytes.is_empty() {
+            return;
+        }
         if let Ok(mut state) = self.state.lock() {
+            state.last_write = Some(tokio::time::Instant::now());
             for byte in bytes {
                 if state.bytes.len() == self.max_bytes {
                     state.bytes.pop_front();
@@ -195,13 +207,17 @@ impl SharedOutput {
         self.changed.notify_waiters();
     }
 
-    fn snapshot(&self) -> Result<(u64, bool, bool), ExecProcessError> {
+    fn snapshot(&self) -> Result<OutputSnapshot, ExecProcessError> {
         let state = self
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        let ready = crate::process_output::readable_len(&state.bytes, state.closed) != 0;
-        Ok((state.generation, state.closed, ready))
+        Ok(OutputSnapshot {
+            generation: state.generation,
+            last_write: state.last_write,
+            closed: state.closed,
+            readable: crate::process_output::readable_len(&state.bytes, state.closed) != 0,
+        })
     }
 
     fn tail_lines(&self) -> Result<Vec<String>, ExecProcessError> {
@@ -245,7 +261,7 @@ impl SharedOutput {
             // Register before inspection: EOF between inspecting and awaiting
             // must not leave the completion waiter asleep forever.
             changed.as_mut().enable();
-            if self.snapshot()?.1 {
+            if self.snapshot()?.closed {
                 return Ok(());
             }
             changed.await;
@@ -365,6 +381,7 @@ impl PipeSession {
         started_at: Instant,
         options: &ExecWaitOptions,
         cancellation: &CancellationToken,
+        idle_limit: Option<Duration>,
     ) -> Result<ExecPollResult, ExecProcessError> {
         poll_pipe_output(
             &self.stdout,
@@ -373,6 +390,7 @@ impl PipeSession {
             started_at,
             options,
             cancellation,
+            idle_limit,
         )
         .await
     }
@@ -410,12 +428,14 @@ async fn poll_pipe_output(
     started_at: Instant,
     options: &ExecWaitOptions,
     cancellation: &CancellationToken,
+    idle_limit: Option<Duration>,
 ) -> Result<ExecPollResult, ExecProcessError> {
     let wait = options.duration;
-    let started = Instant::now();
+    let idle_limit = idle_limit.filter(|_| options.mode == ExecWaitMode::Completion);
+    let started = tokio::time::Instant::now();
     let settle = Duration::from_millis(50).min(wait);
     let mut observed = (u64::MAX, u64::MAX);
-    let mut last_change = Instant::now();
+    let mut last_change = started;
     let exit_code = loop {
         if cancellation.is_cancelled() {
             return Err(ExecProcessError::Cancelled);
@@ -436,22 +456,26 @@ async fn poll_pipe_output(
         };
         let stdout_state = stdout.snapshot()?;
         let stderr_state = stderr.snapshot()?;
-        let generation = (stdout_state.0, stderr_state.0);
+        let generation = (stdout_state.generation, stderr_state.generation);
         if generation != observed {
             observed = generation;
-            last_change = Instant::now();
+            last_change = tokio::time::Instant::now();
         }
-        if exit_code.is_some() && stdout_state.1 && stderr_state.1 {
+        if exit_code.is_some() && stdout_state.closed && stderr_state.closed {
             break exit_code;
         }
         let remaining = wait.saturating_sub(started.elapsed());
-        // Only a running, interactive observation needs a quiet-period timer.
-        // After exit both readers get the remaining window to drain.
+        // Completion waits can sleep through output bursts. At the idle deadline,
+        // consult the actual write times. EOF changes generation but adds no bytes.
         let pause = if exit_code.is_none()
             && options.mode == ExecWaitMode::Output
-            && (stdout_state.2 || stderr_state.2)
+            && (stdout_state.readable || stderr_state.readable)
         {
             remaining.min(settle.saturating_sub(last_change.elapsed()))
+        } else if let Some(idle) = idle_limit {
+            let latest = stdout_state.last_write.max(stderr_state.last_write);
+            let progress = latest.unwrap_or(started).max(started);
+            remaining.min(idle.saturating_sub(progress.elapsed()))
         } else {
             remaining
         };
@@ -701,13 +725,15 @@ impl ProcessSupervisor {
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
     ) -> Result<ExecPollResult, ExecProcessError> {
-        self.poll_with_stream_position(run_id, session_id, input, options, cancellation)
+        self.poll_with_stream_position(run_id, session_id, input, options, cancellation, None)
             .await
             .map(|(result, _)| result)
     }
 
     /// Return the same chunk plus whether earlier polls may already have
     /// consumed stdout or stderr. No stream contents are retained for this purpose.
+    /// A pipe completion wait may return early after `idle_limit` of silence.
+    /// Writes on either stream refresh only that limit, never `options.duration`.
     pub(crate) async fn poll_with_stream_position(
         &self,
         run_id: &RunId,
@@ -715,6 +741,7 @@ impl ProcessSupervisor {
         input: Option<&str>,
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
+        idle_limit: Option<Duration>,
     ) -> Result<(ExecPollResult, PriorOutput), ExecProcessError> {
         if options.duration.is_zero() {
             return Err(ExecProcessError::Invalid(
@@ -765,7 +792,13 @@ impl ProcessSupervisor {
                     }
                 }
                 process
-                    .poll(&session.lifecycle, session.started, &options, cancellation)
+                    .poll(
+                        &session.lifecycle,
+                        session.started,
+                        &options,
+                        cancellation,
+                        idle_limit,
+                    )
                     .await?
             }
             ManagedProcess::Pty { process_id } => {
@@ -1015,8 +1048,8 @@ fn session_recent_output(
 ) -> (u64, Vec<String>) {
     match &session.process {
         ManagedProcess::Pipe(process) => {
-            let stdout_gen = process.stdout.snapshot().map_or(0, |s| s.0);
-            let stderr_gen = process.stderr.snapshot().map_or(0, |s| s.0);
+            let stdout_gen = process.stdout.snapshot().map_or(0, |s| s.generation);
+            let stderr_gen = process.stderr.snapshot().map_or(0, |s| s.generation);
             let mut combined = process.stdout.tail_lines().unwrap_or_default();
             combined.extend(process.stderr.tail_lines().unwrap_or_default());
             if combined.len() > 2 {
@@ -1100,8 +1133,8 @@ async fn watch_pipe(
         let out_changed = process.stdout.changed.notified();
         let err_changed = process.stderr.changed.notified();
         let current = (
-            process.stdout.snapshot().map_or(0, |s| s.0),
-            process.stderr.snapshot().map_or(0, |s| s.0),
+            process.stdout.snapshot().map_or(0, |s| s.generation),
+            process.stderr.snapshot().map_or(0, |s| s.generation),
         );
         tokio::select! {
             biased;

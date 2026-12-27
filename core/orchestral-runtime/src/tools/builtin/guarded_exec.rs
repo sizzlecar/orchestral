@@ -414,7 +414,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v17",
+            "contract": "orchestral.exec-command-operation-planner/v18",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -938,20 +938,21 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         let result = match self
             .manager
-            .write_and_poll_with_options(
+            .poll_with_stream_position(
                 &execution.invocation.run_id,
                 session_id,
                 None,
                 ExecWaitOptions {
-                    duration: observation_window(wait, execution.deadline),
+                    duration: observation_window(wait.duration, execution.deadline),
                     mode,
                     yield_requested: execution.yield_requested.clone(),
                 },
                 &execution.cancellation,
+                wait.idle_limit,
             )
             .await
         {
-            Ok(result) => result,
+            Ok((result, _)) => result,
             Err(ExecProcessError::Cancelled) => {
                 let _ = self
                     .manager
@@ -1145,6 +1146,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
                     yield_requested: execution.yield_requested.clone(),
                 },
                 &execution.cancellation,
+                None,
             )
             .await
         {
@@ -1270,7 +1272,7 @@ fn build_exec_command_descriptor(
                     ""
                 },
                 concat!(
-                    "Wait for exit (up to 60s). Omit session for foreground work. ",
+                    "Foreground waits for exit, 60s of silence or 120s total. Omit session for foreground work. ",
                     "Use write_stdin for a returned session_id. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
@@ -1990,6 +1992,11 @@ pub(crate) struct CommandLaunch {
     session_wait_ms: Option<u64>,
 }
 
+struct LaunchWait {
+    duration: Duration,
+    idle_limit: Option<Duration>,
+}
+
 impl CommandLaunch {
     pub(crate) fn parse(args: &Value) -> Result<Self, ToolOutcome> {
         let Some(session) = args.get("session") else {
@@ -2040,10 +2047,23 @@ impl CommandLaunch {
         })
     }
 
-    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> Duration {
-        match self.session_wait_ms {
+    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> LaunchWait {
+        // Only the implicit foreground wait can grow with output. Sessions and
+        // explicit SDK controls retain their original observation windows.
+        let foreground = self.session_wait_ms.is_none()
+            && !self.tty
+            && !self.stdin_open
+            && self.mode == ExecWaitMode::Completion
+            && args.get("wait_mode").is_none()
+            && args.get("yield_time_ms").is_none();
+        let duration = match self.session_wait_ms {
             Some(ms) => Duration::from_millis(ms.min(maximum_ms.unwrap_or(ms))),
+            None if foreground => bounded_wait(args, maximum_ms, 120_000),
             None => command_wait(args, maximum_ms, self.mode),
+        };
+        LaunchWait {
+            duration,
+            idle_limit: foreground.then_some(Duration::from_secs(60)),
         }
     }
 }
@@ -2484,7 +2504,7 @@ mod tests {
     fn launch_sessions_require_explicit_intent_and_preserve_wait_limits() {
         use super::{CommandLaunch, ExecWaitMode};
         for (args, tty, pipe, ms) in [
-            (json!({"cmd":"echo"}), false, false, 60_000),
+            (json!({"cmd":"echo"}), false, false, 120_000),
             (
                 json!({"session":{"kind":"background"}}),
                 false,
@@ -2508,8 +2528,8 @@ mod tests {
             let launch = CommandLaunch::parse(&args).unwrap();
             assert_eq!((launch.tty, launch.stdin_open), (tty, pipe));
             assert_eq!(launch.mode, ExecWaitMode::for_interaction(tty, pipe));
-            assert_eq!(launch.wait(&args, None).as_millis(), ms);
-            assert_eq!(launch.wait(&args, Some(123)).as_millis(), 123);
+            assert_eq!(launch.wait(&args, None).duration.as_millis(), ms);
+            assert_eq!(launch.wait(&args, Some(123)).duration.as_millis(), 123);
         }
         for args in [
             json!({"session":{"kind":"pipe"},"tty":true}),
@@ -2597,6 +2617,30 @@ mod tests {
                 poll_wait(&arguments, host_ms, ExecWaitMode::Completion),
                 Duration::from_millis(expected_ms)
             );
+        }
+    }
+
+    #[test]
+    fn only_implicit_foreground_waits_extend_with_output() {
+        use super::CommandLaunch;
+        use std::time::Duration;
+
+        for (args, total_ms, adaptive) in [
+            (json!({"cmd":"run"}), 120_000, true),
+            (json!({"wait_mode":"completion"}), 60_000, false),
+            (json!({"wait_mode":"output"}), 10_000, false),
+            (json!({"yield_time_ms":250}), 250, false),
+            (json!({"tty":true}), 10_000, false),
+            (json!({"stdin_open":true}), 10_000, false),
+            (json!({"session":{"kind":"background"}}), 1_000, false),
+            (json!({"session":{"kind":"pipe"}}), 10_000, false),
+        ] {
+            let launch = CommandLaunch::parse(&args).unwrap();
+            for host_ms in [30_000, 90_000, 130_000] {
+                let wait = launch.wait(&args, Some(host_ms));
+                assert_eq!(wait.duration, Duration::from_millis(total_ms.min(host_ms)));
+                assert_eq!(wait.idle_limit, adaptive.then_some(Duration::from_secs(60)));
+            }
         }
     }
 
@@ -2933,6 +2977,7 @@ mod tests {
                     yield_requested: CancellationToken::new(),
                 },
                 &cancellation,
+                None,
             )
             .await
             .unwrap();
