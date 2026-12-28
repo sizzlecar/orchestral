@@ -297,3 +297,134 @@ async fn read_heavy_extractive_summaries_retain_process_facts_with_their_source(
         assert!(summary.contains("file_inspections_v1"), "{summary}");
     }
 }
+
+#[tokio::test]
+async fn deferred_process_retains_only_a_bounded_historical_receipt() {
+    use super::super::tests::append_input;
+    use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
+    use orchestral_core::model_protocol::ModelRequestId;
+    let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+    append_input(&store, 1, "before", "run the check".into()).await;
+    let result = json!({
+        "alive": false,
+        "exit_code": 31,
+        "stdout": "exit_code=0".repeat(1200),
+        "stderr": "do not copy",
+        "truncated": false,
+    });
+    let mut messages = group(2, "exec_command", result).messages.into_iter();
+    store
+        .append(AgentSessionEventDraft {
+            session_id: AgentSessionId::new("session-1"),
+            event_id: AgentSessionEventId::new("observation"),
+            run_id: RunId::new("before"),
+            payload: AgentSessionEvent::ToolExchangeCommitted {
+                request_id: ModelRequestId::new("request"),
+                assistant: messages.next().unwrap(),
+                tool: messages.next().unwrap(),
+                retained_artifacts: vec![],
+                usage: None,
+            },
+        })
+        .await
+        .unwrap();
+    append_input(&store, 3, "current", "what happened?".into()).await;
+    let engine =
+        AgentSessionContextEngine::new(store.clone(), Arc::new(JsonSizeTokenMeter::default()));
+    let request = || SessionContextRequest {
+        session_id: AgentSessionId::new("session-1"),
+        current_run_id: RunId::new("current"),
+        through_session_seq: None,
+        system_message: None,
+        tools: vec![],
+        history_limit: 2,
+        max_context_tokens: 20000,
+        reserved_output_tokens: 1024,
+        config_digest: Digest::sha256("scope"),
+        allowed_skill_digests: BTreeMap::new(),
+    };
+    let view = engine
+        .project_with_policy(request(), ContextTokenPolicy::Planning)
+        .await
+        .unwrap();
+    assert_eq!(view.deferred_ranges, vec![single_range(2)]);
+    assert_eq!(view.messages.len(), 3);
+    assert!(placement::is_summary_context(&view.messages[1]));
+    let raw = serde_json::to_string(&view.messages).unwrap();
+    assert!(raw.contains("process exit_code=31 call=1 session_seq=2..2"));
+    assert!(!raw.contains("exit_code=0") && !raw.contains("do not copy"));
+    assert_eq!(
+        view.used_input_tokens,
+        engine.count_request_input(&view.messages, &[]).unwrap()
+    );
+    let mut tight = request();
+    tight.max_context_tokens = tight.reserved_output_tokens + view.used_input_tokens - 1;
+    let bounded = engine
+        .project_with_policy(tight, ContextTokenPolicy::Planning)
+        .await
+        .unwrap();
+    assert_eq!(bounded.messages.len(), 2);
+    assert_eq!(bounded.deferred_ranges, view.deferred_ranges);
+    let mut replay = request();
+    replay.through_session_seq = Some(3);
+    assert_eq!(
+        engine
+            .project_with_policy(replay, ContextTokenPolicy::Planning)
+            .await
+            .unwrap()
+            .messages,
+        view.messages
+    );
+    let mut short = request();
+    short.history_limit = 1;
+    assert_eq!(
+        engine
+            .project_with_policy(short, ContextTokenPolicy::Planning)
+            .await
+            .unwrap()
+            .messages
+            .len(),
+        2
+    );
+    assert_eq!(
+        engine
+            .project_with_policy(request(), ContextTokenPolicy::UpperBound)
+            .await
+            .unwrap()
+            .messages
+            .len(),
+        2
+    );
+    let mut full = request();
+    full.max_context_tokens = 100_000;
+    let original = engine
+        .project_with_policy(full, ContextTokenPolicy::Planning)
+        .await
+        .unwrap();
+    assert!(original.deferred_ranges.is_empty());
+    assert!(original.messages.iter().any(|m| m.role == ModelRole::Tool));
+    assert!(!original.messages.iter().any(placement::is_summary_context));
+    let mut records = store.load_session(&request().session_id).await.unwrap();
+    assert_eq!(records.len(), 3);
+    let mut other = records[1].clone();
+    other.session_seq = 3;
+    records[2].session_seq = 4;
+    records.insert(2, other);
+    assert!(process_summary::deferred_exit(&records, 1, 3).is_none());
+    records.remove(2);
+    records[2].session_seq = 3;
+    let mut duplicate = records.clone();
+    let AgentSessionEvent::ToolExchangeCommitted { assistant, .. } = &mut duplicate[1].payload
+    else {
+        unreachable!()
+    };
+    assistant
+        .content
+        .push(group(2, "file_read", json!({})).messages[0].content[0].clone());
+    assert!(process_summary::deferred_exit(&duplicate, 1, 2).is_none());
+    let AgentSessionEvent::ToolExchangeCommitted { tool, .. } = &mut records[1].payload else {
+        unreachable!()
+    };
+    tool.content.push(tool.content[0].clone());
+    assert!(process_summary::deferred_exit(&records, 1, 2).is_none());
+}
