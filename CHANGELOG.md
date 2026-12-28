@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- Review can now distinguish a passing rerun from proof that a previously
+  failing assertion passed unchanged. This covers complete, focused Cargo
+  reports when the next primary-workspace edit removes the reported line.
+  A requested expectation change can still be reported accurately. The
+  reviewer receives a flag without additional source text. Other suites,
+  ambiguous locations and edits outside the bounded comparison are not covered.
+
 - A command started with an open pipe can now receive EOF via
   `write_stdin` with `close_stdin: true`. The same call can send the last
   bytes. Empty polls keep the pipe open. Closing a pipe uses the original
