@@ -522,7 +522,6 @@ pub(super) struct LocalTestReports<'a> {
     pub stale: Option<&'a BTreeSet<ModelToolCallId>>,
     pub failed: BTreeSet<ModelToolCallId>,
     pub ambiguous: BTreeSet<ModelToolCallId>,
-    pub reserve_review_step: bool,
 }
 
 pub(super) fn model_context_trace(
@@ -536,7 +535,7 @@ pub(super) fn model_context_trace(
         stale_test_reports: reports.stale.cloned().unwrap_or_default(),
         failed_test_reports: reports.failed,
         ambiguous_test_reports: reports.ambiguous,
-        reserve_review_step: reports.reserve_review_step,
+        reserve_review_step: false,
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
         incomplete_test_commands: tests.incomplete,

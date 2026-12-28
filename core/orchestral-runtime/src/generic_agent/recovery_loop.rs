@@ -17,12 +17,12 @@ pub(super) struct RecoveryActivation {
 
 pub(super) enum InterruptedModel {
     Attempt,
-    DraftReview,
+    LegacyReview,
     Batch(Box<(GenericModelObservation, Option<AgentFailure>)>),
 }
 
 /// Closes a Run whose process disappeared with a model request, Tool batch
-/// or draft review still awaiting a durable resolution.
+/// or legacy review still awaiting a durable resolution.
 ///
 /// Retrying that model request could duplicate work, while leaving the Run
 /// permanently Unknown prevents every later Run in the same Session. The
@@ -42,9 +42,9 @@ pub(super) fn stage_interrupted_model_recovery(
             "model_attempt_open",
             "Host restarted before the model attempt outcome was observed",
         ),
-        InterruptedModel::DraftReview => (
+        InterruptedModel::LegacyReview => (
             "draft_review",
-            "Host restarted before delivery of the reviewed draft. Inspect the recorded test results before continuing.",
+            "A previous version stopped during draft review. Inspect the recorded results before continuing.",
         ),
         InterruptedModel::Batch(_) => (
             "model_attempt_open",

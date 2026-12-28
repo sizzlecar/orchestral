@@ -68,26 +68,12 @@ pub(super) fn stage_observed_recovery(
         .config
         .continuation
         .effective_model_steps(request.run.spec.limits.max_model_steps);
-    let reserved = stored
-        .records
-        .iter()
-        .rev()
-        .find_map(|record| match &record.payload {
-            GenericCheckpointEvent::ModelAttemptStarted {
-                round: started,
-                context,
-                ..
-            } if *started == round => Some(context.reserve_review_step),
-            _ => None,
-        })
-        .unwrap_or(false);
-    if review_draft_step(steps, round, reserved)
-        || pending_output_recovery(&stored, round, boundary.tool_call_count)
-            .is_some_and(OutputRecovery::text_only)
+    if pending_output_recovery(&stored, round, boundary.tool_call_count)
+        .is_some_and(OutputRecovery::text_only)
     {
         return Err(AgentProtocolError::new(
             AgentProtocolErrorCode::Unsupported,
-            "a text-only draft cannot authorize a recovered Tool call",
+            "a text-only output retry cannot authorize a recovered Tool call",
         ));
     }
     if let Some(limit) = continuation_limit(&inner.config, request, &usage, round, steps) {
