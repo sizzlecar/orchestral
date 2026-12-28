@@ -89,9 +89,15 @@ group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
 相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v18` 绑定。
-若最后几轮仍有未解决的失败或过期测试，步数提示会提醒模型为答复复核留出一轮。
-恢复时按检查点中保留的失败和过期命令标识重建同一提示，工具权限和预算不变。
+`context_projection_contract = source-positioned-summary+denial+history-retention/v22` 绑定。
+临近步数上限时，模型会看到剩余的工具调用机会和验证提示。默认答复不再单独请求模型复核，
+不为复核预留步数。测试失败、空跑或结果过期可以影响模型的后续判断，不能单独阻断交付。
+非交互命令仍需取得退出状态。显式指定的验收命令仍由 Host 按执行记录判断。
+
+`answer_recovery_contract = single-recovery+silent-decision+final-step+tool-budget/v13`
+绑定新的答复恢复行为。新版检查点省略值为 `false` 的 `reserve_review_step`。历史 WAL 仍按
+原始字段校验摘要。旧版复核请求和裁决均不能授权重放请求或重新交付答复。配置摘要不一致时，
+Host 拒绝接管中断任务。升级前应先用原程序和原配置完成中断的 Run。
 
 续聊保留上一轮用户指令后，在原有历史条数窗口内，先尝试保留该轮最终答复和最新有效的
 运行中摘要，再尝试加入摘要之后的工具交换。候选顺序不跨其他 Run 或更早的用户输入。
@@ -182,7 +188,7 @@ CLI Host 注册 `orchestral/session_read/v1`，模型可见名称为 `session_re
   可读字段的数组索引；直接选择隐藏字段或其子字段会拒绝，读取父字段也不会泄漏它们。
   普通用户 JSON 与 Tool result 不按字段名称猜测过滤。原始 journal 不被改写，返回的
   digest 仍标识完整原始记录，不是可读投影的哈希。
-- 对于 Host 未通过复核的 `RunOutputUnverified`，搜索、预览和按序号精读都只展示
+- 对于 Host 标记为 `RunOutputUnverified` 的答复，搜索、预览和按序号精读都只展示
   与续聊、压缩一致的 Host 说明。读取 `/payload/message` 及其子字段也基于这条说明。
   `issue` 保留，草稿原文仅保留在原始记录中供审计和展示。旧工具回执不作追溯改写。
 - 单页最多 20 条，输出上限取 Host 预算与 16 KiB 的较小值。单记录精读默认请求 2,560 字节正文，
