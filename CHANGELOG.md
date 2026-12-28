@@ -52,7 +52,11 @@
   can leave the earlier result unresolved. Track up to 256 case identities
   per command and require exact matches for larger selections. Checkpoints
   retain `GenericTestSelection::ReviewRequired` for unresolved selections
-  that cannot be merged within the limit.
+  that cannot be merged within the limit. Complete assertion failures
+  from explicit `python3 -m unittest -v module` and class runs also keep
+  the original selection. Run the same command with all original cases
+  passing to clear it. Finish interrupted runs on the original binary
+  before switching to context projection v26.
 
 - A redundant rewrite elsewhere in a patch no longer blocks a repeated
   edit uniquely located between two real changes. The surrounding spans

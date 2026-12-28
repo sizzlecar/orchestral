@@ -39,15 +39,15 @@ impl Recheck {
         same_command: bool,
         selected: &BTreeSet<Digest>,
     ) -> bool {
-        match self.retry {
-            RetryScope::NamedCase => self.cases.contains(key),
-            RetryScope::SameCommand => {
-                same_command
-                    && (self.fingerprint == *key
-                        || (!selected.is_empty() && selected.is_subset(&self.cases)))
-            }
-            RetryScope::RefreshOnly => false,
+        if self.retry == RetryScope::RefreshOnly {
+            return false;
         }
+        // A module/class recheck can cover a focused case. A failed
+        // suite instead carries a set fingerprint, never a method key.
+        (self.retry == RetryScope::NamedCase && self.cases.contains(key))
+            || (same_command
+                && (self.fingerprint == *key
+                    || (!selected.is_empty() && selected.is_subset(&self.cases))))
     }
 
     pub(crate) fn covers(&self, selection: &GenericTestSelection, failed: bool) -> bool {
@@ -169,7 +169,13 @@ impl VerificationCapture {
             // Discovery cannot clear a focused failure or use a check-only
             // prefix to recover a failed direct command.
             None if !cargo => (
-                python::discovery(cmd, exit, &self.stdout, &self.stderr)?,
+                python::discovery(cmd, exit, &self.stdout, &self.stderr).or_else(|| {
+                    if exit == 1 {
+                        python::failed_suite(cmd, &self.stdout, &self.stderr)
+                    } else {
+                        None
+                    }
+                })?,
                 RetryScope::SameCommand,
             ),
             None => return None,

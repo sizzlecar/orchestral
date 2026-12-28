@@ -50,13 +50,41 @@ fn assertion(lines: &mut Peekable<Lines<'_>>, label: &str, method: &str) -> Opti
     lines.next()?.is_empty().then_some(())
 }
 
-pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+fn explicit(command: &str) -> Option<(&str, &str)> {
     let (runner, selector) = command.rsplit_once(' ')?;
     let program = runner.strip_suffix(" -m unittest -v")?;
-    if !interpreter(program) || !matches!(exit, 0 | 1) {
-        return None;
-    }
+    interpreter(program).then_some((runner, selector))
+}
+
+pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let (runner, selector) = explicit(command)?;
     report(runner, Some(selector), exit, stdout, stderr)
+}
+
+// Even a suite with one failing method is not a focused invocation. Its
+// original coverage must be re-established by the same command.
+pub(super) fn failed_suite(command: &str, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let (runner, selector) = explicit(command)?;
+    let run = report(runner, None, 1, stdout, stderr)?;
+    let mut selected_class = None;
+    for name in &run.cases {
+        let (class, _) = name.rsplit_once('.')?;
+        let (module, _) = class.rsplit_once('.')?;
+        suite_member(selector, module, class, &mut selected_class)?;
+    }
+    Some(run)
+}
+
+fn suite_member(
+    selector: &str,
+    module: &str,
+    class: &str,
+    selected_class: &mut Option<bool>,
+) -> Option<()> {
+    // One selector cannot be both a module and a class.
+    let by_class = selector == class;
+    ((by_class || selector == module) && *selected_class.get_or_insert(by_class) == by_class)
+        .then_some(())
 }
 
 fn interpreter(program: &str) -> bool {
@@ -88,7 +116,7 @@ pub(super) fn report(
     stdout: &str,
     stderr: &str,
 ) -> Option<NamedRun> {
-    if !stdout.is_empty() || !stderr.ends_with('\n') {
+    if !matches!(exit, 0 | 1) || !stdout.is_empty() || !stderr.ends_with('\n') {
         return None;
     }
     let mut lines = stderr.lines().peekable();
@@ -126,12 +154,8 @@ pub(super) fn report(
                 }
                 break;
             }
-            (0, "ok", Some(selector)) if selector == module || selector == class => {
-                // One selector cannot be both a module and a class.
-                let by_class = selector == class;
-                if *selected_class.get_or_insert(by_class) != by_class {
-                    return None;
-                }
+            (0, "ok", Some(selector)) => {
+                suite_member(selector, module, class, &mut selected_class)?;
             }
             (1, "FAIL", Some(selector)) if selector == name => {
                 if !lines.next()?.is_empty() {
@@ -241,6 +265,37 @@ OK
         }
         let plain = failed().replace(": 'one' != 'two'\n- one\n+ two\n", "");
         assert!(parse(SINGLE, 1, "", &plain).is_some());
+    }
+
+    #[test]
+    fn failure_of_a_named_suite_is_not_a_focused_failure() {
+        let failure = failed();
+        for cmd in [SUITE, &format!("{SUITE}.Bounds")] {
+            assert!(parse(cmd, 1, "", &failure).is_none());
+            let scope = failed_suite(cmd, "", &failure).unwrap();
+            assert_eq!(
+                scope.cases,
+                BTreeSet::from(["pkg.rules.Bounds.test_limit".into()])
+            );
+            assert!(failed_suite(cmd, "noise", &failure).is_none());
+            assert!(
+                failed_suite(cmd, "", &failure.replace("AssertionError", "ImportError")).is_none()
+            );
+        }
+        for cmd in [
+            SINGLE,
+            "python3 -B -m unittest -v pkg",
+            "python3 -B -m unittest -v pkg.rules.Other",
+        ] {
+            assert!(failed_suite(cmd, "", &failure).is_none());
+        }
+        let mixed = failure
+            .replace(
+                " ... FAIL\n\n",
+                " ... FAIL\ntest_min (pkg.rules.test_min) ... ok\n\n",
+            )
+            .replace("Ran 1 test", "Ran 2 tests");
+        assert!(failed_suite(SUITE, "", &mixed).is_none());
     }
 
     #[test]

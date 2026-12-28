@@ -2300,6 +2300,67 @@ done
     }
 
     #[tokio::test]
+    async fn failed_unittest_selection_must_survive_a_green_replacement_suite() {
+        let rt = runtime();
+        let expanded = BOTH_PASSED.replace("Ran 2 tests", "Ran 3 tests").replacen(
+            " ... ok\n",
+            " ... ok\ntest_extra (test_items.Items.test_extra) ... ok\n",
+            1,
+        );
+        for cmd in [SUITE, "python3 -B -m unittest -v test_items.Items"] {
+            let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd": cmd}));
+            for (red, missing) in [
+                (ONE_FAILED.to_owned(), "test_add"),
+                (discovery_failure(), "test_add"),
+                (discovery_failure(), "test_remove"),
+            ] {
+                let green = BOTH_PASSED.replace(missing, "test_other");
+                let mut original = CommandEvidence::default();
+                original
+                    .observe(&rt, &run("red"), &report(1, &red, false))
+                    .await;
+                let next = CommandEvidence::continuing(original.history());
+                for mut state in [original, next] {
+                    state.edited();
+                    state
+                        .observe(&rt, &run("green"), &report(0, &green, false))
+                        .await;
+                    assert!(state.has_unresolved_tests(), "{cmd} lost {missing}");
+                    let resumed = CommandEvidence::continuing(state.history());
+                    assert!(!resumed.prior.failed.is_empty());
+                    for mut after in [state, resumed] {
+                        after
+                            .observe(&rt, &run("fixed"), &report(0, &expanded, false))
+                            .await;
+                        assert!(!after.has_unresolved_tests(), "{cmd} rejected a superset");
+                    }
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_single_case_in_a_failed_module_still_requires_the_module() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("red", SUITE), &report(1, ONE_FAILED, false))
+            .await;
+        let pass = report(0, BOTH_PASSED, false);
+        evidence
+            .observe(
+                &rt,
+                &run("class", "python3 -B -m unittest -v test_items.Items"),
+                &pass,
+            )
+            .await;
+        assert!(evidence.has_unresolved_tests());
+        evidence.observe(&rt, &run("module", SUITE), &pass).await;
+        assert!(!evidence.has_unresolved_tests());
+    }
+
+    #[tokio::test]
     async fn failed_discovery_cannot_be_repaired_by_removing_a_case() {
         let rt = runtime();
         let failed = report(1, &discovery_failure(), false);
