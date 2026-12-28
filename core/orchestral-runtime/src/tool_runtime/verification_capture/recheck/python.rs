@@ -63,9 +63,9 @@ fn interpreter(program: &str) -> bool {
     matches!(program, "python" | "python3" | "python -B" | "python3 -B")
 }
 
-// Discovery can change what the same command runs after a file edit. Retain
-// its successful selection, but never use it to settle a focused failure.
-pub(super) fn refresh(command: &str, stdout: &str, stderr: &str) -> Option<NamedRun> {
+// A discovery run can select different tests after an edit, even when the
+// first run failed. Keep the whole selection tied to the literal invocation.
+pub(super) fn discovery(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
     let (program, args) = command.split_once(" -m unittest ")?;
     if !interpreter(program) {
         return None;
@@ -78,7 +78,7 @@ pub(super) fn refresh(command: &str, stdout: &str, stderr: &str) -> Option<Named
             if *dir == "." || identifier(dir) => {}
         _ => return None,
     }
-    report(command, None, 0, stdout, stderr)
+    report(command, None, exit, stdout, stderr)
 }
 
 fn report(
@@ -95,6 +95,7 @@ fn report(
     let mut cases = BTreeSet::new();
     let mut selected_class = None;
     let mut layout = None;
+    let mut failures = Vec::new();
     loop {
         let row = lines.next()?;
         if row.is_empty() {
@@ -117,7 +118,8 @@ fn report(
             return None;
         }
         match (exit, outcome, selector) {
-            (0, "ok", None) => {}
+            (0 | 1, "ok", None) => {}
+            (1, "FAIL", None) => failures.push((label, method)),
             (0, "ok", Some(selector)) if selector == name => {
                 if cases.len() != 1 || !lines.next()?.is_empty() {
                     return None;
@@ -135,11 +137,17 @@ fn report(
                 if !lines.next()?.is_empty() {
                     return None;
                 }
-                assertion(&mut lines, label, method)?;
+                failures.push((label, method));
                 break;
             }
             _ => return None,
         }
+    }
+    if (exit == 0) != failures.is_empty() {
+        return None;
+    }
+    for &(label, method) in &failures {
+        assertion(&mut lines, label, method)?;
     }
     if cases.is_empty() || lines.next()? != RULE {
         return None;
@@ -152,9 +160,9 @@ fn report(
         .strip_suffix('s')?;
     let (sec, ms) = timing.split_once('.')?;
     let status = if exit == 0 {
-        "OK"
+        "OK".to_owned()
     } else {
-        "FAILED (failures=1)"
+        format!("FAILED (failures={})", failures.len())
     };
     if !digits(sec)
         || ms.len() != 3
@@ -265,7 +273,7 @@ OK
             "python3 -m unittest discover -v --start-directory .",
         ] {
             assert!(parse(cmd, 0, "", &text).is_none());
-            let selection = refresh(cmd, "", &text).unwrap();
+            let selection = discovery(cmd, 0, "", &text).unwrap();
             assert_eq!(
                 selection.cases,
                 BTreeSet::from([
@@ -274,6 +282,56 @@ OK
                 ])
             );
         }
+    }
+
+    #[test]
+    fn failed_discovery_requires_matching_verbose_cases_and_diagnostics() {
+        let cmd = "python3 -m unittest discover -v";
+        let mixed = failed()
+            .replacen(
+                " ... FAIL\n",
+                " ... FAIL\ntest_min (pkg.rules.Bounds.test_min) ... ok\n",
+                1,
+            )
+            .replace("Ran 1 test", "Ran 2 tests");
+        let run = discovery(cmd, 1, "", &mixed).unwrap();
+        let retry = discovery(cmd, 0, "", &passed()).unwrap();
+        assert_eq!(run.cases, retry.cases);
+        assert_eq!(run.runner, retry.runner);
+        assert!(discovery(cmd, 1, "noise", &mixed).is_none());
+        assert!(discovery(cmd, 0, "", &mixed).is_none());
+        assert!(discovery(cmd, 2, "", &mixed).is_none());
+        for invalid in [
+            mixed.replace("2 tests", "1 test"),
+            mixed.replace("test_min", "test_limit"),
+            mixed.replace("failures=1", "failures=2"),
+            mixed.replace("FAIL: test_limit", "FAIL: test_min"),
+            mixed.replace(" ... ok", " ... FAIL"),
+            mixed.replace(" ... ok", " ... ERROR"),
+            mixed.replace(" ... ok", " ... skipped 'later'"),
+            mixed.trim_end().to_owned(),
+        ] {
+            assert!(discovery(cmd, 1, "", &invalid).is_none(), "{invalid}");
+        }
+    }
+
+    #[test]
+    fn discovery_validates_every_assertion_in_report_order() {
+        let cmd = "python3 -m unittest -v";
+        let text = failed();
+        let (row, rest) = text.split_once("\n\n").unwrap();
+        let (trace, summary) = rest.rsplit_once(RULE).unwrap();
+        let other = |s: &str| s.replace("test_limit", "test_min");
+        let body = format!(
+            "{row}\n{}\n\n{trace}{}{RULE}{summary}",
+            other(row),
+            other(trace)
+        )
+        .replace("Ran 1 test", "Ran 2 tests")
+        .replace("failures=1", "failures=2");
+        assert_eq!(discovery(cmd, 1, "", &body).unwrap().cases.len(), 2);
+        let mismatch = body.replacen("FAIL: test_min", "FAIL: test_limit", 1);
+        assert!(discovery(cmd, 1, "", &mismatch).is_none());
     }
 
     #[test]
@@ -287,10 +345,10 @@ OK
             "python3 -m unittest -v pkg other",
             "other -m unittest -v",
         ] {
-            assert!(refresh(cmd, "", &passed()).is_none(), "{cmd}");
+            assert!(discovery(cmd, 0, "", &passed()).is_none(), "{cmd}");
         }
         let cmd = "python3 -m unittest -v";
-        assert!(refresh(cmd, "noise", &passed()).is_none());
+        assert!(discovery(cmd, 0, "noise", &passed()).is_none());
         for text in [
             failed(),
             passed().replace("test_min", "test_limit"),
@@ -299,7 +357,7 @@ OK
             passed().replace("pkg.rules.Bounds.test_limit", "pkg.rules.Bounds"),
             passed().trim_end().to_owned(),
         ] {
-            assert!(refresh(cmd, "", &text).is_none(), "{text}");
+            assert!(discovery(cmd, 0, "", &text).is_none(), "{text}");
         }
     }
 

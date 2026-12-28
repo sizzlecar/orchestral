@@ -105,10 +105,28 @@ pub enum GenericTestSelection {
     Cases(BTreeSet<Digest>),
     /// Larger selections require the exact same canonical suite.
     Exact(Digest),
+    /// Multiple unresolved suites cannot be represented within the identity
+    /// bound. Require review instead of silently discarding a constraint.
+    ReviewRequired,
 }
 
 impl GenericTestSelection {
     pub(crate) const MAX_CASES: usize = 256;
+
+    pub(crate) fn require_also(&mut self, other: Self) {
+        if *self == other {
+            return;
+        }
+        if let (Self::Cases(known), Self::Cases(added)) = (&mut *self, other) {
+            known.extend(added);
+            if known.len() <= Self::MAX_CASES {
+                return;
+            }
+        }
+        // Exact identities do not reveal which tests overlap. Neither a
+        // partial set nor one of two distinct digests can prove both suites.
+        *self = Self::ReviewRequired;
+    }
 
     fn valid(&self) -> bool {
         match self {
@@ -118,6 +136,7 @@ impl GenericTestSelection {
                     && cases.iter().all(Digest::is_sha256)
             }
             Self::Exact(key) => key.is_sha256(),
+            Self::ReviewRequired => true,
         }
     }
 }
@@ -2004,6 +2023,35 @@ mod tests {
             context.failed_test_commands.clear();
             context.incomplete_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
+        }
+    }
+
+    #[test]
+    fn unresolved_selection_unions_do_not_drop_cases_at_the_checkpoint_bound() {
+        use GenericTestSelection::{Cases, Exact, ReviewRequired};
+        let bounded = Cases(
+            (0..GenericTestSelection::MAX_CASES)
+                .map(|n| Digest::sha256(n.to_string()))
+                .collect(),
+        );
+        let mut selection = bounded.clone();
+        selection.require_also(Cases(BTreeSet::from([Digest::sha256("0")])));
+        assert_eq!(selection, bounded);
+        selection.require_also(Cases(BTreeSet::from([Digest::sha256("new")])));
+        assert_eq!(selection, ReviewRequired);
+        assert!(selection.valid());
+        let json = serde_json::to_string(&selection).unwrap();
+        assert_eq!(
+            serde_json::from_str::<GenericTestSelection>(&json).unwrap(),
+            selection
+        );
+        let exact = Exact(Digest::sha256("large"));
+        for other in [bounded, Exact(Digest::sha256("different")), ReviewRequired] {
+            let mut current = exact.clone();
+            current.require_also(other);
+            assert_eq!(current, ReviewRequired);
+            current.require_also(exact.clone());
+            assert_eq!(current, ReviewRequired);
         }
     }
 

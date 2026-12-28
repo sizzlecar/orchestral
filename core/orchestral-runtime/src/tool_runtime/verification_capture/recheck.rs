@@ -1,4 +1,4 @@
-//! Optional, content-derived identities for a focused failure and a complete
+//! Optional, content-derived identities for a failed selection and a complete
 //! recheck. Never used to decide an exit code or a Host verification result.
 
 use super::{DirectTest, VerificationCapture};
@@ -26,15 +26,28 @@ enum RetryScope {
 
 pub(crate) struct Recheck {
     pub(crate) fingerprint: Digest,
-    passed: BTreeSet<Digest>,
+    cases: BTreeSet<Digest>,
     retry: RetryScope,
     // Discarded after comparing this command with earlier receipts.
     package: Option<NamedRun>,
 }
 
 impl Recheck {
-    pub(crate) fn settles_failure(&self, key: &Digest) -> bool {
-        self.retry == RetryScope::NamedCase && self.passed.contains(key)
+    pub(crate) fn settles_failure(
+        &self,
+        key: &Digest,
+        same_command: bool,
+        selected: &BTreeSet<Digest>,
+    ) -> bool {
+        match self.retry {
+            RetryScope::NamedCase => self.cases.contains(key),
+            RetryScope::SameCommand => {
+                same_command
+                    && (self.fingerprint == *key
+                        || (!selected.is_empty() && selected.is_subset(&self.cases)))
+            }
+            RetryScope::RefreshOnly => false,
+        }
     }
 
     pub(crate) fn covers(&self, selection: &GenericTestSelection, failed: bool) -> bool {
@@ -42,14 +55,15 @@ impl Recheck {
             return false;
         }
         match selection {
-            GenericTestSelection::Cases(cases) => cases.is_subset(&self.passed),
+            GenericTestSelection::Cases(cases) => cases.is_subset(&self.cases),
             GenericTestSelection::Exact(key) => &self.fingerprint == key,
+            GenericTestSelection::ReviewRequired => false,
         }
     }
 
     pub(crate) fn into_selection(self) -> (Digest, BTreeSet<Digest>) {
-        let cases = if self.passed.len() <= GenericTestSelection::MAX_CASES {
-            self.passed
+        let cases = if self.cases.len() <= GenericTestSelection::MAX_CASES {
+            self.cases
         } else {
             BTreeSet::new()
         };
@@ -126,31 +140,34 @@ impl VerificationCapture {
                 cargo::refresh(cmd, &self.stdout, &self.stderr)?,
                 RetryScope::RefreshOnly,
             ),
-            // A successful discovery can recover its own previous suite
-            // after a failed turn. It cannot clear a focused failure or
-            // use a check-only prefix to recover a failed direct command.
-            None if exit == 0 => (
-                python::refresh(cmd, &self.stdout, &self.stderr)?,
+            // Discovery cannot clear a focused failure or use a check-only
+            // prefix to recover a failed direct command.
+            None if !cargo => (
+                python::discovery(cmd, exit, &self.stdout, &self.stderr)?,
                 RetryScope::SameCommand,
             ),
             None => return None,
         };
-        if exit != 0 {
-            if command != cmd || report.cases.len() != 1 {
+        if exit != 0 && command != cmd {
+            return None;
+        }
+        let fingerprint = if exit != 0 && retry == RetryScope::NamedCase {
+            if report.cases.len() != 1 {
                 return None;
             }
-            return Some(Recheck {
-                fingerprint: report.key(report.cases.first()?),
-                passed: BTreeSet::new(),
-                retry: RetryScope::RefreshOnly,
-                package: None,
-            });
-        }
+            report.key(report.cases.first()?)
+        } else {
+            fingerprint(cmd, &report.cases)
+        };
         Some(Recheck {
-            fingerprint: fingerprint(cmd, &report.cases),
-            passed: report.cases.iter().map(|name| report.key(name)).collect(),
-            retry,
-            package: (cargo && command == report.runner).then_some(report),
+            fingerprint,
+            cases: report.cases.iter().map(|name| report.key(name)).collect(),
+            retry: if exit == 0 {
+                retry
+            } else {
+                RetryScope::RefreshOnly
+            },
+            package: (exit == 0 && cargo && command == report.runner).then_some(report),
         })
     }
 }
