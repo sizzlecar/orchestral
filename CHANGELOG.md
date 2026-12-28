@@ -22,8 +22,9 @@
 
 - Back up sessions and finish interrupted Runs with the original binary
   and configuration before upgrading to answer recovery v14, batch
-  preflight v2 and context projection v22. Recovery validates historical review records without
-  reissuing requests or delivering a draft based on an old decision.
+  preflight v2 and context projection v24. Recovery validates historical
+  review records without reissuing requests or delivering a draft based
+  on an old decision.
   Recheck any results you rely on when resuming an older session.
 
 - A command started with an open pipe can now receive EOF via
