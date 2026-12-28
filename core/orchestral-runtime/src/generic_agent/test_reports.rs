@@ -989,6 +989,9 @@ impl CommandEvidence {
                         && silent_until_now
                         && !changed
                         && capture.is_complete()
+                        // The reviewer cannot reconstruct launch order from
+                        // a late poll. Never present it as a newer retry.
+                        && (code != 0 || receipts_at_launch == self.tests.len())
                         && self.related_test_chain(&command, code == 0)
                     {
                         self.supplemental = Some(TestChain {
@@ -3272,6 +3275,31 @@ done
         assert!(evidence.supplemental.is_some());
         assert_eq!(evidence.failed_reports().len(), 1);
         assert!(evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn late_success_cannot_supply_context_for_a_failure_observed_after_launch() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let suite = "python3 -m unittest tests";
+        let earlier = call(
+            "earlier",
+            EXEC_COMMAND_ID,
+            json!({"cmd":format!("git status -s && {suite}")}),
+        );
+        let later = call("later", EXEC_COMMAND_ID, json!({"cmd":suite}));
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":9,"chars":""}));
+        evidence
+            .observe(&rt, &earlier, &result("", Some(9), false))
+            .await;
+        evidence
+            .observe(&rt, &later, &report(1, "FAILED", false))
+            .await;
+        evidence
+            .observe(&rt, &poll, &result("OK", None, false))
+            .await;
+        assert_eq!(evidence.failed_reports().len(), 1);
+        assert!(evidence.supplemental.is_none());
     }
 
     #[tokio::test]
