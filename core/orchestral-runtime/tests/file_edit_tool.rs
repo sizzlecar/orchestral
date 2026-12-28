@@ -278,6 +278,28 @@ async fn file_edit_reports_real_final_newlines_before_and_after_in_the_model_vie
 }
 
 #[tokio::test]
+async fn file_edit_keeps_disappearing_source_line_numbers_internal() {
+    let workspace = Workspace::new();
+    let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+    let runtime = runtime(&workspace, &[], &policy);
+    let before = "  move\r\nfirst\r\n \r\nkeep\r\nkeep\r\nsecond\r\n";
+    let after = "  keep\nmove\nreplacement\n";
+    std::fs::write(workspace.file(), before).unwrap();
+    let arguments = args(before, after);
+    let result = invoke(&runtime, &policy, "move", arguments.clone()).await;
+    let output = completed(&result);
+    assert_eq!(output["changes"][0]["removed_lines"], json!([2, 6]));
+    let view = runtime
+        .project_model_output(&call("move", arguments), output)
+        .unwrap();
+    let change = &view["changes"][0];
+    assert_eq!(change["path"], "source.rs");
+    assert!(change.get("removed_lines").is_none());
+    assert!(change.get("before_digest").is_none());
+    assert!(change.get("after_digest").is_none());
+}
+
+#[tokio::test]
 async fn file_edit_preserves_multiline_source_bytes_and_reports_real_digests() {
     for newline in ["\n", "\r\n"] {
         let workspace = Workspace::new();

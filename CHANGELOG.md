@@ -4,6 +4,15 @@
 
 ### Generic Agent
 
+- Review can now distinguish a passing rerun from proof that a previously
+  failing assertion passed unchanged. This covers complete, focused Cargo
+  reports when the next primary-workspace edit removes the reported line.
+  A requested expectation change can still be reported accurately. The
+  reviewer receives a flag without additional source text. Other suites,
+  ambiguous locations and edits outside the bounded comparison are not covered.
+  Finish interrupted Runs using the original binary and configuration before
+  upgrading. Edit receipts and the review evidence contract have changed.
+
 - A command started with an open pipe can now receive EOF via
   `write_stdin` with `close_stdin: true`. The same call can send the last
   bytes. Empty polls keep the pipe open. Closing a pipe uses the original
@@ -21,7 +30,7 @@
   Checkpoints combine unresolved selections and use
   `GenericTestSelection::ReviewRequired` when a bounded merge is impossible.
   Finish interrupted Runs with the prior binary before upgrading
-  to review evidence v16. Review distinguishes current results from the earlier
+  to review evidence v17. Review distinguishes current results from the earlier
   selection when only the latter is stale.
 
 - A redundant rewrite elsewhere in a patch no longer blocks a repeated

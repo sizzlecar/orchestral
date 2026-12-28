@@ -32,6 +32,8 @@ pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
         "verification_failed: A test command exited unsuccessfully. Could not validate the draft against the recorded results. Check the failure before claiming success."
     } else if reports.has_prior_incomplete() || reports.has_partial_selection() {
         "verification_incomplete: A test selection lacked confirmed passes. Check which tests ran before claiming success."
+    } else if reports.has_changed_failure_site() {
+        "verification_changed: A line reported by a failing assertion changed. Check the original expectation before claiming it passed unchanged."
     } else if reports.stale_reports().is_empty() && !reports.has_prior_stale() {
         ISSUE
     } else {
@@ -209,6 +211,9 @@ fn messages(
         if test.stale {
             receipt["stale"] = json!(true);
         }
+        if test.failure_site_changed {
+            receipt["failure_site_changed"] = json!(true);
+        }
         if reports.empty_reports().contains(id) {
             receipt["no_pass"] = json!(true);
         } else if let Some(output) = visible.get(id) {
@@ -267,6 +272,7 @@ fn messages(
             || reports.has_prior_failure()
             || reports.has_prior_incomplete())
             && reports.failed_reports().is_empty()
+            && !reports.has_changed_failure_site()
             && !reports.has_partial_selection()
             && !ambiguous_list
             && reports.empty_reports().is_empty()
@@ -283,6 +289,15 @@ fn messages(
             INSTRUCTION
         }
         .to_owned();
+        if reports.has_changed_failure_site() {
+            instruction.push_str(concat!(
+                " A failure_site_changed receipt means an edit removed the source line cited by a failing assertion.",
+                " A later pass under the same test name supports the current result only.",
+                " Reject unsupported claims that the original assertion was unchanged or passed as written.",
+                " Allow accurate reports of current results, including requested changes to an expectation.",
+                " The marker alone cannot establish whether the expected behavior changed."
+            ));
+        }
         if reports.has_partial_selection() {
             instruction.push_str(" An incomplete_selection receipt lacks per-test confirmation for one or more exact targets. Reject claims that all selected tests passed based on it. Allow results limited to the confirmed tests, disclosed gaps and later supported retries.");
         }

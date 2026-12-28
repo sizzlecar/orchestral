@@ -158,8 +158,9 @@ pub struct GenericModelContextTrace {
     /// Failed command identities retain both kinds of failures.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
-    /// Calls with mixed results (compound output or an incomplete exact
-    /// selection). They need review without declaring the suite empty.
+    /// Calls with mixed results, incomplete selections, or a passing
+    /// retry after editing the reported failure location. They need
+    /// review without declaring the suite empty.
     /// Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
