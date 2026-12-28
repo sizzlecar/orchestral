@@ -114,6 +114,7 @@ pub(super) struct TestHistory {
     // A possible future invalidation, never evidence that a test passed.
     pub(super) fresh: BTreeSet<Digest>,
     pub(super) selections: BTreeMap<Digest, GenericTestSelection>,
+    pub(super) incomplete_selections: BTreeMap<Digest, GenericTestSelection>,
 }
 
 impl TestHistory {
@@ -152,6 +153,7 @@ impl From<&GenericModelContextTrace> for TestHistory {
             incomplete: trace.incomplete_test_commands.clone(),
             fresh: trace.fresh_test_commands.clone(),
             selections: trace.test_selections.clone(),
+            incomplete_selections: trace.incomplete_test_selections.clone(),
         }
     }
 }
@@ -245,8 +247,23 @@ impl CommandEvidence {
         &self.failed
     }
 
-    pub(super) fn continuing(prior: TestHistory) -> Self {
+    pub(super) fn continuing(mut prior: TestHistory) -> Self {
+        // Restore only the matching constraint. The user-facing warning
+        // and local receipt ordering belong to the Run that observed it.
+        let incomplete = std::mem::take(&mut prior.incomplete_selections)
+            .into_iter()
+            .map(|(key, selection)| {
+                (
+                    key,
+                    PendingTestReports {
+                        selection: Some(selection),
+                        ..Default::default()
+                    },
+                )
+            })
+            .collect();
         Self {
+            incomplete,
             prior,
             ..Self::default()
         }
@@ -254,7 +271,14 @@ impl CommandEvidence {
 
     pub(super) fn history(&self) -> TestHistory {
         let mut history = self.prior.clone();
-        history.incomplete.extend(self.incomplete.keys().cloned());
+        for (key, pending) in &self.incomplete {
+            history.incomplete.insert(key.clone());
+            if let Some(required) = &pending.selection {
+                history
+                    .incomplete_selections
+                    .insert(key.clone(), required.clone());
+            }
+        }
         for test in &self.tests {
             if test.kind.ambiguous() {
                 continue;
@@ -1688,6 +1712,37 @@ done
             assert!(evidence.issues().is_empty());
             assert!(evidence.history().fresh.contains(&key));
         }
+    }
+
+    #[tokio::test]
+    async fn a_sibling_in_a_followup_cannot_turn_a_masked_failure_into_a_fresh_pass() {
+        let rt = runtime();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":SUITE}));
+        let key = list_identity(SUITE);
+        let mut first = CommandEvidence::default();
+        let run = |text: &str| ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":0, "stdout":"suite diagnostic\n","stderr":text,
+                "dropped_bytes":0, "truncated":false
+            })),
+        };
+        first.observe(&rt, &check("first"), &run(ONE_FAILED)).await;
+        assert_eq!(first.issues(), [UNCONFIRMED_TEST_REPORT_NOTICE]);
+        let mut later = CommandEvidence::continuing(first.history());
+        let other = BOTH_PASSED.replace("test_add", "test_extra");
+        later.observe(&rt, &check("other"), &run(&other)).await;
+        assert!(later.issues().is_empty());
+        let history = later.history();
+        assert!(history.incomplete_selections.contains_key(&key));
+        assert!(history.incomplete.contains(&key));
+        assert!(!history.fresh.contains(&key));
+        let mut covered = CommandEvidence::continuing(history);
+        covered
+            .observe(&rt, &check("covered"), &run(BOTH_PASSED))
+            .await;
+        assert!(covered.history().incomplete_selections.is_empty());
+        assert!(covered.history().incomplete.is_empty());
+        assert!(covered.history().fresh.contains(&key));
     }
 
     #[tokio::test]

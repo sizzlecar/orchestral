@@ -188,6 +188,10 @@ pub struct GenericModelContextTrace {
     /// Older checkpoints without names retain command-only matching.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub test_selections: BTreeMap<Digest, GenericTestSelection>,
+    /// Selection required to resolve a contradictory report. Independent of
+    /// any nonzero exit or stale pass previously seen for this same command.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub incomplete_test_selections: BTreeMap<Digest, GenericTestSelection>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -253,6 +257,17 @@ impl GenericModelContextTrace {
         {
             return Err(GenericCheckpointError::InvalidData(
                 "invalid incomplete test identity".to_owned(),
+            ));
+        }
+        if self
+            .incomplete_test_selections
+            .iter()
+            .any(|(key, selection)| {
+                !selection.valid() || !self.incomplete_test_commands.contains(key)
+            })
+        {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid or unscoped incomplete test selection".to_owned(),
             ));
         }
         if self.test_selections.iter().any(|(key, selection)| {
@@ -1683,6 +1698,7 @@ mod tests {
             incomplete_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
             test_selections: Default::default(),
+            incomplete_test_selections: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -2087,6 +2103,34 @@ mod tests {
             context.test_selections.insert(key.clone(), invalid);
             assert!(context.validate().is_err());
         }
+    }
+
+    #[test]
+    fn incomplete_test_selection_requires_a_scoped_command_and_bounded_identities() {
+        let mut context = context_trace();
+        let key = Digest::sha256("command");
+        let mut wire = serde_json::to_value(&context).unwrap();
+        assert!(wire.get("incomplete_test_selections").is_none());
+        assert_eq!(
+            serde_json::from_value::<GenericModelContextTrace>(wire).unwrap(),
+            context
+        );
+        context.incomplete_test_selections.insert(
+            key.clone(),
+            GenericTestSelection::Cases(BTreeSet::from([Digest::sha256("case")])),
+        );
+        assert!(context.validate().is_err());
+        context.incomplete_test_commands.insert(key.clone());
+        assert!(context.validate().is_ok());
+        wire = serde_json::to_value(&context).unwrap();
+        assert_eq!(
+            serde_json::from_value::<GenericModelContextTrace>(wire).unwrap(),
+            context
+        );
+        context
+            .incomplete_test_selections
+            .insert(key, GenericTestSelection::Cases(BTreeSet::new()));
+        assert!(context.validate().is_err());
     }
 
     #[test]
