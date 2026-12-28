@@ -945,6 +945,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         );
                         return;
                     }
+                    let mut skipped_reads = None;
                     let (assistant_message, batch) = if reason == ModelFinishReason::Length {
                         batch_policy::reject_truncated_batch(&tool_calls, tool_call_count)
                     } else {
@@ -1023,16 +1024,17 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     Err(failure)
                                 }
                             };
-                        let skipped = if preflight.is_ok() {
+                        let repeated_batch = repeated_errors.would_repeat(&assistant_message);
+                        skipped_reads = if preflight.is_ok() {
                             repeated_errors
-                                .repeated_reads(&inner, &run_id, &parsed_calls)
+                                .repeated_reads(&inner, &run_id, &parsed_calls, repeated_batch)
                                 .await
                         } else {
                             None
                         };
-                        let stop = match &skipped {
+                        let stop = match &skipped_reads {
                             Some(ids) => ids.len() == parsed_calls.len(),
-                            None => repeated_errors.would_repeat(&assistant_message),
+                            None => repeated_batch,
                         };
                         if stop {
                             emit_failure(&inner, &request, &user_message, agent_failure(
@@ -1074,7 +1076,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             Ok(needs_observations) => {
                                 let yield_requested = CancellationToken::new();
                                 let batch = execute_tool_batch(ToolBatchRequest {
-                                    skipped: skipped.unwrap_or_default(),
+                                    skipped: skipped_reads.clone().unwrap_or_default(),
                                     reports: reports.as_mut(),
                                     inner: inner.clone(),
                                     request: request.clone(),
@@ -1125,7 +1127,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     output_recovery = None;
                     tool_call_count = observed_tool_call_count;
                     supporting_event_ids.extend(workflow_event_ids);
-                    repeated_errors.observe(&assistant_message, &tool_results);
+                    repeated_errors.observe(
+                        &assistant_message,
+                        &tool_results,
+                        skipped_reads.as_ref(),
+                    );
                     let tool_message = ModelMessage {
                         role: ModelRole::Tool,
                         content: tool_results,

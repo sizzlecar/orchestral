@@ -49,7 +49,8 @@ impl GuardedSessionReadExecutor {
         self
     }
 
-    async fn read(&self, execution: &GuardedToolExecution) -> Result<Value, String> {
+    // None denotes a valid cursor waiting only for the next journal append.
+    async fn read(&self, execution: &GuardedToolExecution) -> Result<Option<Value>, String> {
         let args: SessionReadRequest =
             serde_json::from_value(execution.invocation.arguments.clone())
                 .map_err(|error| error.to_string())?;
@@ -83,10 +84,18 @@ impl GuardedSessionReadExecutor {
             .await
             .map_err(|error| error.to_string())?;
         let head = records.last().map(|record| record.session_seq).unwrap_or(0);
-        let through = args.through_seq.unwrap_or(head);
-        if through > head || args.after_seq > through {
+        if !cursor_in_prefix(&args, head) {
+            // The current Tool exchange has not been committed yet. Check
+            // the entire range, including any explicit immutable upper bound.
+            if head
+                .checked_add(1)
+                .is_some_and(|next| cursor_in_prefix(&args, next))
+            {
+                return Ok(None);
+            }
             return Err("Session cursor is outside the recorded prefix".to_owned());
         }
+        let through = args.through_seq.unwrap_or(head);
         let output_limit = execution
             .effective_policy
             .bounds()
@@ -94,9 +103,6 @@ impl GuardedSessionReadExecutor {
             .unwrap_or(16_384)
             .min(16_384) as usize;
         if let Some(sequence) = args.session_seq {
-            if sequence == 0 || sequence > through {
-                return Err("session_seq is outside the recorded prefix".to_owned());
-            }
             let record = &records[(sequence - 1) as usize];
             let value = serde_json::to_value(record).map_err(|error| error.to_string())?;
             let bytes = serde_jcs::to_vec(&value).map_err(|error| error.to_string())?;
@@ -141,7 +147,9 @@ impl GuardedSessionReadExecutor {
             .ok_or(
                 "Host output budget cannot fit the Session page metadata and one UTF-8 character",
             )?;
-            return serde_json::to_value(chunk).map_err(|error| error.to_string());
+            return serde_json::to_value(chunk)
+                .map(Some)
+                .map_err(|error| error.to_string());
         }
         // Keep the existing minimum budget for listing and search pages.
         if output_limit < 1_048 {
@@ -205,8 +213,19 @@ impl GuardedSessionReadExecutor {
         if page.complete {
             page.next_after_seq = through;
         }
-        serde_json::to_value(page).map_err(|error| error.to_string())
+        serde_json::to_value(page)
+            .map(Some)
+            .map_err(|error| error.to_string())
     }
+}
+
+fn cursor_in_prefix(args: &SessionReadRequest, head: u64) -> bool {
+    let through = args.through_seq.unwrap_or(head);
+    through <= head
+        && args.after_seq <= through
+        && args
+            .session_seq
+            .is_none_or(|seq| (1..=through).contains(&seq))
 }
 
 #[async_trait]
@@ -227,7 +246,12 @@ impl GuardedToolExecutor for GuardedSessionReadExecutor {
             return ToolOutcome::Cancelled;
         }
         match result {
-            Ok(output) => ToolOutcome::Completed {
+            Ok(None) => ToolOutcome::Failed {
+                code: "session_read_pending".to_owned(),
+                message: "The next Session record is not committed yet. Use a recorded cursor or wait for the current exchange to finish.".to_owned(),
+                retryable: true,
+            },
+            Ok(Some(output)) => ToolOutcome::Completed {
                 output: output.into(),
             },
             Err(message) => ToolOutcome::Rejected {

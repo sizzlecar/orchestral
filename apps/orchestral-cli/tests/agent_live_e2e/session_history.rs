@@ -1929,3 +1929,38 @@ fn rereading_a_subrange_keeps_the_original_page_and_both_journal_bodies() {
         requested
     );
 }
+
+#[test]
+fn repeated_read_of_the_next_record_waits_for_the_exchange_to_commit() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("read-next-record");
+    workspace.disable_exec();
+    let mut steps: Vec<FixtureHttpHandler> = Vec::new();
+    for id in ["first", "second", "third", "fourth"] {
+        steps.push(Box::new(move |_| {
+            openai_tool_response(id, "session_read", json!({"session_seq": 4}))
+        }));
+    }
+    steps.push(Box::new(|_| openai_text_response("Done")));
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "read-next",
+            "Read the latest exchange",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    let results = model_tool_result_envelopes(&requests[4].body);
+    assert_eq!(results.len(), 4);
+    assert_eq!(results[0]["result"]["code"], "session_read_invalid");
+    assert_eq!(results[2]["result"]["code"], "session_read_pending");
+    assert_eq!(results[2]["result"]["retryable"], true);
+    assert_eq!(results[3]["is_error"], false);
+    assert_eq!(results[3]["result"]["session_seq"], 4);
+}

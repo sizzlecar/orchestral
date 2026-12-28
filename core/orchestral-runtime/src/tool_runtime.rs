@@ -169,6 +169,17 @@ pub trait GuardedToolExecutor: Send + Sync {
         false
     }
 
+    /// Confirm the same non-retryable failure from authorized metadata only.
+    /// Unknown or changed prerequisites must return false. Never read content.
+    fn confirm_read_failure(
+        &self,
+        _invocation: &ToolInvocation,
+        _policy: &EffectiveToolPolicy,
+        _failure: &ToolOutcome,
+    ) -> bool {
+        false
+    }
+
     /// Whether this executor enforces workspace read-only isolation for this
     /// specific foreground process. At most one such process can accompany
     /// independent reads. This is not authority to bypass a concurrency gate.
@@ -682,6 +693,17 @@ pub trait AgentToolRuntime: Send + Sync {
         _invocation: ToolInvocation,
         _grant: &RunToolGrant,
         _failure_code: &str,
+    ) -> bool {
+        false
+    }
+
+    /// Is this particular read still guaranteed to fail for the same reason?
+    /// Only automatic, side-effect-free metadata checks may return true.
+    async fn confirm_read_failure(
+        &self,
+        _invocation: ToolInvocation,
+        _grant: &RunToolGrant,
+        _failure: &ToolOutcome,
     ) -> bool {
         false
     }
@@ -2645,6 +2667,22 @@ where
         output: &serde_json::Value,
     ) -> Result<serde_json::Value, ToolRuntimeError> {
         GuardedToolRuntime::project_model_output(self, invocation, output)
+    }
+
+    async fn confirm_read_failure(
+        &self,
+        invocation: ToolInvocation,
+        grant: &RunToolGrant,
+        failure: &ToolOutcome,
+    ) -> bool {
+        let Some(plan) = self.plan_independent_read(invocation, grant, false).await else {
+            return false;
+        };
+        plan.registered.executor.confirm_read_failure(
+            &plan.resolved_invocation,
+            &plan.planned.effective_policy,
+            failure,
+        )
     }
 
     async fn failed_read_changed(

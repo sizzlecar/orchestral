@@ -270,7 +270,7 @@ pub(super) fn generic_config_digest(
         serde_json::json!({
             "runtime_contract_digest": &tools.runtime_contract_digest,
             "command_exit": "noninteractive-observation+serial-completion/v3",
-            "repeat_guard": "authorized-read-recheck+undispatched-receipt/v1",
+            "repeat_guard": "per-read-streak+authorized-recheck+undispatched-receipt/v2",
             "batch_preflight": "effectful-input-schema+bounded-read-correction/v2",
             "run_grant": &tools.run_grant,
             "model_definitions": &tools.model_definitions,

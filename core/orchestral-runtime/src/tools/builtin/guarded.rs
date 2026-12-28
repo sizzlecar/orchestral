@@ -242,6 +242,18 @@ impl GuardedFileReadExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileReadExecutor {
+    fn confirm_read_failure(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure: &ToolOutcome,
+    ) -> bool {
+        matches!(failure, ToolOutcome::Failed { code, retryable: false, .. } if code == "workspace_path_unavailable")
+            && self
+                .resolve_target(invocation, policy)
+                .is_err_and(|current| current == *failure)
+    }
+
     fn failed_read_changed(
         &self,
         invocation: &ToolInvocation,
