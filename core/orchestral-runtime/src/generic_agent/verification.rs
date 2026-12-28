@@ -148,8 +148,10 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
     let mut seen = BTreeSet::new();
     let mut live = BTreeSet::new();
     for record in records.iter().filter(|r| r.run_id == spec.run_id) {
-        let assistant = match &record.payload {
-            AgentSessionEvent::ToolExchangeCommitted { assistant, .. } => assistant,
+        let (assistant, tool) = match &record.payload {
+            AgentSessionEvent::ToolExchangeCommitted {
+                assistant, tool, ..
+            } => (assistant, tool),
             AgentSessionEvent::EffectUncertaintyCommitted { .. } => {
                 return Evidence::Unavailable.issue()
             }
@@ -184,6 +186,20 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             let key = ToolEffectKey::new(spec.run_id.clone(), ToolCallId::new(call_id.as_str()));
             let effect = match tools.runtime.inspect_effect(&key).await {
                 Ok(Some(effect)) => effect,
+                // A preflight rejection has no effect record. Only a Host-attested
+                // passive read and its paired error can leave prior proof intact.
+                // Never use result text to infer whether a command ran.
+                Ok(None)
+                    if !check
+                        && tools.runtime.observation_only(name)
+                        && tool.content.iter().any(|item| {
+                            matches!(item,
+                        ModelContent::ToolResult { call_id: id, is_error: true, .. }
+                            if id == call_id)
+                        }) =>
+                {
+                    continue
+                }
                 Ok(None) => {
                     // e.g. workflows or calls rejected before preparation
                     evidence.invalidate();

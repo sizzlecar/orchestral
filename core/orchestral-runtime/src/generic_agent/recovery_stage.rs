@@ -173,13 +173,14 @@ pub(super) fn stage_observed_recovery(
                     "interrupted Tool batch requires reconciliation of pending controls",
                 ));
             }
+            let rejection = oversized_read_rejection(&inner, &stored, round);
             return stage_interrupted_model_recovery(
                 inner,
                 stored,
                 round,
                 request_id,
                 recovery_events,
-                InterruptedModel::Batch(Box::new((observation, None))),
+                InterruptedModel::Batch(Box::new((observation, rejection))),
             );
         };
         control.clone()

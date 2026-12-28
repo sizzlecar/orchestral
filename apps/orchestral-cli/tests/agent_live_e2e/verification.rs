@@ -291,6 +291,33 @@ fn observing_a_background_exit_does_not_make_it_a_verification() {
 }
 
 #[test]
+fn oversized_passive_batch_cannot_invalidate_a_completed_check() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("verified-before-rejected-reads");
+    ws.rewrite_config(|config| {
+        config["agent"]["max_tool_calls"] = serde_yaml::to_value(2).unwrap();
+    });
+    fs::write(ws.path("note.txt"), "available").unwrap();
+    let output = verify(
+        &ws,
+        "true",
+        vec![
+            tool("check", "exec_command", json!({"cmd":"true"})),
+            Box::new(|_| {
+                session_history::batch_response(&[
+                    ("first", "file_read", json!({"path":"note.txt"})),
+                    ("second", "file_read", json!({"path":"other.txt"})),
+                ])
+            }),
+            tool("chosen", "file_read", json!({"path":"note.txt"})),
+        ],
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(journal_files(&ws, "effect-").len(), 2);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+}
+
+#[test]
 fn verification_requires_every_background_exit_even_when_collected_in_reverse() {
     let _guard = local_e2e_guard();
     for collect_both in [true, false] {
