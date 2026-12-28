@@ -784,3 +784,84 @@ async fn atomic_observation_publishes_only_one_complete_known_outcome() {
     assert!(matches!(projection.phase, ToolEffectPhase::Committed {outcome,..} if outcome==winner));
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn parallel_effects_preserve_each_winner_across_mixed_appends_and_restart() {
+    use orchestral_core::tool_effect::{ToolEffectError, ToolObservationStatus, ToolPolicyStart};
+    use orchestral_core::tool_protocol::ToolOutcome;
+
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let mut jobs = tokio::task::JoinSet::new();
+    for id in ["a", "b", "c", "d"] {
+        let store = store.clone();
+        jobs.spawn(async move {
+            let mut effect = effect_fixture();
+            effect.invocation.call_id = ToolCallId::new(id);
+            let key = effect.key();
+            let start = store
+                .try_start_policy(
+                    &effect,
+                    ToolEffectEventId::new("prepared"),
+                    ToolEffectEventId::new("invoked"),
+                    ToolEffectAttemptId::new(id),
+                )
+                .await
+                .unwrap();
+            assert_eq!(start, ToolPolicyStart::Invoked);
+            // A late result and a lost-executor report both see the same invocation.
+            let lost = ToolEffectEventDraft {
+                event_id: ToolEffectEventId::new("lost"),
+                key: key.clone(),
+                payload: ToolEffectEvent::EffectUnknown { reason: id.into() },
+            };
+            let (observed, unknown) = tokio::join!(
+                store.append_observation(
+                    2,
+                    &key,
+                    ToolEffectEventId::new("observed"),
+                    ToolEffectEventId::new("committed"),
+                    ToolOutcome::Cancelled,
+                ),
+                ToolEffectJournalStore::append(&store, 2, lost),
+            );
+            let committed = match (observed, unknown) {
+                (
+                    Ok(ToolObservationStatus::Committed),
+                    Err(ToolEffectError::SequenceConflict {
+                        actual_previous: 4, ..
+                    }),
+                ) => true,
+                (
+                    Err(ToolEffectError::SequenceConflict {
+                        actual_previous: 3, ..
+                    }),
+                    Ok(_),
+                ) => false,
+                other => panic!("expected a single winner for {id}, got {other:?}"),
+            };
+            (effect, committed)
+        });
+    }
+    let winners = jobs.join_all().await;
+    drop(store);
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    for (effect, committed) in winners {
+        let key = effect.key();
+        let records = reopened.load_effect(&key).await.unwrap();
+        assert_eq!(records.len(), if committed { 4 } else { 3 });
+        let projection = replay_tool_effect(&key, &records).unwrap().unwrap();
+        assert_eq!(projection.prepared, effect);
+        match projection.phase {
+            ToolEffectPhase::Committed {
+                outcome: ToolOutcome::Cancelled,
+                ..
+            } => assert!(committed),
+            ToolEffectPhase::UnknownEffect { reason, .. } if reason == key.call_id.as_str() => {
+                assert!(!committed)
+            }
+            other => panic!("unexpected phase after restart: {other:?}"),
+        }
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

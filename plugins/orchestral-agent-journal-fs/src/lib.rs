@@ -1,8 +1,8 @@
 //! Crash-safe, single-writer filesystem implementation of Host Agent,
 //! Agent Session, Tool Effect, and Generic Agent private checkpoint journals.
 //!
-//! Each Agent Run is one validated snapshot file. Updates are serialized by
-//! this store instance and committed through a same-directory temporary file,
+//! Each Agent Run is one validated snapshot file. This store serializes updates
+//! to the same file and commits through a same-directory temporary file,
 //! file sync, atomic rename, and directory sync. Deployments requiring
 //! concurrent writers across processes should use a database-backed plugin.
 
@@ -41,6 +41,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const AGENT_RUN_FILE_SCHEMA_VERSION: u32 = 1;
+const EFFECT_WRITER_STRIPES: usize = 64;
 const MAX_CACHED_CHECKPOINT_BYTES: usize = 1024 * 1024;
 
 #[derive(Serialize, Deserialize)]
@@ -54,6 +55,7 @@ struct PersistedAgentRun {
 pub struct FileAgentJournalStore {
     root: Arc<PathBuf>,
     writer_gate: Arc<Mutex<()>>,
+    effect_writer_gates: Arc<[Mutex<()>; EFFECT_WRITER_STRIPES]>,
     checkpoint_validation: Arc<Mutex<GenericCheckpointValidationCache>>,
     read_only: bool,
     writer_lease: Option<Arc<File>>,
@@ -116,6 +118,7 @@ impl FileAgentJournalStore {
         Ok(Self {
             root: Arc::new(root),
             writer_gate: Arc::new(Mutex::new(())),
+            effect_writer_gates: Arc::new(std::array::from_fn(|_| Mutex::new(()))),
             checkpoint_validation: Arc::default(),
             read_only: access == JournalAccess::ReadOnly,
             writer_lease,
@@ -151,6 +154,25 @@ impl FileAgentJournalStore {
     fn effect_path(&self, key: &ToolEffectKey) -> PathBuf {
         let digest = Digest::sha256(format!("{}\0{}", key.run_id.as_str(), key.call_id.as_str()));
         self.root.join(format!("effect-{}.json", digest.as_str()))
+    }
+
+    fn effect_writer_gate(&self, key: &ToolEffectKey) -> &Mutex<()> {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+
+        // All clones must serialize a destination from load through directory sync.
+        // A fixed number of locks bounds memory. Collisions just serialize extra writes.
+        let mut hasher = DefaultHasher::new();
+        self.effect_path(key).hash(&mut hasher);
+        &self.effect_writer_gates[hasher.finish() as usize % EFFECT_WRITER_STRIPES]
+    }
+
+    fn lock_effect(
+        &self,
+        key: &ToolEffectKey,
+    ) -> Result<std::sync::MutexGuard<'_, ()>, ToolEffectError> {
+        self.effect_writer_gate(key)
+            .lock()
+            .map_err(|_| ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned()))
     }
 
     fn generic_checkpoint_path(&self, run_id: &RunId) -> PathBuf {
@@ -904,9 +926,7 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
                 .require_writer()
                 .map_err(ToolEffectError::StoreUnavailable)?;
             draft.validate()?;
-            let _guard = store.writer_gate.lock().map_err(|_| {
-                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
-            })?;
+            let _guard = store.lock_effect(&draft.key)?;
             let mut records = store.decode_effect_sync(&draft.key)?;
             if let Some(existing) = records
                 .iter()
@@ -955,10 +975,8 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             store
                 .require_writer()
                 .map_err(ToolEffectError::StoreUnavailable)?;
-            let _guard = store.writer_gate.lock().map_err(|_| {
-                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
-            })?;
             let key = effect.key();
+            let _guard = store.lock_effect(&key)?;
             let mut records = store.decode_effect_sync(&key)?;
             if !records.is_empty() {
                 replay_tool_effect(&key, &records)?;
@@ -1014,9 +1032,7 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             let outcome_digest = outcome
                 .digest()
                 .map_err(|error| ToolEffectError::InvalidEvent(error.message))?;
-            let _guard = store.writer_gate.lock().map_err(|_| {
-                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
-            })?;
+            let _guard = store.lock_effect(&key)?;
             let mut records = store.decode_effect_sync(&key)?;
             let actual_previous = records.len() as u64;
             if actual_previous != expected_previous {
@@ -1159,4 +1175,25 @@ fn effect_unavailable(error: impl std::fmt::Display) -> ToolEffectError {
 
 fn checkpoint_unavailable(error: impl std::fmt::Display) -> GenericCheckpointError {
     GenericCheckpointError::Unavailable(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use orchestral_core::tool_protocol::ToolCallId;
+
+    #[test]
+    fn unrelated_effect_paths_can_be_locked_while_the_same_path_stays_exclusive() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let store = FileAgentJournalStore::open(&root).unwrap();
+        let clone = store.clone();
+        let key = |i| ToolEffectKey::new(RunId::new("one"), ToolCallId::new(format!("read-{i}")));
+        let _held = store.lock_effect(&key(0)).unwrap();
+        assert!(matches!(
+            clone.effect_writer_gate(&key(0)).try_lock(),
+            Err(std::sync::TryLockError::WouldBlock)
+        ));
+        assert!((1..64).any(|i| clone.effect_writer_gate(&key(i)).try_lock().is_ok()));
+        fs::remove_dir(root).unwrap();
+    }
 }
