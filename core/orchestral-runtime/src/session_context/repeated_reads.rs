@@ -33,8 +33,7 @@ impl Page {
         let last = usize::try_from(result["end_line"].as_u64()?).ok()?;
         let eof = result["eof"].as_bool()?;
         let reasons = result["truncation_reasons"].as_array()?;
-        if content.len() < 256
-            || first == 0
+        if first == 0
             || last < first
             || result["next_offset"].as_u64()? != last.checked_add(1)? as u64
             || result["truncated"].as_bool()? == eof
@@ -57,44 +56,45 @@ impl Page {
 
     // Compare the entire intersection, including any retained boundary
     // lines. Neither a matching revision nor matching line numbers suffice.
-    fn agrees(&self, other: &Self) -> bool {
+    fn consistent_with(&self, other: &Self) -> bool {
         let first = self.first.max(other.first);
         let consistent_eof = match self.last.cmp(&other.last) {
             std::cmp::Ordering::Less => !self.eof,
             std::cmp::Ordering::Equal => self.eof == other.eof,
             std::cmp::Ordering::Greater => !other.eof,
         };
-        consistent_eof
-            && first <= self.last.min(other.last)
-            && self
-                .content
-                .split_inclusive('\n')
-                .skip(first - self.first)
-                .zip(
-                    other
-                        .content
-                        .split_inclusive('\n')
-                        .skip(first - other.first),
-                )
-                .all(|(left, right)| left == right)
+        if !consistent_eof || first > self.last.min(other.last) {
+            return consistent_eof;
+        }
+        self.content
+            .split_inclusive('\n')
+            .skip(first - self.first)
+            .zip(
+                other
+                    .content
+                    .split_inclusive('\n')
+                    .skip(first - other.first),
+            )
+            .all(|(left, right)| left == right)
     }
 
-    fn covers(&self, other: &Self) -> bool {
-        self.first <= other.first && self.last >= other.last && self.agrees(other)
+    fn is_full(&self) -> bool {
+        self.first == 1 && self.eof
     }
 
     fn project_overlap(&self, pages: &[Page], result: &mut Value) -> bool {
         let Some(left) = pages
             .iter()
-            .filter(|p| p.first <= self.first && p.last < self.last && p.agrees(self))
+            .filter(|p| p.first <= self.first && p.last >= self.first && p.last < self.last)
             .max_by_key(|p| p.last)
         else {
             return false;
         };
         let fields = result.as_object_mut().unwrap();
-        if pages.iter().any(|right| {
-            right.first <= left.last + 1 && right.last >= self.last && right.agrees(self)
-        }) {
+        if pages
+            .iter()
+            .any(|right| right.first <= left.last + 1 && right.last >= self.last)
+        {
             fields.remove("content");
             fields.insert(
                 "content_in_prior_reads".into(),
@@ -169,14 +169,34 @@ impl VisibleReads {
                 pages.clear();
             }
             let Some(page) = Page::complete_lines(result) else {
+                // A clipped line can hide a change at this same revision.
+                if result.get("content").is_some() {
+                    pages.clear();
+                }
                 continue;
             };
+            // Metadata revisions can collide. Discard conflicting sources even
+            // when the new read is too small to benefit from a reference.
+            pages.retain(|prior| prior.consistent_with(&page));
             if result.get("content").is_none() {
+                // Reindex the same literal tail left by project_overlap.
                 pages.push(page);
                 continue;
             }
-            let Some(prior) = pages.iter().rev().find(|prior| prior.covers(&page)) else {
-                if !page.project_overlap(pages, result) {
+            if page.content.len() < 256 {
+                continue;
+            }
+            let Some(prior) = pages
+                .iter()
+                .rev()
+                .find(|prior| prior.first <= page.first && prior.last >= page.last)
+            else {
+                // The write precondition needs a complete producer view. A
+                // preview or a collection of pages cannot stand in for it.
+                if page.is_full() {
+                    pages.clear();
+                    pages.push(page);
+                } else if !page.project_overlap(pages, result) {
                     pages.push(page);
                 } else if let Some(tail) = Page::complete_lines(result) {
                     pages.push(tail);
@@ -185,7 +205,7 @@ impl VisibleReads {
             };
             if let Value::Object(fields) = result {
                 fields.remove("content");
-                if page.first == 1 && page.eof {
+                if page.is_full() {
                     fields.insert(
                         "content_unchanged_since_full_read".into(),
                         Value::Bool(true),
