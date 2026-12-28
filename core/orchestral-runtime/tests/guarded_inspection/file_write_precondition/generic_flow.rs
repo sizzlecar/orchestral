@@ -20,6 +20,8 @@ use orchestral_runtime::{
 
 struct ReadThenReplaceModel {
     starts: AtomicUsize,
+    read_prefix: bool,
+    original: String,
 }
 
 #[async_trait]
@@ -43,18 +45,54 @@ impl ModelBackend for ReadThenReplaceModel {
     ) -> Result<ModelStream, ModelError> {
         request.validate()?;
         let round = self.starts.fetch_add(1, Ordering::SeqCst);
-        let events = match round {
-            0 => tool_call("read", "file_read", json!({"path":"source.rs"})),
+        let events = match round + usize::from(!self.read_prefix) {
+            0 => tool_call(
+                "prefix",
+                "file_read",
+                json!({"path":"source.rs", "limit":50}),
+            ),
             1 => {
-                assert!(request.messages.iter().flat_map(|message| &message.content).any(|content| matches!(content, ModelContent::ToolResult {call_id,result,is_error:false} if call_id.as_str()=="read" && result["content"] == "old\n")));
+                let mut args = json!({"path":"source.rs"});
+                if self.read_prefix {
+                    args["limit"] = 200.into();
+                }
+                tool_call("read", "file_read", args)
+            }
+            2 => {
+                let read = request
+                    .messages
+                    .iter()
+                    .flat_map(|m| &m.content)
+                    .find_map(|item| match item {
+                        ModelContent::ToolResult {
+                            call_id,
+                            result,
+                            is_error: false,
+                        } if call_id.as_str() == "read" => result["content"].as_str(),
+                        _ => None,
+                    });
+                assert_eq!(read, Some(self.original.as_str()));
                 tool_call(
                     "write",
                     "file_write",
                     replace("run", "write", "new\n").arguments,
                 )
             }
-            2 => {
-                assert!(request.messages.iter().flat_map(|message| &message.content).any(|content| matches!(content, ModelContent::ToolResult {call_id,is_error:false,..} if call_id.as_str()=="write")));
+            3 => {
+                let (is_error, output) = request
+                    .messages
+                    .iter()
+                    .flat_map(|m| &m.content)
+                    .find_map(|item| match item {
+                        ModelContent::ToolResult {
+                            call_id,
+                            result,
+                            is_error,
+                        } if call_id.as_str() == "write" => Some((is_error, result)),
+                        _ => None,
+                    })
+                    .expect("write outcome");
+                assert!(!is_error, "replace failed: {output}");
                 let call = request
                     .messages
                     .iter()
@@ -112,11 +150,26 @@ fn tool_call(id: &str, name: &str, arguments: Value) -> Vec<ModelEvent> {
 
 #[tokio::test]
 async fn generic_model_tool_model_flow_resolves_read_without_changing_canonical_arguments() {
+    check_replace("old\n".to_owned(), false).await;
+}
+
+#[tokio::test]
+async fn full_read_after_a_preview_still_supplies_the_replace_precondition() {
+    check_replace(
+        "a line of source long enough to share a prefix\n".repeat(100),
+        true,
+    )
+    .await;
+}
+
+async fn check_replace(contents: String, read_prefix: bool) {
     let fixture = Fixture::new(ApprovalPolicy::NotRequired, 64 * 1024);
-    fs::write(fixture.file(), "old\n").unwrap();
+    fs::write(fixture.file(), &contents).unwrap();
     let runtime = Arc::new(fixture.runtime());
     let model = Arc::new(ReadThenReplaceModel {
         starts: AtomicUsize::new(0),
+        read_prefix,
+        original: contents.clone(),
     });
     let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
     let provider = Arc::new(
@@ -150,7 +203,10 @@ async fn generic_model_tool_model_flow_resolves_read_without_changing_canonical_
     .unwrap()
     .unwrap();
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
-    assert_eq!(model.starts.load(Ordering::SeqCst), 3);
+    assert_eq!(
+        model.starts.load(Ordering::SeqCst),
+        3 + usize::from(read_prefix)
+    );
     assert_eq!(fs::read(fixture.file()).unwrap(), b"new\n");
     let records = journal.load_session(&session).await.unwrap();
     let write = records
@@ -180,6 +236,6 @@ async fn generic_model_tool_model_flow_resolves_read_without_changing_canonical_
     assert_eq!(&prepared.invocation.arguments, write);
     assert_eq!(
         prepared.execution_invocation().arguments["expected_digest"],
-        json!(Digest::sha256(b"old\n"))
+        json!(Digest::sha256(contents.as_bytes()))
     );
 }

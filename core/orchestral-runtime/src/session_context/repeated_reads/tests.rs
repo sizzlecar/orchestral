@@ -177,6 +177,79 @@ fn v_for(id: &str) -> ModelMessage {
     exchange(id, page(26, 41))[1].clone()
 }
 
+fn end_page(start: u64) -> Value {
+    let mut full = page(start, 100);
+    full["truncated"] = json!(false);
+    full["truncation_reasons"] = json!([]);
+    full["eof"] = json!(true);
+    full
+}
+
+#[test]
+fn only_a_visible_full_read_can_replace_an_entire_file_body() {
+    for preview in [vec![page(1, 50)], vec![page(1, 50), end_page(51)]] {
+        let mut reads = VisibleReads::default();
+        for (i, part) in preview.into_iter().enumerate() {
+            observe(&mut reads, &format!("preview-{i}"), part);
+        }
+        let full = end_page(1);
+        let shown = observe(&mut reads, "first-full", full.clone());
+        assert_eq!(result(&shown), &full);
+        let repeated = observe(&mut reads, "repeat", full);
+        assert_eq!(result(&repeated)["content_unchanged_since_full_read"], true);
+    }
+}
+
+#[test]
+fn conflicting_bytes_with_the_same_revision_invalidate_old_references() {
+    for original in [end_page(1), page(5, 80)] {
+        let mut other = original.clone();
+        other["content"] = json!(original["content"]
+            .as_str()
+            .unwrap()
+            .replace("0020", "9020"));
+        let mut reads = VisibleReads::default();
+        for (id, body) in [
+            ("first", &original),
+            ("changed", &other),
+            ("restored", &original),
+        ] {
+            let actual = observe(&mut reads, id, body.clone());
+            assert_eq!(result(&actual), body);
+        }
+    }
+}
+
+#[test]
+fn even_a_short_or_clipped_change_breaks_a_full_read_reference() {
+    let mut single = page(20, 20);
+    single["content"] = "changed\n".into();
+    let mut clipped = single.clone();
+    clipped["truncated_line_numbers"] = json!([20]);
+    for changed in [single, clipped] {
+        let mut reads = VisibleReads::default();
+        observe(&mut reads, "first", end_page(1));
+        observe(&mut reads, "changed", changed);
+        let restored = observe(&mut reads, "restored", end_page(1));
+        assert_eq!(result(&restored), &end_page(1));
+    }
+}
+
+#[test]
+fn a_short_visible_tail_rebuilds_the_same_reference_after_projection() {
+    let mut reads = VisibleReads::default();
+    let [a, t] = exchange("source", page(1, 100));
+    let [b, mut u] = exchange("advance", page(21, 101));
+    let [c, v] = exchange("last", page(90, 101));
+    reads.observe(&a, &mut t.clone());
+    reads.observe(&b, &mut u);
+    assert!(result(&u)["remaining_content"].as_str().unwrap().len() < 256);
+    let mut shown = v.clone();
+    reads.observe(&c, &mut shown);
+    assert!(result(&shown).get("content_in_prior_reads").is_some());
+    assert!(ends_with_exchange(&[a, t, b, u, c.clone(), shown], &c, &v));
+}
+
 #[test]
 fn mismatched_or_clipped_pages_never_hide_body() {
     let mut cases = vec![page(5, 18), page(49, 72), page(15, 18)];
