@@ -51,12 +51,14 @@ fn assertion(lines: &mut Peekable<Lines<'_>>, label: &str, method: &str) -> Opti
 }
 
 pub(super) fn parse(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    let (runner, selector) = focused_runner(command)?;
+    report(runner, Some(selector), exit, stdout, stderr, |_, _, _| {})
+}
+
+fn focused_runner(command: &str) -> Option<(&str, &str)> {
     let (runner, selector) = command.rsplit_once(' ')?;
     let program = runner.strip_suffix(" -m unittest -v")?;
-    if !interpreter(program) || !matches!(exit, 0 | 1) {
-        return None;
-    }
-    report(runner, Some(selector), exit, stdout, stderr)
+    interpreter(program).then_some((runner, selector))
 }
 
 fn interpreter(program: &str) -> bool {
@@ -66,6 +68,17 @@ fn interpreter(program: &str) -> bool {
 // A discovery run can select different tests after an edit, even when the
 // first run failed. Keep the whole selection tied to the literal invocation.
 pub(super) fn discovery(command: &str, exit: i64, stdout: &str, stderr: &str) -> Option<NamedRun> {
+    report(
+        discovery_runner(command)?,
+        None,
+        exit,
+        stdout,
+        stderr,
+        |_, _, _| {},
+    )
+}
+
+fn discovery_runner(command: &str) -> Option<&str> {
     let (program, args) = command.split_once(" -m unittest ")?;
     if !interpreter(program) {
         return None;
@@ -78,7 +91,52 @@ pub(super) fn discovery(command: &str, exit: i64, stdout: &str, stderr: &str) ->
             if *dir == "." || identifier(dir) => {}
         _ => return None,
     }
-    report(command, None, exit, stdout, stderr)
+    Some(command)
+}
+
+#[derive(serde::Serialize)]
+pub(crate) struct TestCase {
+    method: String,
+    qualified_id: String,
+    outcome: String,
+}
+
+impl super::VerificationCapture {
+    // The same parser supplies identities for verification and for the
+    // optional model view. Never expose partial rows from an invalid report.
+    pub(crate) fn unittest_cases(
+        command: &str,
+        exit: i64,
+        stdout: &str,
+        stderr: &str,
+    ) -> Option<Vec<TestCase>> {
+        const MAX_CASES: usize = 8;
+        if command.len() > 1024 || !stdout.is_empty() || stderr.len() > 4096 {
+            return None;
+        }
+        let (runner, selector) = match focused_runner(command) {
+            Some((runner, selector)) => (runner, Some(selector)),
+            None => (discovery_runner(command)?, None),
+        };
+        let mut rows = Vec::new();
+        let run = report(
+            runner,
+            selector,
+            exit,
+            stdout,
+            stderr,
+            |method, name, outcome| {
+                if rows.len() < MAX_CASES {
+                    rows.push(TestCase {
+                        method: method.to_owned(),
+                        qualified_id: name.to_owned(),
+                        outcome: outcome.to_owned(),
+                    });
+                }
+            },
+        )?;
+        (rows.len() == run.cases.len()).then_some(rows)
+    }
 }
 
 fn report(
@@ -87,8 +145,9 @@ fn report(
     exit: i64,
     stdout: &str,
     stderr: &str,
+    mut observe: impl FnMut(&str, &str, &str),
 ) -> Option<NamedRun> {
-    if !stdout.is_empty() || !stderr.ends_with('\n') {
+    if !matches!(exit, 0 | 1) || !stdout.is_empty() || !stderr.ends_with('\n') {
         return None;
     }
     let mut lines = stderr.lines().peekable();
@@ -117,6 +176,7 @@ fn report(
         if !class.split('.').all(identifier) || !cases.insert(name.clone()) {
             return None;
         }
+        observe(method, &name, outcome);
         match (exit, outcome, selector) {
             (0 | 1, "ok", None) => {}
             (1, "FAIL", None) => failures.push((label, method)),
@@ -208,6 +268,58 @@ Ran 1 test in 0.001s
 FAILED (failures=1)
 "#
         )
+    }
+
+    #[test]
+    fn projected_cases_preserve_distinct_owners_and_wait_for_the_entire_report() {
+        let cases = super::super::VerificationCapture::unittest_cases;
+        let command = "python3 -B -m unittest discover -v";
+        let mixed = format!(
+            "test_limit (pkg.rules.Other.test_limit) ... ok\n{}",
+            failed()
+        )
+        .replace("Ran 1 test in", "Ran 2 tests in");
+        let rows = cases(command, 1, "", &mixed).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].method, rows[1].method);
+        assert_eq!(rows[0].qualified_id, "pkg.rules.Other.test_limit");
+        assert_eq!(rows[0].outcome, "ok");
+        assert_eq!(rows[1].qualified_id, "pkg.rules.Bounds.test_limit");
+        assert_eq!(rows[1].outcome, "FAIL");
+        for bad in [
+            mixed.replace("Other", "Bounds"),
+            mixed.replace("Ran 2", "Ran 3"),
+            mixed.replace("AssertionError", "TypeError"),
+            format!("{mixed}extra\n"),
+        ] {
+            assert!(cases(command, 1, "", &bad).is_none());
+        }
+        assert!(cases(command, 0, "", &mixed).is_none());
+        assert!(cases(command, 1, "noise", &mixed).is_none());
+        assert!(cases(&format!("{command} && true"), 1, "", &mixed).is_none());
+        assert!(cases(SINGLE, 1, "", &failed()).is_some());
+        let legacy = passed()
+            .replace("Bounds.test_limit)", "Bounds)")
+            .replace("Bounds.test_min)", "Bounds)");
+        let rows = cases(SUITE, 0, "", &legacy).unwrap();
+        assert_eq!(rows[1].qualified_id, "pkg.rules.Bounds.test_min");
+    }
+
+    #[test]
+    fn large_suites_still_have_verification_identities_without_extra_model_rows() {
+        let cmd = "python -m unittest -v";
+        for count in [8, 9] {
+            let mut text = String::new();
+            for i in 0..count {
+                text.push_str(&format!("test_{i} (pkg.Tests.test_{i}) ... ok\n"));
+            }
+            text.push_str(&format!("\n{RULE}\nRan {count} tests in 0.001s\n\nOK\n"));
+            assert_eq!(discovery(cmd, 0, "", &text).unwrap().cases.len(), count);
+            assert_eq!(
+                super::super::VerificationCapture::unittest_cases(cmd, 0, "", &text).is_some(),
+                count == 8
+            );
+        }
     }
 
     fn passed() -> String {

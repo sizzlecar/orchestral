@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 26,
+        "exec" => 27,
         "text-search" => 11,
         "file-read" => 7,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -686,6 +686,51 @@ pub(super) fn exec_for_command(
         }
     }
     view
+}
+
+// Add a complete index of small, unambiguous reports only. This is a
+// convenience for reading names, not new verification evidence. Never trade
+// the streams or the ability to deliver the original inline view for it.
+pub(super) fn attach_test_cases(
+    output: &Value,
+    view: &mut Value,
+    command: &str,
+    inline_limit: Option<u64>,
+) {
+    if !command.contains(" -m unittest ")
+        || !valid_exec(output)
+        || output["alive"] != false
+        || output["truncated"] != false
+        || output["stdout_continued"] == true
+        || output["stderr_continued"] == true
+        || output["prior_stderr_fragment_only"] == true
+        || output["sandbox_backend"] == "existing_session"
+        || view["stdout"] != output["stdout"]
+        || view["stderr"] != output["stderr"]
+    {
+        return;
+    }
+    let Some(exit) = output["exit_code"].as_i64() else {
+        return;
+    };
+    let Some(cases) = VerificationCapture::unittest_cases(
+        command,
+        exit,
+        output["stdout"].as_str().unwrap(),
+        output["stderr"].as_str().unwrap(),
+    ) else {
+        return;
+    };
+    let rows = json!(cases);
+    if rows.to_string().len() > 1024 {
+        return;
+    }
+    view["test_cases"] = rows;
+    if let Some(max) = inline_limit {
+        if !serde_jcs::to_vec(view).is_ok_and(|bytes| bytes.len() as u64 <= max) {
+            view.as_object_mut().unwrap().remove("test_cases");
+        }
+    }
 }
 
 fn exec_view(output: &Value, command: Option<&str>) -> Value {

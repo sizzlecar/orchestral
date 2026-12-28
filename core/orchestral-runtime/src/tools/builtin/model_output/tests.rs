@@ -226,7 +226,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v26"
+        "orchestral.builtin-exec-model-output/v27"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1587,4 +1587,47 @@ fn tiny_preview_counts_host_and_model_omissions_across_both_streams() {
     assert_eq!(exec_for_command(&output, None, Some(12)), output);
     output["unknown"] = json!(true);
     assert_eq!(exec_for_command(&output, None, Some(1)), output);
+}
+
+#[test]
+fn unittest_index_keeps_streams_and_fits_the_original_inline_budget() {
+    let command = "python3 -B -m unittest discover -v";
+    let raw = json!({"stdout":"","stderr":format!("test_edge (m.T.test_edge) ... ok\n\n{}\nRan 1 test in 0.001s\n\nOK\n","-".repeat(70)),
+       "exit_code":0,"wall_time_seconds":0.1,"alive":false,"truncated":false,"dropped_bytes":0,"sandbox_backend":"linux_bwrap"});
+    let project = |output: &Value, limit| {
+        let mut view = exec_for_command(output, Some(command), None);
+        attach_test_cases(output, &mut view, command, limit);
+        view
+    };
+    let view = project(&raw, None);
+    assert_eq!(
+        view["test_cases"],
+        json!([{"method":"test_edge","qualified_id":"m.T.test_edge","outcome":"ok"}])
+    );
+    assert_eq!(view["stderr"], raw["stderr"]);
+    assert!(raw.get("test_cases").is_none());
+    let size = serde_jcs::to_vec(&view).unwrap().len() as u64;
+    assert_eq!(project(&raw, Some(size)), view);
+    assert_eq!(
+        project(&raw, Some(size - 1)),
+        exec_for_command(&raw, Some(command), None)
+    );
+    for (key, value) in [
+        ("stderr_continued", json!(true)),
+        ("stdout_continued", json!(true)),
+        ("sandbox_backend", json!("existing_session")),
+        ("unknown", json!("notice")),
+        ("exit_code", json!(1)),
+    ] {
+        let mut modified = raw.clone();
+        modified[key] = value;
+        assert!(project(&modified, None).get("test_cases").is_none());
+    }
+    let mut truncated = raw.clone();
+    truncated["truncated"] = json!(true);
+    truncated["dropped_bytes"] = json!(21);
+    assert!(project(&truncated, None).get("test_cases").is_none());
+    let mut small = exec_for_command(&raw, Some(command), Some(24));
+    attach_test_cases(&raw, &mut small, command, None);
+    assert!(small.get("test_cases").is_none());
 }

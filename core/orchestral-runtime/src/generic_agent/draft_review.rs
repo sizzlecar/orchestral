@@ -123,6 +123,16 @@ enum ReviewContext {
     Primary,
 }
 
+// A derived name index is useful for reporting, but the reviewer must use
+// the underlying observation. Keep its limited space for primary evidence.
+fn review_observation(output: &serde_json::Value) -> serde_json::Value {
+    let mut observation = output.clone();
+    if let Some(fields) = observation.as_object_mut() {
+        fields.remove("test_cases");
+    }
+    observation
+}
+
 // Only reuse data already visible to this model. Don't copy provider state,
 // system instructions, unrelated file contents or hidden artifact bodies.
 fn messages(
@@ -213,7 +223,7 @@ fn messages(
             receipt["no_pass"] = json!(true);
         } else if let Some(output) = visible.get(id) {
             current_result |= test.exit == 0 && !test.stale;
-            receipt["observation"] = (*output).clone();
+            receipt["observation"] = review_observation(output);
             if with_polls && output["exit_code"].as_i64() == Some(test.exit) {
                 if let Some(chunks) =
                     excerpts::earlier_chunks(&test.earlier, &visible, &mut chunk_bytes)
@@ -617,6 +627,15 @@ mod tests {
         .unwrap();
         assert!(!included && !shortened);
         assert_eq!(text, serde_json::to_string(&packet).unwrap());
+    }
+
+    #[test]
+    fn derived_case_names_do_not_displace_review_evidence() {
+        let original = json!({"exit_code":1, "stderr":"a".repeat(31000),"stdout":""});
+        let mut indexed = original.clone();
+        indexed["test_cases"] = json!([{"method":"a".repeat(2048)}]);
+        assert_eq!(review_observation(&indexed), original);
+        assert!(indexed.get("test_cases").is_some());
     }
 
     #[test]

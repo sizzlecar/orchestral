@@ -110,6 +110,7 @@ struct CommandArguments<'a> {
 pub struct GuardedExecCommandExecutor {
     manager: Arc<ProcessSupervisor>,
     output_budget: ProcessOutputBudget,
+    model_inline_limit: Option<u64>,
     primary_workspace: Option<PathBuf>,
     shell: PathBuf,
     pipeline_exit_status: ShellPipelineExitStatus,
@@ -214,6 +215,7 @@ impl GuardedExecCommandExecutor {
         Ok(Self {
             manager,
             output_budget: ProcessOutputBudget::default(),
+            model_inline_limit: None,
             primary_workspace: None,
             shell,
             pipeline_exit_status: ShellPipelineExitStatus::default(),
@@ -229,6 +231,7 @@ impl GuardedExecCommandExecutor {
     /// runtime and expose its session-scoped artifact reader to the model.
     pub fn with_output_artifacts(mut self, store: &ToolArtifactStore) -> Self {
         self.output_budget = ProcessOutputBudget::with_store(store);
+        self.model_inline_limit = store.inline_output_limit_for(&ToolId::new(EXEC_COMMAND_ID));
         self
     }
 
@@ -393,7 +396,11 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 
     fn model_output_contract(&self) -> Value {
-        self.output_budget.contract()
+        let mut contract = self.output_budget.contract();
+        if let Some(limit) = self.model_inline_limit {
+            contract["model_inline_limit"] = json!(limit);
+        }
+        contract
     }
 
     fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
@@ -401,11 +408,28 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec_for_command(
+        let mut view = super::model_output::exec_for_command(
             output,
             invocation.arguments["cmd"].as_str(),
             self.output_budget.preview_limit(invocation),
-        )
+        );
+        if invocation.tool_id.as_str() == EXEC_COMMAND_ID
+            && invocation.arguments.get("session").is_none()
+            && invocation.arguments.get("max_output_tokens").is_none()
+            && DIRECT_LAUNCH_CONTROLS
+                .iter()
+                .all(|key| invocation.arguments.get(key).is_none())
+        {
+            if let Some(cmd) = invocation.arguments["cmd"].as_str() {
+                super::model_output::attach_test_cases(
+                    output,
+                    &mut view,
+                    cmd,
+                    self.model_inline_limit,
+                );
+            }
+        }
+        view
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
@@ -2304,6 +2328,62 @@ mod tests {
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
     use std::time::Duration;
+
+    #[tokio::test]
+    async fn only_foreground_builtin_reports_receive_optional_case_names() {
+        use super::{CommandEnvironmentSnapshot, GuardedExecCommandExecutor, EXEC_COMMAND_ID};
+        use crate::{GuardedToolExecutor, ProcessSupervisor};
+        use orchestral_core::agent_protocol::wire::RunId;
+        use orchestral_core::tool_protocol::{ToolCallId, ToolId, ToolInvocation};
+        use std::sync::Arc;
+
+        let mut executor = GuardedExecCommandExecutor::new(
+            Arc::new(ProcessSupervisor::new(1024).unwrap()),
+            std::env::current_exe().unwrap(),
+            [],
+            [],
+            CommandEnvironmentSnapshot::default(),
+        )
+        .unwrap();
+        let mut call = ToolInvocation {
+            run_id: RunId::new("run"),
+            call_id: ToolCallId::new("cmd"),
+            tool_id: ToolId::new(EXEC_COMMAND_ID),
+            arguments: json!({"cmd":"python -m unittest -v"}),
+        };
+        let raw = json!({"stdout":"","stderr":format!("test_read (a.Tests.test_read) ... ok\n\n{}\nRan 1 test in 0.005s\n\nOK\n","-".repeat(70)),
+            "alive":false,"exit_code":0,"sandbox_backend":"host-approved","wall_time_seconds":0.1,"truncated":false,"dropped_bytes":0});
+        let view = executor.project_model_output(&call, &raw);
+        assert_eq!(view["test_cases"][0]["method"], "test_read");
+        assert_eq!(view["sandbox_backend"], "host-approved");
+        for (key, value) in [
+            ("session", json!({"kind":"background"})),
+            ("yield_time_ms", json!(500)),
+            ("max_output_tokens", json!(500)),
+            ("tty", json!(true)),
+            ("stdin_open", json!(true)),
+        ] {
+            let mut limited = call.clone();
+            limited.arguments[key] = value;
+            assert!(executor
+                .project_model_output(&limited, &raw)
+                .get("test_cases")
+                .is_none());
+        }
+        let without = executor.model_output_contract();
+        executor.model_inline_limit = Some(serde_jcs::to_vec(&view).unwrap().len() as u64 - 1);
+        assert_ne!(without, executor.model_output_contract());
+        assert!(executor
+            .project_model_output(&call, &raw)
+            .get("test_cases")
+            .is_none());
+        executor.model_inline_limit = None;
+        call.tool_id = ToolId::new("third-party/exec_command/v2");
+        assert!(executor
+            .project_model_output(&call, &raw)
+            .get("test_cases")
+            .is_none());
+    }
 
     #[test]
     fn paged_capture_respects_host_and_store_bounds_and_legacy_fallbacks() {
