@@ -2,8 +2,9 @@ use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 use std::borrow::Cow;
 
-/// One fresh decision after a silent limit during active work, or a
-/// text-only final answer. Never carry the draft or opaque state forward.
+/// A silent limit during active work permits one fresh decision. A partial
+/// answer permits only a final rewrite, including after that decision.
+/// Never carry the draft or opaque state forward.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum OutputRecovery {
     Resume,
