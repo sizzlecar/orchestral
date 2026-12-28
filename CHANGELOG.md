@@ -15,9 +15,14 @@
   occur in the same Run. Each warning appears once, even when the Agent
   requests multiple checks in one response.
 
+- Report a low tool budget to the model when context permits. Reject an
+  oversized batch before dispatch. For passive reads only, allow one
+  correction within the original budget. Rejected reads preserve prior
+  verification evidence.
+
 - Back up sessions and finish interrupted Runs with the original binary
-  and configuration before upgrading to answer recovery v13 and context
-  projection v22. Recovery validates historical review records without
+  and configuration before upgrading to answer recovery v14, batch
+  preflight v2 and context projection v22. Recovery validates historical review records without
   reissuing requests or delivering a draft based on an old decision.
   Recheck any results you rely on when resuming an older session.
 

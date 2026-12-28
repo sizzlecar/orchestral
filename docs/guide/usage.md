@@ -412,6 +412,14 @@ cargo test -p orchestral-cli --test agent_live_e2e live_agent_uses_existing_proj
 
 ## Tools and permissions
 
+The Host counts each tool invocation separately, including process polls.
+With one or two calls left, supported backends can receive the remaining
+count when context permits. A batch over the limit executes no calls.
+If all calls are passive reads confirmed by the Host, the Agent gets one
+chance per Run to request fewer calls when both action and model budgets
+allow. This extra decision uses a model step. The original limits stay in
+force. A batch containing a shell command or a write has no such retry.
+
 Minimal coding task:
 
 ```bash
