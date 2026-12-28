@@ -49,24 +49,30 @@ impl DirectTest {
     // prefixes could print a saved report. A match does not establish that
     // the shell reached the test or that the test passed.
     pub(crate) fn after_checks(command: &str) -> Option<Self> {
-        Self::test_list(command).map(|(kind, _)| kind)
+        Self::test_list(command, false).map(|(kind, _)| kind)
     }
 
     // Quiet pytest and npm banners require a matching invocation. Only
     // bind a single final test after check-only prefixes. A second runner
     // or any tail could have produced the observed output instead.
     pub(crate) fn report_command(command: &str) -> &str {
-        match Self::test_list(command) {
+        match Self::test_list(command, false) {
             Some((_, Some(only))) => only,
             _ => command,
         }
     }
 
-    fn test_list(command: &str) -> Option<(Self, Option<&str>)> {
+    // For warnings only. A following command can also print a complete
+    // report. Never bind it to the first command for verification.
+    pub(crate) fn unittest_with_tail(command: &str) -> bool {
+        matches!(Self::test_list(command, true), Some((Self::Unittest, None)))
+    }
+
+    fn test_list(command: &str, script_report: bool) -> Option<(Self, Option<&str>)> {
         Self::validate_list(command)?;
         let mut parts = command.split("&&");
         while let Some(part) = parts.next() {
-            if let Some(test) = Self::classify(part, false) {
+            if let Some(test) = Self::classify(part, script_report) {
                 return Some((test, parts.next().is_none().then_some(part.trim())));
             }
             let words = Self::words(part)?;

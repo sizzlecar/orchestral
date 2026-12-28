@@ -693,14 +693,15 @@ impl CommandEvidence {
                         Some(ReceiptKind::UnconfirmedReport)
                     } else if entry.is_some() {
                         Some(ReceiptKind::Direct)
-                    } else if list.is_some()
+                    } else if required
                         && code == 0
                         && !empty
-                        && (list == Some(DirectTest::OptionalNpm)
-                            || capture.has_empty_list_prefix())
+                        && (capture.ambiguous_list_failure(&command.cmd)
+                            || list == Some(DirectTest::OptionalNpm)
+                            || (list.is_some() && capture.has_empty_list_prefix()))
                     {
-                        // The tail can mask a missing script or add output
-                        // after an empty suite. Don't erase a prior failure.
+                        // Do not let a zero list exit erase a previous failure
+                        // when its test output is missing or contradictory.
                         Some(ReceiptKind::AmbiguousList)
                     } else if list.is_some()
                         && (code != 0
@@ -1578,6 +1579,8 @@ done
             "python3 -m pytest",
             "cargo test",
             "python3 suite.py || true",
+            "python3 -m unittest && git diff --check",
+            "python3 -B suite.py && python3 followup.py",
         ] {
             assert!(!suite.failed_report(cmd), "{cmd}");
         }
@@ -2821,6 +2824,64 @@ done
             assert!(evidence.empty_reports().is_empty());
             assert_eq!(evidence.history().failed.len(), 1);
             assert!(evidence.history().fresh.is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn masked_failure_in_a_list_cannot_confirm_a_retry_or_grant_a_member_credit() {
+        let rt = runtime();
+        for cmd in [
+            "python3 -m unittest && git diff --check",
+            "git diff --check && python3 -B -m unittest && git status",
+        ] {
+            let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(&rt, &check("initial"), &report(1, ONE_FAILED, false))
+                .await;
+            evidence
+                .observe(&rt, &check("masked"), &report(0, ONE_FAILED, false))
+                .await;
+            assert_eq!(evidence.history().failed.len(), 1);
+            assert!(evidence.history().fresh.is_empty());
+            assert_eq!(
+                evidence.ambiguous_reports(),
+                BTreeSet::from([ModelToolCallId::new("masked")])
+            );
+            assert!(evidence.issue().is_none());
+            evidence
+                .observe(&rt, &check("clean"), &report(0, BOTH_PASSED, false))
+                .await;
+            assert!(!evidence.has_unresolved_tests());
+        }
+    }
+
+    #[tokio::test]
+    async fn python_script_list_only_warns_on_complete_unambiguous_output() {
+        let rt = runtime();
+        let chain = "python3 -B suite.py && python3 -B next.py";
+        for (cmd, log, truncated, warn) in [
+            (chain, ONE_FAILED, false, true),
+            (chain, BOTH_PASSED, false, false),
+            (chain, ONE_FAILED, true, false),
+            (chain, "FAILED (failures=1)\n", false, false),
+            ("cat log && python3 -B suite.py", ONE_FAILED, false, false),
+            ("python3 -B suite.py || true", ONE_FAILED, false, false),
+            ("python3 -B suite.py &&", ONE_FAILED, false, false),
+            ("python3 -B suite.py 'a && b'", ONE_FAILED, false, false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(
+                    &rt,
+                    &call("check", EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                    &report(0, log, truncated),
+                )
+                .await;
+            assert_eq!(!evidence.ambiguous_reports().is_empty(), warn, "{cmd}");
+            assert!(!evidence.has_unresolved_tests());
+            assert!(evidence.history().fresh.is_empty());
+            assert!(evidence.issue().is_none());
         }
     }
 

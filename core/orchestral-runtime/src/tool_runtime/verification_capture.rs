@@ -90,13 +90,24 @@ impl VerificationCapture {
             && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
     }
 
+    // This signal belongs to the list as a whole. It cannot be used to
+    // attribute a failure to a member or reject an explicit Host check.
+    pub(crate) fn ambiguous_list_failure(&self, command: &str) -> bool {
+        command.contains("&&")
+            && self.has_failure_summary()
+            && DirectTest::unittest_with_tail(command)
+            && unittest::reports_failed(&self.stdout, &self.stderr)
+    }
+
+    fn has_failure_summary(&self) -> bool {
+        !self.incomplete && (self.stdout.contains("FAILED (") || self.stderr.contains("FAILED ("))
+    }
+
     // A Python launcher can suppress the runner's exit status. Only trust a
     // complete, structured negative report for a matching test invocation.
     // Never use output to grant a pass or infer which of two runners ran last.
     pub(crate) fn failed_report(&self, command: &str) -> bool {
-        if self.incomplete
-            || !(self.stdout.contains("FAILED (") || self.stderr.contains("FAILED ("))
-        {
+        if !self.has_failure_summary() {
             return false;
         }
         let cmd = DirectTest::report_command(command);
