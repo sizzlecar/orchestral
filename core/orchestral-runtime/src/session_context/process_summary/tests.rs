@@ -247,3 +247,53 @@ fn bounded_process_index_keeps_recent_results_whole_and_ordered() {
         }
     }
 }
+
+#[tokio::test]
+async fn read_heavy_extractive_summaries_retain_process_facts_with_their_source() {
+    for (name, result, fact) in [
+        (
+            "exec_command",
+            json!({"alive":false,"exit_code":101,"stdout":"","stderr":"error"}),
+            "process exit_code=101",
+        ),
+        (
+            "write_stdin",
+            json!({"exit_code":0,"stdout":"done","stderr":""}),
+            "process exit_code=0",
+        ),
+        (
+            "exec_command",
+            json!({"alive":true,"session_id":45,"stdout":"","stderr":""}),
+            "process running session_id=45",
+        ),
+        (
+            "exec_command",
+            json!({"kind":"artifact","summary":"exit_code=0"}),
+            "process=unknown",
+        ),
+    ] {
+        let mut groups = vec![group(1, name, result)];
+        for seq in 2..=9 {
+            let path = format!("module-{seq}.rs");
+            let mut page = group(
+                seq,
+                "file_read",
+                json!({
+                    "workspace":"/workspace","path":path,"revision":"r1",
+                    "start_line":1,"end_line":1,"next_offset":2,
+                    "content":"parser ".repeat(900),"eof":true,"truncated":false,
+                    "truncation_reasons":[],"truncated_line_numbers":[],
+                }),
+            );
+            let ModelContent::ToolCall { arguments, .. } = &mut page.messages[0].content[0] else {
+                unreachable!()
+            };
+            *arguments = json!({"path":path});
+            groups.push(page);
+        }
+        let summary = summarize(groups, 2048).await;
+        let receipt = format!("{fact} call=1 session_seq=1..1");
+        assert!(summary.lines().any(|line| line == receipt), "{summary}");
+        assert!(summary.contains("file_inspections_v1"), "{summary}");
+    }
+}

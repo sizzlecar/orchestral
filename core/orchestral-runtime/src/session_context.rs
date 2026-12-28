@@ -1613,7 +1613,7 @@ impl DeterministicExtractiveSessionSummarizer {
             ));
         }
         let config = serde_json::json!({
-            "contract": "deterministic-extractive-session-summary/v10",
+            "contract": "deterministic-extractive-session-summary/v11",
             "max_summary_chars": max_summary_chars,
         });
         let bytes = serde_jcs::to_vec(&config).map_err(|error| {
@@ -1626,7 +1626,7 @@ impl DeterministicExtractiveSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "deterministic-extractive".to_owned(),
                 model: None,
-                version: "10".to_owned(),
+                version: "11".to_owned(),
                 config_digest: Digest::sha256(bytes),
             },
         })
@@ -1834,6 +1834,13 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
         if let Some(receipts) = &receipts {
             remaining = remaining.saturating_sub(receipts.chars().count() + 2);
         }
+        // Keep whole process facts even when later reads fill the excerpt
+        // budget. Leave the inspection ledger and continuation receipts intact.
+        let process_index = process_summary::recent_receipts(
+            &input.groups,
+            (self.max_summary_chars / 8).min(remaining / 4),
+        );
+        remaining -= process_index.chars().count();
         // Relevance scores alone can keep old failures and source listings
         // while losing current observations. Reserve space for recent Tool
         // results independently of vocabulary, retaining the latest occurrence
@@ -1954,6 +1961,7 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
             summary.push_str("\n\n");
             summary.push_str(&receipts);
         }
+        summary.push_str(&process_index);
         for observation in observations {
             summary.push_str("\n\n");
             summary.push_str(&observation);
