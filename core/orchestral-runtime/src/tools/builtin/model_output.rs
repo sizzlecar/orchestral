@@ -781,6 +781,7 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
             &[
                 ("before_digest", Value::is_string),
                 ("after_digest", Value::is_string),
+                ("removed_lines", unsigneds),
                 ("final_newline", newline_change),
             ],
         ) {

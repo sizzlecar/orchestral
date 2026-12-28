@@ -564,7 +564,7 @@ pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescrip
                 "additionalProperties": false
             }),
         },
-        output_schema: file_change_output_schema(),
+        output_schema: edit_output_schema(),
         effect_scopes: BTreeSet::from([EffectScope::FilesystemRead, EffectScope::FilesystemWrite]),
         restriction,
         idempotency: ToolIdempotency::NonIdempotent,

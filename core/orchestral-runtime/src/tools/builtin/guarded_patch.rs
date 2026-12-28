@@ -9,6 +9,7 @@ pub(crate) const FILE_EDIT_ID: &str = "orchestral/file_edit/v1";
 
 mod file_edit;
 mod parents;
+mod removed_lines;
 pub use file_edit::{guarded_file_edit_descriptor, GuardedFileEditExecutor};
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -935,7 +936,7 @@ pub fn guarded_apply_patch_descriptor(restriction: ToolRestriction) -> ToolDescr
                 "additionalProperties": false
             }),
         },
-        output_schema: file_change_output_schema(),
+        output_schema: edit_output_schema(),
         effect_scopes: BTreeSet::from([EffectScope::FilesystemRead, EffectScope::FilesystemWrite]),
         restriction,
         idempotency: ToolIdempotency::NonIdempotent,
@@ -988,6 +989,17 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
         idempotency: ToolIdempotency::NonIdempotent,
         concurrency: ToolConcurrency::PerRunSerial,
     }
+}
+
+fn edit_output_schema() -> Value {
+    let mut schema = file_change_output_schema();
+    schema["properties"]["changes"]["items"]["properties"]["removed_lines"] = json!({
+        "type": "array",
+        "items": {"type": "integer", "minimum": 1, "maximum": removed_lines::MAX_LINES},
+        "minItems": 1,
+        "maxItems": removed_lines::MAX_REMOVED,
+    });
+    schema
 }
 
 fn file_change_output_schema() -> Value {
@@ -1113,7 +1125,13 @@ impl PreparedChange {
             ),
             Self::Delete { path, before, .. } => ("delete", path, Some(before.as_slice()), None),
         };
-        change_output(operation, path, before, after)
+        let mut output = change_output(operation, path, before, after);
+        if let (Some(before), Some(after)) = (before, after) {
+            if let Some(lines) = removed_lines::collect(before, after) {
+                output["removed_lines"] = json!(lines);
+            }
+        }
+        output
     }
 }
 

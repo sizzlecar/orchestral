@@ -827,6 +827,7 @@ fn builtin_model_mutation_keeps_changed_paths_and_no_change_confirmation() {
 
     let mut endings = output.clone();
     endings["changes"][1]["final_newline"] = json!({"before":"crlf","after":"lf"});
+    endings["changes"][1]["removed_lines"] = json!([3, 6]);
     let mut expected = view;
     expected["changes"][1]["final_newline"] = json!({"before":"crlf","after":"lf"});
     assert_eq!(mutation(&invocation, &endings), expected);
