@@ -474,9 +474,9 @@ impl CommandEvidence {
                 DirectTest::after_checks(&command.cmd),
                 None | Some(DirectTest::OptionalNpm)
             ) {
-                // A formatter is not a read-only check. Keep its output only
-                // for an exact outstanding retry, without clearing that failure.
-                let Some(retry) = DirectTest::after_format(&command.cmd) else {
+                // Keep the full process observation for an exact retry.
+                // Never credit the last command with the list's output.
+                let Some(retry) = DirectTest::context_retry(&command.cmd) else {
                     return false;
                 };
                 // This exact scope may be inherited from an earlier Run,
@@ -989,6 +989,9 @@ impl CommandEvidence {
                         && silent_until_now
                         && !changed
                         && capture.is_complete()
+                        // The reviewer cannot reconstruct launch order from
+                        // a late poll. Never present it as a newer retry.
+                        && (code != 0 || receipts_at_launch == self.tests.len())
                         && self.related_test_chain(&command, code == 0)
                     {
                         self.supplemental = Some(TestChain {
@@ -1169,7 +1172,7 @@ impl CommandEvidence {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use orchestral_core::tool_protocol::{
         HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore, ToolId,
@@ -1180,7 +1183,7 @@ mod tests {
     const START: &str = "running 0 te";
     const END: &str = "sts\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
 
-    fn runtime() -> impl AgentToolRuntime {
+    pub(in crate::generic_agent) fn runtime() -> impl AgentToolRuntime {
         crate::GuardedToolRuntime::new(
             HostToolPolicy {
                 bounds: ToolPolicyBounds::default(),
@@ -1194,7 +1197,7 @@ mod tests {
         .unwrap()
     }
 
-    fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
+    pub(in crate::generic_agent) fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
         ToolInvocation {
             call_id: ToolCallId::new(id),
             run_id: RunId::new("run"),
@@ -1203,7 +1206,11 @@ mod tests {
         }
     }
 
-    fn result(text: &str, session: Option<u64>, truncated: bool) -> ToolOutcome {
+    pub(in crate::generic_agent) fn result(
+        text: &str,
+        session: Option<u64>,
+        truncated: bool,
+    ) -> ToolOutcome {
         ToolOutcome::Completed {
             output: ToolOutput::inline(json!({
                 "alive":session.is_some(), "exit_code":session.is_none().then_some(0),
@@ -3154,6 +3161,148 @@ done
             .supplemental
             .is_none());
         evidence.edited();
+        assert!(evidence.supplemental.is_none());
+    }
+
+    #[tokio::test]
+    async fn context_retry_preserves_unresolved_checks_across_runners() {
+        let rt = runtime();
+        for (suite, prefix, output) in [
+            (
+                "python3 -m unittest discover",
+                "git status --porcelain",
+                "Ran 2 tests in 0.01s\n\nOK\n",
+            ),
+            (
+                "cargo test --workspace",
+                "git diff --check && git status --short",
+                "running 1 test\ntest name ... ok\n",
+            ),
+            (
+                "node --test",
+                "git status -s && cargo fmt -- --check",
+                "# tests 1\n# pass 1\n",
+            ),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let pass = result(output, None, false);
+            evidence.observe(&rt, &run("initial", suite), &pass).await;
+            evidence.edited();
+            let before = evidence.history();
+            assert_eq!(before.stale.len(), 1);
+            let chain = format!("{prefix} && {suite}");
+            assert!(DirectTest::after_checks(&chain).is_none());
+            assert_eq!(DirectTest::report_command(&chain), chain);
+            evidence.observe(&rt, &run("recent", &chain), &pass).await;
+            let extra = evidence.supplemental.as_ref().expect("current observation");
+            assert_eq!(extra.call.as_str(), "recent");
+            assert_eq!(extra.command.cmd, chain);
+            assert_eq!(evidence.tests().len(), 1);
+            assert_eq!(evidence.history().stale, before.stale);
+            assert!(evidence.history().fresh.is_empty() && evidence.needs_review());
+            evidence.edited();
+            assert!(evidence.supplemental.is_none());
+        }
+    }
+
+    #[tokio::test]
+    async fn context_retry_requires_one_complete_current_execution_in_the_original_scope() {
+        let rt = runtime();
+        let suite = "python3 -m unittest tests";
+        let chain = "git status --short && python3 -m unittest tests";
+        let run = |id, args| call(id, EXEC_COMMAND_ID, args);
+        let pass = result("Ran 1 test in 0.01s\n\nOK\n", None, false);
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(
+                &rt,
+                &run("initial", json!({"cmd":suite})),
+                &report(1, "FAILED", false),
+            )
+            .await;
+        for (index, cmd) in [
+            "cat saved && python3 -m unittest tests",
+            "git status --short && echo ok && python3 -m unittest tests",
+            "git show && python3 -m unittest tests",
+            "git status -s --ignored && python3 -m unittest tests",
+            "git status -s || python3 -m unittest tests",
+            "git status -s && python3 -m unittest other",
+            "git status -s && python3 -m unittest tests && true",
+            "git status -s && python3 -m unittest tests | cat",
+        ]
+        .iter()
+        .enumerate()
+        {
+            evidence
+                .observe(
+                    &rt,
+                    &call(
+                        &format!("other-{index}"),
+                        EXEC_COMMAND_ID,
+                        json!({"cmd":cmd}),
+                    ),
+                    &pass,
+                )
+                .await;
+            assert!(evidence.supplemental.is_none(), "{cmd}");
+        }
+        for (id, args, outcome) in [
+            (
+                "scope",
+                json!({"cmd":chain,"workdir":"other"}),
+                pass.clone(),
+            ),
+            (
+                "grant",
+                json!({"cmd":chain,"sandbox_permissions":"require_escalated"}),
+                pass.clone(),
+            ),
+            (
+                "short-circuit",
+                json!({"cmd":chain}),
+                report(1, "aborted", false),
+            ),
+            ("cut", json!({"cmd":chain}), result("ok", None, true)),
+            ("old", json!({"cmd":chain}), result("", Some(5), false)),
+        ] {
+            evidence.observe(&rt, &run(id, args), &outcome).await;
+            assert!(evidence.supplemental.is_none(), "{id}");
+        }
+        evidence.edited();
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":5,"chars":""}));
+        evidence.observe(&rt, &poll, &pass).await;
+        assert!(evidence.supplemental.is_none());
+        evidence
+            .observe(&rt, &run("clean", json!({"cmd":chain})), &pass)
+            .await;
+        assert!(evidence.supplemental.is_some());
+        assert_eq!(evidence.failed_reports().len(), 1);
+        assert!(evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn late_success_cannot_supply_context_for_a_failure_observed_after_launch() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let suite = "python3 -m unittest tests";
+        let earlier = call(
+            "earlier",
+            EXEC_COMMAND_ID,
+            json!({"cmd":format!("git status -s && {suite}")}),
+        );
+        let later = call("later", EXEC_COMMAND_ID, json!({"cmd":suite}));
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":9,"chars":""}));
+        evidence
+            .observe(&rt, &earlier, &result("", Some(9), false))
+            .await;
+        evidence
+            .observe(&rt, &later, &report(1, "FAILED", false))
+            .await;
+        evidence
+            .observe(&rt, &poll, &result("OK", None, false))
+            .await;
+        assert_eq!(evidence.failed_reports().len(), 1);
         assert!(evidence.supplemental.is_none());
     }
 

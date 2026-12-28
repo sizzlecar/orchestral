@@ -170,6 +170,7 @@ fn messages(
             _ => None,
         })
         .collect();
+    let has_stale = reports.tests().iter().any(|test| test.stale);
     let mut receipts = Vec::new();
     let mut chunk_bytes = 0;
     let mut combined = false;
@@ -208,13 +209,17 @@ fn messages(
         if test.command.escalated {
             receipt["command"]["sandbox_permissions"] = json!("require_escalated");
         }
-        if test.stale {
-            receipt["stale"] = json!(true);
+        // In a mixed history, make both sides of the edit explicit. A
+        // missing field otherwise leaves the age of the latest observation
+        // ambiguous. An empty report never establishes a current result.
+        let no_pass = reports.empty_reports().contains(id);
+        if test.stale || (has_stale && !no_pass && visible.contains_key(id)) {
+            receipt["stale"] = json!(test.stale);
         }
         if test.failure_site_changed {
             receipt["failure_site_changed"] = json!(true);
         }
-        if reports.empty_reports().contains(id) {
+        if no_pass {
             receipt["no_pass"] = json!(true);
         } else if let Some(output) = visible.get(id) {
             current_result |= test.exit == 0 && !test.stale;
@@ -257,7 +262,12 @@ fn messages(
         if chain.command.escalated {
             cmd["sandbox_permissions"] = json!("require_escalated");
         }
-        Some(json!({"command":cmd,"exit":chain.exit,"observation":observation}))
+        let mut receipt = json!({"command":cmd,"exit":chain.exit,"observation":observation});
+        // CommandEvidence drops this observation on every edit.
+        if has_stale {
+            receipt["stale"] = json!(false);
+        }
+        Some(receipt)
     });
     let (input, shortened, included) = with_context(packet, supplemental)?;
     // Pages are optional. They cannot displace a retry or shorten primary evidence.
@@ -321,7 +331,7 @@ fn messages(
         if !reports.failed_reports().is_empty() {
             instruction.push_str(" Evaluate only claims about tests. Other operations may be absent from these receipts. A nonzero exit means that invocation failed. Allow accurate partial results and success limited to a different, supported invocation, even if an earlier executable was unavailable. A different check cannot establish that the failed one passed.");
         }
-        if reports.tests().iter().any(|test| test.stale) {
+        if has_stale {
             instruction.push(' ');
             instruction.push_str(STALE_INSTRUCTION);
         }
@@ -602,6 +612,75 @@ async fn collect(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn mixed_review_marks_the_current_observation_without_discarding_history() {
+        use super::super::test_reports::tests::{call, result, runtime};
+        use crate::tools::{EXEC_COMMAND_ID, FILE_EDIT_ID};
+
+        let rt = runtime();
+        let suite = "python3 -m unittest";
+        let ok = result("Ran 1 test in 0.01s\n\nOK\n", None, false);
+        let ToolOutcome::Completed {
+            output: ToolOutput::Inline(ref observation),
+        } = ok
+        else {
+            unreachable!()
+        };
+        let request = ModelRequest {
+            request_id: ModelRequestId::new("draft"),
+            messages: vec![
+                ModelMessage::text(ModelRole::User, "check my change"),
+                ModelMessage {
+                    role: ModelRole::Tool,
+                    content: ["before", "after"]
+                        .map(|id| ModelContent::ToolResult {
+                            call_id: ModelToolCallId::new(id),
+                            result: observation.clone(),
+                            is_error: false,
+                        })
+                        .to_vec(),
+                },
+            ],
+            tools: vec![],
+            output_schema: None,
+            max_output_tokens: None,
+            extensions: Default::default(),
+        };
+        for (cmd, extra) in [
+            (suite, false),
+            ("git status -s && python3 -m unittest", true),
+        ] {
+            let mut reports = CommandEvidence::default();
+            for (id, tool, args) in [
+                ("before", EXEC_COMMAND_ID, json!({"cmd":suite})),
+                ("edit", FILE_EDIT_ID, json!({})),
+                ("after", EXEC_COMMAND_ID, json!({"cmd":cmd})),
+            ] {
+                reports.observe(&rt, &call(id, tool, args), &ok).await;
+            }
+            let messages = messages(
+                &request,
+                &reports,
+                "one passed",
+                reports.supplemental.as_ref(),
+                ReviewContext::Primary,
+            )
+            .unwrap();
+            let ModelContent::Text { text } = &messages[1].content[0] else {
+                unreachable!()
+            };
+            let packet: serde_json::Value = serde_json::from_str(text).unwrap();
+            assert_eq!(packet["receipts"][0]["stale"], true);
+            let current = if extra {
+                &packet["supplemental"]
+            } else {
+                &packet["receipts"][1]
+            };
+            assert_eq!(current["stale"], false);
+            assert_eq!(&current["observation"], observation);
+        }
+    }
 
     #[test]
     fn verdict_must_fit_remaining_run_output_original_request_and_context() {

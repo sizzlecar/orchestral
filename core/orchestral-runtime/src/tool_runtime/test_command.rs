@@ -70,30 +70,42 @@ impl DirectTest {
             }
             let words = Self::words(part)?;
             let args: Vec<_> = words.iter().map(String::as_str).collect();
-            match args.as_slice() {
-                ["git", "diff", "--check"] => {}
-                ["cargo", "fmt", flags @ ..]
-                    if flags.contains(&"--check")
-                        && flags
-                            .iter()
-                            .all(|f| matches!(*f, "--all" | "--" | "--check")) => {}
-                _ => return None,
+            if !Self::check_only(&args) {
+                return None;
             }
         }
         None
     }
 
-    // Unlike a check-only prefix, formatting can change the workspace.
-    // Expose only the single direct retry after it, for identity matching.
-    pub(crate) fn after_format(command: &str) -> Option<&str> {
-        let (prefix, tail) = command.split_once("&&")?;
-        let words = Self::words(prefix)?;
-        let args: Vec<_> = words.iter().map(String::as_str).collect();
-        if !matches!(
-            args.as_slice(),
-            ["cargo", "fmt"] | ["cargo", "fmt", "--all"]
-        ) {
-            return None;
+    fn check_only(args: &[&str]) -> bool {
+        match args {
+            ["git", "diff", "--check"] => true,
+            ["cargo", "fmt", flags @ ..] => {
+                flags.contains(&"--check")
+                    && flags
+                        .iter()
+                        .all(|f| matches!(*f, "--all" | "--" | "--check"))
+            }
+            _ => false,
+        }
+    }
+
+    // A formatter may write files and a status query prints paths. These
+    // lists cannot identify a report or settle a test. Only return the
+    // last invocation for comparison with an outstanding check. A generic
+    // read-only prefix (e.g. cat) could reproduce arbitrary test output.
+    pub(crate) fn context_retry(command: &str) -> Option<&str> {
+        let (prefix, tail) = command.rsplit_once("&&")?;
+        for part in prefix.split("&&") {
+            let words = Self::words(part)?;
+            let args: Vec<_> = words.iter().map(String::as_str).collect();
+            match args.as_slice() {
+                ["cargo", "fmt"] | ["cargo", "fmt", "--all"] if part == prefix => {}
+                ["git", "status", "-s" | "--short" | "--porcelain" | "--porcelain=v1" | "--porcelain=v2"] =>
+                    {}
+                _ if Self::check_only(&args) => {}
+                _ => return None,
+            }
         }
         let retry = tail.trim();
         match Self::classify(retry, false)? {
