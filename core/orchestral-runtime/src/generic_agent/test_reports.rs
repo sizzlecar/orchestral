@@ -339,7 +339,14 @@ impl CommandEvidence {
             // selection when saving the next turn's starting evidence.
             if let Some(selection) = test.selection() {
                 if failed || stale {
-                    history.selections.entry(key).or_insert(selection);
+                    match history.selections.entry(key) {
+                        std::collections::btree_map::Entry::Vacant(entry) => {
+                            entry.insert(selection);
+                        }
+                        std::collections::btree_map::Entry::Occupied(mut entry) => {
+                            entry.get_mut().require_also(selection);
+                        }
+                    }
                 } else if !history.failed.contains(&key)
                     && !history.stale.contains(&key)
                     && !self.prior.selections.contains_key(&key)

@@ -44,6 +44,7 @@ impl Recheck {
         match selection {
             GenericTestSelection::Cases(cases) => cases.is_subset(&self.passed),
             GenericTestSelection::Exact(key) => &self.fingerprint == key,
+            GenericTestSelection::ReviewRequired => false,
         }
     }
 
