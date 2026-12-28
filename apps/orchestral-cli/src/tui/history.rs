@@ -163,14 +163,15 @@ pub(super) fn append_test_report_notice(
     entries: &mut Vec<TranscriptEntry>,
     delivery: &AgentDelivery,
 ) {
-    let Some(notice) = crate::agent::test_report_notice(delivery) else {
+    let notices = crate::agent::test_report_notices(delivery).collect::<Vec<_>>();
+    if notices.is_empty() {
         return;
-    };
+    }
     let id = format!("test-report:{}", delivery.run_id);
     if entries.iter().any(|entry| entry.id.as_ref() == Some(&id)) {
         return;
     }
-    let mut entry = TranscriptEntry::system(format!("Host warning · {notice}"));
+    let mut entry = TranscriptEntry::system(format!("Host warning · {}", notices.join("\n")));
     entry.id = Some(id);
     entries.push(entry);
 }

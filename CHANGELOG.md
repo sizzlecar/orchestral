@@ -11,6 +11,10 @@
   the model can still misreport a pass. Noninteractive process exits and
   explicit `--verify` requirements remain enforced by the Host.
 
+- Show both empty test reports and unresolved contradictions when they
+  occur in the same Run. Each warning appears once, even when the Agent
+  requests multiple checks in one response.
+
 - Back up sessions and finish interrupted Runs with the original binary
   and configuration before upgrading to answer recovery v13 and context
   projection v22. Recovery validates historical review records without

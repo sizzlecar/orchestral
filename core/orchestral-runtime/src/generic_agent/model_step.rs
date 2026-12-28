@@ -744,9 +744,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCandidate {
                                     response: response.clone(),
                                     verification_issue: verification_issue.clone(),
-                                    advisory: reports
+                                    advisories: reports
                                         .as_ref()
-                                        .and_then(test_reports::CommandEvidence::issue),
+                                        .map(test_reports::CommandEvidence::issues)
+                                        .unwrap_or_default(),
                                 },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
