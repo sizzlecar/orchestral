@@ -470,6 +470,27 @@ impl AgentSessionContextEngine {
                 }
             }
         }
+        // Spend only spare history capacity. The full exchange remains
+        // deferred and recallable, even if its exit status fits inline.
+        if let Some(anchor) = retained_anchor.filter(|_| {
+            policy == ContextTokenPolicy::Planning
+                && selected.len() < groups.len()
+                && accepted.cost.tokens() < historical_budget
+        }) {
+            if let Some((key, receipt)) =
+                process_summary::deferred_exit(records, anchor, request.history_limit)
+                    .filter(|(key, _)| !selected.contains(key) && groups.contains_key(key))
+            {
+                groups.get_mut(&key).unwrap().messages = vec![receipt];
+                let mut with_receipt = selected.clone();
+                with_receipt.insert(key);
+                if let Ok(next) = candidate(&groups, &with_receipt) {
+                    if next.cost.tokens() <= historical_budget {
+                        accepted = next;
+                    }
+                }
+            }
+        }
         let MeasuredCandidate { messages, cost } = accepted;
         let (used_input_tokens, context_estimate) =
             self.finalize_cost(&messages, &request.tools, cost, input_budget)?;

@@ -2,12 +2,19 @@
 //! records have call IDs and names, not the Host's verified tool identities.
 //! They must never authorize an action or satisfy delivery verification.
 
-use super::{ModelContent, SessionCompactionGroup};
+use super::{
+    placement, AgentSessionEvent, AgentSessionRecord, ModelContent, ModelMessage, ModelRole,
+    SessionCompactionGroup,
+};
 use crate::tool_runtime::ProcessObservation;
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write;
+
+fn is_process(name: &str) -> bool {
+    matches!(name, "exec_command" | "write_stdin")
+}
 
 enum Process {
     Exited(i64),
@@ -55,6 +62,75 @@ impl Process {
     }
 }
 
+/// A bare status is useful only when there is exactly one process to
+/// attribute it to. Require the complete previous turn to be in scope.
+/// Compaction, uncertain effects and incomplete batches are barriers.
+pub(super) fn deferred_exit(
+    records: &[AgentSessionRecord],
+    anchor: u64,
+    history_limit: usize,
+) -> Option<(u64, ModelMessage)> {
+    let prior = &records[(anchor - 1) as usize].run_id;
+    let mut exit = None;
+    for record in &records[anchor as usize..] {
+        if record.run_id != *prior
+            && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
+        {
+            break;
+        }
+        if record.run_id != *prior || record.session_seq - anchor >= history_limit as u64 {
+            return None;
+        }
+        let (assistant, tool) = match &record.payload {
+            AgentSessionEvent::RunOutputCommitted { .. } => continue,
+            AgentSessionEvent::ToolExchangeCommitted {
+                assistant, tool, ..
+            } => (assistant, tool),
+            _ => return None,
+        };
+        for item in &assistant.content {
+            let ModelContent::ToolCall { call_id, name, .. } = item else {
+                continue;
+            };
+            if !is_process(name.as_str()) {
+                continue;
+            }
+            // The journal validates the set of IDs. Duplicates still make
+            // a single result ambiguous, even across different tool names.
+            if assistant
+                .content
+                .iter()
+                .filter(|c| matches!(c, ModelContent::ToolCall { .. }))
+                .count()
+                != 1
+            {
+                return None;
+            }
+            let [ModelContent::ToolResult {
+                call_id: id,
+                result,
+                is_error: false,
+            }] = tool.content.as_slice()
+            else {
+                return None;
+            };
+            if exit.is_some() || id != call_id {
+                return None;
+            }
+            let Process::Exited(code) = Process::from_result(result) else {
+                return None;
+            };
+            exit = Some((record.session_seq, code));
+        }
+    }
+    let (seq, code) = exit?;
+    let text = format!("[historical process observation]\nprocess exit_code={code} call=1 session_seq={seq}..{seq}");
+    Some((
+        seq,
+        placement::project_summary(&ModelMessage::text(ModelRole::Assistant, text)),
+    ))
+}
+
 pub(super) struct Processes<'a>(BTreeMap<&'a str, (usize, Process)>);
 
 impl<'a> Processes<'a> {
@@ -65,8 +141,7 @@ impl<'a> Processes<'a> {
         for content in contents.clone() {
             if let ModelContent::ToolCall { call_id, name, .. } = content {
                 position += 1;
-                let command =
-                    matches!(name.as_str(), "exec_command" | "write_stdin").then_some(position);
+                let command = is_process(name.as_str()).then_some(position);
                 // An ambiguous call ID is not evidence of a process.
                 calls
                     .entry(call_id.as_str())
