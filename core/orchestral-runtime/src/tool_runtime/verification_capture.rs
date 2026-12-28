@@ -29,17 +29,13 @@ impl VerificationCapture {
         !self.incomplete
     }
 
-    pub(crate) fn output_bytes(&self) -> usize {
-        self.stdout.len() + self.stderr.len()
-    }
-
     pub(crate) fn is_silent(&self) -> bool {
         self.is_complete() && self.stdout.is_empty() && self.stderr.is_empty()
     }
 
     // npm may emit diagnostics on stderr even when no script was found.
-    // A silent child is indistinguishable from a missing script. Only use
-    // this as a default review trigger, not an explicit verification failure.
+    // A silent child is indistinguishable from a missing script. Use this
+    // for test history only. Explicit checks have their own requirements.
     pub(crate) fn no_script_output(&self) -> bool {
         self.is_complete()
             && self.stdout.trim().is_empty()
