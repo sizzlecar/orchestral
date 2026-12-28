@@ -3,7 +3,7 @@
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::tool_runtime::VerificationCapture;
-use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 use orchestral_core::tool_protocol::EffectScope;
 use serde_json::Value;
@@ -128,6 +128,13 @@ impl Evidence {
     }
 }
 
+fn has_skip_receipt(tool: &ModelMessage, call_id: &ModelToolCallId) -> bool {
+    let mut paired = tool.content.iter().filter(
+        |item| matches!(item, ModelContent::ToolResult { call_id: id, .. } if id == call_id),
+    );
+    paired.next() == Some(&undispatched_call(call_id.clone())) && paired.next().is_none()
+}
+
 pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> Option<String> {
     let requirement = inner.config.verification.as_ref()?;
     let Some(tools) = &inner.tools else {
@@ -157,6 +164,7 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             }
             _ => continue,
         };
+        let mut interrupted_suffix = false;
         for item in &assistant.content {
             let ModelContent::ToolCall {
                 call_id,
@@ -184,7 +192,15 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                 continue;
             }
             let key = ToolEffectKey::new(spec.run_id.clone(), ToolCallId::new(call_id.as_str()));
-            let effect = match tools.runtime.inspect_effect(&key).await {
+            let effect = tools.runtime.inspect_effect(&key).await;
+            // Only a committed, still-running foreground check stops serial
+            // dispatch here. Its exact skip receipts can preserve Pending,
+            // never establish success or excuse a later exchange.
+            if interrupted_suffix && matches!(effect, Ok(None)) && has_skip_receipt(tool, call_id) {
+                continue;
+            }
+            interrupted_suffix = false;
+            let effect = match effect {
                 Ok(Some(effect)) => effect,
                 // A preflight rejection has no effect record. Only a Host-attested
                 // passive read and its paired error can leave prior proof intact.
@@ -266,6 +282,10 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                     if poll && arguments["session_id"] != session {
                         return Evidence::Unavailable.issue();
                     }
+                    interrupted_suffix = verification
+                        && id == EXEC_COMMAND_ID
+                        && CommandLaunch::parse(arguments)
+                            .is_ok_and(|launch| launch.implicit_foreground(arguments));
                     live.insert(session);
                     Evidence::Pending(session)
                 }
@@ -311,8 +331,27 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
 
 #[cfg(test)]
 mod tests {
-    use super::is_stdin_poll;
+    use super::{has_skip_receipt, is_stdin_poll, undispatched_call};
+    use orchestral_core::model_protocol::{ModelContent, ModelMessage, ModelRole, ModelToolCallId};
     use serde_json::json;
+
+    #[test]
+    fn only_a_unique_exact_undispatched_receipt_matches() {
+        let id = ModelToolCallId::new("writer");
+        let mut tool = ModelMessage {
+            role: ModelRole::Tool,
+            content: vec![undispatched_call(id.clone())],
+        };
+        assert!(has_skip_receipt(&tool, &id));
+        assert!(!has_skip_receipt(&tool, &ModelToolCallId::new("other")));
+        let ModelContent::ToolResult { result, .. } = &mut tool.content[0] else {
+            unreachable!()
+        };
+        result["message"] = json!("different rejection");
+        assert!(!has_skip_receipt(&tool, &id));
+        tool.content.insert(0, undispatched_call(id.clone()));
+        assert!(!has_skip_receipt(&tool, &id));
+    }
 
     #[test]
     fn only_observation_can_continue_a_pending_verification() {

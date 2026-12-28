@@ -32,6 +32,7 @@ impl GuardedToolExecutor for Commands {
 
 struct CommandBatch {
     background: bool,
+    resubmit: bool,
     requests: Mutex<Vec<ModelRequest>>,
 }
 
@@ -79,7 +80,7 @@ impl ModelBackend for CommandBatch {
                 call("append", "exec_command", append);
             }
             2 => call("poll", "write_stdin", json!({"session_id":42})),
-            3 if !self.background => call("resubmit", "exec_command", append),
+            3 if self.resubmit => call("resubmit", "exec_command", append),
             _ => {}
         }
         let reason = if events.is_empty() {
@@ -113,20 +114,46 @@ impl ModelBackend for CommandBatch {
 
 #[tokio::test]
 async fn live_foreground_command_defers_a_sibling_until_poll_and_resubmission() {
-    check_batch(false, false).await;
+    check_batch(Batch::Foreground).await;
 }
 
 #[tokio::test]
 async fn explicit_background_launch_leaves_the_sibling_in_the_original_batch() {
-    check_batch(true, false).await;
+    check_batch(Batch::Background).await;
 }
 
 #[tokio::test]
 async fn host_verification_also_waits_for_the_foreground_exit() {
-    check_batch(false, true).await;
+    check_batch(Batch::VerifyAppend).await;
 }
 
-async fn check_batch(background: bool, verify: bool) {
+#[tokio::test]
+async fn skipped_write_does_not_invalidate_a_running_host_check() {
+    check_batch(Batch::VerifyBuild).await;
+}
+
+#[tokio::test]
+async fn resubmitted_write_invalidates_the_host_check_after_poll() {
+    check_batch(Batch::VerifyBuildThenWrite).await;
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Batch {
+    Foreground,
+    Background,
+    VerifyAppend,
+    VerifyBuild,
+    VerifyBuildThenWrite,
+}
+
+async fn check_batch(batch: Batch) {
+    let background = batch == Batch::Background;
+    let resubmit = !matches!(batch, Batch::Background | Batch::VerifyBuild);
+    let check = match batch {
+        Batch::VerifyAppend => Some("echo done >> log"),
+        Batch::VerifyBuild | Batch::VerifyBuildThenWrite => Some("build"),
+        _ => None,
+    };
     let launch = workspace_exec_command_descriptor(ToolRestriction {
         bounds: ToolPolicyBounds {
             approval: ApprovalPolicy::NotRequired,
@@ -141,11 +168,12 @@ async fn check_batch(background: bool, verify: bool) {
     runtime.register(poll, commands.clone()).unwrap();
     let model = Arc::new(CommandBatch {
         background,
+        resubmit,
         requests: Mutex::default(),
     });
     let mut config = GenericAgentConfig::new("batch-provider", "batch-agent");
-    config.verification = verify.then(|| orchestral_runtime::CommandVerification {
-        command: "echo done >> log".into(),
+    config.verification = check.map(|command| orchestral_runtime::CommandVerification {
+        command: command.into(),
         workdir: std::env::current_dir().unwrap().display().to_string(),
         allow_default_workdir: true,
     });
@@ -177,16 +205,31 @@ async fn check_batch(background: bool, verify: bool) {
         .wait_for_terminal(&execution.run_id)
         .await
         .unwrap();
-    let expected = if background {
-        ["launch", "append", "poll"]
+    let expected: &[&str] = if background {
+        &["launch", "append", "poll"]
+    } else if resubmit {
+        &["launch", "poll", "resubmit"]
     } else {
-        ["launch", "poll", "resubmit"]
+        &["launch", "poll"]
     };
     assert_eq!(*commands.0.lock().unwrap(), expected);
-    assert_eq!(view.state.status(), AgentRunStatus::Delivered);
-    assert_eq!(view.delivery.unwrap().usage.unwrap().tool_calls, Some(3));
+    if batch == Batch::VerifyBuildThenWrite {
+        assert_eq!(view.state.status(), AgentRunStatus::Incomplete);
+        let events = controller.events(&execution.run_id, 0).await.unwrap();
+        assert!(events.iter().any(|event| matches!(
+            &event.event.payload,
+            AgentEvent::RunIncomplete { reason: IncompleteReason::ProviderEnded { reason }, .. }
+                if reason.starts_with("verification_stale:")
+        )));
+    } else {
+        assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+        assert_eq!(
+            view.delivery.unwrap().usage.unwrap().tool_calls,
+            Some(expected.len() as u64)
+        );
+    }
     let requests = model.requests.lock().unwrap();
-    assert_eq!(requests.len(), if background { 3 } else { 4 });
+    assert_eq!(requests.len(), if resubmit { 4 } else { 3 });
     let results = requests[1]
         .messages
         .iter()
