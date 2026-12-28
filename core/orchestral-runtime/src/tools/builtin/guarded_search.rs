@@ -21,15 +21,18 @@ use grep_searcher::{
 };
 use ignore::{DirEntry, WalkBuilder};
 use orchestral_core::tool_protocol::{
-    EffectScope, ModelToolSchema, ToolConcurrency, ToolDescriptor, ToolId, ToolIdempotency,
-    ToolOutcome, ToolRestriction,
+    EffectScope, EffectiveToolPolicy, ModelToolSchema, ToolConcurrency, ToolDescriptor, ToolId,
+    ToolIdempotency, ToolInvocation, ToolOutcome, ToolRestriction,
 };
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
 use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor};
 
-use super::support::{canonical_roots, GuardedWorkspace, GuardedWorkspaceSet, WorkspacePathError};
+use super::support::{
+    canonical_roots, AuthorizedWorkspacePath, GuardedWorkspace, GuardedWorkspaceSet,
+    WorkspacePathError,
+};
 
 mod test_location;
 mod text_page;
@@ -82,6 +85,27 @@ impl GuardedFileSearchExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileSearchExecutor {
+    fn failed_read_changed(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure_code: &str,
+    ) -> bool {
+        failure_code == "workspace_path_unavailable"
+            && recheck_search_root(&self.workspaces, invocation, policy).is_ok()
+    }
+
+    fn confirm_read_failure(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure: &ToolOutcome,
+    ) -> bool {
+        matches!(failure, ToolOutcome::Failed { code, retryable: false, .. } if code == "workspace_path_unavailable")
+            && recheck_search_root(&self.workspaces, invocation, policy)
+                .is_err_and(|current| current == *failure)
+    }
+
     fn planning_contract(&self) -> Value {
         json!({
             "contract": "orchestral.tool-operation-planner/static-envelope/v1",
@@ -105,7 +129,7 @@ impl GuardedToolExecutor for GuardedFileSearchExecutor {
         if execution.cancellation.is_cancelled() {
             return ToolOutcome::Cancelled;
         }
-        let roots = match effective_readable_roots(&execution) {
+        let roots = match effective_readable_roots(&execution.effective_policy) {
             Ok(roots) => roots,
             Err(outcome) => return outcome,
         };
@@ -126,26 +150,11 @@ impl GuardedToolExecutor for GuardedFileSearchExecutor {
             Ok(matcher) => matcher,
             Err(message) => return rejected("file_search_pattern_invalid", message),
         };
-        let path = execution
-            .invocation
-            .arguments
-            .get("path")
-            .and_then(Value::as_str)
-            .unwrap_or(".");
-        let workspace = match self.workspaces.select(
-            execution
-                .invocation
-                .arguments
-                .get("workspace")
-                .and_then(Value::as_str),
-        ) {
-            Ok(workspace) => workspace.clone(),
-            Err(error) => return workspace_path_outcome(error),
-        };
-        let target = match workspace.resolve_existing(path, &roots) {
-            Ok(target) => target,
-            Err(error) => return workspace_path_outcome(error),
-        };
+        let (workspace, target) =
+            match search_target(&self.workspaces, &execution.invocation, &roots) {
+                Ok(pair) => pair,
+                Err(error) => return error,
+            };
         if !target.canonical().is_dir() {
             return rejected(
                 "file_search_root_not_directory",
@@ -269,6 +278,27 @@ impl GuardedTextSearchExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedTextSearchExecutor {
+    fn failed_read_changed(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure_code: &str,
+    ) -> bool {
+        failure_code == "workspace_path_unavailable"
+            && recheck_search_root(&self.workspaces, invocation, policy).is_ok()
+    }
+
+    fn confirm_read_failure(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure: &ToolOutcome,
+    ) -> bool {
+        matches!(failure, ToolOutcome::Failed { code, retryable: false, .. } if code == "workspace_path_unavailable")
+            && recheck_search_root(&self.workspaces, invocation, policy)
+                .is_err_and(|current| current == *failure)
+    }
+
     fn planning_contract(&self) -> Value {
         json!({
             "contract": "orchestral.tool-operation-planner/static-envelope/v1",
@@ -296,7 +326,7 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
         if execution.cancellation.is_cancelled() {
             return ToolOutcome::Cancelled;
         }
-        let roots = match effective_readable_roots(&execution) {
+        let roots = match effective_readable_roots(&execution.effective_policy) {
             Ok(roots) => roots,
             Err(outcome) => return outcome,
         };
@@ -342,26 +372,11 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
             Some(Err(message)) => return rejected("text_search_include_invalid", message),
             None => None,
         };
-        let path = execution
-            .invocation
-            .arguments
-            .get("path")
-            .and_then(Value::as_str)
-            .unwrap_or(".");
-        let workspace = match self.workspaces.select(
-            execution
-                .invocation
-                .arguments
-                .get("workspace")
-                .and_then(Value::as_str),
-        ) {
-            Ok(workspace) => workspace.clone(),
-            Err(error) => return workspace_path_outcome(error),
-        };
-        let target = match workspace.resolve_existing(path, &roots) {
-            Ok(target) => target,
-            Err(error) => return workspace_path_outcome(error),
-        };
+        let (workspace, target) =
+            match search_target(&self.workspaces, &execution.invocation, &roots) {
+                Ok(pair) => pair,
+                Err(error) => return error,
+            };
         let limit = usize_argument(
             &execution,
             "limit",
@@ -1443,14 +1458,33 @@ fn search_output_schema(matches: Value) -> Value {
     })
 }
 
-fn effective_readable_roots(execution: &GuardedToolExecution) -> Result<Vec<PathBuf>, ToolOutcome> {
-    match canonical_roots(
-        &execution
-            .effective_policy
-            .bounds()
-            .filesystem
-            .readable_roots,
-    ) {
+fn search_target(
+    workspaces: &GuardedWorkspaceSet,
+    invocation: &ToolInvocation,
+    roots: &[PathBuf],
+) -> Result<(GuardedWorkspace, AuthorizedWorkspacePath), ToolOutcome> {
+    let args = &invocation.arguments;
+    let path = args["path"].as_str().unwrap_or(".");
+    let workspace = workspaces
+        .select(args["workspace"].as_str())
+        .map_err(workspace_path_outcome)?;
+    let target = workspace
+        .resolve_existing(path, roots)
+        .map_err(workspace_path_outcome)?;
+    Ok((workspace.clone(), target))
+}
+
+fn recheck_search_root(
+    workspaces: &GuardedWorkspaceSet,
+    invocation: &ToolInvocation,
+    policy: &EffectiveToolPolicy,
+) -> Result<(), ToolOutcome> {
+    let roots = effective_readable_roots(policy)?;
+    search_target(workspaces, invocation, &roots).map(|_| ())
+}
+
+fn effective_readable_roots(policy: &EffectiveToolPolicy) -> Result<Vec<PathBuf>, ToolOutcome> {
+    match canonical_roots(&policy.bounds().filesystem.readable_roots) {
         Ok(roots) if !roots.is_empty() => Ok(roots),
         Ok(_) => Err(rejected(
             "filesystem_root_denied",

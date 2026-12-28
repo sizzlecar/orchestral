@@ -820,3 +820,57 @@ fn repeated_read_skips_only_the_unchanged_failure_in_a_mixed_batch() {
     assert_eq!(results[4]["is_error"], false);
     assert_eq!(results[4]["result"]["content"], "independent content");
 }
+
+#[test]
+fn repeated_read_searches_a_newly_created_root() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("retry-search-root");
+    workspace.disable_exec();
+    let root = workspace.path("src");
+    let mut steps: Vec<FixtureHttpHandler> = Vec::new();
+    for round in 1..=4 {
+        let root = root.clone();
+        steps.push(Box::new(move |_| {
+            if round == 4 {
+                fs::create_dir(&root).unwrap();
+                fs::write(root.join("example.rs"), "hello").unwrap();
+            }
+            session_history::batch_response(&[
+                (
+                    &format!("paths{round}"),
+                    "file_search",
+                    json!({"path":"src","pattern":"*"}),
+                ),
+                (
+                    &format!("text{round}"),
+                    "text_search",
+                    json!({"path":"src","pattern":"hello"}),
+                ),
+            ])
+        }));
+    }
+    steps.push(Box::new(|_| openai_text_response("Done")));
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "read-search",
+            "Search the source directory",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    let results = model_tool_result_envelopes(&requests[4].body);
+    assert_eq!(results.len(), 8);
+    for failure in &results[..6] {
+        assert_eq!(failure["result"]["code"], "workspace_path_unavailable");
+    }
+    for hit in &results[6..] {
+        assert_eq!(hit["is_error"], false);
+        assert!(hit["result"].to_string().contains("example.rs"));
+    }
+}
