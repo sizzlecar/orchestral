@@ -1492,6 +1492,54 @@ class Selected(unittest.TestCase):
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
 }
 
+fn write_exit_zero_runner(ws: &TestWorkspace) {
+    fs::write(
+        ws.path("suite.py"),
+        r#"import pathlib, unittest
+
+class Checks(unittest.TestCase):
+    def test_check(self):
+        with open("executions", "a") as log:
+            print("run", file=log)
+        self.assertTrue(pathlib.Path("fixed").exists())
+
+unittest.main(exit=False)
+"#,
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_zero_exit_does_not_verify_a_reported_failure() {
+    let _guard = local_e2e_guard();
+    let cmd = "python3 -B suite.py";
+    for pass in [false, true] {
+        let ws = TestWorkspace::new("exit-zero-unittest");
+        write_exit_zero_runner(&ws);
+        if pass {
+            fs::write(ws.path("fixed"), "").unwrap();
+        }
+        let result = verify_and_inspect(
+            &ws,
+            cmd,
+            vec![tool("test", "exec_command", json!({"cmd":cmd}))],
+            |request| {
+                assert_last_exit_zero(request);
+                let output = model_tool_result_envelopes(request);
+                let text = output[0]["result"]["stderr"].as_str().unwrap();
+                assert!(text.contains("Ran 1 test"), "{text}");
+                assert_eq!(text.contains("FAILED (failures=1)"), !pass);
+            },
+        );
+        assert_eq!(fs::read_to_string(ws.path("executions")).unwrap(), "run\n");
+        if pass {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        } else {
+            assert_incomplete(&result, "verification_failed:");
+        }
+    }
+}
+
 #[test]
 fn incomplete_exact_selections_only_block_explicitly_required_checks() {
     let _guard = local_e2e_guard();

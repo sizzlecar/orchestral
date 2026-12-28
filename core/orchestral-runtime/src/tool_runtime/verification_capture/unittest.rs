@@ -53,22 +53,7 @@ impl Progress {
                 progress.fixtures += 1;
                 named &= !line.starts_with("skipped ");
             } else {
-                // With a docstring, TextTestRunner prints the method ID on
-                // its own line and appends the outcome to the description.
-                let (id, outcome) = if let Some(pair) = line.split_once(" ... ") {
-                    pair
-                } else if method_id(line) {
-                    let (description, outcome) = lines.next()?.rsplit_once(" ... ")?;
-                    if description.is_empty() || method_id(description) {
-                        return None;
-                    }
-                    (line, outcome)
-                } else {
-                    return None;
-                };
-                if !method_id(id) {
-                    return None;
-                }
+                let (id, outcome) = method_result(line, lines)?;
                 if outcome == "expected failure" {
                     progress.expected_failures += 1;
                 } else if outcome
@@ -124,6 +109,171 @@ impl Progress {
     }
 }
 
+// With a docstring, the method ID is on its own line.
+fn method_result<'a>(
+    line: &'a str,
+    lines: &mut impl Iterator<Item = &'a str>,
+) -> Option<(&'a str, &'a str)> {
+    if let Some((id, outcome)) = line.split_once(" ... ") {
+        return method_id(id).then_some((id, outcome));
+    }
+    let (description, outcome) = lines.next()?.rsplit_once(" ... ")?;
+    (method_id(line) && !description.is_empty() && !method_id(description))
+        .then_some((line, outcome))
+}
+
+fn ran_count(line: &str) -> Option<usize> {
+    let (number, timing) = line.strip_prefix("Ran ")?.split_once(' ')?;
+    let count = number.parse::<usize>().ok()?;
+    let unit = if count == 1 { "test in " } else { "tests in " };
+    let (seconds, millis) = timing
+        .strip_prefix(unit)?
+        .strip_suffix('s')?
+        .split_once('.')?;
+    (number == count.to_string() && digits(seconds) && millis.len() == 3 && digits(millis))
+        .then_some(count)
+}
+
+// A summary in the other stream can belong to a later retry. An arbitrary
+// log line starting with "Ran" is not a second runner.
+pub(super) fn reports_failed(stdout: &str, stderr: &str) -> bool {
+    let has_count = |stream: &str| stream.lines().any(|line| ran_count(line).is_some());
+    match (failed(stdout), failed(stderr)) {
+        (true, true) => true,
+        (true, false) => !has_count(stderr),
+        (false, true) => !has_count(stdout),
+        (false, false) => false,
+    }
+}
+
+/// A final FAILED summary must agree with the runner's diagnostic blocks.
+/// A copied status line or a failure followed by a successful retry is insufficient.
+fn failed(stream: &str) -> bool {
+    let mut start = 0;
+    for (i, _) in stream.match_indices("\nFAILED (") {
+        let Some(len) = stream[i + 1..].find('\n') else {
+            return false;
+        };
+        let end = i + len + 2;
+        if failure_report(&stream[start..end]).is_none() {
+            return false;
+        }
+        start = end;
+    }
+    start > 0 && start == stream.len()
+}
+
+fn failure_report(stream: &str) -> Option<()> {
+    const DETAIL: &str = "======================================================================";
+    let mut lines = stream.lines();
+    let status = lines
+        .next_back()?
+        .strip_prefix("FAILED (")?
+        .strip_suffix(')')?;
+    if !lines.next_back()?.is_empty() {
+        return None;
+    }
+    let ran = ran_count(lines.next_back()?)?;
+    if lines.next_back()? != SEPARATOR {
+        return None;
+    }
+    let mut counts = [0; 5];
+    let mut fields = [
+        "failures",
+        "errors",
+        "skipped",
+        "expected failures",
+        "unexpected successes",
+    ]
+    .into_iter()
+    .enumerate();
+    for field in status.split(", ") {
+        let (key, value) = field.split_once('=')?;
+        let (i, _) = fields.find(|(_, name)| *name == key)?;
+        if !digits(value) || value.starts_with('0') {
+            return None;
+        }
+        counts[i] = value.parse::<usize>().ok()?;
+    }
+    let [failures, errors, _, expected, unexpected] = counts;
+    if (failures == 0 && errors == 0 && unexpected == 0)
+        || expected.checked_add(unexpected)? > ran
+        || (ran == 0 && failures > 0)
+    {
+        return None;
+    }
+
+    let mut lines = lines.filter(|line| !line.is_empty()).peekable();
+    let mut shown = [0; 3];
+    let mut subtests = false;
+    let quiet = lines.peek().is_none_or(|line| *line == DETAIL);
+    if let Some(row) = lines.next_if(|line| line.bytes().all(|b| b".EFsux".contains(&b))) {
+        shown = ['F', 'E', 'u'].map(|c| row.matches(c).count());
+    } else {
+        while let Some(line) = lines.next_if(|line| *line != DETAIL) {
+            if line == "ERROR" {
+                shown[1] += 1;
+            } else if !setup_skip(line) {
+                // Verbose subtests leave the parent outcome blank. Older
+                // runners show their failures only in the detail blocks.
+                let row = if subtests {
+                    line.strip_prefix("  ").unwrap_or(line)
+                } else {
+                    line
+                };
+                match method_result(row, &mut lines)?.1 {
+                    "" => subtests = true,
+                    "FAIL" => shown[0] += 1,
+                    "ERROR" => shown[1] += 1,
+                    "unexpected success" => shown[2] += 1,
+                    "ok" | "expected failure" => {}
+                    outcome if outcome.starts_with("skipped ") => {}
+                    _ => return None,
+                }
+            }
+        }
+    }
+    if !quiet
+        && shown != [failures, errors, unexpected]
+        && !(subtests && shown[0] <= failures && shown[1] <= errors && shown[2] == unexpected)
+    {
+        return None;
+    }
+    let mut details = [0; 3];
+    while lines.next_if_eq(&DETAIL).is_some() {
+        let (kind, id) = lines.next()?.split_once(": ")?;
+        if !method_id(id) {
+            return None;
+        }
+        // A verbose description can follow a test ID in the details too.
+        let _ = lines.next_if(|line| *line != DETAIL && *line != SEPARATOR);
+        if kind == "UNEXPECTED SUCCESS" {
+            details[2] += 1;
+            continue;
+        }
+        details[match kind {
+            "FAIL" => 0,
+            "ERROR" => 1,
+            _ => return None,
+        }] += 1;
+        if lines.next()? != SEPARATOR || lines.next()? != "Traceback (most recent call last):" {
+            return None;
+        }
+        lines.next_if(|line| line.starts_with("  File \""))?;
+        lines.next_if(|line| *line != DETAIL)?;
+        while lines
+            .next_if(|line| *line != DETAIL && *line != SEPARATOR)
+            .is_some()
+        {}
+    }
+    // Older Python runners omit all UNEXPECTED SUCCESS detail blocks.
+    (lines.next().is_none()
+        && details[0] == failures
+        && details[1] == errors
+        && (details[2] == 0 || details[2] == unexpected))
+        .then_some(())
+}
+
 pub(super) fn no_confirmed_pass(stream: &str) -> bool {
     let mut lines = stream.lines().filter(|s| !s.is_empty()).peekable();
     let mut seen = false;
@@ -132,30 +282,9 @@ pub(super) fn no_confirmed_pass(stream: &str) -> bool {
         let Some(progress) = Progress::read(&mut lines) else {
             return false;
         };
-        let Some((number, timing)) = lines
-            .next()
-            .and_then(|s| s.strip_prefix("Ran "))
-            .and_then(|s| s.split_once(' '))
-        else {
+        let Some(count) = lines.next().and_then(ran_count) else {
             return false;
         };
-        let Ok(count) = number.parse::<usize>() else {
-            return false;
-        };
-        if number != count.to_string() {
-            return false;
-        }
-        let unit = if count == 1 { "test in " } else { "tests in " };
-        let Some(seconds) = timing
-            .strip_prefix(unit)
-            .and_then(|s| s.strip_suffix('s'))
-            .and_then(|s| s.split_once('.'))
-        else {
-            return false;
-        };
-        if !digits(seconds.0) || seconds.1.len() != 3 || !digits(seconds.1) {
-            return false;
-        }
         if !lines
             .next()
             .is_some_and(|status| progress.matches(count, status))
@@ -211,6 +340,82 @@ fn verbose_skip(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const DETAIL: &str = "======================================================================";
+
+    fn diagnostic_block(kind: &str, id: &str) -> String {
+        format!("{DETAIL}\n{kind}: {id}\n{SEPARATOR}\nTraceback (most recent call last):\n  File \"suite.py\", line 3, in test_case\nAssertionError: failed\n\n")
+    }
+
+    #[test]
+    fn complete_failure_reports_allow_quiet_compact_and_verbose_progress() {
+        let failure = diagnostic_block("FAIL", "test_case (m.T.test_case)");
+        let error = diagnostic_block("ERROR", "setUpClass (m.Other)");
+        let unexpected = format!("{DETAIL}\nUNEXPECTED SUCCESS: test_u (m.T.test_u)\n");
+        let report = format!("{error}{failure}{unexpected}{SEPARATOR}\nRan 5 tests in 0.001s\n\nFAILED (failures=1, errors=1, skipped=1, expected failures=1, unexpected successes=1)\n");
+        for prefix in [
+            "",
+            "EFusx.\n",
+            "setUpClass (m.Other) ... ERROR\ntest_case (m.T.test_case) ... FAIL\ntest_u (m.T.test_u) ... unexpected success\ntest_s (m.T.test_s) ... skipped 'offline'\ntest_x (m.T.test_x) ... expected failure\ntest_p (m.T.test_p) ... ok\n\n",
+        ] {
+            assert!(failed(&format!("{prefix}{report}")), "{prefix:?}");
+        }
+        assert!(failed(&format!(
+            "{error}{SEPARATOR}\nRan 0 tests in 0.000s\n\nFAILED (errors=1)\n"
+        )));
+        // Older versions have no detail block for an unexpected success.
+        for prefix in [
+            "",
+            "u\n",
+            "test_u (m.T) ... unexpected success\n\n",
+            &unexpected,
+        ] {
+            assert!(failed(&format!(
+                "{prefix}{SEPARATOR}\nRan 1 test in 0.000s\n\nFAILED (unexpected successes=1)\n"
+            )));
+        }
+    }
+
+    #[test]
+    fn verbose_subtests_can_have_only_an_empty_parent_progress_row() {
+        let detail = diagnostic_block("FAIL", "test_case (m.T.test_case) (i=0)");
+        for row in ["", "  test_case (m.T.test_case) (i=0) ... FAIL\n"] {
+            let report = format!("test_case (m.T.test_case) ... \n{row}{detail}{SEPARATOR}\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n");
+            assert!(reports_failed("Ran 1 test in staging\n", &report));
+            assert!(reports_failed(&report, &report));
+            assert!(!reports_failed(&report, "Ran 1 test in 0.001s\n\nOK\n"));
+        }
+    }
+
+    #[test]
+    fn fragments_malformed_counts_and_superseded_failures_are_not_terminal_failures() {
+        let detail = diagnostic_block("FAIL", "test_case (m.T)");
+        let summary = format!("{SEPARATOR}\nRan 1 test in 0.123s\n\nFAILED (failures=1)\n");
+        let report = format!("F\n{detail}{summary}");
+        assert!(failed(&report));
+        assert!(failed(&report.repeat(2)));
+        assert!(failed(&report.replace('\n', "\r\n")));
+        for other in [
+            summary,
+            "FAILED (failures=1)\n".to_owned(),
+            format!("logged earlier:\n{report}"),
+            format!("{report}done\n"),
+            format!("{report}.\n{SEPARATOR}\nRan 1 test in 0.100s\n\nOK\n"),
+            format!("x\n{SEPARATOR}\nRan 1 test in 0.001s\n\nOK (expected failures=1)\n"),
+            report.trim_end().to_owned(),
+            report.replace("0.123s", "0.1s"),
+            report.replace("1 test", "1 tests"),
+            report.replace("failures=1", "failures=0"),
+            report.replace("failures=1", "failures=2"),
+            report.replace("failures=1", "failures=1, failures=1"),
+            report.replace("failures=1", "expected failures=1"),
+            report.replace("FAIL:", "ERROR:"),
+            report.replace("Traceback", "Explanation"),
+            report.replacen("F\n", ".\n", 1),
+        ] {
+            assert!(!failed(&other), "{other}");
+        }
+    }
 
     #[test]
     fn no_tests_ran_requires_a_complete_empty_unittest_report() {
