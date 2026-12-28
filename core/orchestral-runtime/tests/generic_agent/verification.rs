@@ -1,20 +1,9 @@
 use super::*;
 use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerification};
 
-#[derive(Clone, Copy, PartialEq)]
-enum Review {
-    Reject,
-    Malformed,
-    Interrupted,
-    TimedOut,
-    NoSteps,
-    MissingUsage,
-    Allow,
-    Truncated,
-}
-
 struct VerificationModel {
-    review: Review,
+    starts: AtomicUsize,
+    report: &'static str,
 }
 
 #[async_trait]
@@ -31,16 +20,12 @@ impl ModelBackend for VerificationModel {
         _: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         let call_id = ModelToolCallId::new("check");
-        let mut output_tokens = 4;
-        if self.review == Review::Truncated {
-            // The review cannot exceed the original request's smaller reservation.
-            assert_eq!(request.max_output_tokens, Some(1024));
-        }
+        assert!(
+            self.starts.fetch_add(1, Ordering::SeqCst) < 2,
+            "unexpected extra model request"
+        );
         let mut events = if request.messages.iter().any(|m| m.role == ModelRole::Tool) {
-            let report = match self.review {
-                Review::Allow | Review::Truncated => "failed.",
-                _ => "passed.",
-            };
+            let report = self.report;
             vec![
                 ModelEvent::TextDelta {
                     delta: "Tests ".into(),
@@ -51,33 +36,6 @@ impl ModelBackend for VerificationModel {
                 ModelEvent::Finish {
                     reason: ModelFinishReason::Stop,
                 },
-            ]
-        } else if request.tools.is_empty() {
-            assert_eq!(request.messages.len(), 2);
-            let (cap, verdict, reason) = match self.review {
-                Review::Reject => (2048, "REJECT", ModelFinishReason::Stop),
-                Review::Malformed => (2048, "ALLOW private text", ModelFinishReason::Stop),
-                Review::Interrupted | Review::TimedOut => (2048, "ALLOW", ModelFinishReason::Stop),
-                Review::NoSteps => panic!("review exceeded the model step limit"),
-                Review::MissingUsage => (64 - 2 * 4, "ALLOW", ModelFinishReason::Stop),
-                Review::Allow => {
-                    output_tokens = 900;
-                    (2048, "ALLOW", ModelFinishReason::Stop)
-                }
-                Review::Truncated => {
-                    output_tokens = 1024;
-                    (1024, "ALLOW", ModelFinishReason::Length)
-                }
-            };
-            assert_eq!(request.max_output_tokens, Some(cap));
-            vec![
-                ModelEvent::ReasoningSummaryDelta {
-                    delta: "private verdict".into(),
-                },
-                ModelEvent::TextDelta {
-                    delta: verdict.into(),
-                },
-                ModelEvent::Finish { reason },
             ]
         } else {
             vec![
@@ -96,22 +54,15 @@ impl ModelBackend for VerificationModel {
                 },
             ]
         };
-        if self.review != Review::MissingUsage || !request.tools.is_empty() {
-            events.insert(
-                events.len() - 1,
-                ModelEvent::Usage {
-                    usage: ModelUsage {
-                        input_tokens: Some(11),
-                        output_tokens: Some(output_tokens),
-                    },
+        events.insert(
+            events.len() - 1,
+            ModelEvent::Usage {
+                usage: ModelUsage {
+                    input_tokens: Some(11),
+                    output_tokens: Some(4),
                 },
-            );
-        }
-        let hang = self.review == Review::TimedOut && request.tools.is_empty();
-        if hang || (self.review == Review::Interrupted && request.tools.is_empty()) {
-            // An ALLOW token without the terminal event is not a verdict.
-            assert!(matches!(events.pop(), Some(ModelEvent::Finish { .. })));
-        }
+            },
+        );
         Ok(
             stream::iter(events.into_iter().enumerate().map(move |(i, payload)| {
                 Ok(ModelStreamEvent {
@@ -121,7 +72,6 @@ impl ModelBackend for VerificationModel {
                     payload,
                 })
             }))
-            .chain(stream::pending().take(usize::from(hang)))
             .boxed(),
         )
     }
@@ -131,30 +81,13 @@ impl ModelBackend for VerificationModel {
 async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    use Review::{
-        Allow, Interrupted, Malformed, MissingUsage, NoSteps, Reject, TimedOut, Truncated,
-    };
-    for (explicit, exit, stdout, review, expected_issue, calls) in [
-        (true, 7, "", Reject, Some("verification_failed:"), 2),
-        (false, 7, "", Reject, Some("verification_failed:"), 3),
-        (false, 7, "", Malformed, Some("verification_failed:"), 3),
-        (false, 7, "", TimedOut, Some("verification_failed:"), 3),
-        (false, 7, "", Interrupted, Some("verification_failed:"), 3),
-        (false, 7, "", NoSteps, Some("verification_failed:"), 2),
-        (false, 7, "", Allow, None, 3),
-        (false, 7, "", Truncated, Some("verification_failed:"), 3),
-        (true, 0, empty, Reject, Some("verification_empty:"), 2),
-        (true, 0, passed, Reject, None, 2),
-        (false, 0, empty, Reject, Some("verification_empty:"), 3),
-        (
-            false,
-            0,
-            empty,
-            MissingUsage,
-            Some("model_usage_missing"),
-            3,
-        ),
-        (false, 0, passed, Reject, None, 2),
+    for (explicit, exit, stdout, report, expected_issue) in [
+        (true, 7, "", "passed.", Some("verification_failed:")),
+        (true, 0, empty, "passed.", Some("verification_empty:")),
+        (true, 0, passed, "passed.", None),
+        (false, 7, "", "failed.", None),
+        (false, 0, empty, "did not run.", None),
+        (false, 0, passed, "passed.", None),
     ] {
         // Use the real command contract and effect journal without launching a shell.
         let descriptor = workspace_exec_command_descriptor(ToolRestriction {
@@ -197,17 +130,14 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             workdir: std::env::current_dir().unwrap().display().to_string(),
             allow_default_workdir: true,
         });
-        if review == Truncated {
-            config.reserved_output_tokens = 1024;
-        }
-        if review == NoSteps {
-            config.continuation.max_model_steps = Some(2);
-        }
-        let omit_review_usage = review == MissingUsage;
+        let backend = Arc::new(VerificationModel {
+            starts: AtomicUsize::new(0),
+            report,
+        });
         let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
         let session = AgentSessionId::new("verified-session");
         let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
-            Arc::new(VerificationModel { review }),
+            backend.clone(),
             config,
             runtime,
             RunToolGrant { bounds },
@@ -215,17 +145,13 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             Arc::new(JsonSizeTokenMeter::default()),
         )
         .unwrap();
-        let mut run = AgentRunEnvelope::new(
+        let run = AgentRunEnvelope::new(
             AGENT_PROTOCOL_V1,
             session.clone(),
             RunId::new("verified-run"),
             vec![Content::text("Run the checks")],
         )
         .unwrap();
-        if omit_review_usage {
-            run.spec.limits.max_output_tokens = Some(64);
-            run = AgentRunEnvelope::seal(run.spec).unwrap();
-        }
         let request = AgentStartRequest::new(
             run,
             ProviderBindingRef::new("verified-binding"),
@@ -233,12 +159,8 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         )
         .unwrap();
         let mut stream = provider.start(request).await.unwrap().stream;
-        let (text, expected_output) = match review {
-            Allow => ("Tests failed.", 8 + 900),
-            Truncated => ("Tests failed.", 8 + 1024),
-            _ => ("Tests passed.", calls * 4),
-        };
-        let reply = Content::text(text);
+        let reply = Content::text(format!("Tests {report}"));
+        let mut deltas = Vec::new();
         let mut outputs = Vec::new();
         loop {
             let item = tokio::time::timeout(std::time::Duration::from_secs(20), stream.next())
@@ -248,55 +170,17 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                 .unwrap();
             match item {
                 AgentProviderStreamItem::Telemetry(event) => {
-                    assert!(orchestral_core::agent_protocol::wire::ReasoningSummaryDelta::from_telemetry(&event.payload).is_none());
-                    assert!(
-                        expected_issue.is_none()
-                            || !matches!(event.payload, AgentTelemetry::OutputDelta { .. }),
-                        "unverified draft escaped in telemetry"
-                    );
+                    if let AgentTelemetry::OutputDelta { delta, .. } = event.payload {
+                        deltas.push(delta);
+                    }
                 }
                 AgentProviderStreamItem::Event(event) => match event.payload {
                     AgentEvent::OutputCommitted { content, .. } => outputs.push(content),
-                    AgentEvent::RunFailed { failure } if omit_review_usage => {
-                        assert_eq!(failure.code, "model_usage_missing");
-                        assert!(outputs.is_empty());
-                        let records = sessions.load_session(&session).await.unwrap();
-                        assert!(!records.iter().any(|record| matches!(
-                            record.payload,
-                            AgentSessionEvent::RunOutputCommitted { .. }
-                        )));
-                        assert!(records.iter().any(|record| matches!(
-                            &record.payload,
-                            AgentSessionEvent::RunOutputUnverified { issue, message, .. }
-                                if issue.contains("model_usage_missing")
-                                && message == &ModelMessage::text(ModelRole::Assistant, "Tests passed.")
-                        )));
-                        break;
-                    }
                     AgentEvent::RunIncomplete {
                         reason: IncompleteReason::ProviderEnded { reason },
                         partial_delivery: Some(partial),
                     } => {
-                        assert!(!omit_review_usage);
                         assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
-                        assert_eq!(
-                            reason.contains("No model steps remained"),
-                            review == NoSteps
-                        );
-                        let cause = match review {
-                            Reject if !explicit => Some("Draft review rejected the reply."),
-                            Malformed => Some("Draft review returned an invalid verdict."),
-                            TimedOut => Some("Draft review timed out."),
-                            Interrupted => Some("Draft review stream was interrupted."),
-                            Truncated => Some("Draft review reached the output limit."),
-                            _ => None,
-                        };
-                        if let Some(cause) = cause {
-                            assert!(reason.ends_with(cause), "{reason}");
-                        } else {
-                            assert!(!reason.contains("Draft review"));
-                        }
-                        assert!(!reason.contains("private"));
                         let records = sessions.load_session(&session).await.unwrap();
                         assert!(records.iter().any(|record| matches!(
                             &record.payload,
@@ -304,8 +188,8 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                         )));
                         assert!(outputs.is_empty());
                         let usage = partial.usage.unwrap();
-                        assert_eq!(usage.input_tokens, Some(calls * 11));
-                        assert_eq!(usage.output_tokens, Some(expected_output));
+                        assert_eq!(usage.input_tokens, Some(22));
+                        assert_eq!(usage.output_tokens, Some(8));
                         assert_eq!(partial.response, Some(reply));
                         assert_eq!(partial.unresolved_issues, [reason]);
                         break;
@@ -313,8 +197,8 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                     AgentEvent::DeliveryCommitted { delivery } => {
                         assert!(expected_issue.is_none());
                         let usage = delivery.usage.unwrap();
-                        assert_eq!(usage.input_tokens, Some(calls * 11));
-                        assert_eq!(usage.output_tokens, Some(expected_output));
+                        assert_eq!(usage.input_tokens, Some(22));
+                        assert_eq!(usage.output_tokens, Some(8));
                         assert_eq!(delivery.final_response, reply);
                         assert_eq!(outputs, [vec![reply]]);
                         break;
@@ -324,6 +208,15 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                 },
                 _ => {}
             }
+        }
+        assert_eq!(backend.starts.load(Ordering::SeqCst), 2);
+        if explicit {
+            assert!(
+                deltas.is_empty(),
+                "required verification must hold the reply"
+            );
+        } else {
+            assert_eq!(deltas, [Content::text("Tests "), Content::text(report)]);
         }
         assert_eq!(tool.calls.load(Ordering::SeqCst), 1);
     }
