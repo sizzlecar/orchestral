@@ -12,7 +12,7 @@ pub(super) fn has_summary(stream: &str) -> bool {
 // A launcher may report a diagnostic before the test runner starts.
 // Accept only a single-line executable-prefixed diagnostic, never
 // arbitrary log lines or progress from a previous test command.
-fn diagnostic(line: &str) -> bool {
+pub(super) fn diagnostic(line: &str) -> bool {
     let Some((program, rest)) = line.split_once(": ") else {
         return false;
     };

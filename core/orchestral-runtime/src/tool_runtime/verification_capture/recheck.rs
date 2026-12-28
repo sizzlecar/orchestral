@@ -102,6 +102,42 @@ impl NamedRun {
 }
 
 impl VerificationCapture {
+    // A script may exit zero even after a failing suite. Use a complete
+    // verbose report only to keep a warning until the *same* command covers
+    // those cases. Never use these labels to grant verification credit.
+    pub(crate) fn advisory_selection(&self, failed: bool) -> Option<GenericTestSelection> {
+        if !self.is_complete() || self.stdout.len() + self.stderr.len() > 64 * 1024 {
+            return None;
+        }
+        fn strip(mut text: &str) -> &str {
+            while let Some((line, rest)) = text.split_once('\n') {
+                if !super::unittest::diagnostic(line) {
+                    break;
+                }
+                text = rest;
+            }
+            text
+        }
+        // Ordinary program logging may use the other stream. With two
+        // report streams their relative order is unknown.
+        let stream = match (
+            super::unittest::has_summary(&self.stdout),
+            super::unittest::has_summary(&self.stderr),
+        ) {
+            (true, false) => strip(&self.stdout),
+            (false, true) => strip(&self.stderr),
+            _ => return None,
+        };
+        // The parser checks the expected report outcome, independently
+        // of the process exit code observed by the Host.
+        let run = python::report("unittest", None, i64::from(failed), "", stream)?;
+        Some(if run.cases.len() > GenericTestSelection::MAX_CASES {
+            GenericTestSelection::Exact(fingerprint(&run.runner, &run.cases))
+        } else {
+            GenericTestSelection::Cases(run.cases.iter().map(|name| run.key(name)).collect())
+        })
+    }
+
     fn bounded_literal(&self, command: &str) -> bool {
         // A run may produce hundreds of large test reports. Decline optional
         // matching on long, incomplete, nonliteral or compound invocations.

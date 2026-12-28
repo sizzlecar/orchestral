@@ -172,6 +172,7 @@ async fn recompaction_across_a_shadowed_producer_keeps_checkpoint_ranges_disjoin
             incomplete_test_commands: Default::default(),
             fresh_test_commands: Default::default(),
             test_selections: Default::default(),
+            incomplete_test_selections: Default::default(),
             through_session_seq: projected.through_session_seq,
             included_ranges: projected.included_ranges.clone(),
             deferred_ranges: projected.deferred_ranges.clone(),

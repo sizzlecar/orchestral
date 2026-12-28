@@ -3,7 +3,7 @@
 use super::*;
 use crate::tool_runtime::{ProcessObservation, VerificationCapture};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ProcessStatus {
     Running(u64),
     Exited(i64),

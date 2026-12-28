@@ -39,6 +39,11 @@ If a command exits 0 and a recognized complete test report shows no confirmed pa
 
 Default delivery can also include `test_report_unconfirmed` when a command exits 0 but its report shows failures or omitted requested tests. A retry of the same command with the same directory and permissions can clear this warning when it exits successfully with complete, nonempty output and no further detected conflict. An unrelated success or an empty test selection cannot clear it.
 
+Within a Run, a zero exit with a recognized verbose Python unittest
+assertion failure leaves a warning. Running the same command on other tests
+does not clear it. A retry must cover the previously identified cases.
+This affects the advisory and result history without adding a review step.
+
 Both warnings can appear in one Run, each at most once. The CLI prints each to stderr. The TUI groups them in one Host message. These warnings preserve the original answer and exit status and require no extra model request.
 
 This warning is best effort. The Host checks up to 1 MiB across both output streams and all polls, tracks up to eight concurrent reports and shares a 250 ms artifact read budget per Run. Partial or interactive output can escape detection. Printing a saved report can also trigger the warning. Silence cannot establish that a test ran.
@@ -478,6 +483,12 @@ Pipelines and redirections still work. The default foreground wait ends on exit,
 after 60 seconds without stdout or stderr, or after 120 seconds in total.
 Host limits and yield requests can end the wait earlier. If the command is
 still running, the result includes its session ID.
+If a default foreground process is still running or its exit is unconfirmed,
+the Host skips the unstarted remainder of that serial batch. Each skipped call
+returns `batch_interrupted`. Poll the existing session before requesting any
+skipped work again. A nonzero exit is still an exit. When a later action
+requires success, check the exit code before requesting it in a separate turn.
+Explicit background and interactive sessions still allow early returns.
 Workdir, permissions and output limits remain separate options.
 
 | Intent | Optional launch argument | Default wait |

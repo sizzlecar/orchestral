@@ -269,7 +269,7 @@ pub(super) fn generic_config_digest(
     let tool_contract = tools.map(|tools| {
         serde_json::json!({
             "runtime_contract_digest": &tools.runtime_contract_digest,
-            "command_exit": "noninteractive-observation/v1",
+            "command_exit": "noninteractive-observation+serial-foreground/v2",
             "repeat_guard": "authorized-read-recheck+undispatched-receipt/v1",
             "batch_preflight": "effectful-input-schema+bounded-read-correction/v2",
             "run_grant": &tools.run_grant,
@@ -287,7 +287,7 @@ pub(super) fn generic_config_digest(
         "project_instructions": config.project_instructions,
         "answer_recovery_contract": "single-recovery+silent-decision+final-step+tool-budget/v14",
         "approval_denial_contract": "observation-only-until-next-run/v1",
-        "context_projection_contract": "source-positioned-summary+denial+history-retention/v24",
+        "context_projection_contract": "source-positioned-summary+denial+history-retention/v25",
         "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v6",
         "observed_prefix_planning_contract": "completed-input-prefix/v3",
         "model_retry": config.model_retry,

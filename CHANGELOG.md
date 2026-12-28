@@ -15,6 +15,14 @@
   occur in the same Run. Each warning appears once, even when the Agent
   requests multiple checks in one response.
 
+- Keep unresolved test warnings when a command exits successfully but
+  reports a failure, then runs a different set of tests. For recognized
+  verbose unittest reports, the retry must cover the original selection.
+
+- Keep a serial batch from reading partial files when a default foreground
+  command outlives its wait. Return the live session and skip unstarted
+  calls so the Agent can poll before continuing.
+
 - Report a low tool budget to the model when context permits. Reject an
   oversized batch before dispatch. For passive reads only, allow one
   correction within the original budget. Rejected reads preserve prior
@@ -22,7 +30,7 @@
 
 - Back up sessions and finish interrupted Runs with the original binary
   and configuration before upgrading to answer recovery v14, batch
-  preflight v2 and context projection v24. Recovery validates historical
+  preflight v2 and context projection v25. Recovery validates historical
   review records without reissuing requests or delivering a draft based
   on an old decision.
   Recheck any results you rely on when resuming an older session.
