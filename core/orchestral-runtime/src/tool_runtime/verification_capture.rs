@@ -90,13 +90,14 @@ impl VerificationCapture {
             && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
     }
 
-    // This signal belongs to the list as a whole. It cannot be used to
-    // attribute a failure to a member or reject an explicit Host check.
-    pub(crate) fn ambiguous_list_failure(&self, command: &str) -> bool {
-        command.contains("&&")
-            && self.has_failure_summary()
-            && DirectTest::unittest_with_tail(command)
-            && unittest::reports_failed(&self.stdout, &self.stderr)
+    // A launcher diagnostic or another command may follow the report.
+    // Keep this weaker observation out of explicit Host verification.
+    pub(crate) fn ambiguous_failure(&self, command: &str) -> bool {
+        self.has_failure_summary()
+            && (DirectTest::unittest_with_tail(command)
+                || DirectTest::classify(DirectTest::report_command(command), true)
+                    == Some(DirectTest::Unittest))
+            && unittest::failed_before_diagnostics(&self.stdout, &self.stderr)
     }
 
     fn has_failure_summary(&self) -> bool {

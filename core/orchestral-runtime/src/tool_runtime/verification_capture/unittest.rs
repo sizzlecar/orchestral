@@ -152,6 +152,24 @@ pub(super) fn reports_failed(stdout: &str, stderr: &str) -> bool {
     }
 }
 
+// In a command list a subsequent process may emit its own launcher
+// diagnostics. Strip only whole diagnostic lines for the advisory path.
+// Keep all runner output (including a possible retry) and other log lines.
+pub(super) fn failed_before_diagnostics(stdout: &str, stderr: &str) -> bool {
+    fn report(stream: &str) -> &str {
+        let mut end = stream.len();
+        for line in stream.split_inclusive('\n').rev() {
+            if !line.ends_with('\n') || !diagnostic(line) {
+                break;
+            }
+            end -= line.len();
+        }
+        &stream[..end]
+    }
+
+    reports_failed(report(stdout), report(stderr))
+}
+
 /// A final FAILED summary must agree with the runner's diagnostic blocks.
 /// A copied status line or a failure followed by a successful retry is insufficient.
 fn failed(stream: &str) -> bool {
