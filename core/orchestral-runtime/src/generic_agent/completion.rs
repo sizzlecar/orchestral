@@ -16,7 +16,7 @@ pub(super) fn model_output_id(run_id: &RunId, round: u64) -> OutputId {
 pub(super) struct DeliveryCandidate {
     pub(super) response: String,
     pub(super) verification_issue: Option<String>,
-    pub(super) advisory: Option<&'static str>,
+    pub(super) advisories: Vec<&'static str>,
 }
 
 pub(super) fn try_emit_delivery(
@@ -32,7 +32,7 @@ pub(super) fn try_emit_delivery(
     let DeliveryCandidate {
         response,
         verification_issue,
-        advisory,
+        advisories,
     } = candidate;
     let output_event_id = AgentEventId::new(format!("generic-{}-output-{round}", run_id.as_str()));
     let output = AgentEventDraft {
@@ -88,7 +88,7 @@ pub(super) fn try_emit_delivery(
                     final_response: Content::text(response),
                     outputs: Vec::new(),
                     artifacts: Vec::new(),
-                    unresolved_issues: advisory.into_iter().map(str::to_owned).collect(),
+                    unresolved_issues: advisories.into_iter().map(str::to_owned).collect(),
                     usage,
                     provenance,
                 },

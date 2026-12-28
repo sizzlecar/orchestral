@@ -156,6 +156,15 @@ impl From<&GenericModelContextTrace> for TestHistory {
     }
 }
 
+// Retain each kind of unresolved observation until a matching, later
+// recheck. Replacing an earlier contradiction with an empty receipt would
+// hide a known failure. Only the command identities cross Run boundaries.
+#[derive(Default)]
+struct PendingTestReports {
+    last_receipt: usize,
+    unconfirmed: bool,
+}
+
 #[derive(Default)]
 pub(super) struct CommandEvidence {
     outstanding: BTreeSet<u64>,
@@ -167,8 +176,7 @@ pub(super) struct CommandEvidence {
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
     empty: BTreeSet<ModelToolCallId>,
-    // Last unresolved receipt position for each empty or partial selection.
-    incomplete: BTreeMap<Digest, usize>,
+    incomplete: BTreeMap<Digest, PendingTestReports>,
     // Terminal call, original launch text (including across polls) and exit.
     // Never recover a command from an earlier Run by model call ID alone.
     tests: Vec<TestReceipt>,
@@ -184,13 +192,17 @@ pub(super) struct CommandEvidence {
 }
 
 impl CommandEvidence {
-    pub(super) fn issue(&self) -> Option<&'static str> {
+    pub(super) fn issues(&self) -> Vec<&'static str> {
+        // An empty report remains part of the Run even after a successful
+        // retry. Resolve a contradiction only after a matching retry.
+        let mut issues = Vec::new();
         if !self.empty.is_empty() {
-            return Some(EMPTY_TEST_REPORT_NOTICE);
+            issues.push(EMPTY_TEST_REPORT_NOTICE);
         }
-        // Use only this Run's outstanding receipts. Old tool messages retain
-        // their annotations even after a successful retry.
-        (!self.incomplete.is_empty()).then_some(UNCONFIRMED_TEST_REPORT_NOTICE)
+        if self.incomplete.values().any(|report| report.unconfirmed) {
+            issues.push(UNCONFIRMED_TEST_REPORT_NOTICE);
+        }
+        issues
     }
 
     pub(super) fn empty_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -400,9 +412,12 @@ impl CommandEvidence {
         receipts_at_launch: usize,
         capture: &VerificationCapture,
     ) {
-        if self.empty.contains(&test.call) || test.kind == ReceiptKind::UnconfirmedReport {
-            self.incomplete
-                .insert(test.command.identity(), self.tests.len() + 1);
+        let empty = self.empty.contains(&test.call);
+        let unconfirmed = test.kind == ReceiptKind::UnconfirmedReport;
+        if empty || unconfirmed {
+            let pending = self.incomplete.entry(test.command.identity()).or_default();
+            pending.last_receipt = self.tests.len() + 1;
+            pending.unconfirmed |= unconfirmed;
         }
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
@@ -438,7 +453,7 @@ impl CommandEvidence {
                     if self
                         .incomplete
                         .get(&key)
-                        .is_some_and(|end| *end <= receipts_at_launch)
+                        .is_some_and(|report| report.last_receipt <= receipts_at_launch)
                     {
                         self.incomplete.remove(&key);
                     }
@@ -1052,7 +1067,7 @@ mod tests {
         assert_eq!(evidence.history().incomplete.len(), 1);
         evidence.observe(&rt, &check("retry"), &pass).await;
         assert!(evidence.history().incomplete.is_empty());
-        assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+        assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
         assert!(!CommandEvidence::continuing(evidence.history()).has_unresolved_tests());
     }
 
@@ -1572,6 +1587,47 @@ done
     }
 
     #[tokio::test]
+    async fn pending_reports_do_not_replace_each_other_or_cross_command_boundaries() {
+        let rt = runtime();
+        let invoke = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        let empty = report(
+            0,
+            concat!(
+                "\n----------------------------------------------------------------------\n",
+                "Ran 0 tests in 0.000s\n\nOK\n"
+            ),
+            false,
+        );
+        let conflict = report(0, ONE_FAILED, false);
+        let pass = report(0, BOTH_PASSED, false);
+        evidence
+            .observe(&rt, &invoke("conflict", SUITE), &conflict)
+            .await;
+        evidence.observe(&rt, &invoke("empty", SUITE), &empty).await;
+        evidence
+            .observe(&rt, &invoke("other", FOCUS), &conflict)
+            .await;
+        let both = [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE];
+        assert_eq!(evidence.issues(), both);
+        evidence
+            .observe(&rt, &invoke("focus-retry", FOCUS), &pass)
+            .await;
+        assert_eq!(evidence.issues(), both);
+        evidence
+            .observe(&rt, &invoke("suite-retry", SUITE), &pass)
+            .await;
+        assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
+        assert!(evidence.history().incomplete.is_empty());
+        evidence
+            .observe(&rt, &invoke("empty-again", SUITE), &empty)
+            .await;
+        assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
+        assert_eq!(evidence.empty_reports().len(), 2);
+        assert_eq!(evidence.ambiguous_reports().len(), 2);
+    }
+
+    #[tokio::test]
     async fn only_an_outstanding_conflict_in_this_run_reaches_the_user() {
         let rt = runtime();
         let check = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
@@ -1596,10 +1652,10 @@ done
         evidence
             .observe(&rt, &check("silent", SUITE), &report(0, "", false))
             .await;
-        assert_eq!(evidence.issue(), Some(UNCONFIRMED_TEST_REPORT_NOTICE));
+        assert_eq!(evidence.issues(), [UNCONFIRMED_TEST_REPORT_NOTICE]);
         assert!(CommandEvidence::continuing(evidence.history())
-            .issue()
-            .is_none());
+            .issues()
+            .is_empty());
         evidence
             .observe(
                 &rt,
@@ -1607,7 +1663,7 @@ done
                 &report(0, BOTH_PASSED, false),
             )
             .await;
-        assert!(evidence.issue().is_none());
+        assert!(evidence.issues().is_empty());
         assert_eq!(evidence.ambiguous_reports().len(), 1);
     }
 
@@ -2513,7 +2569,7 @@ done
             evidence.failed_reports(),
             &BTreeSet::from([ModelToolCallId::new("failed")])
         );
-        assert!(evidence.issue().is_none());
+        assert!(evidence.issues().is_empty());
         assert!(evidence.history().stale.is_empty());
         assert!(evidence.history().fresh.is_empty());
 
@@ -2716,7 +2772,7 @@ done
             .planning_notice(false, !evidence.failed_reports().is_empty())
             .is_some());
         assert_eq!(evidence.verdict(), None);
-        assert_eq!(evidence.issue(), None);
+        assert!(evidence.issues().is_empty());
     }
 
     #[tokio::test]
@@ -2901,7 +2957,7 @@ done
                 evidence.ambiguous_reports(),
                 BTreeSet::from([ModelToolCallId::new("masked")])
             );
-            assert!(evidence.issue().is_none());
+            assert!(evidence.issues().is_empty());
             evidence
                 .observe(&rt, &check("clean"), &report(0, BOTH_PASSED, false))
                 .await;
@@ -2943,7 +2999,7 @@ done
             assert_eq!(!evidence.ambiguous_reports().is_empty(), warn, "{cmd}");
             assert!(!evidence.has_unresolved_tests());
             assert!(evidence.history().fresh.is_empty());
-            assert!(evidence.issue().is_none());
+            assert!(evidence.issues().is_empty());
         }
     }
 
@@ -3216,7 +3272,7 @@ done
                 .observe(&rt, &launch, &result(text, None, false))
                 .await;
             assert_eq!(evidence.has_unresolved_tests(), flagged);
-            assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+            assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
             assert_eq!(evidence.tests.len(), usize::from(flagged));
         }
         let mut evidence = CommandEvidence::default();
@@ -3225,7 +3281,7 @@ done
             .observe(&rt, &launch, &result(text, None, true))
             .await;
         assert!(!evidence.has_unresolved_tests());
-        assert!(evidence.issue().is_none());
+        assert!(evidence.issues().is_empty());
     }
 
     #[tokio::test]
@@ -3248,7 +3304,7 @@ done
         evidence
             .observe(&rt, &empty, &result(&format!("{START}{END}"), None, false))
             .await;
-        assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+        assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
         assert_eq!(evidence.pending.len(), MAX_PENDING);
         for id in 1..last {
             let poll = call(
@@ -3265,7 +3321,7 @@ done
         let poll = call("last", WRITE_STDIN_ID, json!({"session_id":last}));
         evidence.observe(&rt, &poll, &result("", None, false)).await;
         assert!(!evidence.unsettled());
-        assert!(evidence.issue().is_some());
+        assert!(!evidence.issues().is_empty());
     }
 
     #[tokio::test]
@@ -3314,11 +3370,11 @@ done
         reports
             .observe(&rt, &other, &result("unrelated output", Some(2), false))
             .await;
-        assert!(reports.issue().is_none());
+        assert!(reports.issues().is_empty());
         assert!(!reports.has_unresolved_tests());
         let last = call("end", WRITE_STDIN_ID, json!({"session_id":1,"chars":""}));
         reports.observe(&rt, &last, &result(END, None, false)).await;
-        assert_eq!(reports.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+        assert_eq!(reports.issues(), [EMPTY_TEST_REPORT_NOTICE]);
         assert_eq!(reports.pending.len(), 1);
         assert!(reports.pending.contains_key(&2));
         assert_eq!(
@@ -3398,7 +3454,7 @@ done
                 .observe(&rt, &poll, &result(&text, None, false))
                 .await;
         }
-        assert!(reports.issue().is_none());
+        assert!(reports.issues().is_empty());
         assert!(reports.pending.is_empty());
     }
 }
