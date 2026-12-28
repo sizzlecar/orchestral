@@ -989,28 +989,40 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             .iter()
                             .filter(|(call, _)| consumes_tool_call(&call.name))
                             .count() as u64;
-                        if let Err(limit) =
-                            reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
-                        {
-                            emit_limit_reached(
-                                &inner,
-                                &request,
-                                last_response,
-                                has_usage.then_some(total_usage),
-                                tool_call_count,
-                                started_event_id,
-                                limit,
-                            );
-                            return;
-                        }
-                        let preflight = preflight_calls(
-                            &inner,
-                            &unresolved,
-                            &run_id,
-                            &parsed_calls,
-                            run_skills.is_some(),
-                        )
-                        .await;
+                        let preflight =
+                            match reserve_tool_calls(tool_call_count, minimum, tool_call_limit) {
+                                Ok(_) => {
+                                    preflight_calls(
+                                        &inner,
+                                        &unresolved,
+                                        &run_id,
+                                        &parsed_calls,
+                                        run_skills.is_some(),
+                                    )
+                                    .await
+                                }
+                                Err(limit) => {
+                                    let rejection = context_checkpoint(&inner, &request)
+                                        .ok()
+                                        .flatten()
+                                        .and_then(|stored| {
+                                            oversized_read_rejection(&inner, &stored, round)
+                                        });
+                                    let Some(failure) = rejection else {
+                                        emit_limit_reached(
+                                            &inner,
+                                            &request,
+                                            last_response,
+                                            has_usage.then_some(total_usage),
+                                            tool_call_count,
+                                            started_event_id,
+                                            limit,
+                                        );
+                                        return;
+                                    };
+                                    Err(failure)
+                                }
+                            };
                         let skipped = if preflight.is_ok() {
                             repeated_errors
                                 .repeated_reads(&inner, &run_id, &parsed_calls)
@@ -1034,7 +1046,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             Err(failure)
                                 if matches!(
                                     failure.code.as_str(),
-                                    "run_restricted" | "input_schema_violation"
+                                    "run_restricted"
+                                        | "input_schema_violation"
+                                        | "tool_batch_over_budget"
                                 ) =>
                             {
                                 batch_policy::rejected_batch(

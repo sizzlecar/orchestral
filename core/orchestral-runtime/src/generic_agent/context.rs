@@ -100,7 +100,9 @@ impl<'a> RoundTools<'a> {
             };
             // The last step is answer-only. Describe opportunities to request
             // tools, not the number of calls or a guarantee of dispatch.
-            let notices_enabled = final_instruction.is_none()
+            let notices_enabled = (matches!(remaining, Some(1..=2))
+                || matches!(steps_after_this, Some(1..=3)))
+                && final_instruction.is_none()
                 && !definitions.is_empty()
                 && remaining != Some(0)
                 && limits.max_input_tokens.is_none()
@@ -155,7 +157,7 @@ impl<'a> RoundTools<'a> {
             return steps.map(str::to_owned);
         };
         let mut notice = format!(
-            "Remaining tool calls for this run: {calls}. Each call counts separately, including polls. An oversized batch ends the run without executing it."
+            "Remaining tool calls for this run: {calls}. Each call counts separately, including polls. An oversized batch will not run and can end the task."
         );
         let exempt = self
             .definitions

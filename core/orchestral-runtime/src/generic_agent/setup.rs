@@ -271,7 +271,7 @@ pub(super) fn generic_config_digest(
             "runtime_contract_digest": &tools.runtime_contract_digest,
             "command_exit": "noninteractive-observation/v1",
             "repeat_guard": "authorized-read-recheck+undispatched-receipt/v1",
-            "batch_preflight": "effectful-input-schema/v1",
+            "batch_preflight": "effectful-input-schema+bounded-read-correction/v2",
             "run_grant": &tools.run_grant,
             "model_definitions": &tools.model_definitions,
             "workflow": tools

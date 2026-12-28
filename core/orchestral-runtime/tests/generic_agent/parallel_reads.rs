@@ -24,6 +24,32 @@ impl ModelBackend for ReadBatch {
                 })
             }))));
         }
+        let rejected = request
+            .messages
+            .iter()
+            .flat_map(|m| &m.content)
+            .filter_map(|item| match item {
+                ModelContent::ToolResult {
+                    call_id,
+                    result,
+                    is_error: true,
+                } if result["code"] == "tool_batch_over_budget" => Some(call_id.as_str()),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        if !rejected.is_empty() {
+            assert_eq!(rejected, ["echo-call", "next-read"]);
+            assert_eq!(self.0.rounds.fetch_add(1, Ordering::SeqCst), 1);
+            let first =
+                scripted_tool_call(request.request_id.clone(), "retry1", "retry-left", "echo");
+            let second = scripted_tool_call(request.request_id, "retry2", "retry-right", "echo");
+            return Ok(Box::pin(first.take(3).chain(second.map(|event| {
+                event.map(|mut event| {
+                    event.sequence += 3;
+                    event
+                })
+            }))));
+        }
         let results = request
             .messages
             .iter()
@@ -81,6 +107,7 @@ enum Case {
     Serial,
     FirstUnknown,
     Limited,
+    LimitedLastOpportunity,
 }
 
 async fn run_batch(concurrency: ToolConcurrency, idempotency: ToolIdempotency, case: Case) {
@@ -128,8 +155,11 @@ async fn run_batch(concurrency: ToolConcurrency, idempotency: ToolIdempotency, c
     )
     .unwrap();
     let mut spec = run.spec;
-    if case == Case::Limited {
+    if matches!(case, Case::Limited | Case::LimitedLastOpportunity) {
         spec.limits.max_tool_calls = Some(1);
+        if case == Case::LimitedLastOpportunity {
+            spec.limits.max_model_steps = Some(2);
+        }
     }
     let execution = controller
         .start(AgentRunEnvelope::seal(spec).unwrap())
@@ -139,11 +169,15 @@ async fn run_batch(concurrency: ToolConcurrency, idempotency: ToolIdempotency, c
         .wait_for_terminal(&execution.run_id)
         .await
         .unwrap();
-    if case == Case::Limited {
+    if matches!(case, Case::Limited | Case::LimitedLastOpportunity) {
         assert_eq!(view.state.status(), AgentRunStatus::Incomplete);
         // Model-step admission reserves the entire minimum before dispatch.
         assert!(readers.order.lock().unwrap().is_empty());
-        for name in ["echo-call", "next-read"] {
+        assert_eq!(
+            model.0.rounds.load(Ordering::SeqCst),
+            if case == Case::Limited { 2 } else { 1 }
+        );
+        for name in ["echo-call", "next-read", "retry-left", "retry-right"] {
             let key = orchestral_core::tool_effect::ToolEffectKey::new(
                 execution.run_id.clone(),
                 ToolCallId::new(name),
@@ -232,6 +266,16 @@ async fn a_single_remaining_call_rejects_both_reads_before_dispatch() {
         ToolConcurrency::ParallelSafe,
         ToolIdempotency::Pure,
         Case::Limited,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn no_correction_when_only_an_answer_step_remains() {
+    run_batch(
+        ToolConcurrency::ParallelSafe,
+        ToolIdempotency::Pure,
+        Case::LimitedLastOpportunity,
     )
     .await;
 }

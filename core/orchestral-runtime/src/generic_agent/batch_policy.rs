@@ -228,6 +228,73 @@ pub(super) fn batch_argument_failure<'a>(
     Ok(None)
 }
 
+/// Only a first excess made entirely of passive reads may be corrected.
+/// Use the persisted observation and the count *at that boundary* so a new
+/// call ID, a context retry or a restart cannot replenish the opportunity.
+/// This is called on the live path only after the hard batch check fails.
+pub(super) fn oversized_read_rejection(
+    inner: &GenericInner,
+    stored: &StoredGenericAgentRun,
+    round: u64,
+) -> Option<AgentFailure> {
+    let limits = &stored.registration.request.run.spec.limits;
+    let policy = inner.config.continuation;
+    let limit = policy.effective_tool_calls(limits.max_tool_calls)?;
+    let runtime = &inner.tools.as_ref()?.runtime;
+    if policy
+        .effective_model_steps(limits.max_model_steps)
+        .is_some_and(|steps| round.saturating_add(1) >= steps)
+    {
+        // The very last model step cannot issue a smaller batch.
+        return None;
+    }
+    let mut left = None;
+    for record in &stored.records {
+        match &record.payload {
+            GenericCheckpointEvent::LoopBoundaryCommitted {
+                tool_call_count, ..
+            } => {
+                left = limit.checked_sub(*tool_call_count);
+            }
+            GenericCheckpointEvent::ModelAttemptObserved {
+                round: at,
+                observation,
+                ..
+            } if matches!(
+                observation.finish_reason,
+                ModelFinishReason::ToolCalls | ModelFinishReason::Stop
+            ) =>
+            {
+                let remaining = left?;
+                let calls = &observation.tool_calls;
+                if calls.len() as u64 <= remaining {
+                    continue;
+                }
+                if !calls.iter().all(|call| {
+                    consumes_tool_call(&call.name)
+                        && call.name != WORKFLOW_TOOL_NAME
+                        && runtime.observation_only(&call.name)
+                }) {
+                    continue;
+                }
+                if *at != round || remaining == 0 {
+                    return None;
+                }
+                return Some(agent_failure(
+                    "tool_batch_over_budget",
+                    format!(
+                        "Requested {} reads with {remaining} tool calls remaining in this run. Use fewer calls within the budget or answer with any gaps",
+                        calls.len()
+                    ),
+                    false,
+                ));
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 pub(super) fn unknown_tool(name: &str) -> AgentFailure {
     agent_failure(
         "tool_not_found",

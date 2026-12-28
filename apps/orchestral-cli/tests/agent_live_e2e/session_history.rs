@@ -1031,13 +1031,101 @@ fn invalid_tool_arguments_reject_batch_before_writes_and_allow_correction() {
     assert_eq!(journal_files(&workspace, "effect-").len(), 2);
 }
 
+fn paired_reads(first: &str, second: &str) -> FixtureHttpResponse {
+    batch_response(&[
+        (first, "file_read", json!({"path":"left.txt"})),
+        (second, "file_read", json!({"path":"right.txt"})),
+    ])
+}
+
+#[test]
+fn over_budget_reads_allow_one_smaller_batch_without_spending_the_last_call() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("shrink-reads");
+    workspace.disable_exec();
+    workspace.rewrite_config(|config| {
+        config["agent"]["max_tool_calls"] = serde_yaml::to_value(2).unwrap();
+    });
+    fs::write(workspace.path("index.txt"), "look right").unwrap();
+    fs::write(workspace.path("left.txt"), "should not run").unwrap();
+    fs::write(workspace.path("right.txt"), "requested value").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_tool_response("index", "file_read", json!({"path":"index.txt"}))),
+        Box::new(|_| paired_reads("left", "right")),
+        Box::new(|_| openai_tool_response("chosen", "file_read", json!({"path":"right.txt"}))),
+        Box::new(|_| openai_text_response("Done")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "shrink", "Inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    let before = model_tool_result_envelopes(&requests[2].body);
+    assert_eq!(before.len(), 3);
+    assert_eq!(before[0]["result"]["content"], "look right");
+    for rejected in &before[1..] {
+        assert_eq!(rejected["is_error"], true);
+        assert_eq!(rejected["result"]["status"], "rejected");
+        assert_eq!(rejected["result"]["code"], "tool_batch_over_budget");
+    }
+    let after = model_tool_result_envelopes(&requests[3].body);
+    assert_eq!(after.len(), 4);
+    assert_eq!(after[3]["result"]["content"], "requested value");
+    assert_eq!(journal_files(&workspace, "effect-").len(), 2);
+    assert_eq!(run_payload_count(&workspace, "delivery_committed"), 1);
+}
+
+#[test]
+fn over_budget_reads_stop_on_second_attempt_even_with_new_call_ids() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("repeat-reads");
+    workspace.disable_exec();
+    workspace.rewrite_config(|config| {
+        config["agent"]["max_tool_calls"] = serde_yaml::to_value(1).unwrap();
+    });
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| paired_reads("left", "right")),
+        Box::new(|_| paired_reads("new-left", "new-right")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "repeat", "Inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(!result.status.success());
+    assert!(
+        result.stderr_text().contains("ToolCalls"),
+        "{}",
+        result.stderr_text()
+    );
+    assert_eq!(tool_exchanges(&session_records(&workspace)).len(), 1);
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert!(journal_files(&workspace, "effect-").is_empty());
+    assert_eq!(run_payload_count(&workspace, "run_incomplete"), 1);
+    assert_eq!(run_payload_count(&workspace, "delivery_committed"), 0);
+}
+
 #[test]
 fn resume_rebuilds_invalid_batch_rejections_without_dispatching_siblings() {
     let _guard = local_e2e_guard();
-    for (exchange_committed, skill) in [(false, false), (true, false), (false, true), (true, true)]
-    {
+    for (exchange_committed, skill, over_budget) in [
+        (false, false, false),
+        (true, false, false),
+        (false, true, false),
+        (true, true, false),
+        (false, false, true),
+        (true, false, true),
+    ] {
         let workspace = TestWorkspace::new("resume-invalid-batch");
         workspace.disable_exec();
+        if over_budget {
+            workspace.rewrite_config(|config| {
+                config["agent"]["max_tool_calls"] = serde_yaml::to_value(1).unwrap();
+            });
+        }
         if skill {
             fs::create_dir_all(workspace.path("skills/report-builder")).unwrap();
             fs::write(
@@ -1049,6 +1137,9 @@ fn resume_rebuilds_invalid_batch_rejections_without_dispatching_siblings() {
         let target = workspace.path("unexpected.txt");
         let (endpoint, server) = spawn_fixture_http_server(vec![
             Box::new(move |_| {
+                if over_budget {
+                    return paired_reads("left", "right");
+                }
                 batch_response(&[
                     (
                         "create",
@@ -1085,7 +1176,14 @@ fn resume_rebuilds_invalid_batch_rejections_without_dispatching_siblings() {
         for item in rejected {
             assert_eq!(item["is_error"], true);
             assert_eq!(item["result"]["status"], "rejected");
-            assert_eq!(item["result"]["code"], "input_schema_violation");
+            assert_eq!(
+                item["result"]["code"],
+                if over_budget {
+                    "tool_batch_over_budget"
+                } else {
+                    "input_schema_violation"
+                }
+            );
         }
 
         // Keep only genuine journal prefixes. The process may stop on either
