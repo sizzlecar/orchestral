@@ -81,7 +81,7 @@ pub(super) fn discovery(command: &str, exit: i64, stdout: &str, stderr: &str) ->
     report(command, None, exit, stdout, stderr)
 }
 
-fn report(
+pub(super) fn report(
     runner: &str,
     selector: Option<&str>,
     exit: i64,

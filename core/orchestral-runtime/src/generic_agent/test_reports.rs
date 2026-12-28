@@ -163,6 +163,26 @@ impl From<&GenericModelContextTrace> for TestHistory {
 struct PendingTestReports {
     last_receipt: usize,
     unconfirmed: bool,
+    selection: Option<GenericTestSelection>,
+}
+
+impl PendingTestReports {
+    fn covered_by(&self, capture: &VerificationCapture) -> bool {
+        let Some(required) = &self.selection else {
+            return true;
+        };
+        match (required, capture.advisory_selection(false)) {
+            (
+                GenericTestSelection::Cases(expected),
+                Some(GenericTestSelection::Cases(observed)),
+            ) => expected.is_subset(&observed),
+            (
+                GenericTestSelection::Exact(expected),
+                Some(GenericTestSelection::Exact(observed)),
+            ) => *expected == observed,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Default)]
@@ -418,6 +438,17 @@ impl CommandEvidence {
             let pending = self.incomplete.entry(test.command.identity()).or_default();
             pending.last_receipt = self.tests.len() + 1;
             pending.unconfirmed |= unconfirmed;
+            if unconfirmed
+                && DirectTest::classify(DirectTest::report_command(&test.command.cmd), true)
+                    == Some(DirectTest::Unittest)
+            {
+                if let Some(selection) = capture.advisory_selection(true) {
+                    match &mut pending.selection {
+                        Some(required) => required.require_also(selection),
+                        None => pending.selection = Some(selection),
+                    }
+                }
+            }
         }
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
@@ -450,11 +481,9 @@ impl CommandEvidence {
                 // an earlier launch, or with a silent exit.
                 if !capture.is_silent() {
                     self.prior.incomplete.remove(&key);
-                    if self
-                        .incomplete
-                        .get(&key)
-                        .is_some_and(|report| report.last_receipt <= receipts_at_launch)
-                    {
+                    if self.incomplete.get(&key).is_some_and(|report| {
+                        report.last_receipt <= receipts_at_launch && report.covered_by(capture)
+                    }) {
                         self.incomplete.remove(&key);
                     }
                 }
@@ -1621,6 +1650,73 @@ done
         assert_eq!(evidence.issues(), [EMPTY_TEST_REPORT_NOTICE]);
         assert_eq!(evidence.empty_reports().len(), 2);
         assert_eq!(evidence.ambiguous_reports().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn a_masked_failure_needs_the_original_cases_even_for_the_same_command() {
+        let rt = runtime();
+        for cmd in [
+            SUITE,
+            "python3 -B suite.py",
+            "git diff --check && python3 -m unittest -v",
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let key = list_identity(cmd);
+            let sibling = BOTH_PASSED
+                .lines()
+                .skip(1)
+                .collect::<Vec<_>>()
+                .join("\n")
+                .replace("Ran 2 tests", "Ran 1 test")
+                + "\n";
+            let same = sibling.replace("test_remove", "test_add");
+            evidence
+                .observe(&rt, &check("conflict"), &report(0, ONE_FAILED, false))
+                .await;
+            for (id, text) in [("sibling", sibling.as_str()), ("quiet", "OK\n")] {
+                evidence
+                    .observe(&rt, &check(id), &report(0, text, false))
+                    .await;
+                assert_eq!(evidence.issues(), [UNCONFIRMED_TEST_REPORT_NOTICE], "{id}");
+                assert!(evidence.history().incomplete.contains(&key));
+                assert!(!evidence.history().fresh.contains(&key));
+            }
+            evidence
+                .observe(&rt, &check("covered"), &report(0, &same, false))
+                .await;
+            assert!(evidence.issues().is_empty());
+            assert!(evidence.history().fresh.contains(&key));
+        }
+    }
+
+    #[tokio::test]
+    async fn independent_masked_failures_need_a_retry_covering_both_selections() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":SUITE}));
+        let second = ONE_FAILED.replace("test_add", "test_remove");
+        let sibling = BOTH_PASSED
+            .lines()
+            .skip(1)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .replace("Ran 2 tests", "Ran 1 test")
+            + "\n";
+        for (id, text) in [
+            ("first", ONE_FAILED),
+            ("second", second.as_str()),
+            ("partial", sibling.as_str()),
+        ] {
+            evidence
+                .observe(&rt, &check(id), &report(0, text, false))
+                .await;
+            assert_eq!(evidence.issues(), [UNCONFIRMED_TEST_REPORT_NOTICE], "{id}");
+        }
+        evidence
+            .observe(&rt, &check("retry"), &report(0, BOTH_PASSED, false))
+            .await;
+        assert!(evidence.issues().is_empty());
     }
 
     #[tokio::test]
