@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use globset::{GlobBuilder, GlobMatcher};
-use grep_matcher::Matcher;
+use grep_matcher::{Match, Matcher, NoCaptures};
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
 use grep_searcher::{
     BinaryDetection, Searcher, SearcherBuilder, Sink, SinkContext, SinkFinish, SinkMatch,
@@ -803,6 +803,12 @@ fn scan_text(
     let mut selected = text_page::Selection::new(spec.limit);
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let order = sample_order(root, files.iter().map(|file| (file, file.1.as_path())));
+    // Use ripgrep's block search when neither line ending can affect
+    // the pattern. Anchors also exclude LF from the non-matching set.
+    let block_search = spec
+        .matcher
+        .non_matching_bytes()
+        .is_some_and(|bytes| bytes.contains(b'\r') && bytes.contains(b'\n'));
     for (index, (display, path)) in order.into_iter().enumerate() {
         if cancellation.is_cancelled() {
             return BlockingSearch::Cancelled;
@@ -840,7 +846,11 @@ fn scan_text(
             .binary_detection(BinaryDetection::quit(b'\0'))
             .heap_limit(Some(MAX_SEARCH_LINE_BYTES))
             .build();
-        let search_result = searcher.search_reader(&spec.matcher, &mut reader, &mut sink);
+        let search_result = if block_search {
+            searcher.search_reader(&spec.matcher, &mut reader, &mut sink)
+        } else {
+            searcher.search_reader(LogicalLine(&spec.matcher), &mut reader, &mut sink)
+        };
         page.stats.scanned_bytes = page.stats.scanned_bytes.saturating_add(reader.bytes_read);
         match reader.stop {
             Some(ReaderStop::Cancelled) => return BlockingSearch::Cancelled,
@@ -990,12 +1000,15 @@ impl<'a> TextMatchSink<'a> {
                     .filter_map(|line| lines.get(&line))
                     .map(|line| truncate_chars(line, MAX_PREVIEW_CHARS))
                     .collect::<Vec<_>>();
-                let (preview, preview_truncated) =
-                    preview_match(&found.line, found.match_start_byte, found.match_end_byte);
+                // Byte-mode regexes may match part of a UTF-8 code point. Keep
+                // exact byte offsets but render the enclosing characters.
+                let start = found.line.floor_char_boundary(found.match_start_byte);
+                let end = found.line.ceil_char_boundary(found.match_end_byte);
+                let (preview, preview_truncated) = preview_match(&found.line, start, end);
                 let mut hit = json!({
                     "path": path,
                     "line_number": found.line_number,
-                    "column": found.line[..found.match_start_byte].chars().count() + 1,
+                    "column": found.line[..start].chars().count() + 1,
                     "match_start_byte": found.match_start_byte,
                     "match_end_byte": found.match_end_byte,
                     "preview": preview,
@@ -1185,6 +1198,32 @@ impl Read for BoundedSearchReader<'_> {
             }
         }
         Ok(read)
+    }
+}
+
+// With no block-level hints the searcher passes one line at a time
+// without LF. Strip the remaining CR just as the sink does, including
+// for absolute anchors on a file mixing LF and CRLF.
+struct LogicalLine<'a>(&'a RegexMatcher);
+
+impl Matcher for LogicalLine<'_> {
+    type Captures = NoCaptures;
+    type Error = <RegexMatcher as Matcher>::Error;
+
+    fn new_captures(&self) -> Result<NoCaptures, Self::Error> {
+        Ok(NoCaptures::new())
+    }
+
+    fn find_at(&self, line: &[u8], at: usize) -> Result<Option<Match>, Self::Error> {
+        let line = strip_line_terminator(line);
+        if at > line.len() {
+            return Ok(None);
+        }
+        self.0.find_at(line, at)
+    }
+
+    fn is_match(&self, line: &[u8]) -> Result<bool, Self::Error> {
+        self.0.is_match(strip_line_terminator(line))
     }
 }
 

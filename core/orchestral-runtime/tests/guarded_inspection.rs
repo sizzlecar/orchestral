@@ -923,20 +923,108 @@ async fn byte_limited_search_keeps_other_files_and_skips_unaffordable_hits() {
     fs::remove_dir_all(workspace).unwrap();
 }
 
-#[tokio::test]
-async fn text_search_explains_line_boundaries_without_converting_the_query() {
-    let workspace = temp_workspace("line-boundary");
-    fs::write(workspace.join("example"), "alpha\nbeta\nalpha\\nbeta\n").unwrap();
-    let policy = bounds(&workspace, 64 * 1024);
+fn text_search_runtime(
+    workspace: &Path,
+) -> (
+    GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
+    ToolPolicyBounds,
+) {
+    let policy = bounds(workspace, 64 * 1024);
     let runtime = new_runtime(policy.clone());
     runtime
         .register(
             guarded_text_search_descriptor(ToolRestriction {
                 bounds: policy.clone(),
             }),
-            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+            Arc::new(GuardedTextSearchExecutor::new(workspace).unwrap()),
         )
         .unwrap();
+    (runtime, policy)
+}
+
+#[tokio::test]
+async fn text_search_matches_whole_lines_across_mixed_line_endings() {
+    let workspace = temp_workspace("mixed-lines");
+    let contents = "before\r\n状态: ok\r\nnext\n状态: ok\n\r\n状态: ok";
+    fs::write(workspace.join("log"), contents).unwrap();
+    let (runtime, policy) = text_search_runtime(&workspace);
+    for (id, pattern, expected) in [
+        ("anchored", "^状态: ok$", vec![2, 4, 6]),
+        ("absolute", r"\A状态: ok\z", vec![2, 4, 6]),
+        ("multiline", r"(?m)^状态: ok$", vec![2, 4, 6]),
+        ("optional-cr", r"ok\r?$", vec![2, 4, 6]),
+        ("bare-cr", r"ok\r$", vec![]),
+        ("blank", "^$", vec![5]),
+        ("suffix", "ok$", vec![2, 4, 6]),
+    ] {
+        let result = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern": pattern, "context": 1}),
+            )
+            .await,
+        );
+        assert_eq!(result["completeness"], "complete", "{id}: {result}");
+        assert_eq!(result["stats"]["scanned_bytes"], contents.len());
+        let hits = result["matches"].as_array().unwrap();
+        let numbers: Vec<_> = hits
+            .iter()
+            .map(|h| h["line_number"].as_u64().unwrap())
+            .collect();
+        assert_eq!(numbers, expected, "{id}: {result}");
+        if id == "suffix" {
+            assert_eq!(hits[0]["column"], 5);
+            assert_eq!(hits[0]["match_start_byte"], 8);
+            assert_eq!(hits[0]["match_end_byte"], 10);
+            assert_eq!(hits[0]["context_before"], json!(["before"]));
+            assert_eq!(hits[0]["context_after"], json!(["next"]));
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn text_search_byte_patterns_keep_unicode_previews_valid() {
+    let workspace = temp_workspace("byte-pattern");
+    fs::write(
+        workspace.join("sample"),
+        format!("a中b\n{}中b\n", "a".repeat(2500)),
+    )
+    .unwrap();
+    let (runtime, policy) = text_search_runtime(&workspace);
+    for (id, pattern, offset) in [
+        ("lead-byte", r"(?-u:\xE4)", 0),
+        ("inner-byte", r"(?-u:\xB8)", 1),
+    ] {
+        let result = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern": pattern}),
+            )
+            .await,
+        );
+        assert_eq!(result["count"], 2, "{result}");
+        for (hit, prefix) in result["matches"].as_array().unwrap().iter().zip([1, 2500]) {
+            assert_eq!(hit["column"], prefix + 1);
+            assert_eq!(hit["match_start_byte"], prefix + offset);
+            assert_eq!(hit["match_end_byte"], prefix + offset + 1);
+            assert!(hit["preview"].as_str().unwrap().contains('中'));
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn text_search_explains_line_boundaries_without_converting_the_query() {
+    let workspace = temp_workspace("line-boundary");
+    fs::write(workspace.join("example"), "alpha\nbeta\nalpha\\nbeta\n").unwrap();
+    let (runtime, policy) = text_search_runtime(&workspace);
     for (id, pattern, literal) in [
         ("escaped", r"alpha\nbeta", false),
         ("hex", r"alpha\x0Abeta", false),
