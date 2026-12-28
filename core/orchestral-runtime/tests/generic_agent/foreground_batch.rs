@@ -14,13 +14,20 @@ impl GuardedToolExecutor for Commands {
             .lock()
             .unwrap()
             .push(call.call_id.as_str().to_owned());
-        let live = call.arguments["cmd"] == "build";
+        let session = match call.call_id.as_str() {
+            "launch" | "poll-live" | "sample" => Some(42),
+            "launch-other" => Some(43),
+            _ => None,
+        };
         let mut result = json!({
-            "alive": live, "stdout":"", "stderr":"", "wall_time_seconds":0.01,
+            "alive": session.is_some(), "stdout":"", "stderr":"", "wall_time_seconds":0.01,
             "truncated":false, "dropped_bytes":0, "sandbox_backend":"fixture"
         });
-        if live {
-            result["session_id"] = json!(42);
+        if let Some(id) = session {
+            result["session_id"] = json!(id);
+            if call.call_id.as_str() == "sample" {
+                result["output_wait_ms"] = json!(0);
+            }
         } else {
             result["exit_code"] = json!(0);
         }
@@ -31,8 +38,7 @@ impl GuardedToolExecutor for Commands {
 }
 
 struct CommandBatch {
-    background: bool,
-    resubmit: bool,
+    batch: Batch,
     requests: Mutex<Vec<ModelRequest>>,
 }
 
@@ -70,17 +76,45 @@ impl ModelBackend for CommandBatch {
             ]);
         };
         let append = json!({"cmd":"echo done >> log"});
+        let background = json!({"kind":"background","return_after_ms":1});
         match requests.len() {
             1 => {
+                if self.batch == Batch::TwoPolls {
+                    call(
+                        "launch-other",
+                        "exec_command",
+                        json!({"cmd":"lint","session":background}),
+                    );
+                }
                 let mut launch = json!({"cmd":"build"});
-                if self.background {
-                    launch["session"] = json!({"kind":"background","return_after_ms":1});
+                if self.batch == Batch::Background {
+                    launch["session"] = background;
                 }
                 call("launch", "exec_command", launch);
+                if !self.batch.live_poll() {
+                    call("append", "exec_command", append);
+                }
+            }
+            2 if self.batch.live_poll() => {
+                call(
+                    "poll-live",
+                    "write_stdin",
+                    json!({"session_id":42,"wait_mode":"completion","yield_time_ms":60000}),
+                );
+                if self.batch == Batch::TwoPolls {
+                    call("poll-other", "write_stdin", json!({"session_id":43}));
+                } else if self.batch == Batch::VerifySample {
+                    call(
+                        "sample",
+                        "write_stdin",
+                        json!({"session_id":42,"wait_mode":"output"}),
+                    );
+                }
                 call("append", "exec_command", append);
             }
             2 => call("poll", "write_stdin", json!({"session_id":42})),
-            3 if self.resubmit => call("resubmit", "exec_command", append),
+            3 if self.batch.live_poll() => call("poll", "write_stdin", json!({"session_id":42})),
+            3 if self.batch.resubmit() => call("resubmit", "exec_command", append),
             _ => {}
         }
         let reason = if events.is_empty() {
@@ -137,6 +171,21 @@ async fn resubmitted_write_invalidates_the_host_check_after_poll() {
     check_batch(Batch::VerifyBuildThenWrite).await;
 }
 
+#[tokio::test]
+async fn live_completion_poll_skips_the_write_and_preserves_host_verification() {
+    check_batch(Batch::VerifyPoll).await;
+}
+
+#[tokio::test]
+async fn another_session_can_finish_polling_without_releasing_the_write() {
+    check_batch(Batch::TwoPolls).await;
+}
+
+#[tokio::test]
+async fn sampling_more_output_does_not_release_a_pending_exit_or_invalidate_the_check() {
+    check_batch(Batch::VerifySample).await;
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Batch {
     Foreground,
@@ -144,14 +193,32 @@ enum Batch {
     VerifyAppend,
     VerifyBuild,
     VerifyBuildThenWrite,
+    VerifyPoll,
+    VerifySample,
+    TwoPolls,
+}
+
+impl Batch {
+    fn live_poll(self) -> bool {
+        matches!(self, Self::VerifyPoll | Self::TwoPolls | Self::VerifySample)
+    }
+
+    fn resubmit(self) -> bool {
+        matches!(
+            self,
+            Self::Foreground | Self::VerifyAppend | Self::VerifyBuildThenWrite
+        )
+    }
 }
 
 async fn check_batch(batch: Batch) {
     let background = batch == Batch::Background;
-    let resubmit = !matches!(batch, Batch::Background | Batch::VerifyBuild);
     let check = match batch {
         Batch::VerifyAppend => Some("echo done >> log"),
-        Batch::VerifyBuild | Batch::VerifyBuildThenWrite => Some("build"),
+        Batch::VerifyBuild
+        | Batch::VerifyBuildThenWrite
+        | Batch::VerifyPoll
+        | Batch::VerifySample => Some("build"),
         _ => None,
     };
     let launch = workspace_exec_command_descriptor(ToolRestriction {
@@ -167,8 +234,7 @@ async fn check_batch(batch: Batch) {
         recovery_identity_tool_runtime_with_descriptor(bounds.clone(), launch, commands.clone());
     runtime.register(poll, commands.clone()).unwrap();
     let model = Arc::new(CommandBatch {
-        background,
-        resubmit,
+        batch,
         requests: Mutex::default(),
     });
     let mut config = GenericAgentConfig::new("batch-provider", "batch-agent");
@@ -195,8 +261,12 @@ async fn check_batch(batch: Batch) {
     )
     .unwrap()
     .spec;
-    // Only launch, poll, and the single actual append fit in this budget.
-    spec.limits.max_tool_calls = Some(3);
+    // A skipped write must not consume the last poll's budget.
+    spec.limits.max_tool_calls = Some(match batch {
+        Batch::TwoPolls => 5,
+        Batch::VerifySample => 4,
+        _ => 3,
+    });
     let execution = controller
         .start(AgentRunEnvelope::seal(spec).unwrap())
         .await
@@ -205,12 +275,13 @@ async fn check_batch(batch: Batch) {
         .wait_for_terminal(&execution.run_id)
         .await
         .unwrap();
-    let expected: &[&str] = if background {
-        &["launch", "append", "poll"]
-    } else if resubmit {
-        &["launch", "poll", "resubmit"]
-    } else {
-        &["launch", "poll"]
+    let expected: &[&str] = match batch {
+        Batch::TwoPolls => &["launch-other", "launch", "poll-live", "poll-other", "poll"],
+        Batch::VerifySample => &["launch", "poll-live", "sample", "poll"],
+        Batch::VerifyPoll => &["launch", "poll-live", "poll"],
+        Batch::Background => &["launch", "append", "poll"],
+        Batch::VerifyBuild => &["launch", "poll"],
+        _ => &["launch", "poll", "resubmit"],
     };
     assert_eq!(*commands.0.lock().unwrap(), expected);
     if batch == Batch::VerifyBuildThenWrite {
@@ -229,8 +300,9 @@ async fn check_batch(batch: Batch) {
         );
     }
     let requests = model.requests.lock().unwrap();
-    assert_eq!(requests.len(), if resubmit { 4 } else { 3 });
-    let results = requests[1]
+    let extra_round = batch.resubmit() || batch.live_poll();
+    assert_eq!(requests.len(), if extra_round { 4 } else { 3 });
+    let results = requests[if batch.live_poll() { 2 } else { 1 }]
         .messages
         .iter()
         .flat_map(|m| &m.content)
@@ -243,8 +315,22 @@ async fn check_batch(batch: Batch) {
             _ => None,
         })
         .collect::<Vec<_>>();
-    let [("launch", first, false), ("append", next, failed)] = results.as_slice() else {
-        panic!("missing paired results: {results:?}");
+    let [prefix @ .., ("append", next, failed)] = results.as_slice() else {
+        panic!("missing append receipt: {results:?}");
+    };
+    let first = match prefix {
+        [("launch", first, false)] if !batch.live_poll() => first,
+        [.., ("poll-live", first, false)] if batch == Batch::VerifyPoll => first,
+        [.., ("poll-live", first, false), ("sample", _, false)] if batch == Batch::VerifySample => {
+            first
+        }
+        [.., ("poll-live", first, false), ("poll-other", other, false)]
+            if batch == Batch::TwoPolls =>
+        {
+            assert_eq!(other["exit_code"], 0);
+            first
+        }
+        _ => panic!("missing live result: {results:?}"),
     };
     assert_eq!(first["alive"], true);
     assert_eq!(first["session_id"], 42);

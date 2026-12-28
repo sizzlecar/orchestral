@@ -5,7 +5,7 @@ use crate::tool_runtime::{ProcessObservation, VerificationCapture};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ProcessStatus {
-    Running(u64),
+    Running { id: u64, output_wait: bool },
     Exited(i64),
 }
 
@@ -40,7 +40,10 @@ impl ProcessStatus {
             _ => return None,
         };
         match (result.alive, result.exit_code, result.session_id) {
-            (true, None, Some(id)) if id != 0 => Some(Self::Running(id)),
+            (true, None, Some(id)) if id != 0 => Some(Self::Running {
+                id,
+                output_wait: result.output_wait_ms.is_some(),
+            }),
             (false, Some(code), None) => Some(Self::Exited(code)),
             _ => None,
         }

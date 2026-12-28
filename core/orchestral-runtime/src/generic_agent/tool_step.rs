@@ -1,6 +1,6 @@
 use super::process_status::ProcessStatus;
 use super::*;
-use crate::tools::{CommandLaunch, EXEC_COMMAND_ID};
+use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
 
 pub(super) struct ToolBatchRequest<'a> {
     pub(super) skipped: BTreeSet<ToolCallId>,
@@ -178,6 +178,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     let mut tool_results = Vec::with_capacity(parsed_calls.len());
     let mut retained_artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
     let mut failure = None;
+    let mut waiting = BTreeSet::new();
     for (call, arguments) in parsed_calls {
         let internal_activity_evidence = internal_tool_activity_evidence(&call.name, &arguments);
         if completed_reads.is_none() && cancellation.is_cancelled() {
@@ -198,6 +199,24 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             tool_results.push(undispatched_call(call.call_id));
             continue;
         }
+        // Polls of other checks can still drain, even when the previous
+        // session has not exited. Resolve the exact built-in before reserving
+        // credit, and dispatch that same ID below.
+        let passive_poll = if waiting.is_empty() {
+            None
+        } else {
+            if call.name != "write_stdin" || !verification::is_stdin_poll(&arguments) {
+                break;
+            }
+            let Some(tools) = &inner.tools else { break };
+            let Ok(Some(id)) = tools.runtime.resolve_tool_id(&call.name) else {
+                break;
+            };
+            if id.as_str() != WRITE_STDIN_ID {
+                break;
+            }
+            Some(id)
+        };
         if call.name == REQUEST_INPUT_TOOL_NAME {
             if !inner.config.input_requests_enabled {
                 emit_failure(
@@ -462,7 +481,11 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             });
             continue;
         }
-        let tool_id = match tools.runtime.resolve_tool_id(&call.name) {
+        let resolved = match passive_poll {
+            Some(id) => Ok(Some(id)),
+            None => tools.runtime.resolve_tool_id(&call.name),
+        };
+        let tool_id = match resolved {
             Ok(Some(tool_id)) => tool_id,
             Ok(None) => {
                 emit_failure(
@@ -693,7 +716,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     biased;
                     proceed = observe_outcome(
                         reports.as_deref_mut(), tools.runtime.as_ref(),
-                        &invocation, &outcome, serial_suffix,
+                        &invocation, &outcome, serial_suffix, &mut waiting,
                     ) => proceed,
                     _ = cancellation.cancelled() => false,
                     _ = yield_requested.cancelled() => false,
@@ -768,16 +791,21 @@ async fn observe_outcome(
     invocation: &ToolInvocation,
     outcome: &ToolOutcome,
     serial_suffix: bool,
+    waiting: &mut BTreeSet<u64>,
 ) -> bool {
     let foreground = serial_suffix
         && invocation.tool_id.as_str() == EXEC_COMMAND_ID
         && CommandLaunch::parse(&invocation.arguments)
             .is_ok_and(|launch| launch.implicit_foreground(&invocation.arguments));
+    let args = &invocation.arguments;
+    let poll = serial_suffix
+        && invocation.tool_id.as_str() == WRITE_STDIN_ID
+        && verification::is_stdin_poll(args);
     let status = match (reports, outcome) {
         (Some(reports), _) => reports.observe(runtime, invocation, outcome).await,
         // With explicit verification, effects normally wait until delivery
         // for inspection. Only look up a process that gates more dispatch.
-        (None, ToolOutcome::Completed { output }) if foreground => tokio::time::timeout(
+        (None, ToolOutcome::Completed { output }) if foreground || poll => tokio::time::timeout(
             test_reports::IO_BUDGET,
             ProcessStatus::inspect(runtime, output),
         )
@@ -786,9 +814,64 @@ async fn observe_outcome(
         .flatten(),
         _ => None,
     };
+    if poll {
+        let Some(session) = args["session_id"].as_u64() else {
+            return false;
+        };
+        record_poll(waiting, session, args, status);
+    }
     !foreground
         || !matches!(outcome, ToolOutcome::Completed { .. })
         || matches!(status, Some(ProcessStatus::Exited(_)))
+}
+
+fn record_poll(
+    waiting: &mut BTreeSet<u64>,
+    session: u64,
+    args: &serde_json::Value,
+    status: Option<ProcessStatus>,
+) {
+    if matches!(status, Some(ProcessStatus::Exited(_))) {
+        waiting.remove(&session);
+        return;
+    }
+    // Missing or mismatched metadata cannot confirm an exit. An explicit
+    // output sample never starts a wait, even if its artifact is unavailable.
+    let output_wait = matches!(status,
+        Some(ProcessStatus::Running { id, output_wait: true }) if id == session);
+    if verification::completion_poll(args, output_wait) {
+        waiting.insert(session);
+    }
+}
+
+#[cfg(test)]
+mod poll_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn unavailable_output_samples_neither_start_nor_clear_a_wait() {
+        let mut waits = BTreeSet::new();
+        let sample = json!({"session_id":7, "wait_mode":"output"});
+        record_poll(&mut waits, 7, &sample, None);
+        assert!(waits.is_empty());
+        let poll = json!({"session_id":7});
+        record_poll(
+            &mut waits,
+            7,
+            &poll,
+            Some(ProcessStatus::Running {
+                id: 7,
+                output_wait: true,
+            }),
+        );
+        assert!(waits.is_empty());
+        record_poll(&mut waits, 7, &poll, None);
+        record_poll(&mut waits, 7, &sample, None);
+        assert_eq!(waits, BTreeSet::from([7]));
+        record_poll(&mut waits, 7, &sample, Some(ProcessStatus::Exited(1)));
+        assert!(waits.is_empty());
+    }
 }
 
 fn immediate_steer_pending(inner: &GenericInner, run_id: &RunId) -> bool {
