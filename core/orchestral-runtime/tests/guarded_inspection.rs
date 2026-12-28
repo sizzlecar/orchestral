@@ -987,6 +987,31 @@ async fn text_search_matches_whole_lines_across_mixed_line_endings() {
 }
 
 #[tokio::test]
+async fn text_search_does_not_match_between_cr_and_lf() {
+    let workspace = temp_workspace("empty-matches");
+    fs::write(workspace.join("words"), "a\r\na\nab\r\nab\n").unwrap();
+    let (runtime, policy) = text_search_runtime(&workspace);
+    let result = completed(
+        invoke(
+            &runtime,
+            policy,
+            "non-boundary",
+            "orchestral/text_search/v1",
+            json!({"pattern": r"\B"}),
+        )
+        .await,
+    );
+    assert_eq!(result["completeness"], "complete", "{result}");
+    assert_eq!(result["count"], 2, "{result}");
+    for (hit, line) in result["matches"].as_array().unwrap().iter().zip([3, 4]) {
+        assert_eq!(hit["line_number"], line);
+        assert_eq!(hit["match_start_byte"], 1);
+        assert_eq!(hit["match_end_byte"], 1);
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_byte_patterns_keep_unicode_previews_valid() {
     let workspace = temp_workspace("byte-pattern");
     fs::write(

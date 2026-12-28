@@ -803,12 +803,13 @@ fn scan_text(
     let mut selected = text_page::Selection::new(spec.limit);
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let order = sample_order(root, files.iter().map(|file| (file, file.1.as_path())));
-    // Use ripgrep's block search when neither line ending can affect
-    // the pattern. Anchors also exclude LF from the non-matching set.
+    // A zero-width match can occur between CR and LF without consuming
+    // either byte. Keep those patterns on the logical-line path too.
     let block_search = spec
         .matcher
         .non_matching_bytes()
-        .is_some_and(|bytes| bytes.contains(b'\r') && bytes.contains(b'\n'));
+        .is_some_and(|bytes| bytes.contains(b'\r') && bytes.contains(b'\n'))
+        && matches!(spec.matcher.is_match(b""), Ok(false));
     for (index, (display, path)) in order.into_iter().enumerate() {
         if cancellation.is_cancelled() {
             return BlockingSearch::Cancelled;
