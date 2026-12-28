@@ -1,5 +1,7 @@
 use super::*;
+use serde_json::Value;
 use std::borrow::Cow;
+use std::collections::HashMap;
 
 pub(super) fn denied_outcome() -> ToolOutcome {
     ToolOutcome::Rejected {
@@ -408,114 +410,210 @@ fn rejected_calls<'a>(
     }
 }
 
-/// Compare semantic calls and errors, ignoring per-attempt call IDs.
-/// Successful observations, transient failures and new input break a streak.
+/// Compare calls without their per-attempt IDs. A potentially effectful
+/// batch has order-dependent preconditions and must be retried as a unit.
+/// Only preflighted, Host-attested observations can fail independently.
 #[derive(Default)]
 pub(super) struct RepeatedErrors {
-    calls: Vec<(String, serde_json::Value)>,
-    errors: Vec<serde_json::Value>,
-    count: usize,
+    batch: Option<BatchFailure>,
+    reads: HashMap<(String, Value), ReadFailure>,
+}
+
+const MAX_FAILURES: u8 = 3;
+
+struct BatchFailure {
+    calls: Vec<(String, Value)>,
+    errors: Vec<ToolOutcome>,
+    count: u8,
+}
+
+struct ReadFailure {
+    error: ToolOutcome,
+    count: u8,
+}
+
+fn permanent_error(item: &ModelContent) -> Option<ToolOutcome> {
+    let ModelContent::ToolResult {
+        result,
+        is_error: true,
+        ..
+    } = item
+    else {
+        return None;
+    };
+    match serde_json::from_value::<ToolOutcome>(result.clone()).ok()? {
+        error @ (ToolOutcome::Rejected { .. }
+        | ToolOutcome::Failed {
+            retryable: false, ..
+        }) => Some(error),
+        _ => None,
+    }
 }
 
 impl RepeatedErrors {
     pub(super) fn would_repeat(&self, message: &ModelMessage) -> bool {
-        self.count >= 3
-            && tool_arguments(message)
-                .eq(self.calls.iter().map(|(name, args)| (name.as_str(), args)))
+        self.batch.as_ref().is_some_and(|batch| {
+            batch.count >= MAX_FAILURES
+                && tool_arguments(message)
+                    .eq(batch.calls.iter().map(|(name, args)| (name.as_str(), args)))
+        })
     }
 
-    // Only split a batch of Host-attested observations. A writer in either
-    // batch could itself change a later call's precondition. For those
-    // batches keep the original whole-batch stop, even for a changed read.
+    /// None keeps the ordered whole-batch guard. An empty set still marks
+    /// a batch of independent reads, even on the first attempt.
     pub(super) async fn repeated_reads(
         &self,
         inner: &GenericInner,
         run_id: &RunId,
-        calls: &[(PendingModelToolCall, serde_json::Value)],
+        calls: &[(PendingModelToolCall, Value)],
+        repeated_batch: bool,
     ) -> Option<BTreeSet<ToolCallId>> {
-        let mut skipped = BTreeSet::new();
-        if self.count < 3 {
-            return None;
-        }
         let tools = inner.tools.as_ref().filter(|tools| {
-            self.calls
+            calls
                 .iter()
-                .all(|(name, _)| tools.runtime.observation_only(name))
-                && calls
-                    .iter()
-                    .all(|(call, _)| tools.runtime.observation_only(&call.name))
+                .all(|(call, _)| tools.runtime.observation_only(&call.name))
         })?;
-
+        let mut skipped = BTreeSet::new();
+        if !self
+            .reads
+            .values()
+            .any(|failure| failure.count >= MAX_FAILURES)
+        {
+            return Some(skipped);
+        }
         for (call, arguments) in calls {
-            let Some((_, error)) = self
-                .calls
-                .iter()
-                .zip(&self.errors)
-                .find(|((name, args), _)| name == &call.name && args == arguments)
+            let Some(failure) = self
+                .reads
+                .get(&(call.name.clone(), arguments.clone()))
+                .filter(|failure| failure.count >= MAX_FAILURES)
             else {
                 continue;
             };
+            let Ok(Some(tool_id)) = tools.runtime.resolve_tool_id(&call.name) else {
+                continue;
+            };
             let call_id = ToolCallId::new(call.call_id.as_str());
-            if let (Ok(Some(tool_id)), Some(code)) = (
-                tools.runtime.resolve_tool_id(&call.name),
-                error["code"].as_str(),
-            ) {
-                let invocation = ToolInvocation {
-                    run_id: run_id.clone(),
-                    call_id: call_id.clone(),
-                    tool_id,
-                    arguments: arguments.clone(),
+            let invocation = ToolInvocation {
+                run_id: run_id.clone(),
+                call_id: call_id.clone(),
+                tool_id,
+                arguments: arguments.clone(),
+            };
+            // An identical failed batch keeps the original stop rule. Across
+            // different batches require affirmative, fresh Host evidence.
+            let stalled = if repeated_batch {
+                let (ToolOutcome::Rejected { code, .. } | ToolOutcome::Failed { code, .. }) =
+                    &failure.error
+                else {
+                    continue;
                 };
-                if tools
+                !tools
                     .runtime
                     .failed_read_changed(invocation, &tools.run_grant, code)
                     .await
-                {
-                    continue;
-                }
+            } else {
+                tools
+                    .runtime
+                    .confirm_read_failure(invocation, &tools.run_grant, &failure.error)
+                    .await
+            };
+            if stalled {
+                skipped.insert(call_id);
             }
-            skipped.insert(call_id);
         }
         Some(skipped)
     }
 
-    pub(super) fn observe(&mut self, message: &ModelMessage, results: &[ModelContent]) {
-        let mut errors = Vec::new();
-        for item in results {
-            let ModelContent::ToolResult {
-                result,
-                is_error: true,
-                ..
-            } = item
-            else {
-                *self = Self::default();
-                return;
-            };
-            if !matches!(
-                serde_json::from_value::<ToolOutcome>(result.clone()),
-                Ok(ToolOutcome::Rejected { .. }
-                    | ToolOutcome::Failed {
-                        retryable: false,
-                        ..
-                    })
-            ) {
-                *self = Self::default();
-                return;
-            }
-            errors.push(result.clone());
+    pub(super) fn observe(
+        &mut self,
+        message: &ModelMessage,
+        results: &[ModelContent],
+        skipped_reads: Option<&BTreeSet<ToolCallId>>,
+    ) {
+        if !results
+            .iter()
+            .any(|item| matches!(item, ModelContent::ToolResult { is_error: true, .. }))
+        {
+            *self = Self::default();
+            return;
         }
-        let calls: Vec<_> = tool_arguments(message)
+        let errors: Vec<_> = results.iter().map(permanent_error).collect();
+        if let Some(skipped) = skipped_reads {
+            self.observe_reads(message, results, &errors, skipped);
+        } else {
+            self.reads.clear();
+        }
+        let Some(errors) = errors.into_iter().collect::<Option<Vec<_>>>() else {
+            self.batch = None;
+            return;
+        };
+        let calls = tool_arguments(message)
             .map(|(name, args)| (name.to_owned(), args.clone()))
             .collect();
-        if self.calls == calls && self.errors == errors {
-            self.count += 1;
+        if let Some(batch) = self
+            .batch
+            .as_mut()
+            .filter(|b| b.calls == calls && b.errors == errors)
+        {
+            batch.count = batch.count.saturating_add(1);
         } else {
-            *self = Self {
+            self.batch = Some(BatchFailure {
                 calls,
                 errors,
                 count: 1,
-            };
+            });
         }
+    }
+
+    fn observe_reads(
+        &mut self,
+        message: &ModelMessage,
+        results: &[ModelContent],
+        errors: &[Option<ToolOutcome>],
+        skipped: &BTreeSet<ToolCallId>,
+    ) {
+        // Keep only consecutive proposals. Use borrowed keys while grouping
+        // duplicates so successful reads never copy large arguments.
+        let mut round = HashMap::new();
+        for ((key, item), error) in tool_arguments(message).zip(results).zip(errors) {
+            let ModelContent::ToolResult { call_id, .. } = item else {
+                continue;
+            };
+            let suppressed = skipped.contains(&ToolCallId::new(call_id.as_str()));
+            let sample = (error.as_ref(), suppressed);
+            let (first, count) = round.entry(key).or_insert((sample, 0_u8));
+            if *first != sample {
+                // Inconsistent results are not evidence of an unchanged state.
+                *first = (None, false);
+            }
+            *count = count.saturating_add(1);
+        }
+        let mut next = HashMap::new();
+        for ((name, args), ((error, suppressed), count)) in round {
+            if !suppressed && error.is_none() {
+                continue;
+            }
+            let key = (name.to_owned(), args.clone());
+            let prior = self.reads.remove(&key);
+            if suppressed {
+                // Retain the actual failure, never the synthetic skip receipt.
+                if let Some(prior) = prior {
+                    next.insert(key, prior);
+                }
+            } else if let Some(error) = error {
+                let count = prior
+                    .filter(|p| p.error == *error)
+                    .map_or(count, |p| p.count.saturating_add(count));
+                next.insert(
+                    key,
+                    ReadFailure {
+                        error: error.clone(),
+                        count,
+                    },
+                );
+            }
+        }
+        self.reads = next;
     }
 }
 
@@ -536,27 +634,69 @@ mod tests {
         }
     }
 
+    fn error(id: &str, code: &str, retryable: bool) -> ModelContent {
+        ModelContent::ToolResult {
+            call_id: ModelToolCallId::new(id),
+            result: json!({
+                "status": "failed",
+                "code": code,
+                "message": "read failed",
+                "retryable": retryable,
+            }),
+            is_error: true,
+        }
+    }
+
     #[test]
     fn repeated_nonretryable_errors_stop_only_unchanged_batches() {
         let mut guard = RepeatedErrors::default();
         for id in ["a", "b", "c"] {
             let message = call(id, "one");
             assert!(!guard.would_repeat(&message));
-            guard.observe(&message,&[ModelContent::ToolResult {
-                call_id:ModelToolCallId::new(id),
-                result:json!({"status":"failed","code":"missing","message":"file missing","retryable":false}),
-                is_error:true,
-            }]);
+            guard.observe(&message, &[error(id, "missing", false)], None);
         }
         assert!(guard.would_repeat(&call("d", "one")));
         assert!(!guard.would_repeat(&call("d", "two")));
         for _ in 0..5 {
-            guard.observe(&call("d","one"), &[ModelContent::ToolResult {
-                call_id:ModelToolCallId::new("d"),
-                result: json!({"status":"failed","code":"busy","message":"file busy","retryable":true}),
-                is_error:true,
-            }]);
+            guard.observe(&call("d", "one"), &[error("d", "busy", true)], None);
         }
         assert!(!guard.would_repeat(&call("e", "one")));
+    }
+
+    #[test]
+    fn independent_reads_count_only_consecutive_matching_observations() {
+        let mut guard = RepeatedErrors::default();
+        let skipped = BTreeSet::new();
+        let mut message = call("a", "one");
+        message.content.extend(call("b", "one").content);
+        let missing = [error("a", "missing", false), error("b", "missing", false)];
+        guard.observe(&message, &missing, Some(&skipped));
+        let key = ("read".to_owned(), json!({"path": "one"}));
+        assert_eq!(guard.reads[&key].count, 2);
+        guard.observe(
+            &call("c", "one"),
+            &[error("c", "missing", false)],
+            Some(&skipped),
+        );
+        assert_eq!(guard.reads[&key].count, 3);
+        guard.observe(
+            &call("d", "one"),
+            &[error("d", "denied", false)],
+            Some(&skipped),
+        );
+        assert_eq!(guard.reads[&key].count, 1);
+
+        let mixed = [error("a", "missing", false), error("b", "busy", true)];
+        guard.observe(&message, &mixed, Some(&skipped));
+        assert!(guard.reads.is_empty());
+        guard.observe(&message, &missing, Some(&skipped));
+        guard.observe(
+            &call("e", "two"),
+            &[error("e", "missing", false)],
+            Some(&skipped),
+        );
+        assert!(!guard.reads.contains_key(&key));
+        guard.observe(&message, &missing, None);
+        assert!(guard.reads.is_empty());
     }
 }
