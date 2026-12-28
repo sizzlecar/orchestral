@@ -331,3 +331,87 @@ fn repeated_denied_batch_stops_even_when_it_never_reaches_dispatch() {
     );
     assert!(!workspace.path("keep.txt").exists());
 }
+
+#[cfg(unix)]
+#[test]
+fn interrupt_during_a_prompt_exits_without_waiting_for_stdin_eof() {
+    let _guard = local_e2e_guard();
+    for approval in [false, true] {
+        let workspace = TestWorkspace::new("interrupt-prompt");
+        fs::write(workspace.path("keep.txt"), "user data").unwrap();
+        let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(move |_| {
+            if approval {
+                openai_tool_response("cleanup", "exec_command", json!({"cmd":"rm keep.txt"}))
+            } else {
+                openai_tool_response(
+                    "question",
+                    "orchestral_request_input",
+                    json!({"prompt":"Which city?"}),
+                )
+            }
+        })]);
+        workspace.configure_local_openai(&endpoint);
+        let mut child = local_default_agent_command(
+            &workspace,
+            "interrupted",
+            "Inspect the project",
+            true,
+            true,
+        )
+        .args(["--input-mode", "interactive", "--permissions", "auto"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+        // Retain the writer beyond the child's exit. Closing it would mask a
+        // blocked read during runtime shutdown.
+        let writer = child.stdin.take().unwrap();
+        let stderr = child.stderr.take().unwrap();
+        let (updates, receiver) = mpsc::channel();
+        let reader = thread::spawn(move || read_with_updates(stderr, updates));
+        let deadline = Instant::now() + LOCAL_PROCESS_TIMEOUT;
+        loop {
+            let Ok(bytes) =
+                receiver.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            else {
+                let _ = child.kill();
+                let _ = child.wait();
+                panic!(
+                    "expected interactive prompt: {}",
+                    String::from_utf8_lossy(&reader.join().unwrap())
+                );
+            };
+            let text = String::from_utf8_lossy(&bytes);
+            let prompted = if approval {
+                text.contains(APPROVAL_PROMPT) || text.contains(SESSION_APPROVAL_PROMPT)
+            } else {
+                text.contains("Which city?") && text.ends_with("> ")
+            };
+            if prompted {
+                break;
+            }
+        }
+        let status = Command::new("kill")
+            .arg("-INT")
+            .arg(child.id().to_string())
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let status = wait_for_child(&mut child, Duration::from_secs(5));
+        drop(writer);
+        let err = String::from_utf8(reader.join().unwrap()).unwrap();
+        assert!(
+            !status.success() && err.contains("Agent Run cancelled"),
+            "{err}"
+        );
+        assert!(read_all(child.stdout.take().unwrap()).is_empty());
+        assert_eq!(server.join().unwrap().len(), 1);
+        assert_eq!(run_payload_count(&workspace, "run_cancelled"), 1);
+        assert_eq!(run_payload_count(&workspace, "delivery_committed"), 0);
+        assert_eq!(
+            fs::read_to_string(workspace.path("keep.txt")).unwrap(),
+            "user data"
+        );
+    }
+}
