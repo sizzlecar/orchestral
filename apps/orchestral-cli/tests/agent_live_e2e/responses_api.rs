@@ -1096,13 +1096,18 @@ fn empty_length_stop_during_active_work_allows_one_fresh_decision() {
 #[test]
 fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
     let _guard = local_e2e_guard();
-    for (steps, finish) in [
-        (3, "success"),
-        (2, "limit"),
-        (4, "length"),
-        (4, "tool"),
-        (5, "success"),
-        (6, "success"),
+    for (steps, silent, finish) in [
+        (3, false, "success"),
+        (2, false, "limit"),
+        (4, false, "length"),
+        (4, false, "tool"),
+        (5, false, "success"),
+        (6, false, "success"),
+        (4, true, "success"),
+        (3, true, "limit"),
+        (6, true, "length"),
+        (6, true, "tool"),
+        (6, true, "whitespace"),
     ] {
         let workspace = TestWorkspace::new("redraft");
         workspace.disable_exec();
@@ -1122,17 +1127,25 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
                     true,
                 )
             }),
-            Box::new(|_| {
+            Box::new(move |_| {
+                if finish == "whitespace" {
+                    return incomplete_reply(text("blank", "   "));
+                }
                 incomplete_reply(text(
                     "partial-answer",
                     &format!("INCOMPLETE_DRAFT{}", "字".repeat(400)),
                 ))
             }),
         ];
-        if steps > 2 {
+        if silent {
+            handlers.insert(1, Box::new(|_| incomplete_reply(vec![reasoning("silent")])));
+        }
+        let partial = 1 + usize::from(silent);
+        if steps > partial + 1 && finish != "whitespace" {
             handlers.push(Box::new(move |request| {
                 let body = request.body.to_string();
                 assert!(!body.contains("INCOMPLETE_DRAFT"));
+                assert!(!body.contains("opaque-silent"));
                 assert!(!body.contains("opaque-partial-answer"));
                 assert!(body.contains("done.txt"));
                 assert!(body.contains("at most 208 characters"));
@@ -1152,6 +1165,7 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
                 }
             }));
         }
+        let expected = handlers.len();
         let (endpoint, server) = spawn_fixture_http_server(handlers);
         workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
         let output = run_to_completion(
@@ -1171,9 +1185,9 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
             output.stderr_text()
         );
         let requests = server.join().unwrap();
-        assert_eq!(requests.len(), steps.min(3));
-        if let Some(retry) = requests.get(2) {
-            let prior = &requests[1].body;
+        assert_eq!(requests.len(), expected);
+        if let Some(retry) = requests.get(partial + 1) {
+            let prior = &requests[partial].body;
             let retry = &retry.body;
             assert_eq!(prior["tool_choice"], "auto");
             assert_eq!(retry["tool_choice"], "none");
@@ -1183,6 +1197,7 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
             // Everything else, including the original tool result, must match.
             let history = prior["input"].as_array().unwrap().as_slice();
             let expected_notice = match steps {
+                _ if silent => Some("The previous request hit the output limit"),
                 3 => Some("This is your last opportunity to request tools."),
                 4 => Some("You have at most two more responses"),
                 5 => Some("At most three more responses"),

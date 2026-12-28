@@ -285,7 +285,7 @@ pub(super) fn generic_config_digest(
         "agent_id": config.agent_id,
         "system_prompt": config.system_prompt,
         "project_instructions": config.project_instructions,
-        "answer_recovery_contract": "single-recovery+silent-decision+final-step+tool-budget/v14",
+        "answer_recovery_contract": "silent-decision+bounded-text-redraft+final-step+tool-budget/v15",
         "approval_denial_contract": "observation-only-until-next-run/v1",
         "context_projection_contract": "source-positioned-summary+denial+history-retention/v27",
         "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v6",

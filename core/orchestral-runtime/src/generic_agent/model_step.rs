@@ -835,11 +835,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
                         }
-                        // Charge the silent or partial attempt. Allow one
-                        // recovery within the original Run limits.
+                        // A silent decision may be followed by a real but
+                        // truncated draft. Only that progress unlocks a final
+                        // text-only request. Charge every attempt as usual.
                         ModelFinishReason::Length
-                            if output_recovery.is_none()
-                                && tool_calls.is_empty()
+                            if tool_calls.is_empty()
                                 && (tool_call_count > 0
                                     || model_messages
                                         .iter()
@@ -855,7 +855,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     model_step_limit,
                                 )
                                 .is_none()
-                                && batch_policy::first_truncation(&inner, &request, round) =>
+                                && match output_recovery {
+                                    None => batch_policy::first_truncation(&inner, &request, round),
+                                    Some(OutputRecovery::Resume) => !response.trim().is_empty(),
+                                    Some(OutputRecovery::Redraft { .. }) => false,
+                                } =>
                         {
                             if let Err(failure) = commit_loop_boundary(
                                 &inner,
