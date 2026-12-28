@@ -15,6 +15,10 @@
   occur in the same Run. Each warning appears once, even when the Agent
   requests multiple checks in one response.
 
+- Keep a serial batch from reading partial files when a default foreground
+  command outlives its wait. Return the live session and skip unstarted
+  calls so the Agent can poll before continuing.
+
 - Report a low tool budget to the model when context permits. Reject an
   oversized batch before dispatch. For passive reads only, allow one
   correction within the original budget. Rejected reads preserve prior

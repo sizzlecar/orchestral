@@ -478,6 +478,12 @@ Pipelines and redirections still work. The default foreground wait ends on exit,
 after 60 seconds without stdout or stderr, or after 120 seconds in total.
 Host limits and yield requests can end the wait earlier. If the command is
 still running, the result includes its session ID.
+If a default foreground process is still running or its exit is unconfirmed,
+the Host skips the unstarted remainder of that serial batch. Each skipped call
+returns `batch_interrupted`. Poll the existing session before requesting any
+skipped work again. A nonzero exit is still an exit. When a later action
+requires success, check the exit code before requesting it in a separate turn.
+Explicit background and interactive sessions still allow early returns.
 Workdir, permissions and output limits remain separate options.
 
 | Intent | Optional launch argument | Default wait |
