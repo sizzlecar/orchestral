@@ -14,6 +14,15 @@ pub(super) fn is_stdin_poll(args: &Value) -> bool {
     matches!(crate::tools::session_input(args), Ok(None))
 }
 
+// The executor defaults to output mode on a terminal. A short requested
+// wait only limits observation time and does not change the mode.
+pub(super) fn completion_poll(args: &Value, output_wait: bool) -> bool {
+    match args.get("wait_mode") {
+        Some(mode) => mode == "completion",
+        None => !output_wait,
+    }
+}
+
 /// Host-selected command required for delivery in each Run on this provider.
 /// The model sees the command and, when required, its directory. Do not embed secrets.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -193,13 +202,13 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             }
             let key = ToolEffectKey::new(spec.run_id.clone(), ToolCallId::new(call_id.as_str()));
             let effect = tools.runtime.inspect_effect(&key).await;
-            // Only a committed, still-running foreground check stops serial
+            // Only a committed, still-running check or exit poll stops serial
             // dispatch here. Its exact skip receipts can preserve Pending,
             // never establish success or excuse a later exchange.
             if interrupted_suffix && matches!(effect, Ok(None)) && has_skip_receipt(tool, call_id) {
                 continue;
             }
-            interrupted_suffix = false;
+            let was_interrupted = std::mem::take(&mut interrupted_suffix);
             let effect = match effect {
                 Ok(Some(effect)) => effect,
                 // A preflight rejection has no effect record. Only a Host-attested
@@ -278,14 +287,22 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             )
             .await
             {
-                Some(ProcessStatus::Running(session)) => {
+                Some(ProcessStatus::Running {
+                    id: session,
+                    output_wait,
+                }) => {
                     if poll && arguments["session_id"] != session {
                         return Evidence::Unavailable.issue();
                     }
                     interrupted_suffix = verification
-                        && id == EXEC_COMMAND_ID
-                        && CommandLaunch::parse(arguments)
-                            .is_ok_and(|launch| launch.implicit_foreground(arguments));
+                        && if poll {
+                            // A later sample of the same pending session cannot
+                            // release an earlier completion wait in this batch.
+                            was_interrupted || completion_poll(arguments, output_wait)
+                        } else {
+                            CommandLaunch::parse(arguments)
+                                .is_ok_and(|launch| launch.implicit_foreground(arguments))
+                        };
                     live.insert(session);
                     Evidence::Pending(session)
                 }
@@ -331,9 +348,25 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
 
 #[cfg(test)]
 mod tests {
-    use super::{has_skip_receipt, is_stdin_poll, undispatched_call};
+    use super::{completion_poll, has_skip_receipt, is_stdin_poll, undispatched_call};
     use orchestral_core::model_protocol::{ModelContent, ModelMessage, ModelRole, ModelToolCallId};
     use serde_json::json;
+
+    #[test]
+    fn a_short_completion_window_is_distinct_from_an_output_poll() {
+        let args = json!({"session_id": 3, "yield_time_ms": 1});
+        assert!(completion_poll(&args, false));
+        // A terminal defaults to output mode, even without an explicit mode.
+        assert!(!completion_poll(&args, true));
+        assert!(!completion_poll(
+            &json!({"session_id": 3, "wait_mode": "output"}),
+            false
+        ));
+        assert!(completion_poll(
+            &json!({"session_id": 3, "wait_mode": "completion"}),
+            false
+        ));
+    }
 
     #[test]
     fn only_a_unique_exact_undispatched_receipt_matches() {

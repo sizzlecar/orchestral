@@ -234,7 +234,7 @@ pub(super) async fn record_lost_processes(
             match invocation.tool_id.as_str() {
                 EXEC_COMMAND_ID => {
                     match ProcessStatus::inspect(tools.runtime.as_ref(), &output).await {
-                        Some(ProcessStatus::Running(id)) => {
+                        Some(ProcessStatus::Running { id, .. }) => {
                             live.insert(id, (*round, call));
                         }
                         Some(ProcessStatus::Exited(_)) => {}

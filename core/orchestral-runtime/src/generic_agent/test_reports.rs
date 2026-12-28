@@ -678,7 +678,12 @@ impl CommandEvidence {
                 CommandLaunch::parse(args).is_ok_and(|launch| !launch.tty && !launch.stdin_open)
             }
         };
-        if !required && report.is_none() {
+        // A passive poll can still control serial dispatch after interaction
+        // discarded the optional report. Read its guarded wait metadata too.
+        if !required
+            && report.is_none()
+            && !(prior.is_some() && super::verification::is_stdin_poll(args))
+        {
             return None;
         }
 
@@ -711,7 +716,7 @@ impl CommandEvidence {
             self.unconfirmed.remove(&invocation.call_id);
         }
         match status {
-            Some(ProcessStatus::Running(id)) if prior.is_none_or(|p| p == id) => {
+            Some(ProcessStatus::Running { id, .. }) if prior.is_none_or(|p| p == id) => {
                 if required {
                     self.outstanding.insert(id);
                 }

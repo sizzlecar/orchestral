@@ -664,6 +664,8 @@ pub fn tool_permission_decision_digest(
 /// interpreted as status, even if the model-visible result was truncated.
 #[derive(Debug, serde::Deserialize)]
 pub struct ProcessObservation {
+    /// Present for a live output-mode wait, including an implicit terminal poll.
+    pub output_wait_ms: Option<u64>,
     pub alive: bool,
     pub exit_code: Option<i64>,
     pub session_id: Option<u64>,

@@ -504,6 +504,12 @@ use `wait_mode` to choose `completion` or `output` and `yield_time_ms` to set th
 Host limits can shorten either wait. Steer input can return control early without stopping
 or replaying the process.
 
+When a poll waits for exit without sending input or closing stdin, the Host
+can still collect consecutive polls for other sessions in that serial batch.
+If any requested exit remains unconfirmed, the first non-poll call and the
+rest of the batch receive `batch_interrupted`. Poll the remaining sessions
+before requesting skipped work again. An `output` poll alone allows later work.
+
 For a `pipe` session, set `close_stdin` to `true` on the final `write_stdin`
 call when the program reads until EOF. Include any final text in `chars`.
 The call closes only the input stream and waits for exit by default. If the
