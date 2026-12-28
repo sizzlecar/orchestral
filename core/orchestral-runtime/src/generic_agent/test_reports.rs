@@ -86,22 +86,20 @@ pub(super) struct TestReceipt {
     pub(super) kind: ReceiptKind,
     pub(super) earlier: Vec<ModelToolCallId>,
     complete: bool,
-    // A focused failure carries one case identity.
-    // A successful suite carries its exact command and set of test names.
+    // A focused failure carries one case identity. Other named reports
+    // bind the command and complete selection, independently of the exit.
     named: Option<Digest>,
-    // Bounded case identities allow additions to a previously passing suite.
-    passed_cases: BTreeSet<Digest>,
+    // Bounded case identities allow additions when rechecking a suite.
+    selected_cases: BTreeSet<Digest>,
 }
 
 impl TestReceipt {
     fn selection(&self) -> Option<GenericTestSelection> {
         let key = self.named.as_ref()?;
-        Some(if self.exit != 0 {
-            GenericTestSelection::Cases(BTreeSet::from([key.clone()]))
-        } else if self.passed_cases.is_empty() {
+        Some(if self.selected_cases.is_empty() {
             GenericTestSelection::Exact(key.clone())
         } else {
-            GenericTestSelection::Cases(self.passed_cases.clone())
+            GenericTestSelection::Cases(self.selected_cases.clone())
         })
     }
 
@@ -111,8 +109,8 @@ impl TestReceipt {
         self.command == earlier.command
             && (earlier.named.is_none()
                 || self.named == earlier.named
-                || (!earlier.passed_cases.is_empty()
-                    && earlier.passed_cases.is_subset(&self.passed_cases)))
+                || (!earlier.selected_cases.is_empty()
+                    && earlier.selected_cases.is_subset(&self.selected_cases)))
     }
 }
 
@@ -472,12 +470,12 @@ impl CommandEvidence {
         receipts_at_launch: usize,
         capture: &VerificationCapture,
     ) -> Option<Digest> {
-        if self.empty.contains(&test.call) || (test.stale && test.exit != 0) {
+        if self.empty.contains(&test.call) {
             return None;
         }
         let names = capture.named_recheck(&test.command.cmd, test.exit)?;
-        // A late successful poll can describe a pre-edit selection, but
-        // cannot itself refresh any earlier command.
+        // A late poll can describe a pre-edit selection, even on failure.
+        // It cannot itself refresh any earlier command.
         let current_pass = !test.stale && test.exit == 0;
 
         if current_pass && !self.prior.selections.is_empty() {
@@ -535,7 +533,11 @@ impl CommandEvidence {
                     }
                 } else if (test.kind == ReceiptKind::Direct
                     || self.covered.get(&earlier.call) == Some(&names.fingerprint))
-                    && names.settles_failure(key)
+                    && names.settles_failure(
+                        key,
+                        earlier.command == test.command,
+                        &earlier.selected_cases,
+                    )
                     && self.failed.remove(&earlier.call)
                 {
                     self.covered
@@ -544,7 +546,7 @@ impl CommandEvidence {
             }
         }
         let (key, cases) = names.into_selection();
-        test.passed_cases = cases;
+        test.selected_cases = cases;
         Some(key)
     }
 
@@ -966,7 +968,7 @@ impl CommandEvidence {
                                 stale: changed && !empty,
                                 complete: capture.is_complete(),
                                 named: None,
-                                passed_cases: BTreeSet::new(),
+                                selected_cases: BTreeSet::new(),
                             },
                             receipts_at_launch,
                             &capture,
@@ -1856,7 +1858,7 @@ done
             let pass = suite(count);
             evidence.observe(&rt, &run("old"), &pass).await;
             assert!(evidence.tests()[0].named.is_some());
-            assert_eq!(evidence.tests()[0].passed_cases.len(), retained);
+            assert_eq!(evidence.tests()[0].selected_cases.len(), retained);
             let mut next = CommandEvidence::continuing(evidence.history());
             for scope in [&mut evidence, &mut next] {
                 scope.edited();
@@ -2363,6 +2365,127 @@ done
             .await;
         assert!(evidence.history().planning_notice(false, true).is_none());
         assert!(!evidence.needs_review());
+    }
+
+    fn discovery_failure() -> String {
+        ONE_FAILED
+            .replacen(
+                " ... FAIL\n\n",
+                " ... FAIL\ntest_remove (test_items.Items.test_remove) ... ok\n\n",
+                1,
+            )
+            .replace("Ran 1 test", "Ran 2 tests")
+    }
+
+    #[tokio::test]
+    async fn failed_discovery_cannot_be_repaired_by_removing_a_case() {
+        let rt = runtime();
+        let failed = report(1, &discovery_failure(), false);
+        let other = BOTH_PASSED.replace("test_add", "test_additional");
+        let pass = report(0, BOTH_PASSED, false);
+        let wrong = report(0, &other, false);
+        for cmd in [
+            "python3 -B -m unittest -v",
+            "python3 -m unittest discover -v",
+        ] {
+            let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, &run("first"), &failed).await;
+            let next = CommandEvidence::continuing(first.history());
+            for mut evidence in [first, next] {
+                evidence.edited();
+                evidence.observe(&rt, &run("wrong"), &wrong).await;
+                assert!(evidence.needs_review(), "{cmd}");
+                let mut resumed = CommandEvidence::continuing(evidence.history());
+                assert!(resumed.has_prior_failure(), "{cmd}");
+                for scope in [&mut evidence, &mut resumed] {
+                    scope.observe(&rt, &run("restored"), &pass).await;
+                    assert!(!scope.needs_review(), "{cmd}");
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn failed_discovery_completed_after_an_edit_keeps_its_original_scope() {
+        let rt = runtime();
+        let cmd = "python3 -B -m unittest discover -v";
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut first = CommandEvidence::default();
+        first
+            .observe(&rt, &run("start"), &result("", Some(21), false))
+            .await;
+        first.edited();
+        let poll = call("end", WRITE_STDIN_ID, json!({"session_id":21,"chars":""}));
+        first
+            .observe(&rt, &poll, &report(1, &discovery_failure(), false))
+            .await;
+        let next = CommandEvidence::continuing(first.history());
+        let pass = report(0, BOTH_PASSED, false);
+        for mut scope in [first, next] {
+            for (index, args) in [
+                json!({"cmd":"python3 -B -m unittest -v"}),
+                json!({"cmd":cmd, "workdir":"other"}),
+                json!({"cmd":cmd, "sandbox_permissions":"require_escalated"}),
+                json!({"cmd":format!("git diff --check && {cmd}")}),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                scope
+                    .observe(
+                        &rt,
+                        &call(&format!("other-{index}"), EXEC_COMMAND_ID, args),
+                        &pass,
+                    )
+                    .await;
+                assert!(scope.needs_review());
+            }
+            let sibling = BOTH_PASSED.replace("test_add", "test_additional");
+            scope
+                .observe(&rt, &run("sibling"), &report(0, &sibling, false))
+                .await;
+            assert!(scope.needs_review());
+            scope.observe(&rt, &run("retry"), &pass).await;
+            assert!(!scope.needs_review());
+        }
+    }
+
+    #[tokio::test]
+    async fn failed_discovery_keeps_new_failures_alongside_earlier_cases() {
+        let rt = runtime();
+        let run = |id| {
+            call(
+                id,
+                EXEC_COMMAND_ID,
+                json!({"cmd":"python3 -m unittest discover -v"}),
+            )
+        };
+        let initial = BOTH_PASSED.replace("test_add", "test_existing");
+        let mut first = CommandEvidence::default();
+        first
+            .observe(&rt, &run("first"), &report(0, &initial, false))
+            .await;
+        let mut broken = CommandEvidence::continuing(first.history());
+        broken.edited();
+        broken
+            .observe(&rt, &run("failed"), &report(1, &discovery_failure(), false))
+            .await;
+        for partial in [initial.as_str(), BOTH_PASSED] {
+            let mut next = CommandEvidence::continuing(broken.history());
+            next.observe(&rt, &run("subset"), &report(0, partial, false))
+                .await;
+            assert!(next.has_prior_failure());
+            let complete = BOTH_PASSED
+                .replace(
+                    "test_remove (",
+                    "test_existing (test_items.Items.test_existing) ... ok\ntest_remove (",
+                )
+                .replace("Ran 2 tests", "Ran 3 tests");
+            next.observe(&rt, &run("all"), &report(0, &complete, false))
+                .await;
+            assert!(!next.needs_review());
+        }
     }
 
     #[tokio::test]
