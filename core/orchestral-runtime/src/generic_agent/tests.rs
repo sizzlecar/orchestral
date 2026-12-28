@@ -907,10 +907,19 @@ mod context_planning_tests {
             let history = test_reports::TestHistory::default();
             // Grouping independent observations would consume this entire
             // call budget before the suggested edit and check rounds.
-            assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
-                .step_notice(&history)
-                .is_none());
-            assert!(view(1).step_notice(&history).is_some());
+            let early = RoundTools::new(&provider.inner, &req, &defs, 1, 0, None);
+            let two = early.step_notice(&history).expect("two calls left");
+            assert!(two.contains("Remaining tool calls for this run: 2"));
+            assert!(!two.contains("Group independent"));
+            assert!(two.contains(REQUEST_INPUT_TOOL_NAME) && two.contains(SKILL_READ_TOOL_NAME));
+            let one = view(1).step_notice(&history).expect("one call left");
+            assert!(one.contains("Remaining tool calls for this run: 1"));
+            assert!(one.contains("last opportunity"));
+            assert!(
+                RoundTools::new(&provider.inner, &req, &defs[2..], 1, 0, None)
+                    .step_notice(&history)
+                    .is_none()
+            );
             assert!(!view(1)
                 .step_notice(&history)
                 .unwrap()

@@ -54,6 +54,7 @@ pub(super) struct RoundTools<'a> {
     pub(super) definitions: Cow<'a, [ModelToolDefinition]>,
     pub(super) final_instruction: Option<String>,
     notice_steps: Option<u64>,
+    notice_calls: Option<u64>,
     suppressed: bool,
 }
 
@@ -99,19 +100,30 @@ impl<'a> RoundTools<'a> {
             };
             // The last step is answer-only. Describe opportunities to request
             // tools, not the number of calls or a guarantee of dispatch.
+            let notices_enabled = final_instruction.is_none()
+                && !definitions.is_empty()
+                && remaining != Some(0)
+                && limits.max_input_tokens.is_none()
+                && limits.max_cost.is_none()
+                && inner.backend.descriptor().supports_tool_suppression();
             let notice_steps = steps_after_this.filter(|left| {
-                matches!(left, 1..=3)
+                notices_enabled
+                    && matches!(left, 1..=3)
                     && (*left != 3 || remaining.is_none_or(|calls| calls >= 3))
-                    && final_instruction.is_none()
-                    && !definitions.is_empty()
-                    && remaining != Some(0)
-                    && limits.max_input_tokens.is_none()
-                    && limits.max_cost.is_none()
-                    && inner.backend.descriptor().supports_tool_suppression()
+            });
+            // Below the three-call observe/edit/verify budget, even one
+            // ordinary batch can exhaust the entire Run before it executes.
+            let notice_calls = remaining.filter(|calls| {
+                notices_enabled
+                    && matches!(calls, 1..=2)
+                    && definitions
+                        .iter()
+                        .any(|tool| consumes_tool_call(&tool.name))
             });
             return Self {
                 final_instruction,
                 notice_steps,
+                notice_calls,
                 definitions,
                 suppressed: false,
             };
@@ -124,6 +136,7 @@ impl<'a> RoundTools<'a> {
             definitions: Cow::Borrowed(if suppressed { tools } else { &[] }),
             final_instruction,
             notice_steps: None,
+            notice_calls: None,
             suppressed,
         }
     }
@@ -136,7 +149,33 @@ impl<'a> RoundTools<'a> {
             && !self.definitions.is_empty()
     }
 
-    pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<&'static str> {
+    pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
+        let steps = self.model_step_notice(history);
+        let Some(calls) = self.notice_calls else {
+            return steps.map(str::to_owned);
+        };
+        let mut notice = format!(
+            "Remaining tool calls for this run: {calls}. Each call counts separately, including polls. An oversized batch ends the run without executing it."
+        );
+        let exempt = self
+            .definitions
+            .iter()
+            .filter(|tool| !consumes_tool_call(&tool.name))
+            .map(|tool| tool.name.as_str())
+            .collect::<Vec<_>>();
+        if !exempt.is_empty() {
+            notice.push_str(" Exempt from this count: ");
+            notice.push_str(&exempt.join(", "));
+            notice.push('.');
+        }
+        if let Some(steps) = steps {
+            notice.push(' ');
+            notice.push_str(steps);
+        }
+        Some(notice)
+    }
+
+    fn model_step_notice(&self, history: &test_reports::TestHistory) -> Option<&'static str> {
         match self.notice_steps? {
             3 => Some(concat!(
                 "At most three more responses can request tools, including this one. ",
@@ -180,7 +219,7 @@ pub(super) struct ModelContextBudget<'a> {
     pub(super) empty_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
     pub(super) ambiguous_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
     pub(super) final_instruction: Option<&'a str>,
-    pub(super) step_notice: Option<&'static str>,
+    pub(super) step_notice: Option<&'a str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.

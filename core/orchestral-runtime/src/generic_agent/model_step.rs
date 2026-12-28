@@ -213,6 +213,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .map(test_reports::CommandEvidence::history)
             .unwrap_or_default();
+        let step_notice = round_tools.step_notice(&test_history);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -231,7 +232,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             .is_some_and(|r| !r.failed_reports().is_empty()),
                 ),
                 final_instruction: round_tools.final_instruction.as_deref(),
-                step_notice: round_tools.step_notice(&test_history),
+                step_notice: step_notice.as_deref(),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()
