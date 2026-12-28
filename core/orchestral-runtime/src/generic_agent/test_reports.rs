@@ -14,6 +14,10 @@ use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 /// includes command arguments, model text or tool-supplied strings.
 pub const EMPTY_TEST_REPORT_NOTICE: &str = "test_report_empty: An exit-0 command printed a test report with no confirmed passing tests. Do not count that report as a pass.";
 
+/// A complete report contradicts the process status or an exact test
+/// selection was incomplete. This advisory leaves the answer intact.
+pub const UNCONFIRMED_TEST_REPORT_NOTICE: &str = "test_report_unconfirmed: A command exited 0 but reported failures or omitted requested tests. Check the results before relying on a pass.";
+
 // Each capture already has a combined 1 MiB limit. Bound concurrent captures
 // independently of the number of sessions a custom tool runtime permits.
 const MAX_PENDING: usize = 8;
@@ -181,7 +185,12 @@ pub(super) struct CommandEvidence {
 
 impl CommandEvidence {
     pub(super) fn issue(&self) -> Option<&'static str> {
-        (!self.empty.is_empty()).then_some(EMPTY_TEST_REPORT_NOTICE)
+        if !self.empty.is_empty() {
+            return Some(EMPTY_TEST_REPORT_NOTICE);
+        }
+        // Use only this Run's outstanding receipts. Old tool messages retain
+        // their annotations even after a successful retry.
+        (!self.incomplete.is_empty()).then_some(UNCONFIRMED_TEST_REPORT_NOTICE)
     }
 
     pub(super) fn empty_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -1560,6 +1569,46 @@ done
             resumed.history().fresh,
             BTreeSet::from([list_identity(SUITE)])
         );
+    }
+
+    #[tokio::test]
+    async fn only_an_outstanding_conflict_in_this_run_reaches_the_user() {
+        let rt = runtime();
+        let check = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &check("start", SUITE), &result("", Some(81), false))
+            .await;
+        evidence
+            .observe(
+                &rt,
+                &check("conflict", SUITE),
+                &report(0, ONE_FAILED, false),
+            )
+            .await;
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":81}));
+        evidence
+            .observe(&rt, &poll, &result(BOTH_PASSED, None, false))
+            .await;
+        evidence
+            .observe(&rt, &check("other", FOCUS), &report(0, BOTH_PASSED, false))
+            .await;
+        evidence
+            .observe(&rt, &check("silent", SUITE), &report(0, "", false))
+            .await;
+        assert_eq!(evidence.issue(), Some(UNCONFIRMED_TEST_REPORT_NOTICE));
+        assert!(CommandEvidence::continuing(evidence.history())
+            .issue()
+            .is_none());
+        evidence
+            .observe(
+                &rt,
+                &check("recovered", SUITE),
+                &report(0, BOTH_PASSED, false),
+            )
+            .await;
+        assert!(evidence.issue().is_none());
+        assert_eq!(evidence.ambiguous_reports().len(), 1);
     }
 
     #[test]

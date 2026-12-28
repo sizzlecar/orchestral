@@ -163,17 +163,14 @@ pub(super) fn append_test_report_notice(
     entries: &mut Vec<TranscriptEntry>,
     delivery: &AgentDelivery,
 ) {
-    if !crate::agent::has_empty_test_report(delivery) {
+    let Some(notice) = crate::agent::test_report_notice(delivery) else {
         return;
-    }
-    let id = format!("empty-test-report:{}", delivery.run_id);
+    };
+    let id = format!("test-report:{}", delivery.run_id);
     if entries.iter().any(|entry| entry.id.as_ref() == Some(&id)) {
         return;
     }
-    let mut entry = TranscriptEntry::system(format!(
-        "Host warning · {}",
-        orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE
-    ));
+    let mut entry = TranscriptEntry::system(format!("Host warning · {notice}"));
     entry.id = Some(id);
     entries.push(entry);
 }
