@@ -15,11 +15,13 @@
   cover the original named tests to skip draft review. This applies to
   recognized Cargo and verbose unittest reports, including a retry after
   read-only checks. Complete verbose Python test discovery reports now
-  retain the tests that ran, so deleting or replacing a passing test can
-  trigger review even when the command still exits successfully. Discovery
-  cannot clear a focused test failure. Checkpoints carry scoped selection
-  digests. Finish interrupted Runs with the prior binary before upgrading
-  to review evidence v15. Review distinguishes current results from the earlier
+  retain the tests that ran, including suites that start with assertion
+  failures. Deleting or replacing a test can trigger review even when the
+  command now exits successfully. Discovery cannot clear a focused failure.
+  Checkpoints combine unresolved selections and use
+  `GenericTestSelection::ReviewRequired` when a bounded merge is impossible.
+  Finish interrupted Runs with the prior binary before upgrading
+  to review evidence v16. Review distinguishes current results from the earlier
   selection when only the latter is stale.
 
 - A redundant rewrite elsewhere in a patch no longer blocks a repeated
