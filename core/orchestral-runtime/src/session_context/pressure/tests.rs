@@ -990,7 +990,7 @@ async fn soft_summary_failure_keeps_raw_context_and_hard_fallback_records_actual
     };
     assert_eq!(strategy, "deterministic-extractive/fallback:model_timeout");
     assert_eq!(model, None);
-    assert_eq!(version, "10");
+    assert_eq!(version, "11");
 }
 
 #[tokio::test]
