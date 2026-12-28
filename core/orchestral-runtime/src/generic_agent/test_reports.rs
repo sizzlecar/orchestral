@@ -1172,7 +1172,7 @@ impl CommandEvidence {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use orchestral_core::tool_protocol::{
         HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore, ToolId,
@@ -1183,7 +1183,7 @@ mod tests {
     const START: &str = "running 0 te";
     const END: &str = "sts\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
 
-    fn runtime() -> impl AgentToolRuntime {
+    pub(in crate::generic_agent) fn runtime() -> impl AgentToolRuntime {
         crate::GuardedToolRuntime::new(
             HostToolPolicy {
                 bounds: ToolPolicyBounds::default(),
@@ -1197,7 +1197,7 @@ mod tests {
         .unwrap()
     }
 
-    fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
+    pub(in crate::generic_agent) fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
         ToolInvocation {
             call_id: ToolCallId::new(id),
             run_id: RunId::new("run"),
@@ -1206,7 +1206,11 @@ mod tests {
         }
     }
 
-    fn result(text: &str, session: Option<u64>, truncated: bool) -> ToolOutcome {
+    pub(in crate::generic_agent) fn result(
+        text: &str,
+        session: Option<u64>,
+        truncated: bool,
+    ) -> ToolOutcome {
         ToolOutcome::Completed {
             output: ToolOutput::inline(json!({
                 "alive":session.is_some(), "exit_code":session.is_none().then_some(0),
