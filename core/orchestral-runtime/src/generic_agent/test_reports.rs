@@ -2359,6 +2359,78 @@ done
     }
 
     #[tokio::test]
+    async fn unittest_discovery_checks_previous_cases_after_edits_and_resume() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let pass = report(0, BOTH_PASSED, false);
+        let changed = BOTH_PASSED.replace("test_add", "test_additional");
+        for cmd in [
+            "python3 -B -m unittest -v",
+            "python3 -m unittest discover -v",
+            "python -m unittest discover -s tests --verbose",
+        ] {
+            let mut first = CommandEvidence::default();
+            first.observe(&rt, &run("first", cmd), &pass).await;
+            let next = CommandEvidence::continuing(first.history());
+            for mut evidence in [first, next] {
+                evidence.edited();
+                evidence
+                    .observe(&rt, &run("second", cmd), &report(0, &changed, false))
+                    .await;
+                assert!(evidence.needs_review(), "{cmd}");
+                evidence.observe(&rt, &run("third", cmd), &pass).await;
+                assert!(!evidence.needs_review(), "{cmd}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn unittest_discovery_can_recover_the_same_suite_after_an_intervening_failure() {
+        let rt = runtime();
+        let run = |id| {
+            call(
+                id,
+                EXEC_COMMAND_ID,
+                json!({"cmd":"python3 -B -m unittest -v"}),
+            )
+        };
+        let pass = report(0, BOTH_PASSED, false);
+        let mut first = CommandEvidence::default();
+        first.observe(&rt, &run("first"), &pass).await;
+        let mut broken = CommandEvidence::continuing(first.history());
+        broken.edited();
+        broken
+            .observe(&rt, &run("failed"), &report(1, ONE_FAILED, false))
+            .await;
+        let mut fixed = CommandEvidence::continuing(broken.history());
+        fixed.edited();
+        let sibling = BOTH_PASSED.replace("test_add", "test_additional");
+        fixed
+            .observe(&rt, &run("wrong"), &report(0, &sibling, false))
+            .await;
+        assert!(fixed.has_prior_failure());
+        fixed.observe(&rt, &run("correct"), &pass).await;
+        assert!(!fixed.needs_review());
+    }
+
+    #[tokio::test]
+    async fn unittest_discovery_does_not_settle_a_focused_failure() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &run("red", FOCUS), &report(1, ONE_FAILED, false))
+            .await;
+        let pass = report(0, BOTH_PASSED, false);
+        evidence
+            .observe(&rt, &run("broad", "python3 -B -m unittest -v"), &pass)
+            .await;
+        assert!(evidence.needs_review());
+        evidence.observe(&rt, &run("module", SUITE), &pass).await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
     async fn inherited_selection_survives_a_different_or_unrecognized_recheck() {
         let rt = runtime();
         let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
