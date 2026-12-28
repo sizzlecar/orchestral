@@ -4,19 +4,18 @@
 
 ### Generic Agent
 
-- Draft review distinguishes fresh observations from pre-edit results.
-  The reviewer can see an exact test retry after a compact Git status
-  query in the same scope. The combined output supplies context without
-  clearing previous failures or satisfying a required standalone command.
+- The built-in Agent delivers default replies without a private model
+  review or a reserved review step. Failed, empty and stale test reports
+  guide the Agent's next decision. They no longer block delivery on their
+  own. Check the actual commands and test results independently because
+  the model can still misreport a pass. Noninteractive process exits and
+  explicit `--verify` requirements remain enforced by the Host.
 
-- Review can now distinguish a passing rerun from proof that a previously
-  failing assertion passed unchanged. This covers complete, focused Cargo
-  reports when the next primary-workspace edit removes the reported line.
-  A requested expectation change can still be reported accurately. The
-  reviewer receives a flag without additional source text. Other suites,
-  ambiguous locations and edits outside the bounded comparison are not covered.
-  Finish interrupted Runs using the original binary and configuration before
-  upgrading. Edit receipts and the review evidence contract have changed.
+- Back up sessions and finish interrupted Runs with the original binary
+  and configuration before upgrading to answer recovery v13 and context
+  projection v22. Recovery validates historical review records without
+  reissuing requests or delivering a draft based on an old decision.
+  Recheck any results you rely on when resuming an older session.
 
 - A command started with an open pipe can now receive EOF via
   `write_stdin` with `close_stdin: true`. The same call can send the last
@@ -25,18 +24,12 @@
   Finish interrupted runs with the previous binary before upgrading the
   command tool contract.
 
-- After an edit in a later turn, rerunning the same command must still
-  cover the original named tests to skip draft review. This applies to
-  recognized Cargo and verbose unittest reports, including a retry after
-  read-only checks. Complete verbose Python test discovery reports now
-  retain the tests that ran, including suites that start with assertion
-  failures. Deleting or replacing a test can trigger review even when the
-  command now exits successfully. Discovery cannot clear a focused failure.
-  Checkpoints combine unresolved selections and use
-  `GenericTestSelection::ReviewRequired` when a bounded merge is impossible.
-  Finish interrupted Runs with the prior binary before upgrading
-  to review evidence v17. Review distinguishes current results from the earlier
-  selection when only the latter is stale.
+- Track named selections in recognized Cargo and verbose Python unittest
+  reports. After edits, a successful retry that omits an earlier case
+  can leave the earlier result unresolved. Track up to 256 case identities
+  per command and require exact matches for larger selections. Checkpoints
+  retain `GenericTestSelection::ReviewRequired` for unresolved selections
+  that cannot be merged within the limit.
 
 - A redundant rewrite elsewhere in a patch no longer blocks a repeated
   edit uniquely located between two real changes. The surrounding spans
@@ -55,14 +48,6 @@
   inline and 16 KiB ceilings. Finish interrupted Runs with the prior binary
   before upgrading to the new session page contract.
 
-- After an edit, rerunning a command with fewer or different named tests
-  keeps the original selection pending for review in the same Run. This
-  covers recognized Cargo and verbose unittest reports, including delayed
-  background results. Additions can be verified directly for selections
-  of up to 256 cases. Larger selections require an exact match to skip
-  review. Finish interrupted Runs with the prior binary before upgrading
-  to review evidence v12.
-
 - Session searches now show the first matching part of a long payload.
   Use the optional `match_offset` as `offset` without a JSON pointer to
   read from that match. The offset counts bytes in the readable record.
@@ -74,43 +59,12 @@
   no longer takes priority over later tool results from that Run. This
   includes summaries saved after the correction. History and token limits
   are unchanged. Finish interrupted Runs with the old binary before
-  upgrading to context projection v21.
+  upgrading.
 
-- When an answer is withheld after a test check, the CLI and session
-  journal distinguish an explicit rejection from a review timeout,
-  interrupted stream, output limit, invalid verdict or skipped review.
-  Unverified replies still do not count as successful deliveries.
-
-- In a follow-up, a complete named test report after read-only checks
-  can refresh the same previously passing command in the same scope.
-  Earlier failures and incomplete test selections still require review.
-  Finish interrupted runs on the previous binary before upgrading the
-  review evidence contract to v10.
-
-- When a previous test failure is unresolved and a later check has
-  visible results, the reply reviewer compares each claim with the
-  command it names. A separate passing check still cannot clear the
-  earlier failure.
-
-- After an edit, a successful Cargo package run can refresh an earlier
-  passing filter when every selected test and executable still matches.
-  A missing, renamed or additional match still needs review. Finish
-  interrupted runs on the previous binary before upgrading the review
-  evidence contract to v9.
-
-- The agent can reserve time to answer and review when a previously
-  failing Cargo integration test passes in a full target and a second
-  target fails in the same command. Both failures stay on record.
-  Reviews can use earlier output from that process if it is still visible
-  and fits the budget. Results from before an edit cannot verify the
-  edited version. Finish interrupted runs on the original binary before
-  upgrading the review evidence contract to v8.
-
-- Parallel Cargo checks can report that they are waiting for a package
-  cache or build directory lock. These notices at the start of a build
-  no longer hide a complete passing retry from the agent. The same test
-  name and executable must still match. Finish interrupted runs on the
-  previous binary before upgrading the review evidence contract to v7.
+- A complete named test report following read-only checks can update
+  a previously passing result in the same scope. Test matching takes
+  Cargo package and executable identity into account. An older process
+  finishing after an edit cannot verify the edited files.
 
 - Foreground commands that keep printing can wait up to 120 seconds for
   exit. After 60 seconds of silence the agent regains control. Background
@@ -118,11 +72,10 @@
   own limits. Finish interrupted runs with the previous binary before
   switching to command planner v18.
 
-- A complete, broader Cargo or verbose Python unittest recheck can resolve a
-  single named failure within a Run without an extra model request. An edit
-  invalidates the evidence for that case. Partial, skipped, or mismatched
-  results still need review. Finish interrupted Runs on the previous binary
-  before upgrading the review contract.
+- A complete, broader Cargo or verbose Python unittest run can cover
+  a single named failure within the same Run. Partial, skipped or
+  mismatched reports leave the failure unresolved.
+
 - Cargo retries now track the full test name reported by libtest for a
   short filter or `-- --exact`. A renamed sibling cannot clear an observed
   failure just because the same command succeeds.
@@ -141,54 +94,19 @@
   the previous binary before upgrading. Completed sessions retain their
   history. Recheck earlier test results after the planning contract changes.
 
-- When checking a reply about failed tests, include a matching retry after
-  Cargo formatting and bounded excerpts from the same failed report already
-  read this turn. Keep the initial failure and account for the extra evidence
-  before dispatching the existing review.
-- Reserve the last model step for mandatory reply review after an empty
-  or mixed test report, once all commands have settled. The preceding
-  step can deliver a draft without spending the remaining budget on
-  optional tools. Failed or stale checks alone still allow a retry.
-- Check replies about failed or empty tests even when the first invocation
-  starts with a test followed by other commands using `&&`. Track a failed
-  list by the full command. Keep mixed reports visible for review and
-  allow individual results to be described accurately.
 - SDK clients constructing `GenericModelContextTrace` literals must also set
   `ambiguous_test_reports` and `reserve_review_step` (defaulting to an empty
   set and false on older serialized traces).
   Finish interrupted Runs with the original binary before switching versions.
-
-- Keep a broader test report visible to reply review after an empty
-  selection, failed check or edit, even when another command follows
-  the tests with `&&`. Earlier failures take priority. If the optional
-  report exceeds the review budget, use the original receipts alone.
 
 - On Unix the command tool can tell the agent when PATH has only
   `python3` or `nodejs` in place of the usual short name. This hint
   never rewrites the command. Finish interrupted Runs on the original
   binary and environment before changing tool descriptions.
 
-- Let the default reviewer distinguish a passing test suite from a
-  later failure in the same shell command. Keep the nonzero exit and
-  prior failures intact. The optional context never replaces the primary
-  test records.
-
-- Reserve up to 2,048 output tokens for the single test-result review.
-  This includes any reasoning the provider counts before returning a verdict.
-  Smaller model, context, Run and cost limits still apply. A truncated
-  verdict still withholds the draft. Finish interrupted tool Runs on the
-  original binary before upgrading.
-
-- Ask the agent to choose checks that expose the reported bug and look at
-  callers when local tests miss it. When failed or stale tests remain close
-  to the model step limit, remind the agent to allow time for reply review.
-  The limit and available actions stay unchanged. Finish interrupted Runs
-  on the original version before switching to context projection v18.
-
-- Show a later successful command beginning with the same test followed
-  by `&&` to an already pending reply review. The combined output can
-  support an accurate report, but does not clear the recorded failure
-  or replace an explicitly required command.
+- Ask the agent to choose checks that expose the reported bug and look
+  at callers when local tests miss it. Near the model step limit, remind
+  the agent to verify edits and disclose any gaps.
 
 - Show absolute source line numbers for eligible `file_read` pages in the
   OpenAI-compatible default text format. Journals and edit inputs retain
@@ -197,9 +115,8 @@
 
 - Preserve the latest summary from the preceding Run when recent tool
   output competes for space on follow-up. The request, answer, history
-  count and token limits still take priority. The context projection
-  changed to v17. Finish interrupted Runs on the original version
-  before upgrading.
+  count and token limits still take priority. Finish interrupted Runs
+  on the original version before upgrading.
 
 - Wait for a recorded exit for every noninteractive command before delivering
   a default reply. A missing exit leaves the Run incomplete. Check existing
@@ -217,21 +134,13 @@
 - Recognize Python unittest's `NO TESTS RAN` result for a complete report
   with zero tests. Resume interrupted runs on their original binary before
   upgrading because command previews and verification have changed.
-- Surface an empty test report in the delivery issues, stderr and terminal
-  history even without `--verify`. For recognized direct test commands,
-  use at most one additional tool-free model request within the existing
-  budget to check the draft against the results. Withhold an unconfirmed
-  draft. Explicit verification remains independent of this review.
-  The new draft review checkpoint events require an updated runtime.
-  Complete interrupted work on the original version before upgrading.
+- Surface `test_report_empty` in the delivery issues, stderr and terminal
+  history even without `--verify`. A later success preserves the warning.
+  Track direct package test commands such as `npm test`, `npm run test`,
+  `pnpm test`, `yarn test` and `bun test`. Preserve earlier failures across
+  silent optional npm retries. Recognize empty or skipped Node test reports
+  following standard npm test banners.
 
-- Include direct package test commands such as `npm test`, `npm run test`,
-  `pnpm test`, `yarn test` and `bun test` in the default draft review.
-  A failed check or an edit after a successful check can trigger review.
-  A passing run of a different command cannot clear that check's failure.
-  Preserve failures across silent optional npm retries and recognize empty
-  or skipped Node test reports following standard npm test banners.
-  Finish interrupted runs on the original version before upgrading.
 - Ask the model to overlap independent slow checks when safe, collect each
   exit and keep dependent commands sequential. The default instructions have
   changed. Resume interrupted runs with their original configuration.

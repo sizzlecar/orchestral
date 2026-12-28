@@ -1349,67 +1349,91 @@ fn truncated_followup_without_tool_evidence_stops_at_the_provider_limit() {
 
 #[cfg(unix)]
 #[test]
-fn failed_check_leaves_room_for_a_review_without_disabling_tools() {
+fn failed_and_empty_checks_leave_the_last_tool_opportunity_available() {
     use std::os::unix::fs::PermissionsExt;
 
     let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("review-window");
-    ws.rewrite_config(|config| {
-        config["agent"]["max_model_steps"] = serde_yaml::to_value(4).unwrap();
-    });
-    let script = ws.path("checks");
-    fs::write(&script, "#!/bin/sh\necho failed-check >&2\nexit 1\n").unwrap();
-    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
-    let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(|_| {
-            reply(
-                call(
-                    "test",
-                    "exec_command",
-                    json!({"cmd":"./checks --exact selected"}),
-                ),
+    for (exit, answer) in [
+        (1, "The check failed."),
+        (0, "The filter selected no tests."),
+    ] {
+        let ws = TestWorkspace::new("test-step-budget");
+        ws.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(4).unwrap();
+        });
+        let script = ws.path("checks");
+        let body = if exit == 0 {
+            "#!/bin/sh\necho 'running 0 tests'\necho\necho 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s'\n"
+        } else {
+            "#!/bin/sh\necho failed-check >&2\nexit 1\n"
+        };
+        fs::write(&script, body).unwrap();
+        fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+        fs::write(ws.path("details"), "last inspection").unwrap();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                reply(
+                    call(
+                        "test",
+                        "exec_command",
+                        json!({"cmd":"./checks --exact selected"}),
+                    ),
+                    true,
+                )
+            }),
+            Box::new(|_| reply(call("inspect", "exec_command", json!({"cmd":"pwd"})), true)),
+            Box::new(|_| {
+                reply(
+                    call("details", "file_read", json!({"path":"details"})),
+                    true,
+                )
+            }),
+            Box::new(move |_| reply(text("final", answer), false)),
+        ]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(
+                &ws,
+                "step-budget",
+                "Check the workspace and report the result",
                 true,
-            )
-        }),
-        Box::new(|_| reply(call("inspect", "exec_command", json!({"cmd":"pwd"})), true)),
-        Box::new(|_| reply(text("draft", "The check failed."), true)),
-        Box::new(|req| reply(text("verdict", "ALLOW"), req.body["stream"] == true)),
-    ]);
-    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    let output = run_to_completion(
-        local_default_agent_command(
-            &ws,
-            "review",
-            "Check the workspace and report the result",
-            true,
-            true,
-        ),
-        LOCAL_PROCESS_TIMEOUT,
-    );
-    let requests = server.join().unwrap();
-    assert!(output.status.success(), "{}", output.stderr_text());
-    assert_eq!(output.stdout_text().trim(), "The check failed.");
-    assert_eq!(requests.len(), 4);
-    for (i, expected) in [(1, "answer next"), (2, "answer now")] {
-        let request = &requests[i].body;
-        assert!(!request["tools"].as_array().unwrap().is_empty());
-        assert_ne!(request["tool_choice"], "none");
-        let messages = request["input"].as_array().unwrap();
-        assert!(!messages.iter().any(|m| {
-            m["role"] == "system"
-                && m["content"]
-                    .as_str()
-                    .is_some_and(|s| s.contains("reported symptom"))
-        }));
-        let message = messages.last().unwrap();
-        assert_eq!(message["role"], "system");
-        let notice = message["content"].as_str().unwrap();
-        assert!(
-            notice.contains("review step") && notice.contains(expected),
-            "{notice}"
+                true,
+            ),
+            LOCAL_PROCESS_TIMEOUT,
         );
+        let requests = server.join().unwrap();
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
+        assert_eq!(requests.len(), 4);
+        for (index, request) in requests.iter().enumerate() {
+            let body = &request.body;
+            assert!(!body["tools"].as_array().unwrap().is_empty());
+            assert_eq!(
+                body["tool_choice"],
+                if index == 3 { "none" } else { "auto" }
+            );
+            let input = body["input"].as_array().unwrap();
+            assert!(!input.iter().any(|m| {
+                m["role"] == "system"
+                    && m["content"].as_str().is_some_and(|s| {
+                        s.contains("review step")
+                            || s.contains("reserved for review")
+                            || s.contains("reported symptom")
+                    })
+            }));
+        }
+        let check = requests[1].body["input"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["type"] == "function_call_output" && m["call_id"] == "test")
+            .unwrap();
+        let result = tool_content::decode_tool_envelope(check["output"].as_str().unwrap());
+        assert_eq!(result["result"]["exit_code"], exit);
+        assert_eq!(result["result"].get("test_notice").is_some(), exit == 0);
+        assert!(requests[3].body["input"]
+            .to_string()
+            .contains("last inspection"));
+        assert_eq!(tool_exchanges(&session_records(&ws)).len(), 3);
     }
-    let review = &requests[3].body;
-    assert!(review["tools"].is_null() || review["tools"] == json!([]));
-    assert!(review["input"].to_string().contains("failed-check"));
 }

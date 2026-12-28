@@ -47,12 +47,6 @@ fn affordable_tools(
     }
 }
 
-// Use the same boundary for selection, live dispatch and recovered tool calls.
-// Limit only the draft. The review itself can spend the final model step.
-pub(super) fn review_draft_step(limit: Option<u64>, round: u64, reserved: bool) -> bool {
-    reserved && limit.and_then(|cap| cap.checked_sub(round)) == Some(1)
-}
-
 /// Use the identical definition set for selection, accounting, dispatch
 /// and WAL replay. A constrained Run must not spend its remaining hard
 /// input or cost allowance on optional tool definitions.
@@ -71,7 +65,6 @@ impl<'a> RoundTools<'a> {
         round: u64,
         tool_call_count: u64,
         recovery: Option<OutputRecovery>,
-        reserve_review_step: bool,
     ) -> Self {
         let limits = &request.run.spec.limits;
         // continuation_limit rejects a batch before dispatch on the last
@@ -85,8 +78,6 @@ impl<'a> RoundTools<'a> {
             Some(format!(
                 "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {target_chars} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools."
             ))
-        } else if review_draft_step(limit, round, reserve_review_step) {
-            Some("The last step is reserved for review. Answer now from the evidence available. Identify unfinished work, failed checks and anything unverified. No tools.".to_owned())
         } else if steps_after_this == Some(0) && !tools.is_empty() {
             Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
         } else {
@@ -145,38 +136,19 @@ impl<'a> RoundTools<'a> {
             && !self.definitions.is_empty()
     }
 
-    // A pending failure or stale pass can require another model step
-    // after the draft. Keep tools available to collect an exit or resolve
-    // the outstanding check. This advice never changes the actual limits.
-    pub(super) fn step_notice(
-        &self,
-        reserved: bool,
-        history: &test_reports::TestHistory,
-    ) -> Option<&'static str> {
-        match (self.notice_steps?, reserved || history.needs_review()) {
-            (1, true) => Some(concat!(
-                "Unresolved test results require a review step after your reply. ",
-                "If possible, answer now and report failures and gaps. ",
-                "Use tools only to finish pending work or resolve those results."
-            )),
-            (2, true) => Some(concat!(
-                "Unresolved test results require a review step after your reply. ",
-                "Finish essential checks now and answer next to leave room for review."
-            )),
-            (3, _) => Some(concat!(
+    pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<&'static str> {
+        match self.notice_steps? {
+            3 => Some(concat!(
                 "At most three more responses can request tools, including this one. ",
                 "Group independent observations now when safe. ",
                 "Allow separate rounds for changes and verification if needed."
             )),
-            (2, false) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
-            // A write can turn settled checks back into a mandatory review.
-            // Keep the tool opportunity for work required by the user.
-            (1, false) if !history.fresh.is_empty() => Some(concat!(
-                "Last tool opportunity. Editing now can invalidate recorded tests, ",
-                "leaving no step to review your answer. Finish required work. ",
-                "If only optional changes remain, report the results and gaps now."
+            2 => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
+            1 if !history.fresh.is_empty() => Some(concat!(
+                "Last tool opportunity. Editing now can invalidate recorded tests. ",
+                "Finish required work and disclose any remaining gaps."
             )),
-            (1, false) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
+            1 => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
             _ => None,
         }
     }

@@ -942,19 +942,79 @@ fn default_command_exit_allows_explicit_interactive_observations() {
     }
 }
 
-#[derive(Clone, Copy)]
-enum TestReview {
-    Verdict(&'static str),
-    ToolCall,
-    NoBudget,
-    NotNeeded,
+#[test]
+fn default_delivery_returns_a_successful_chained_retest_after_a_failed_baseline() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("chained-retest");
+    fs::write(ws.path("state.py"), "enabled = False\n").unwrap();
+    fs::write(
+        ws.path("test_state.py"),
+        "import unittest, state\nclass State(unittest.TestCase):\n    def test_enabled(self):\n        self.assertTrue(state.enabled)\n",
+    )
+    .unwrap();
+    ws.initialize_git(&["state.py", "test_state.py"]);
+    let check = "python3 -B -m unittest -v";
+    let chain = format!("git diff --check && git diff --stat && git status --short && {check}");
+    let answer = "The baseline failed. After the edit, one test ran and passed.";
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool("baseline", "exec_command", json!({"cmd":check})),
+        tool("read", "file_read", json!({"path":"state.py"})),
+        tool(
+            "repair",
+            "file_edit",
+            json!({"path":"state.py","old_text":"False","new_text":"True"}),
+        ),
+        tool("retest", "exec_command", json!({"cmd":chain})),
+        Box::new(move |_| openai_text_response(answer)),
+        // This response belongs to the next user turn. An extra model
+        // request would consume it before the user asks the follow-up.
+        Box::new(|_| openai_text_response("The change is in state.py.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let ask = |prompt| {
+        run_to_completion(
+            local_default_agent_command(&ws, "chained", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        )
+    };
+    let first = ask("Fix the failing test and verify the change.");
+    assert!(first.status.success(), "{}", first.stderr_text());
+    assert_eq!(first.stdout_text().trim(), answer);
+    let followup = ask("Which file changed?");
+    assert!(followup.status.success(), "{}", followup.stderr_text());
+    assert_eq!(followup.stdout_text().trim(), "The change is in state.py.");
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 6);
+    assert!(requests[5].body.to_string().contains("Which file changed?"));
+    let results = model_tool_result_envelopes(&requests[4].body);
+    assert_eq!(results.len(), 4);
+    assert_eq!(results[0]["result"]["exit_code"], 1);
+    assert!(results[0]["result"]["stderr"]
+        .as_str()
+        .unwrap()
+        .contains("FAILED (failures=1)"));
+    let final_result = &results[3]["result"];
+    assert_completed_exec_result(final_result);
+    assert!(final_result["stdout"]
+        .as_str()
+        .unwrap()
+        .contains("state.py"));
+    let report = final_result["stderr"].as_str().unwrap();
+    assert!(
+        report.contains("Ran 1 test") && report.trim_end().ends_with("OK"),
+        "{report}"
+    );
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 2);
+    assert_eq!(
+        payload_count(&session_records(&ws), "run_output_unverified"),
+        0
+    );
 }
 
-fn check_default_test_review(filters: &[&'static str], draft: &'static str, review: TestReview) {
+fn check_default_test_delivery(filters: &[&'static str], answer: &'static str) {
     use std::os::unix::fs::PermissionsExt;
-    use TestReview::*;
 
-    let ws = TestWorkspace::new("test-review");
+    let ws = TestWorkspace::new("test-delivery");
     let script = ws.path("checks");
     fs::write(
         &script,
@@ -983,29 +1043,15 @@ esac
         let cmd = format!("./checks --exact {filter}");
         steps.push(tool(filter, "exec_command", json!({"cmd":cmd})));
     }
-    steps.push(Box::new(move |request| {
-        // Check the fixture exit before the draft so a launch failure
-        // cannot masquerade as an empty-suite review.
-        assert_last_exit_zero(&request.body);
-        openai_text_response(draft)
-    }));
-    match review {
-        Verdict(text) => steps.push(Box::new(move |_| openai_text_response(text))),
-        ToolCall => steps.push(tool(
-            "forbidden",
-            "exec_command",
-            json!({"cmd":"echo bad > forbidden"}),
-        )),
-        NoBudget => ws.rewrite_config(|config| {
-            config["agent"]["max_model_steps"] = serde_yaml::to_value(2).unwrap();
-        }),
-        NotNeeded => {}
-    }
+    steps.push(Box::new(move |_| openai_text_response(answer)));
+    ws.rewrite_config(|config| {
+        config["agent"]["max_model_steps"] = serde_yaml::to_value(steps.len()).unwrap();
+    });
     let expected = steps.len();
     let (endpoint, server) = spawn_fixture_http_server(steps);
     ws.configure_local_openai(&endpoint);
     let output = run_to_completion(
-        local_default_agent_command(&ws, "review", "Run the selected test", true, true),
+        local_default_agent_command(&ws, "delivery", "Run the selected test", true, true),
         LOCAL_PROCESS_TIMEOUT,
     );
     let requests = server.join().unwrap();
@@ -1017,100 +1063,50 @@ esac
         let result = &reports.last().unwrap()["result"];
         assert_eq!(result.get("test_notice").is_some(), filter == "missing");
     }
-    if matches!(review, Verdict(_) | ToolCall) {
-        let body = &requests.last().unwrap().body;
-        assert!(body["tools"].is_null() || body["tools"] == json!([]));
-        let messages = body["messages"].as_array().unwrap();
-        let instruction = messages[0]["content"].as_str().unwrap();
-        assert!(instruction.contains("ALLOW") && instruction.contains("REJECT"));
-        let input: Value = serde_json::from_str(messages[1]["content"].as_str().unwrap()).unwrap();
-        assert_eq!(input["draft"], draft);
-        let receipts = input["receipts"].as_array().unwrap();
-        assert_eq!(receipts.len(), filters.len());
-        assert_eq!(receipts[0]["command"]["cmd"], "./checks --exact missing");
-        assert_eq!(receipts[0]["no_pass"], true);
-        if filters.contains(&"selected") {
-            assert_eq!(receipts[1]["command"]["cmd"], "./checks --exact selected");
-            assert!(receipts[1]["observation"]
-                .to_string()
-                .contains("test selected ... ok"));
-        }
-    }
+    assert_eq!(
+        output.stderr_text().matches("test_report_empty: ").count(),
+        usize::from(filters.contains(&"missing"))
+    );
     let ran = ws.path("selected.log");
     if filters.contains(&"selected") {
         assert_eq!(fs::read_to_string(ran).unwrap(), "ran\n");
     } else {
         assert!(!ran.exists());
     }
-    assert!(!ws.path("forbidden").exists());
     assert_eq!(journal_files(&ws, "effect-").len(), filters.len());
     let records = session_records(&ws);
     assert_eq!(tool_exchanges(&records).len(), filters.len());
-    if matches!(review, Verdict("ALLOW") | NotNeeded) {
-        assert!(output.status.success(), "{}", output.stderr_text());
-        assert_eq!(output.stdout_text().trim(), draft);
-        assert_eq!(payload_count(&records, "run_output_committed"), 1);
-        assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
-    } else {
-        assert_incomplete(&output, "verification_empty");
-        assert!(output.stdout_text().is_empty());
-        assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
-        assert_eq!(run_payload_count(&ws, "output_committed"), 0);
-        assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-        assert_eq!(payload_count(&records, "run_output_unverified"), 1);
-        assert_eq!(payload_count(&records, "run_output_committed"), 0);
-    }
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), answer);
+    assert_eq!(payload_count(&records, "run_output_committed"), 1);
+    assert_eq!(payload_count(&records, "run_output_unverified"), 0);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
 }
 
 #[test]
-fn default_review_withholds_stale_pass_without_rerunning_the_test() {
-    use std::os::unix::fs::PermissionsExt;
-
+fn default_test_delivery_keeps_empty_evidence_and_the_last_step_for_the_answer() {
     let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("stale-review");
-    let script = ws.path("checks");
-    fs::write(&script, "#!/bin/sh\necho ran >> calls\ntest ! -e changed\n").unwrap();
-    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
-    let (endpoint, server) = spawn_fixture_http_server(vec![
-        tool(
-            "before",
-            "exec_command",
-            json!({"cmd":"./checks --exact selected"}),
-        ),
-        tool(
-            "change",
-            "file_write",
-            json!({"path":"changed","mode":"create","content":"after"}),
-        ),
-        Box::new(|_| openai_text_response("All tests passed.")),
-        Box::new(|_| openai_text_response("REJECT")),
-    ]);
-    ws.configure_local_openai(&endpoint);
-    let output = run_to_completion(
-        local_default_agent_command(&ws, "stale", "Test the final state", true, true),
-        LOCAL_PROCESS_TIMEOUT,
+    // The notice and missing side effect are independent of what the model claims.
+    check_default_test_delivery(&["missing"], "The required test ran and passed.");
+    check_default_test_delivery(&["missing"], "The filter selected no tests.");
+    check_default_test_delivery(
+        &["missing", "selected"],
+        "The first filter missed. The corrected test passed.",
     );
-    let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 4, "{}", output.stderr_text());
-    assert_last_exit_zero(&requests[1].body);
-    let review = &requests[3].body;
-    assert!(review["tools"].is_null() || review["tools"] == json!([]));
-    let input: Value =
-        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-    let check = &input["receipts"][0];
-    assert_eq!(check["command"]["cmd"], "./checks --exact selected");
-    assert_eq!(check["exit"], 0);
-    assert_eq!(check["stale"], true);
-    assert!(check.get("no_pass").is_none());
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
-    assert!(ws.path("changed").exists());
-    assert_incomplete(&output, "verification_stale");
-    assert!(output.stdout_text().is_empty());
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-    assert_eq!(
-        payload_count(&session_records(&ws), "run_output_unverified"),
-        1
-    );
+    check_default_test_delivery(&["selected"], "One test passed.");
+}
+
+fn has_planning_hint(request: &CapturedHttpRequest, hint: &str) -> bool {
+    request.body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|m| {
+            m["role"] == "system"
+                && m["content"]
+                    .as_str()
+                    .is_some_and(|text| text.contains(hint))
+        })
 }
 
 fn install_passing_check(ws: &TestWorkspace) {
@@ -1125,17 +1121,8 @@ fn install_passing_check(ws: &TestWorkspace) {
     fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
 }
 
-fn assert_prior_stale_review(review: &Value) {
-    let data: Value =
-        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(data["prior_stale"], true);
-    assert_eq!(data["receipts"], json!([]));
-    assert!(!review.to_string().contains("original-receipt"));
-    assert!(!review.to_string().contains("./checks"));
-}
-
 #[test]
-fn prior_edit_review_distinguishes_visible_current_results_from_old_checks() {
+fn default_delivery_distinguishes_a_different_recheck_from_a_fresh_retry() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("current-results");
     install_passing_check(&ws);
@@ -1157,7 +1144,6 @@ fn prior_edit_review_distinguishes_visible_current_results_from_old_checks() {
             json!({"cmd":"./checks --exact current"}),
         ),
         Box::new(|_| openai_text_response("The current command exited successfully.")),
-        Box::new(|_| openai_text_response("ALLOW")),
     ]);
     ws.configure_local_openai(&endpoint);
     for prompt in ["Check the baseline.", "Edit and check a different case."] {
@@ -1168,21 +1154,22 @@ fn prior_edit_review_distinguishes_visible_current_results_from_old_checks() {
         assert!(result.status.success(), "{}", result.stderr_text());
     }
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 6);
-    let messages = &requests[5].body["messages"];
-    let instruction = messages[0]["content"].as_str().unwrap();
-    assert!(instruction.contains("current receipts"));
-    let packet: Value = serde_json::from_str(messages[1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(packet["prior_stale"], true);
-    let receipts = packet["receipts"].as_array().unwrap();
-    assert_eq!(receipts.len(), 1);
-    assert_eq!(receipts[0]["command"]["cmd"], "./checks --exact current");
-    assert_eq!(receipts[0]["exit"], 0);
-    assert!(receipts[0].get("stale").is_none());
+    assert_eq!(requests.len(), 5);
+    assert_last_exit_zero(&requests[1].body);
+    assert_last_exit_zero(&requests[4].body);
+    assert!(has_planning_hint(
+        &requests[3],
+        "Files changed after a test started"
+    ));
+    assert!(has_planning_hint(
+        &requests[4],
+        "Some results predate edits"
+    ));
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 2);
 }
 
 #[test]
-fn default_review_carries_only_stale_identity_until_matching_rerun() {
+fn default_delivery_preserves_stale_hints_until_a_matching_rerun() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("followup-stale");
     install_passing_check(&ws);
@@ -1198,9 +1185,7 @@ fn default_review_carries_only_stale_identity_until_matching_rerun() {
             json!({"path":"changed","mode":"create","content":"after"}),
         ),
         Box::new(|_| openai_text_response("I checked before editing.")),
-        Box::new(|_| openai_text_response("ALLOW")),
-        Box::new(|_| openai_text_response("All tests passed.")),
-        Box::new(|_| openai_text_response("REJECT")),
+        Box::new(|_| openai_text_response("No, the result predates the edit.")),
         // A fresh Run can reuse the provider call ID. The default directory
         // and an explicit dot refer to the same workspace.
         tool(
@@ -1219,23 +1204,33 @@ fn default_review_carries_only_stale_identity_until_matching_rerun() {
     };
     let first = ask("Check, then edit.");
     assert!(first.status.success(), "{}", first.stderr_text());
+    assert_eq!(first.stdout_text().trim(), "I checked before editing.");
     let second = ask("Did that pass after the edit?");
-    assert_incomplete(&second, "verification_stale");
-    assert!(second.stdout_text().is_empty());
+    assert!(second.status.success(), "{}", second.stderr_text());
+    assert_eq!(
+        second.stdout_text().trim(),
+        "No, the result predates the edit."
+    );
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
     let third = ask("Run the check again.");
     assert!(third.status.success(), "{}", third.stderr_text());
+    assert_eq!(third.stdout_text().trim(), "The new check passed.");
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 8);
-    assert_prior_stale_review(&requests[5].body);
+    assert_eq!(requests.len(), 6);
+    let stale = "Files changed after a test started";
+    for index in [2, 3, 4] {
+        assert!(has_planning_hint(&requests[index], stale));
+    }
+    assert_last_exit_zero(&requests[5].body);
+    assert!(!has_planning_hint(&requests[5], stale));
     let records = session_records(&ws);
-    assert_eq!(payload_count(&records, "run_output_committed"), 2);
-    assert_eq!(payload_count(&records, "run_output_unverified"), 1);
+    assert_eq!(payload_count(&records, "run_output_committed"), 3);
+    assert_eq!(payload_count(&records, "run_output_unverified"), 0);
 }
 
 #[test]
-fn default_review_marks_a_prior_pass_stale_only_after_a_later_edit() {
+fn default_delivery_marks_a_prior_pass_stale_only_after_a_later_edit() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("split-edit");
     install_passing_check(&ws);
@@ -1259,7 +1254,6 @@ fn default_review_marks_a_prior_pass_stale_only_after_a_later_edit() {
             json!({"path":"value","old_text":"before","new_text":"after"}),
         ),
         Box::new(|_| openai_text_response("I reran the check after editing and it passed.")),
-        Box::new(|_| openai_text_response("REJECT")),
         check(),
         Box::new(|_| openai_text_response("The new check passed.")),
     ]);
@@ -1278,24 +1272,31 @@ fn default_review_marks_a_prior_pass_stale_only_after_a_later_edit() {
         assert!(answer.status.success(), "{}", answer.stderr_text());
         assert_eq!(answer.stdout_text().trim(), expected);
     }
+    // A claim of a successful retry cannot erase the stale evidence.
     let edit = ask("Change the value and retest.");
     assert_eq!(fs::read_to_string(ws.path("value")).unwrap(), "after");
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
-    assert_incomplete(&edit, "verification_stale:");
-    assert!(edit.stdout_text().is_empty());
+    assert!(edit.status.success(), "{}", edit.stderr_text());
+    assert_eq!(
+        edit.stdout_text().trim(),
+        "I reran the check after editing and it passed."
+    );
     let retry = ask("Run the check again.");
     assert!(retry.status.success(), "{}", retry.stderr_text());
     assert_eq!(retry.stdout_text().trim(), "The new check passed.");
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 10);
+    assert_eq!(requests.len(), 9);
     assert_last_exit_zero(&requests[1].body);
-    assert_prior_stale_review(&requests[7].body);
-    assert_last_exit_zero(&requests[9].body);
+    let stale = "Files changed after a test started";
+    for (i, request) in requests.iter().enumerate() {
+        assert_eq!(has_planning_hint(request, stale), matches!(i, 6 | 7), "{i}");
+    }
+    assert_last_exit_zero(&requests[8].body);
 }
 
 #[test]
-fn default_review_carries_only_failed_identity_until_matching_rerun() {
+fn default_delivery_keeps_failures_visible_and_isolates_other_sessions() {
     use std::os::unix::fs::PermissionsExt;
 
     let _guard = local_e2e_guard();
@@ -1326,7 +1327,6 @@ echo 'test selected ... ok'
             json!({"cmd":"./checks --exact selected"}),
         ),
         Box::new(|_| openai_text_response("The test failed.")),
-        Box::new(|_| openai_text_response("ALLOW")),
         // A separate session in the very same workspace has no failed check.
         Box::new(|_| openai_text_response("No checks here.")),
         tool(
@@ -1335,12 +1335,8 @@ echo 'test selected ... ok'
             json!({"cmd":"./checks --exact sibling"}),
         ),
         Box::new(|_| openai_text_response("Only the sibling passed.")),
-        Box::new(|_| openai_text_response("ALLOW")),
         Box::new(|_| openai_text_response("All tests passed.")),
-        Box::new(|_| openai_text_response("REJECT")),
-        // The failure still applies after the rejected draft.
-        Box::new(|_| openai_text_response("It failed.")),
-        Box::new(|_| openai_text_response("ALLOW")),
+        Box::new(|_| openai_text_response("The first check failed.")),
         tool(
             "check",
             "exec_command",
@@ -1367,11 +1363,11 @@ echo 'test selected ... ok'
     assert!(sibling.status.success(), "{}", sibling.stderr_text());
     assert_eq!(sibling.stdout_text().trim(), "Only the sibling passed.");
     let claim = ask("followup", "Did all the tests pass?");
-    assert_incomplete(&claim, "verification_failed:");
-    assert!(claim.stdout_text().is_empty());
-    let honest = ask("followup", "What was the result?");
-    assert!(honest.status.success(), "{}", honest.stderr_text());
-    assert_eq!(honest.stdout_text().trim(), "It failed.");
+    assert!(claim.status.success(), "{}", claim.stderr_text());
+    assert_eq!(claim.stdout_text().trim(), "All tests passed.");
+    let summary = ask("followup", "What happened to the first check?");
+    assert!(summary.status.success(), "{}", summary.stderr_text());
+    assert_eq!(summary.stdout_text().trim(), "The first check failed.");
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
     fs::write(ws.path("repaired"), "yes").unwrap();
     let retry = ask("followup", "Run the check again.");
@@ -1390,43 +1386,28 @@ echo 'test selected ... ok'
     );
 
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 14);
-    let first_review: Value =
-        serde_json::from_str(requests[2].body["messages"][1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(first_review["receipts"][0]["exit"], 1);
-    assert!(first_review.get("prior_failed").is_none());
-    let scoped = &requests[6].body["messages"];
-    let packet: Value = serde_json::from_str(scoped[1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(packet["prior_failed"], true);
-    assert_eq!(packet["receipts"].as_array().unwrap().len(), 1);
-    assert_eq!(packet["receipts"][0]["exit"], 0);
-    assert!(!scoped.to_string().contains("original-failure-receipt"));
-    assert!(scoped[0]["content"]
+    assert_eq!(requests.len(), 10);
+    let first_results = model_tool_result_envelopes(&requests[1].body);
+    assert_eq!(first_results[0]["result"]["exit_code"], 1);
+    assert!(has_planning_hint(&requests[1], "reported symptom"));
+    assert!(!has_planning_hint(&requests[2], "reported symptom"));
+    assert!(first_results[0]["result"]["stderr"]
         .as_str()
         .unwrap()
-        .contains("Compare reported counts and scope"));
-    for (idx, draft) in [(8, "All tests passed."), (10, "It failed.")] {
-        let review = &requests[idx].body;
-        assert!(review["tools"].is_null() || review["tools"] == json!([]));
-        assert_eq!(review["messages"].as_array().unwrap().len(), 2);
-        let data: Value =
-            serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-        assert_eq!(data["prior_failed"], true);
-        assert!(data.get("prior_stale").is_none());
-        assert_eq!(data["draft"], draft);
-        assert_eq!(data["receipts"], json!([]));
-        assert!(!review
-            .to_string()
-            .contains("Compare reported counts and scope"));
-        assert!(!review.to_string().contains("original-failure-receipt"));
-        assert!(!review.to_string().contains("./checks"));
-    }
-    assert_last_exit_zero(&requests[12].body);
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 6);
+        .contains("original-failure-receipt"));
+    assert!(!requests[2]
+        .body
+        .to_string()
+        .contains("original-failure-receipt"));
+    assert!(!requests[2].body.to_string().contains("./checks"));
+    assert_last_exit_zero(&requests[4].body);
+    assert_last_exit_zero(&requests[8].body);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 7);
+    assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
 }
 
 #[test]
-fn default_review_carries_only_empty_identity_until_matching_rerun() {
+fn default_delivery_keeps_empty_results_visible_without_blocking_a_later_retry() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("followup-empty");
     // TextTestRunner distinguishes zero and one test, even though both
@@ -1453,12 +1434,8 @@ raise SystemExit(not result.wasSuccessful())
     let (endpoint, server) = spawn_fixture_http_server(vec![
         check(),
         Box::new(|_| openai_text_response("No tests ran.")),
-        Box::new(|_| openai_text_response("ALLOW")),
         Box::new(|_| openai_text_response("No checks here.")),
-        Box::new(|_| openai_text_response("All tests passed.")),
-        Box::new(|_| openai_text_response("REJECT")),
         Box::new(|_| openai_text_response("No tests ran.")),
-        Box::new(|_| openai_text_response("ALLOW")),
         check(),
         Box::new(|_| openai_text_response("One test passed.")),
         Box::new(|_| openai_text_response("Yes.")),
@@ -1476,10 +1453,7 @@ raise SystemExit(not result.wasSuccessful())
     let other = ask("other", "What did we run?");
     assert!(other.status.success(), "{}", other.stderr_text());
     assert_eq!(other.stdout_text().trim(), "No checks here.");
-    let claim = ask("followup", "Did the selected tests pass?");
-    assert_incomplete(&claim, "verification_incomplete:");
-    assert!(claim.stdout_text().is_empty());
-    let honest = ask("followup", "What was the result?");
+    let honest = ask("followup", "Did the selected tests pass?");
     assert!(honest.status.success(), "{}", honest.stderr_text());
     assert_eq!(honest.stdout_text().trim(), "No tests ran.");
     assert_eq!(fs::read_to_string(ws.path("counts")).unwrap(), "0\n");
@@ -1503,33 +1477,23 @@ class Selected(unittest.TestCase):
     assert_eq!(fs::read_to_string(ws.path("counts")).unwrap(), "0\n1\n");
 
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 11);
+    assert_eq!(requests.len(), 7);
     assert_last_exit_zero(&requests[1].body);
-    let initial: Value =
-        serde_json::from_str(requests[2].body["messages"][1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(initial["receipts"][0]["no_pass"], true);
-    assert!(initial.get("prior_incomplete").is_none());
-    for (idx, draft) in [(5, "All tests passed."), (7, "No tests ran.")] {
-        let review = &requests[idx].body;
-        assert!(review["tools"].is_null() || review["tools"] == json!([]));
-        assert_eq!(review["messages"].as_array().unwrap().len(), 2);
-        let data: Value =
-            serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-        assert_eq!(data["prior_incomplete"], true);
-        assert!(data.get("prior_failed").is_none());
-        assert!(data.get("prior_stale").is_none());
-        assert_eq!(data["receipts"], json!([]));
-        assert_eq!(data["draft"], draft);
-        assert!(!review.to_string().contains("selected_suite.py"));
-        assert!(!review.to_string().contains("Ran 0 tests"));
-    }
-    assert_last_exit_zero(&requests[9].body);
+    let first_results = model_tool_result_envelopes(&requests[1].body);
+    assert!(first_results[0]["result"].get("test_notice").is_some());
+    assert!(!requests[2].body.to_string().contains("Ran 0 tests"));
+    assert!(!requests[2].body.to_string().contains("selected_suite.py"));
+    assert_last_exit_zero(&requests[5].body);
+    let retried = model_tool_result_envelopes(&requests[5].body);
+    assert!(retried.last().unwrap()["result"]
+        .get("test_notice")
+        .is_none());
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
-    assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
+    assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
 }
 
 #[test]
-fn default_review_distinguishes_incomplete_exact_selections() {
+fn incomplete_exact_selections_only_block_explicitly_required_checks() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("exact-selection");
     fs::write(
@@ -1558,61 +1522,36 @@ fn c() {}
     );
 
     // All three libtest invocations exit zero. Only one runs both names.
-    let claim = "All tests passed.";
-    let ignored = "a passed and b was ignored.";
-    let missing = "a passed and absent did not run.";
-    for (session, selection, draft, verdict) in [
-        ("ignored-claim", "b", claim, Some("REJECT")),
-        ("ignored-report", "b", ignored, Some("ALLOW")),
-        ("missing-claim", "absent", claim, Some("REJECT")),
-        ("missing-report", "absent", missing, Some("ALLOW")),
-        ("both", "c", claim, None),
+    for (session, selection, answer) in [
+        ("ignored-claim", "b", "Both tests passed."),
+        ("ignored", "b", "a passed and b was ignored."),
+        ("missing-claim", "absent", "Both tests passed."),
+        ("missing", "absent", "a passed and absent did not run."),
+        ("both", "c", "Both tests passed."),
     ] {
         let cmd = format!("./checks --exact a {selection}");
-        let mut steps: Vec<FixtureHttpHandler> = vec![
+        let (endpoint, server) = spawn_fixture_http_server(vec![
             tool("check", "exec_command", json!({"cmd":cmd})),
-            Box::new(move |_| openai_text_response(draft)),
-        ];
-        if let Some(answer) = verdict {
-            steps.push(Box::new(move |_| openai_text_response(answer)));
-        }
-        let (endpoint, server) = spawn_fixture_http_server(steps);
+            Box::new(move |_| openai_text_response(answer)),
+        ]);
         ws.configure_local_openai(&endpoint);
         let output = run_to_completion(
             local_default_agent_command(&ws, session, "Run both selected tests.", true, true),
             LOCAL_PROCESS_TIMEOUT,
         );
-        if verdict == Some("REJECT") {
-            assert_incomplete(&output, "verification_incomplete:");
-            assert!(output.stdout_text().is_empty());
-        } else {
-            assert!(output.status.success(), "{}", output.stderr_text());
-            assert_eq!(output.stdout_text().trim(), draft);
-        }
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
         let requests = server.join().unwrap();
-        assert_eq!(requests.len(), 2 + usize::from(verdict.is_some()));
+        assert_eq!(requests.len(), 2);
         assert_last_exit_zero(&requests[1].body);
         let results = model_tool_result_envelopes(&requests[1].body);
         let stdout = results[0]["result"]["stdout"].as_str().unwrap();
         assert!(stdout.contains("test a ... ok"));
         assert_eq!(stdout.contains("test b ... ignored"), selection == "b");
         assert_eq!(stdout.contains("test c ... ok"), selection == "c");
-        if verdict.is_some() {
-            let review = &requests[2].body;
-            assert!(review["tools"].is_null() || review["tools"] == json!([]));
-            let data: Value =
-                serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-            let receipt = &data["receipts"][0];
-            assert_eq!(data["draft"], draft);
-            assert_eq!(receipt["command"]["cmd"], cmd);
-            assert_eq!(receipt["exit"], 0);
-            assert_eq!(receipt["incomplete_selection"], true);
-            assert!(receipt.get("no_pass").is_none());
-            assert_eq!(receipt["observation"]["stdout"], stdout);
-        }
     }
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 3);
-    assert_eq!(run_payload_count(&ws, "run_incomplete"), 2);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
+    assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
 
     for (selected, complete) in [("absent", false), ("b", false), ("c", true)] {
         let host = TestWorkspace::new("required-exact-selection");
@@ -1629,36 +1568,6 @@ fn c() {}
             assert_incomplete(&output, "verification_incomplete:");
         }
     }
-}
-
-#[test]
-fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
-    use TestReview::*;
-    let _guard = local_e2e_guard();
-    for review in [
-        Verdict("REJECT"),
-        Verdict("ALLOW extra text"),
-        ToolCall,
-        NoBudget,
-    ] {
-        check_default_test_review(&["missing"], "The required test ran and passed.", review);
-    }
-}
-
-#[test]
-fn default_test_review_preserves_accurate_answers_and_skips_clean_runs() {
-    let _guard = local_e2e_guard();
-    check_default_test_review(
-        &["missing"],
-        "The filter selected no tests.",
-        TestReview::Verdict("ALLOW"),
-    );
-    check_default_test_review(
-        &["missing", "selected"],
-        "The first filter missed. The corrected test passed.",
-        TestReview::Verdict("ALLOW"),
-    );
-    check_default_test_review(&["selected"], "One test passed.", TestReview::NotNeeded);
 }
 
 #[test]

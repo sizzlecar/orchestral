@@ -62,6 +62,9 @@ impl InternalGenericAgentProvider {
                 recovery_events,
                 InterruptedModel::Attempt,
             ),
+            // Historical checkpoints can contain a private review. A stored
+            // decision cannot authorize replaying the request or publishing
+            // the answer. Close through the normal Host confirmation gate.
             GenericCheckpointPhase::DraftReview {
                 round, request_id, ..
             } => stage_interrupted_model_recovery(
@@ -70,7 +73,7 @@ impl InternalGenericAgentProvider {
                 round,
                 request_id,
                 recovery_events,
-                InterruptedModel::DraftReview,
+                InterruptedModel::LegacyReview,
             ),
             GenericCheckpointPhase::ModelAttemptObserved {
                 boundary,

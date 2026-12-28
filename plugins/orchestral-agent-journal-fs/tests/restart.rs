@@ -199,7 +199,9 @@ use orchestral_core::agent_session::{
     AgentSessionEvent, AgentSessionEventDraft, AgentSessionEventId, AgentSessionJournalStore,
     SessionSourceRange,
 };
-use orchestral_core::model_protocol::{ModelMessage, ModelRequestId, ModelRole, ModelUsage};
+use orchestral_core::model_protocol::{
+    ModelMessage, ModelRequestId, ModelRole, ModelToolCallId, ModelUsage,
+};
 use orchestral_core::tool_effect::{
     replay_tool_effect, PreparedToolEffect, ToolAuthorizationEvidence, ToolEffectAttemptId,
     ToolEffectEvent, ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalStore,
@@ -363,11 +365,30 @@ fn checkpoint_writer_rechecks_same_length_payload_changes_and_accepts_restored_b
 
 #[test]
 fn generic_private_wal_rehydrates_from_a_new_store_instance() {
+    check_attempt_rehydration(false);
+}
+
+#[test]
+fn legacy_review_reservation_survives_reopen_and_exact_retry() {
+    check_attempt_rehydration(true);
+}
+
+fn check_attempt_rehydration(legacy_reservation: bool) {
     let root = std::env::temp_dir().join(format!(
         "orchestral-generic-checkpoint-test-{}",
         uuid::Uuid::new_v4()
     ));
-    let (registration, boundary, attempt) = checkpoint_fixture();
+    let (registration, boundary, mut attempt) = checkpoint_fixture();
+    if legacy_reservation {
+        let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut attempt.payload
+        else {
+            unreachable!()
+        };
+        context
+            .empty_test_reports
+            .insert(ModelToolCallId::new("old-test-result"));
+        context.reserve_review_step = true;
+    }
     let run_id = registration.run_id().clone();
     let first = FileAgentJournalStore::open(&root).expect("journal opens");
     assert_eq!(
@@ -392,6 +413,13 @@ fn generic_private_wal_rehydrates_from_a_new_store_instance() {
         .expect("private WAL reloads")
         .expect("private Run exists");
     assert_eq!(stored.records.len(), 2);
+    let payload = &stored.records[1].payload;
+    assert_eq!(payload, &attempt.payload);
+    let encoded = serde_json::to_value(payload).unwrap();
+    assert_eq!(
+        encoded.pointer("/context/reserve_review_step").cloned(),
+        legacy_reservation.then_some(serde_json::Value::Bool(true))
+    );
     assert!(matches!(
         stored.validate().expect("private WAL replays").phase,
         GenericCheckpointPhase::ModelAttemptOpen { round: 1, .. }

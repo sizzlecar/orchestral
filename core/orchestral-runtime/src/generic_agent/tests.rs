@@ -683,10 +683,10 @@ mod context_planning_tests {
             description: "Read".into(),
             input_schema: serde_json::json!({"type": "object"}),
         }];
-        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None, false);
+        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
         assert_eq!(regular.definitions.as_ref(), tools);
         assert!(regular
-            .step_notice(false, &test_reports::TestHistory::default())
+            .step_notice(&test_reports::TestHistory::default())
             .is_none());
         let mode = RoundTools::new(
             &provider.inner,
@@ -695,7 +695,6 @@ mod context_planning_tests {
             3,
             1,
             Some(OutputRecovery::after("short", 1)),
-            false,
         );
         let model = mode.request(
             &request,
@@ -904,45 +903,32 @@ mod context_planning_tests {
                 request_input_definition(),
                 skill_read_definition(),
             ];
-            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None, false);
+            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
             let history = test_reports::TestHistory::default();
             // Grouping independent observations would consume this entire
             // call budget before the suggested edit and check rounds.
-            assert!(
-                RoundTools::new(&provider.inner, &req, &defs, 1, 0, None, false)
-                    .step_notice(false, &history)
-                    .is_none()
-            );
-            assert!(view(1).step_notice(false, &history).is_some());
-            assert!(view(1)
-                .step_notice(true, &history)
-                .unwrap()
-                .contains("answer now"));
+            assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
+                .step_notice(&history)
+                .is_none());
+            assert!(view(1).step_notice(&history).is_some());
             assert!(!view(1)
-                .step_notice(false, &history)
+                .step_notice(&history)
                 .unwrap()
                 .contains("review step"));
-            assert!(view(2).step_notice(false, &history).is_none());
+            assert!(view(2).step_notice(&history).is_none());
             let mut current = history.clone();
             current.fresh.insert(Digest::sha256("suite"));
-            let advice = view(1).step_notice(false, &current).unwrap();
+            let advice = view(1).step_notice(&current).unwrap();
             assert!(advice.contains("invalidate recorded tests"));
             assert!(advice.contains("Finish required work"));
-            assert!(view(1)
-                .step_notice(true, &current)
-                .unwrap()
-                .contains("answer now"));
-            assert!(view(2).step_notice(false, &current).is_none());
-            let earlier = RoundTools::new(&provider.inner, &req, &defs, 2, 1, None, false);
+            assert!(view(2).step_notice(&current).is_none());
+            let earlier = RoundTools::new(&provider.inner, &req, &defs, 2, 1, None);
             assert!(!earlier
-                .step_notice(false, &current)
+                .step_notice(&current)
                 .unwrap()
                 .contains("invalidate"));
             current.failed.insert(Digest::sha256("other"));
-            assert!(view(1)
-                .step_notice(false, &current)
-                .unwrap()
-                .contains("answer now"));
+            assert_eq!(view(1).step_notice(&current), Some(advice));
             let resume = RoundTools::new(
                 &provider.inner,
                 &req,
@@ -950,9 +936,8 @@ mod context_planning_tests {
                 3,
                 1,
                 Some(OutputRecovery::Resume),
-                false,
             );
-            assert!(resume.step_notice(false, &history).is_none());
+            assert!(resume.step_notice(&history).is_none());
             assert!(resume.final_instruction.unwrap().contains("output limit"));
             assert_eq!(view(0).definitions.as_ref(), defs);
             assert_eq!(
@@ -960,8 +945,8 @@ mod context_planning_tests {
                 [defs[0].clone(), defs[2].clone(), defs[3].clone()]
             );
             assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
-            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None, false);
-            assert!(none.step_notice(false, &history).is_none());
+            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
+            assert!(none.step_notice(&history).is_none());
             assert!(none.definitions.is_empty());
             assert!(none.final_instruction.unwrap().contains("unverified"));
             let last = RoundTools::new(
@@ -971,7 +956,6 @@ mod context_planning_tests {
                 3,
                 2,
                 Some(OutputRecovery::after("partial", 1)),
-                false,
             );
             let retry = last.request(
                 &req,
@@ -979,7 +963,7 @@ mod context_planning_tests {
                 &[ModelMessage::text(ModelRole::User, "question")],
                 None,
             );
-            assert!(last.step_notice(false, &history).is_none());
+            assert!(last.step_notice(&history).is_none());
             assert!(retry.tool_calls_suppressed());
             retry.validate().unwrap();
             assert!(last.final_instruction.unwrap().contains("output space"));
@@ -987,7 +971,7 @@ mod context_planning_tests {
     }
 
     #[tokio::test]
-    async fn mandatory_review_keeps_a_draft_slot_under_either_step_limit() {
+    async fn penultimate_step_keeps_tools_under_either_step_limit() {
         for (host, run, capped) in [(3, 6, false), (6, 3, false), (3, 3, true)] {
             let mut config = GenericAgentConfig::new("test/provider", "test/agent");
             config.continuation.max_model_steps = Some(host);
@@ -1011,20 +995,28 @@ mod context_planning_tests {
                 description: "read".into(),
                 input_schema: serde_json::json!({"type":"object"}),
             }];
-            let view = |round, reserve| {
-                RoundTools::new(&provider.inner, &req, &defs, round, 1, None, reserve)
-            };
-            assert!(view(1, true).final_instruction.is_none());
-            assert!(view(2, false).final_instruction.is_none());
-            let draft = view(2, true);
+            let view = |round| RoundTools::new(&provider.inner, &req, &defs, round, 1, None);
+            assert!(view(1).final_instruction.is_none());
+            let penultimate = view(2);
+            assert!(penultimate.final_instruction.is_none());
+            let message = penultimate.request(
+                &req,
+                2,
+                &[ModelMessage::text(ModelRole::User, "question")],
+                None,
+            );
+            assert_eq!(message.tools.len(), 1);
+            assert!(!message.tool_calls_suppressed());
+            message.validate().unwrap();
+            let draft = view(3);
             assert!(draft
                 .final_instruction
                 .as_deref()
                 .unwrap()
-                .contains("reserved for review"));
+                .contains("last model step"));
             let message = draft.request(
                 &req,
-                2,
+                3,
                 &[ModelMessage::text(ModelRole::User, "question")],
                 None,
             );
@@ -1032,7 +1024,6 @@ mod context_planning_tests {
             assert_eq!(message.tool_calls_suppressed(), !capped);
             message.validate().unwrap();
         }
-        assert!(!review_draft_step(None, u64::MAX, true));
     }
 
     #[tokio::test]
@@ -1149,7 +1140,7 @@ mod context_planning_tests {
                 input_schema: serde_json::json!({"type":"object"}),
             }];
             let redraft = Some(OutputRecovery::after("incomplete", 1));
-            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft, false);
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft);
             assert!(tools.definitions.is_empty());
             let projection = project_model_context(
                 &provider.inner,

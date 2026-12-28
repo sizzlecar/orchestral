@@ -26,10 +26,10 @@ impl DirectTest {
             .filter(|words| !words.is_empty())
     }
 
-    // Restrict supplementary context to literal, nonempty AND lists.
+    // Recognize literal, nonempty AND lists only.
     // Split sections must parse independently, excluding quoted delimiters.
     // This is not a shell evaluator or a source of verification credit.
-    pub(crate) fn conjunction_head(command: &str) -> Option<&str> {
+    fn validate_list(command: &str) -> Option<()> {
         let (first, rest) = command.split_once("&&")?;
         Self::words(first)?;
         for part in rest.split("&&") {
@@ -41,7 +41,7 @@ impl DirectTest {
                 return None;
             }
         }
-        Some(first.trim())
+        Some(())
     }
 
     // Identify a test at the head or after explicit checks only. Arbitrary
@@ -62,7 +62,7 @@ impl DirectTest {
     }
 
     fn test_list(command: &str) -> Option<(Self, Option<&str>)> {
-        Self::conjunction_head(command)?;
+        Self::validate_list(command)?;
         let mut parts = command.split("&&");
         while let Some(part) = parts.next() {
             if let Some(test) = Self::classify(part, false) {
@@ -87,30 +87,6 @@ impl DirectTest {
                         .all(|f| matches!(*f, "--all" | "--" | "--check"))
             }
             _ => false,
-        }
-    }
-
-    // A formatter may write files and a status query prints paths. These
-    // lists cannot identify a report or settle a test. Only return the
-    // last invocation for comparison with an outstanding check. A generic
-    // read-only prefix (e.g. cat) could reproduce arbitrary test output.
-    pub(crate) fn context_retry(command: &str) -> Option<&str> {
-        let (prefix, tail) = command.rsplit_once("&&")?;
-        for part in prefix.split("&&") {
-            let words = Self::words(part)?;
-            let args: Vec<_> = words.iter().map(String::as_str).collect();
-            match args.as_slice() {
-                ["cargo", "fmt"] | ["cargo", "fmt", "--all"] if part == prefix => {}
-                ["git", "status", "-s" | "--short" | "--porcelain" | "--porcelain=v1" | "--porcelain=v2"] =>
-                    {}
-                _ if Self::check_only(&args) => {}
-                _ => return None,
-            }
-        }
-        let retry = tail.trim();
-        match Self::classify(retry, false)? {
-            Self::OptionalNpm => None,
-            _ => Some(retry),
         }
     }
 

@@ -106,7 +106,7 @@ pub enum GenericTestSelection {
     /// Larger selections require the exact same canonical suite.
     Exact(Digest),
     /// Multiple unresolved suites cannot be represented within the identity
-    /// bound. Require review instead of silently discarding a constraint.
+    /// bound. Preserve the uncertainty instead of dropping a constraint.
     ReviewRequired,
 }
 
@@ -159,13 +159,13 @@ pub struct GenericModelContextTrace {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_reports: BTreeSet<ModelToolCallId>,
     /// Calls with mixed results, incomplete selections, or a passing
-    /// retry after editing the reported failure location. They need
-    /// review without declaring the suite empty.
+    /// retry after editing the reported failure location. These are
+    /// distinct from empty suites.
     /// Like other call IDs, these are local to this Run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub ambiguous_test_reports: BTreeSet<ModelToolCallId>,
-    /// Reserve review for empty, ambiguous, or mixed repair results.
-    /// Preserve the decision without rereading artifacts.
+    /// Legacy WAL field. Keep true values intact for digest validation.
+    /// New requests always leave this false and omit it from the wire.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reserve_review_step: bool,
     /// Stale test identities, including prior turns. No command text,
@@ -181,7 +181,7 @@ pub struct GenericModelContextTrace {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub incomplete_test_commands: BTreeSet<Digest>,
     /// Complete zero exits eligible for invalidation by a later edit. These
-    /// identities cannot satisfy verification or trigger review on their own.
+    /// identities cannot satisfy verification on their own.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub fresh_test_commands: BTreeSet<Digest>,
     /// Optional named constraints keyed by the same scoped identities.
@@ -202,7 +202,7 @@ pub struct GenericModelContextTrace {
 }
 
 impl GenericModelContextTrace {
-    fn has_review_evidence(&self) -> bool {
+    fn has_legacy_review_evidence(&self) -> bool {
         let reports = [
             &self.empty_test_reports,
             &self.stale_test_reports,
@@ -221,9 +221,8 @@ impl GenericModelContextTrace {
     }
 
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
-        // The runtime determines whether a local recheck covered the
-        // original failure. The checkpoint must retain both sides of a
-        // mixed result. Prior command identities alone are insufficient.
+        // Preserve the evidence checks on earlier reservations. A prior
+        // command identity alone did not justify a legacy review.
         let mixed_repair = !self.failed_test_reports.is_empty()
             && !self.failed_test_commands.is_empty()
             && !self.fresh_test_commands.is_empty();
@@ -231,7 +230,7 @@ impl GenericModelContextTrace {
             && ((!mixed_repair
                 && self.empty_test_reports.is_empty()
                 && self.ambiguous_test_reports.is_empty())
-                || !self.has_review_evidence())
+                || !self.has_legacy_review_evidence())
         {
             return Err(GenericCheckpointError::InvalidData(
                 "review reservation without a local empty or mixed test".to_owned(),
@@ -480,8 +479,8 @@ pub enum GenericCheckpointEvent {
         request_id: ModelRequestId,
         observation: GenericModelObservation,
     },
-    /// A single, tool-free check of the preceding draft. The original
-    /// observation owns the draft. Never replay this request on recovery.
+    /// Historical private review request. Retained to verify the WAL of
+    /// older Runs. This request may never be replayed on recovery.
     DraftReviewStarted {
         round: u64,
         review_of: ModelRequestId,
@@ -490,7 +489,7 @@ pub enum GenericCheckpointEvent {
         projected_input_tokens: u64,
         max_output_tokens: u64,
     },
-    /// Only the decision and usage belong in the review receipt.
+    /// Historical review receipt. Never used to initiate delivery on restart.
     DraftReviewObserved {
         round: u64,
         request_id: ModelRequestId,
@@ -898,7 +897,7 @@ pub enum GenericCheckpointPhase {
         request_digest: Digest,
         observation: GenericModelObservation,
     },
-    /// Neither the open request nor its decision authorizes a new action.
+    /// Legacy WAL only. Neither the open request nor its decision authorizes a new action.
     DraftReview {
         round: u64,
         request_id: ModelRequestId,
@@ -1276,7 +1275,7 @@ fn replay_checkpoint(
                     && observation.tool_calls.is_empty())
                     || !started_context
                         .as_ref()
-                        .is_some_and(|(context, _)| context.has_review_evidence())
+                        .is_some_and(|(context, _)| context.has_legacy_review_evidence())
                 {
                     return Err(GenericCheckpointError::InvalidData(
                         "draft review requires the preceding text answer and a negative or ambiguous test report"

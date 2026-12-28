@@ -1,17 +1,11 @@
 use super::*;
-use orchestral_runtime::tools::workspace_exec_command_descriptor;
+use orchestral_runtime::{tools::workspace_exec_command_descriptor, GenericCheckpointEventId};
 use std::time::Duration;
 
-#[derive(Clone, Copy)]
-pub(super) enum Cut {
-    Started,
-    Observed,
-}
-
-struct ReviewModel(AtomicUsize);
+struct TwoStepModel(AtomicUsize);
 
 #[async_trait]
-impl ModelBackend for ReviewModel {
+impl ModelBackend for TwoStepModel {
     fn descriptor(&self) -> ModelDescriptor {
         let mut descriptor = ScriptedModel.descriptor();
         descriptor.capabilities.tool_calls = true;
@@ -41,13 +35,13 @@ impl ModelBackend for ReviewModel {
                     reason: ModelFinishReason::ToolCalls,
                 },
             ],
-            round @ (1 | 2) => {
-                // The draft has a mandatory review and only two steps remain.
-                assert!(request.tools.is_empty());
-                // Even a durable ALLOW receipt must not cause automatic delivery on restart.
-                let text = if round == 1 { "No tests ran." } else { "ALLOW" };
+            1 => {
+                // The penultimate step still offers tools after a zero-test result.
+                assert!(!request.tools.is_empty());
                 vec![
-                    ModelEvent::TextDelta { delta: text.into() },
+                    ModelEvent::TextDelta {
+                        delta: "No tests ran.".into(),
+                    },
                     ModelEvent::Finish {
                         reason: ModelFinishReason::Stop,
                     },
@@ -70,22 +64,22 @@ impl ModelBackend for ReviewModel {
 }
 
 #[tokio::test]
-async fn draft_review_recovery_interrupts_open_and_observed_requests_without_replay() {
-    for cut in [Cut::Started, Cut::Observed] {
-        tokio::time::timeout(Duration::from_secs(5), recover_at(cut))
+async fn legacy_review_recovery_interrupts_open_and_observed_requests_without_replay() {
+    for legacy_decision in [None, Some(true), Some(false)] {
+        tokio::time::timeout(Duration::from_secs(5), recover_at(legacy_decision))
             .await
             .expect("draft review recovery did not settle");
     }
 }
 
-async fn recover_at(cut: Cut) {
+async fn recover_at(legacy_decision: Option<bool>) {
     let checkpoints = Arc::new(AckLostAfterModelObservationCheckpointStore {
-        review_cut: Some(cut),
+        target_round: Some(2),
         ..Default::default()
     });
     let sessions = Arc::new(InMemoryAgentSessionJournalStore::default());
     let host = Arc::new(InMemoryAgentJournalStore::default());
-    let model = Arc::new(ReviewModel(AtomicUsize::new(0)));
+    let model = Arc::new(TwoStepModel(AtomicUsize::new(0)));
     let descriptor = workspace_exec_command_descriptor(ToolRestriction {
         bounds: ToolPolicyBounds {
             approval: ApprovalPolicy::NotRequired,
@@ -151,21 +145,67 @@ async fn recover_at(cut: Cut) {
         Err(AgentControlError::ContinuityUnknown(id)) if id == run));
     drop(first);
     let stored = || checkpoints.load_run(&run).unwrap().unwrap();
-    let before = stored();
-    let observed = matches!(cut, Cut::Observed);
-    assert!(before.records.iter().any(|record| matches!(&record.payload,
-        GenericCheckpointEvent::ModelAttemptStarted {round:2, context,..} if context.reserve_review_step
-    )));
-    assert!(matches!(before.validate().unwrap().phase,
-        GenericCheckpointPhase::DraftReview { round: 3, observed: decision, .. } if decision == observed));
-    if observed {
-        assert!(matches!(
-            &before.records.last().unwrap().payload,
-            GenericCheckpointEvent::DraftReviewObserved { allowed: true, .. }
-        ));
+    let current = stored();
+    assert!(current
+        .records
+        .iter()
+        .any(|record| matches!(&record.payload,
+            GenericCheckpointEvent::ModelAttemptStarted {round:2, context,..}
+                if !context.reserve_review_step && !context.empty_test_reports.is_empty()
+        )));
+    let GenericCheckpointPhase::ModelAttemptObserved {
+        round: 2,
+        request_id,
+        ..
+    } = current.validate().unwrap().phase
+    else {
+        panic!("expected a durable second model response");
+    };
+    // Simulate a journal from before direct delivery. Use the matching
+    // registration so this tests the historical phase itself, without
+    // weakening the separate configuration identity check on recovery.
+    let append = |id: &str, payload| {
+        checkpoints
+            .inner
+            .append(
+                &run,
+                stored().last_checkpoint_seq(),
+                GenericCheckpointDraft {
+                    event_id: GenericCheckpointEventId::new(id),
+                    run_id: run.clone(),
+                    payload,
+                },
+            )
+            .unwrap();
+    };
+    let review_id = ModelRequestId::new("legacy-review");
+    append(
+        "legacy-started",
+        GenericCheckpointEvent::DraftReviewStarted {
+            round: 3,
+            review_of: request_id,
+            request_id: review_id.clone(),
+            request_digest: Digest::sha256("legacy-review"),
+            projected_input_tokens: 40,
+            max_output_tokens: 16,
+        },
+    );
+    if let Some(allowed) = legacy_decision {
+        append(
+            "legacy-observed",
+            GenericCheckpointEvent::DraftReviewObserved {
+                round: 3,
+                request_id: review_id,
+                allowed,
+                usage: None,
+            },
+        );
     }
-    let attempts = 2 + usize::from(observed);
-    assert_eq!(model.0.load(Ordering::SeqCst), attempts);
+    let before = stored();
+    assert!(matches!(before.validate().unwrap().phase,
+        GenericCheckpointPhase::DraftReview { round: 3, observed, .. }
+            if observed == legacy_decision.is_some()));
+    assert_eq!(model.0.load(Ordering::SeqCst), 2);
     assert_eq!(tool.calls.load(Ordering::SeqCst), 1);
     let transcript = sessions.load_session(&session).await.unwrap();
     checkpoints.allow_recovery_writes();
@@ -192,6 +232,6 @@ async fn recover_at(cut: Cut) {
         AgentEvent::DeliveryCommitted { .. } | AgentEvent::OutputCommitted { .. }
     )));
     assert_eq!(sessions.load_session(&session).await.unwrap(), transcript);
-    assert_eq!(model.0.load(Ordering::SeqCst), attempts);
+    assert_eq!(model.0.load(Ordering::SeqCst), 2);
     assert_eq!(tool.calls.load(Ordering::SeqCst), 1);
 }
