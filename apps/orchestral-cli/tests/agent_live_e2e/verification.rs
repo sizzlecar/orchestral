@@ -1541,6 +1541,51 @@ fn a_zero_exit_does_not_verify_a_reported_failure() {
 }
 
 #[test]
+fn default_delivery_distinguishes_reported_failure_from_process_exit() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("default-exit-zero-unittest");
+    write_exit_zero_runner(&ws);
+    let check = || tool("test", "exec_command", json!({"cmd":"python3 -B suite.py"}));
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        check(),
+        Box::new(|_| openai_text_response("One test failed.")),
+        check(),
+        Box::new(|_| openai_text_response("The retry passed.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    for (pass, answer) in [(false, "One test failed."), (true, "The retry passed.")] {
+        if pass {
+            fs::write(ws.path("fixed"), "").unwrap();
+        }
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "check", "Run the suite.", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    assert_eq!(
+        fs::read_to_string(ws.path("executions")).unwrap(),
+        "run\nrun\n"
+    );
+    for (pos, failed) in [(1, true), (3, false)] {
+        assert_last_exit_zero(&requests[pos].body);
+        let results = model_tool_result_envelopes(&requests[pos].body);
+        let last = &results.last().unwrap()["result"];
+        assert_eq!(
+            last["stderr"]
+                .as_str()
+                .unwrap()
+                .contains("FAILED (failures=1)"),
+            failed
+        );
+        assert_eq!(last.get("test_notice").is_some(), failed, "{last}");
+    }
+}
+
+#[test]
 fn incomplete_exact_selections_only_block_explicitly_required_checks() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("exact-selection");
@@ -1597,6 +1642,10 @@ fn c() {}
         assert!(stdout.contains("test a ... ok"));
         assert_eq!(stdout.contains("test b ... ignored"), selection == "b");
         assert_eq!(stdout.contains("test c ... ok"), selection == "c");
+        assert_eq!(
+            results[0]["result"].get("test_notice").is_some(),
+            selection != "c"
+        );
     }
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);

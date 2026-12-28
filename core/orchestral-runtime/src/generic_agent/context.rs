@@ -178,6 +178,7 @@ impl<'a> RoundTools<'a> {
 pub(super) struct ModelContextBudget<'a> {
     pub(super) recheck_notice: Option<&'static str>,
     pub(super) empty_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
+    pub(super) ambiguous_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
     pub(super) final_instruction: Option<&'a str>,
     pub(super) step_notice: Option<&'static str>,
     pub(super) remaining_input_tokens: Option<u64>,
@@ -323,7 +324,7 @@ pub(super) async fn project_model_context(
             budget.observed_prefix,
         )
         .with_trailing_system(trailing_system)
-        .with_empty_test_reports(budget.empty_test_reports);
+        .with_test_reports(budget.empty_test_reports, budget.ambiguous_test_reports);
 
     // Summarizer model usage does not yet participate in the Run reservation
     // ledger. Never issue an unaccounted model request under a cumulative cap;
@@ -652,6 +653,7 @@ pub(super) async fn project_model_messages(
         ModelContextBudget {
             recheck_notice: None,
             empty_test_reports: None,
+            ambiguous_test_reports: None,
             final_instruction: None,
             step_notice: None,
             remaining_input_tokens,
