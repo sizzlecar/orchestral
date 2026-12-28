@@ -534,8 +534,8 @@ mod tests {
             );
         let report = capture(&out, &err);
         assert_eq!(
-            report.failed_test_sites(cmd),
-            vec![("crates/my-crate/src/main.rs".into(), 9)]
+            report.failed_test_site(cmd),
+            Some(("crates/my-crate/src/main.rs".into(), 9))
         );
         assert!(report.named_recheck(cmd, 101).is_none());
         for bad in [
@@ -543,17 +543,17 @@ mod tests {
             out.replace("right: 1", "right: "),
             out.replace("left: 0", "left: \x1b[1m0"),
         ] {
-            assert!(capture(&bad, &err).failed_test_sites(cmd).is_empty());
+            assert!(capture(&bad, &err).failed_test_site(cmd).is_none());
         }
         assert!(capture(&out.replace(" right: 1\n", ""), &err)
-            .failed_test_sites(cmd)
-            .is_empty());
+            .failed_test_site(cmd)
+            .is_none());
         assert!(capture(&out.replace("  left: 0\n right: 1\n", ""), &err)
-            .failed_test_sites(cmd)
-            .is_empty());
+            .failed_test_site(cmd)
+            .is_none());
         assert!(capture(&out, &err.replace("--bin my-crate", "--lib"))
-            .failed_test_sites(cmd)
-            .is_empty());
+            .failed_test_site(cmd)
+            .is_none());
     }
 
     #[test]
@@ -562,8 +562,8 @@ mod tests {
         let out = FAIL.replace("assertion failed", "assertion failed: result.is_ok()");
         let mut report = capture(&out, &err);
         assert_eq!(
-            report.failed_test_sites(ONE),
-            vec![("tests/accept.rs".into(), 9)]
+            report.failed_test_site(ONE),
+            Some(("tests/accept.rs".into(), 9))
         );
         for command in [
             format!("git diff --check && {ONE}"),
@@ -571,11 +571,11 @@ mod tests {
             ONE.replace("edge", "other"),
             ONE.replace("cargo test", "cargo run"),
         ] {
-            assert!(report.failed_test_sites(&command).is_empty());
+            assert!(report.failed_test_site(&command).is_none());
         }
         report.unavailable();
-        assert!(report.failed_test_sites(ONE).is_empty());
-        assert!(capture(&out, "").failed_test_sites(ONE).is_empty());
+        assert!(report.failed_test_site(ONE).is_none());
+        assert!(capture(&out, "").failed_test_site(ONE).is_none());
         for bad in [
             format!("{out}extra\n"),
             out.replace("1 failed", "0 failed"),
@@ -586,7 +586,7 @@ mod tests {
             out.replace("(42)", "(oops)"),
             out.replace("assertion failed: result.is_ok()", "arbitrary user panic"),
         ] {
-            assert!(capture(&bad, &err).failed_test_sites(ONE).is_empty());
+            assert!(capture(&bad, &err).failed_test_site(ONE).is_none());
         }
         for location in [
             "/tmp/source.rs:1:2",
@@ -606,7 +606,7 @@ mod tests {
         ] {
             let bad = out.replace("tests/accept.rs:9:1", location);
             assert!(
-                capture(&bad, &err).failed_test_sites(ONE).is_empty(),
+                capture(&bad, &err).failed_test_site(ONE).is_none(),
                 "{location}"
             );
         }

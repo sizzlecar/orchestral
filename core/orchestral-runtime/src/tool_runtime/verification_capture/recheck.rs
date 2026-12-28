@@ -115,13 +115,11 @@ impl VerificationCapture {
 
     // The caller checks process status and command scope separately.
     // Only a single focused failure can identify a line unambiguously.
-    pub(crate) fn failed_test_sites(&self, cmd: &str) -> Vec<(String, u64)> {
+    pub(crate) fn failed_test_site(&self, cmd: &str) -> Option<(String, u64)> {
         if !self.bounded_literal(cmd) {
-            return Vec::new();
+            return None;
         }
         cargo::failed_site(cmd, &self.stdout, &self.stderr)
-            .into_iter()
-            .collect()
     }
 
     // This observation can only reserve review time. The command failed;

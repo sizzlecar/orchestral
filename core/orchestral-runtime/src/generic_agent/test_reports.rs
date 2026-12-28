@@ -85,7 +85,7 @@ pub(super) struct TestReceipt {
     pub(super) stale: bool,
     // Source coordinates expire at the next edit. Only the fact of a
     // matching change goes to the reviewer, never a path from test output.
-    failure_sites: Vec<(String, u64)>,
+    failure_site: Option<(String, u64)>,
     pub(super) failure_site_changed: bool,
     pub(super) kind: ReceiptKind,
     pub(super) earlier: Vec<ModelToolCallId>,
@@ -397,18 +397,18 @@ impl CommandEvidence {
             return;
         };
         for test in &mut self.tests {
-            if test.stale || test.failure_sites.is_empty() || !self.failed.contains(&test.call) {
+            let Some((path, line)) = &test.failure_site else {
                 continue;
+            };
+            if !test.stale && self.failed.contains(&test.call) {
+                test.failure_site_changed = changes.iter().any(|change| {
+                    change["operation"] == "update"
+                        && change["path"].as_str() == Some(path.as_str())
+                        && change["removed_lines"]
+                            .as_array()
+                            .is_some_and(|lines| lines.iter().any(|n| n.as_u64() == Some(*line)))
+                });
             }
-            test.failure_site_changed = changes.iter().any(|change| {
-                change["operation"] == "update"
-                    && test.failure_sites.iter().any(|(path, line)| {
-                        change["path"].as_str() == Some(path.as_str())
-                            && change["removed_lines"].as_array().is_some_and(|lines| {
-                                lines.iter().any(|n| n.as_u64() == Some(*line))
-                            })
-                    })
-            });
         }
     }
 
@@ -423,6 +423,7 @@ impl CommandEvidence {
             launch.changed = true;
         }
         for test in &mut self.tests {
+            test.failure_site = None;
             // A failed process can include passing subtests. The private
             // receipt predates the edit even though its exit remains failed.
             if test.kind.context_only() || test.exit != 0 {
@@ -785,19 +786,25 @@ impl CommandEvidence {
         let args = &invocation.arguments;
         let prior = match invocation.tool_id.as_str() {
             FILE_EDIT_ID | FILE_WRITE_ID | APPLY_PATCH_ID => {
-                if !self.metadata_only
-                    && matches!(outcome, ToolOutcome::Completed { .. })
-                    && self.seen.insert(invocation.call_id.clone())
-                {
-                    if invocation.tool_id.as_str() != FILE_WRITE_ID
-                        && args.get("workspace").is_none()
-                    {
-                        if let ToolOutcome::Completed { output } = outcome {
-                            self.observe_changed_sites(output);
-                        }
-                    }
-                    self.edited();
+                let ToolOutcome::Completed { output } = outcome else {
+                    return;
+                };
+                if self.metadata_only || !self.seen.insert(invocation.call_id.clone()) {
+                    return;
                 }
+                // Exact edits can succeed without writing. Only an explicit
+                // no-op receipt preserves existing observations.
+                if invocation.tool_id.as_str() == FILE_EDIT_ID
+                    && matches!(output, ToolOutput::Inline(v)
+                        if v["changed_files"].as_u64() == Some(0)
+                            && v["changes"].as_array().is_some_and(Vec::is_empty))
+                {
+                    return;
+                }
+                if invocation.tool_id.as_str() != FILE_WRITE_ID && args.get("workspace").is_none() {
+                    self.observe_changed_sites(output);
+                }
+                self.edited();
                 return;
             }
             EXEC_COMMAND_ID => None,
@@ -1004,20 +1011,20 @@ impl CommandEvidence {
                                 kind,
                                 ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
                             );
-                        let failure_sites = if kind == ReceiptKind::Direct
+                        let failure_site = if kind == ReceiptKind::Direct
                             && code == 101
                             && !changed
                             && !command.escalated
                             && command.workdir.is_none()
                         {
-                            capture.failed_test_sites(&command.cmd)
+                            capture.failed_test_site(&command.cmd)
                         } else {
-                            Vec::new()
+                            None
                         };
                         self.record_test(
                             TestReceipt {
                                 call,
-                                failure_sites,
+                                failure_site,
                                 failure_site_changed: false,
                                 command,
                                 exit: code,
@@ -1871,6 +1878,37 @@ done
         assert!(reports.failed_reports().is_empty());
         assert!(reports.stale_reports().is_empty());
         reports
+    }
+
+    #[tokio::test]
+    async fn no_op_edit_preserves_failure_location_for_next_actual_change() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let command = json!({"cmd":"cargo test -p counters low"});
+        let edit = |id| call(id, FILE_EDIT_ID, json!({"path":"src/limits.rs"}));
+        let updates = |changes: Vec<Value>| ToolOutcome::Completed {
+            output: ToolOutput::inline(
+                json!({"workspace":"/project","changed_files":changes.len(),"changes":changes}),
+            ),
+        };
+        evidence
+            .observe(
+                &rt,
+                &call("red", EXEC_COMMAND_ID, command),
+                &single_failure(),
+            )
+            .await;
+        evidence.observe(&rt, &edit("same"), &updates(vec![])).await;
+        assert!(!evidence.tests()[0].stale);
+        evidence.observe(&rt,&edit("actual"),&updates(vec![
+            json!({"operation":"update","path":"src/limits.rs","bytes":42,"removed_lines":[42]})
+        ])).await;
+        assert!(evidence.has_changed_failure_site());
+        assert_eq!(
+            evidence.trace_failures(),
+            BTreeSet::from([ModelToolCallId::new("red")])
+        );
+        assert!(evidence.ambiguous_reports().is_empty());
     }
 
     #[tokio::test]
