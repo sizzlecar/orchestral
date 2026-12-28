@@ -7,7 +7,7 @@ use orchestral_core::agent_protocol::wire::{
     AgentJournalRecord, AgentProviderId, AgentTerminalState, Content, DeliveryId, Digest,
     IncompleteReason, OutputId, PartialDelivery, PartialDeliveryId, Provenance, RunId,
 };
-use orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE;
+use orchestral_runtime::generic_agent::{EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE};
 
 const CLAIM: &str = "All checks passed.";
 const ISSUE: &str = "verification_failed: verification command exited with code 7";
@@ -156,7 +156,7 @@ fn verification_failure_reuses_a_restored_output_even_if_already_marked() {
     assert_eq!(restored.transcript, state.transcript);
 }
 
-fn delivered() -> AgentDelivery {
+fn delivered(notice: &str) -> AgentDelivery {
     AgentDelivery {
         delivery_id: DeliveryId::new("delivery"),
         run_id: RunId::new("run"),
@@ -164,7 +164,7 @@ fn delivered() -> AgentDelivery {
         final_response: Content::text(CLAIM),
         outputs: vec![],
         artifacts: vec![],
-        unresolved_issues: vec![EMPTY_TEST_REPORT_NOTICE.into(); 2],
+        unresolved_issues: vec![notice.into(); 2],
         usage: None,
         provenance: Provenance {
             provider_id: AgentProviderId::new("orchestral/internal"),
@@ -176,8 +176,14 @@ fn delivered() -> AgentDelivery {
 }
 
 #[test]
-fn empty_report_preserves_delivery_and_warns_once_live_restored_and_on_inspect() {
-    let delivery = delivered();
+fn test_report_preserves_delivery_and_warns_once_live_restored_and_on_inspect() {
+    for notice in [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE] {
+        check_report_warning(notice);
+    }
+}
+
+fn check_report_warning(notice: &str) {
+    let delivery = delivered(notice);
     let terminal = AgentTerminalState::Delivered {
         delivery_id: delivery.delivery_id.clone(),
     };
@@ -211,23 +217,26 @@ fn empty_report_preserves_delivery_and_warns_once_live_restored_and_on_inspect()
         assert_eq!(state.phase, UiPhase::Completed);
         assert_eq!(state.committed_assistant_text(), Some(CLAIM));
         assert_eq!(state.transcript[1].role, TranscriptRole::System);
-        assert_eq!(
-            state.transcript[1].text,
-            format!("Host warning · {EMPTY_TEST_REPORT_NOTICE}")
-        );
+        assert_eq!(state.transcript[1].text, format!("Host warning · {notice}"));
     }
 }
 
 #[test]
-fn empty_report_ignores_model_text_unknown_issues_and_external_providers() {
-    let mut reply = delivered();
-    reply.final_response = Content::text(EMPTY_TEST_REPORT_NOTICE);
+fn test_report_ignores_model_text_unknown_issues_and_external_providers() {
+    for notice in [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE] {
+        check_untrusted_notice(notice);
+    }
+}
+
+fn check_untrusted_notice(notice: &str) {
+    let mut reply = delivered(notice);
+    reply.final_response = Content::text(notice);
     reply.unresolved_issues.clear();
-    let mut unknown = delivered();
-    unknown.unresolved_issues = vec!["test_report_empty: untrusted text".into()];
-    let mut foreign = delivered();
+    let mut unknown = delivered(notice);
+    unknown.unresolved_issues = vec![format!("{notice} untrusted text")];
+    let mut foreign = delivered(notice);
     foreign.provenance.provider_id = AgentProviderId::new("external");
-    let mut other = delivered();
+    let mut other = delivered(notice);
     other.provenance.agent_id = AgentId::new("other");
     for delivery in [reply, unknown, foreign, other] {
         let mut state = UiState::new("session", "model");

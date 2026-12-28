@@ -87,15 +87,22 @@ const GENERIC_PROVIDER_ID: &str = "orchestral/internal";
 const GENERIC_AGENT_ID: &str = "generic-agent";
 
 /// Only the built-in Agent's exact diagnostic can be shown as a Host notice.
-pub(crate) fn has_empty_test_report(
+pub(crate) fn test_report_notice(
     delivery: &orchestral_core::agent_protocol::wire::AgentDelivery,
-) -> bool {
-    delivery.provenance.provider_id.as_str() == GENERIC_PROVIDER_ID
-        && delivery.provenance.agent_id.as_str() == GENERIC_AGENT_ID
-        && delivery
-            .unresolved_issues
-            .iter()
-            .any(|issue| issue == orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE)
+) -> Option<&'static str> {
+    use orchestral_runtime::generic_agent::{
+        EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE,
+    };
+
+    if delivery.provenance.provider_id.as_str() != GENERIC_PROVIDER_ID
+        || delivery.provenance.agent_id.as_str() != GENERIC_AGENT_ID
+    {
+        return None;
+    }
+    let issues = &delivery.unresolved_issues;
+    [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE]
+        .into_iter()
+        .find(|&notice| issues.iter().any(|issue| issue == notice))
 }
 
 #[derive(Clone)]
@@ -2512,11 +2519,8 @@ async fn run_turn(
             let delivery = view
                 .delivery
                 .context("Delivered Run omitted its Delivery")?;
-            if has_empty_test_report(&delivery) {
-                eprintln!(
-                    "Warning: {}",
-                    orchestral_runtime::generic_agent::EMPTY_TEST_REPORT_NOTICE
-                );
+            if let Some(notice) = test_report_notice(&delivery) {
+                eprintln!("Warning: {notice}");
             }
             print_content(&delivery.final_response.body)?;
         }

@@ -28,6 +28,7 @@ fn diagnostic(line: &str) -> bool {
 #[derive(Default)]
 struct Progress {
     compact: bool,
+    passed: usize,
     skipped: usize,
     fixtures: usize,
     expected_failures: usize,
@@ -40,10 +41,11 @@ impl Progress {
         if line == SEPARATOR {
             return Some(progress);
         }
-        if line.bytes().all(|c| matches!(c, b's' | b'x')) {
+        if line.bytes().all(|c| matches!(c, b'.' | b's' | b'x')) {
             progress.compact = true;
             progress.skipped = line.bytes().filter(|&c| c == b's').count();
-            progress.expected_failures = line.len() - progress.skipped;
+            progress.passed = line.bytes().filter(|&c| c == b'.').count();
+            progress.expected_failures = line.len() - progress.skipped - progress.passed;
             return (lines.next()? == SEPARATOR).then_some(progress);
         }
         let mut named = true;
@@ -54,7 +56,9 @@ impl Progress {
                 named &= !line.starts_with("skipped ");
             } else {
                 let (id, outcome) = method_result(line, lines)?;
-                if outcome == "expected failure" {
+                if outcome == "ok" {
+                    progress.passed += 1;
+                } else if outcome == "expected failure" {
                     progress.expected_failures += 1;
                 } else if outcome
                     .strip_prefix("skipped ")
@@ -79,11 +83,12 @@ impl Progress {
     fn matches(&self, ran: usize, status: &str) -> bool {
         let Self {
             compact,
+            passed,
             skipped,
             fixtures,
             expected_failures,
         } = *self;
-        if skipped == 0 && expected_failures == 0 {
+        if passed == 0 && skipped == 0 && expected_failures == 0 {
             // Quiet mode has no progress. Expected failures count methods
             // exactly once, whereas skip counts can include subtests.
             if ran > 0 {
@@ -96,12 +101,13 @@ impl Progress {
                     .is_some_and(|n| digits(n) && !n.starts_with('0'));
         }
         // Compact output can contain only fixture skips and zero methods.
-        if ran != skipped - fixtures + expected_failures
-            && !(compact && ran == 0 && expected_failures == 0)
+        if ran != passed + skipped - fixtures + expected_failures
+            && !(compact && ran == 0 && passed == 0 && expected_failures == 0)
         {
             return false;
         }
         match (skipped, expected_failures) {
+            (0, 0) => status == "OK",
             (0, n) => status == format!("OK (expected failures={n})"),
             (n, 0) => status == format!("OK (skipped={n})"),
             (s, x) => status == format!("OK (skipped={s}, expected failures={x})"),
@@ -146,37 +152,111 @@ pub(super) fn reports_failed(stdout: &str, stderr: &str) -> bool {
     }
 }
 
+// In a command list a subsequent process may emit its own launcher
+// diagnostics. Strip only whole diagnostic lines for the advisory path.
+// Keep all runner output (including a possible retry) and other log lines.
+pub(super) fn failed_before_diagnostics(stdout: &str, stderr: &str) -> bool {
+    fn report(stream: &str) -> &str {
+        let mut end = stream.len();
+        for line in stream.split_inclusive('\n').rev() {
+            if !line.ends_with('\n') || !diagnostic(line) {
+                break;
+            }
+            end -= line.len();
+        }
+        &stream[..end]
+    }
+
+    reports_failed(report(stdout), report(stderr))
+}
+
 /// A final FAILED summary must agree with the runner's diagnostic blocks.
 /// A copied status line or a failure followed by a successful retry is insufficient.
 fn failed(stream: &str) -> bool {
+    if !stream.ends_with('\n') || !stream.contains("\nFAILED (") {
+        return false;
+    }
     let mut start = 0;
-    for (i, _) in stream.match_indices("\nFAILED (") {
-        let Some(len) = stream[i + 1..].find('\n') else {
-            return false;
+    let mut end = 0;
+    let mut last_failed = false;
+    for line in stream.split_inclusive('\n') {
+        end += line.len();
+        if !line.starts_with("FAILED (")
+            && !line.starts_with("OK")
+            && !line.starts_with("NO TESTS RAN")
+        {
+            continue;
+        }
+        // A status word inside a traceback isn't a report boundary.
+        let mut lines = stream[start..end].lines();
+        let status = lines.next_back().unwrap();
+        if lines.next_back() != Some("") {
+            continue;
+        }
+        let Some(ran) = lines.next_back().and_then(ran_count) else {
+            continue;
         };
-        let end = i + len + 2;
-        if failure_report(&stream[start..end]).is_none() {
-            return false;
+        if lines.clone().next_back() != Some(SEPARATOR) {
+            continue;
+        }
+        if let Some(counts) = status
+            .strip_prefix("FAILED (")
+            .and_then(|s| s.strip_suffix(')'))
+        {
+            lines.next_back();
+            if failure_report(lines, ran, counts).is_none() {
+                return false;
+            }
+            last_failed = true;
+        } else {
+            // Accept an earlier runner only as a complete prefix. Never use its
+            // result to infer that a requested test ran or to grant a pass.
+            let mut lines = lines.filter(|s| !s.is_empty()).peekable();
+            while lines.next_if(|line| diagnostic(line)).is_some() {}
+            let quiet = lines.peek() == Some(&SEPARATOR);
+            let Some(progress) = Progress::read(&mut lines) else {
+                return false;
+            };
+            if lines.next().is_some()
+                || !(progress.matches(ran, status) || (quiet && status == "OK"))
+            {
+                return false;
+            }
+            last_failed = false;
         }
         start = end;
     }
-    start > 0 && start == stream.len()
+    last_failed && start == stream.len()
 }
 
-fn failure_report(stream: &str) -> Option<()> {
+// Text-only subtests can end in a bracketed label rather than parameters.
+// A label may itself contain the verbose runner's " ... " delimiter.
+fn labelled_subtest(id: &str) -> bool {
+    id.ends_with(']')
+        && id
+            .split_once(" [")
+            .is_some_and(|(method, _)| method_id(method))
+}
+
+fn failure_outcome<'a>(
+    line: &'a str,
+    lines: &mut impl Iterator<Item = &'a str>,
+) -> Option<&'a str> {
+    if let Some((id, outcome)) = line.rsplit_once(" ... ") {
+        if labelled_subtest(id) {
+            return Some(outcome);
+        }
+    }
+    let line = if labelled_subtest(line) {
+        line.split_once(" [")?.0
+    } else {
+        line
+    };
+    Some(method_result(line, lines)?.1)
+}
+
+fn failure_report(lines: std::str::Lines<'_>, ran: usize, status: &str) -> Option<()> {
     const DETAIL: &str = "======================================================================";
-    let mut lines = stream.lines();
-    let status = lines
-        .next_back()?
-        .strip_prefix("FAILED (")?
-        .strip_suffix(')')?;
-    if !lines.next_back()?.is_empty() {
-        return None;
-    }
-    let ran = ran_count(lines.next_back()?)?;
-    if lines.next_back()? != SEPARATOR {
-        return None;
-    }
     let mut counts = [0; 5];
     let mut fields = [
         "failures",
@@ -224,7 +304,7 @@ fn failure_report(stream: &str) -> Option<()> {
                 } else {
                     line
                 };
-                match method_result(row, &mut lines)?.1 {
+                match failure_outcome(row, &mut lines)? {
                     "" => subtests = true,
                     "FAIL" => shown[0] += 1,
                     "ERROR" => shown[1] += 1,
@@ -245,7 +325,7 @@ fn failure_report(stream: &str) -> Option<()> {
     let mut details = [0; 3];
     while lines.next_if_eq(&DETAIL).is_some() {
         let (kind, id) = lines.next()?.split_once(": ")?;
-        if !method_id(id) {
+        if !method_id(id) && !labelled_subtest(id) {
             return None;
         }
         // A verbose description can follow a test ID in the details too.
@@ -288,9 +368,10 @@ pub(super) fn no_confirmed_pass(stream: &str) -> bool {
         let Some(count) = lines.next().and_then(ran_count) else {
             return false;
         };
-        if !lines
-            .next()
-            .is_some_and(|status| progress.matches(count, status))
+        if progress.passed != 0
+            || !lines
+                .next()
+                .is_some_and(|status| progress.matches(count, status))
         {
             return false;
         }
@@ -387,6 +468,66 @@ mod tests {
             assert!(reports_failed("Ran 1 test in staging\n", &report));
             assert!(reports_failed(&report, &report));
             assert!(!reports_failed(&report, "Ran 1 test in 0.001s\n\nOK\n"));
+        }
+    }
+
+    #[test]
+    fn text_subtests_support_old_and_new_verbose_layouts() {
+        let summary = format!("{SEPARATOR}\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n");
+        for (parent, label) in [
+            ("test_add (m.T)", "[edge]"),
+            ("test_add (m.T.test_add)", "[slow ... path]"),
+        ] {
+            let id = format!("{parent} {label}");
+            let detail = diagnostic_block("FAIL", &id);
+            for progress in [
+                "F\n".to_owned(),
+                format!("{parent} ... \n"),
+                format!("{parent} ... \n  {id} ... FAIL\n"),
+                format!("{parent}\nCheck ... \n  {id}\nCheck ... FAIL\n"),
+            ] {
+                let text = format!("{progress}{detail}{summary}");
+                assert!(failed(&text), "{text}");
+                assert!(!failed(&text.replace(label, "[partial")));
+                assert!(!failed(&text.replace(parent, "no_method")));
+                assert!(!no_confirmed_pass(&text));
+            }
+        }
+    }
+
+    #[test]
+    fn complete_adjacent_runners_only_use_the_terminal_failure() {
+        let detail = diagnostic_block("FAIL", "test_case (m.T)");
+        let failure =
+            format!("F\n{detail}{SEPARATOR}\nRan 1 test in 0.123s\n\nFAILED (failures=1)\n");
+        let summary = format!("{SEPARATOR}\nRan 2 tests in 0.123s\n\nOK\n");
+        for pass in [
+            summary.clone(),
+            format!("..\n{summary}"),
+            format!("python: warning: cache\n..\n{summary}"),
+            format!("test_a (m.T) ... ok\ntest_b (m.T) ... ok\n\n{summary}"),
+            format!(".s\n{}", summary.replace("OK", "OK (skipped=1)")),
+        ] {
+            let mixed = format!("{pass}{failure}");
+            assert!(failed(&mixed));
+            assert!(failed(&mixed.replace('\n', "\r\n")));
+            assert!(failed(&mixed.repeat(2)));
+            assert!(!failed(&format!("{failure}{pass}")));
+            assert!(!reports_failed(&pass, &failure));
+            assert!(!no_confirmed_pass(&pass));
+            assert!(!no_confirmed_pass(&mixed));
+        }
+        for prefix in [
+            "Earlier: OK\n".to_owned(),
+            format!("Copied:\n..\n{summary}"),
+            format!(".\n{summary}"),
+            format!("..\n{summary}unrelated\n"),
+            format!(".s\n{summary}"),
+            format!("..\n{}", summary.replace("\n\n", "\n")),
+            format!("..\n{}", summary.replace("0.123s", "invalid")),
+            format!("..\n{}", summary.replace("OK", "OK (skipped=1)")),
+        ] {
+            assert!(!failed(&format!("{prefix}{failure}")), "{prefix}");
         }
     }
 

@@ -14,6 +14,10 @@ use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 /// includes command arguments, model text or tool-supplied strings.
 pub const EMPTY_TEST_REPORT_NOTICE: &str = "test_report_empty: An exit-0 command printed a test report with no confirmed passing tests. Do not count that report as a pass.";
 
+/// A complete report contradicts the process status or an exact test
+/// selection was incomplete. This advisory leaves the answer intact.
+pub const UNCONFIRMED_TEST_REPORT_NOTICE: &str = "test_report_unconfirmed: A command exited 0 but reported failures or omitted requested tests. Check the results before relying on a pass.";
+
 // Each capture already has a combined 1 MiB limit. Bound concurrent captures
 // independently of the number of sessions a custom tool runtime permits.
 const MAX_PENDING: usize = 8;
@@ -57,12 +61,12 @@ enum ReceiptKind {
     List,
     // Partial or ambiguous results cannot settle a check, even on a zero exit.
     UnconfirmedReport,
-    AmbiguousList,
+    AmbiguousOutput,
 }
 
 impl ReceiptKind {
     fn ambiguous(self) -> bool {
-        matches!(self, Self::AmbiguousList | Self::UnconfirmedReport)
+        matches!(self, Self::AmbiguousOutput | Self::UnconfirmedReport)
     }
 }
 
@@ -181,7 +185,12 @@ pub(super) struct CommandEvidence {
 
 impl CommandEvidence {
     pub(super) fn issue(&self) -> Option<&'static str> {
-        (!self.empty.is_empty()).then_some(EMPTY_TEST_REPORT_NOTICE)
+        if !self.empty.is_empty() {
+            return Some(EMPTY_TEST_REPORT_NOTICE);
+        }
+        // Use only this Run's outstanding receipts. Old tool messages retain
+        // their annotations even after a successful retry.
+        (!self.incomplete.is_empty()).then_some(UNCONFIRMED_TEST_REPORT_NOTICE)
     }
 
     pub(super) fn empty_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -691,17 +700,18 @@ impl CommandEvidence {
                             || capture.incomplete_exact_selection(&command.cmd))
                     {
                         Some(ReceiptKind::UnconfirmedReport)
-                    } else if entry.is_some() {
-                        Some(ReceiptKind::Direct)
-                    } else if list.is_some()
+                    } else if required
                         && code == 0
                         && !empty
-                        && (list == Some(DirectTest::OptionalNpm)
-                            || capture.has_empty_list_prefix())
+                        && (capture.ambiguous_failure(&command.cmd)
+                            || list == Some(DirectTest::OptionalNpm)
+                            || (list.is_some() && capture.has_empty_list_prefix()))
                     {
-                        // The tail can mask a missing script or add output
-                        // after an empty suite. Don't erase a prior failure.
-                        Some(ReceiptKind::AmbiguousList)
+                        // Do not let a zero exit erase a previous failure
+                        // when its test output is missing or contradictory.
+                        Some(ReceiptKind::AmbiguousOutput)
+                    } else if entry.is_some() {
+                        Some(ReceiptKind::Direct)
                     } else if list.is_some()
                         && (code != 0
                             || empty
@@ -1561,6 +1571,46 @@ done
         );
     }
 
+    #[tokio::test]
+    async fn only_an_outstanding_conflict_in_this_run_reaches_the_user() {
+        let rt = runtime();
+        let check = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let mut evidence = CommandEvidence::default();
+        evidence
+            .observe(&rt, &check("start", SUITE), &result("", Some(81), false))
+            .await;
+        evidence
+            .observe(
+                &rt,
+                &check("conflict", SUITE),
+                &report(0, ONE_FAILED, false),
+            )
+            .await;
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":81}));
+        evidence
+            .observe(&rt, &poll, &result(BOTH_PASSED, None, false))
+            .await;
+        evidence
+            .observe(&rt, &check("other", FOCUS), &report(0, BOTH_PASSED, false))
+            .await;
+        evidence
+            .observe(&rt, &check("silent", SUITE), &report(0, "", false))
+            .await;
+        assert_eq!(evidence.issue(), Some(UNCONFIRMED_TEST_REPORT_NOTICE));
+        assert!(CommandEvidence::continuing(evidence.history())
+            .issue()
+            .is_none());
+        evidence
+            .observe(
+                &rt,
+                &check("recovered", SUITE),
+                &report(0, BOTH_PASSED, false),
+            )
+            .await;
+        assert!(evidence.issue().is_none());
+        assert_eq!(evidence.ambiguous_reports().len(), 1);
+    }
+
     #[test]
     fn failed_reports_need_a_complete_capture_and_a_matching_command() {
         let observed = |stdout: &str, stderr: &str, truncated: bool| {
@@ -1570,6 +1620,10 @@ done
         };
         let suite = observed("", ONE_FAILED, false);
         assert!(suite.failed_report(SUITE));
+        let diagnostic = format!("{ONE_FAILED}launcher: error: cache disabled\n");
+        let ambiguous = observed("", &diagnostic, false);
+        assert!(!ambiguous.failed_report(SUITE));
+        assert!(ambiguous.ambiguous_failure(SUITE));
         assert!(suite.failed_report("python3 -B runner.py"));
         assert!(suite.failed_report("git diff --check && python3 -m unittest"));
         for cmd in [
@@ -1578,6 +1632,8 @@ done
             "python3 -m pytest",
             "cargo test",
             "python3 suite.py || true",
+            "python3 -m unittest && git diff --check",
+            "python3 -B suite.py && python3 followup.py",
         ] {
             assert!(!suite.failed_report(cmd), "{cmd}");
         }
@@ -2762,7 +2818,7 @@ done
                 assert_eq!(evidence.tests[0].command.cmd, cmd);
                 if text.ends_with("checked\n") {
                     assert!(evidence.empty_reports().is_empty());
-                    assert_eq!(evidence.tests[0].kind, ReceiptKind::AmbiguousList);
+                    assert_eq!(evidence.tests[0].kind, ReceiptKind::AmbiguousOutput);
                 } else {
                     assert!(evidence.empty_reports().contains(&evidence.tests[0].call));
                 }
@@ -2817,10 +2873,77 @@ done
             };
             evidence.observe(&rt, &run("failed", cmd), &output(1)).await;
             evidence.observe(&rt, &run("rerun", cmd), &output(0)).await;
-            assert_eq!(evidence.tests[1].kind, ReceiptKind::AmbiguousList);
+            assert_eq!(evidence.tests[1].kind, ReceiptKind::AmbiguousOutput);
             assert!(evidence.empty_reports().is_empty());
             assert_eq!(evidence.history().failed.len(), 1);
             assert!(evidence.history().fresh.is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn masked_failure_in_a_list_cannot_confirm_a_retry_or_grant_a_member_credit() {
+        let rt = runtime();
+        for cmd in [
+            "python3 -m unittest && git diff --check",
+            "git diff --check && python3 -B -m unittest && git status",
+        ] {
+            let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(&rt, &check("initial"), &report(1, ONE_FAILED, false))
+                .await;
+            evidence
+                .observe(&rt, &check("masked"), &report(0, ONE_FAILED, false))
+                .await;
+            assert_eq!(evidence.history().failed.len(), 1);
+            assert!(evidence.history().fresh.is_empty());
+            assert_eq!(
+                evidence.ambiguous_reports(),
+                BTreeSet::from([ModelToolCallId::new("masked")])
+            );
+            assert!(evidence.issue().is_none());
+            evidence
+                .observe(&rt, &check("clean"), &report(0, BOTH_PASSED, false))
+                .await;
+            assert!(!evidence.has_unresolved_tests());
+        }
+    }
+
+    #[tokio::test]
+    async fn python_script_warning_needs_a_complete_report_before_launcher_diagnostics() {
+        let rt = runtime();
+        let chain = "python3 -B suite.py && python3 -B next.py";
+        let diagnostic = "launcher: warning: cache unavailable\n";
+        let trailing = format!("{diagnostic}{ONE_FAILED}{diagnostic}");
+        let retry = format!("{trailing}{BOTH_PASSED}{diagnostic}");
+        let log = format!("{ONE_FAILED}finished\n{diagnostic}");
+        for (cmd, log, truncated, warn) in [
+            (chain, ONE_FAILED, false, true),
+            (chain, &trailing, false, true),
+            (chain, &retry, false, false),
+            (chain, &log, false, false),
+            (chain, &trailing, true, false),
+            ("python3 -B suite.py", &trailing, false, true),
+            (chain, BOTH_PASSED, false, false),
+            (chain, ONE_FAILED, true, false),
+            (chain, "FAILED (failures=1)\n", false, false),
+            ("cat log && python3 -B suite.py", ONE_FAILED, false, false),
+            ("python3 -B suite.py || true", ONE_FAILED, false, false),
+            ("python3 -B suite.py &&", ONE_FAILED, false, false),
+            ("python3 -B suite.py 'a && b'", ONE_FAILED, false, false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            evidence
+                .observe(
+                    &rt,
+                    &call("check", EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                    &report(0, log, truncated),
+                )
+                .await;
+            assert_eq!(!evidence.ambiguous_reports().is_empty(), warn, "{cmd}");
+            assert!(!evidence.has_unresolved_tests());
+            assert!(evidence.history().fresh.is_empty());
+            assert!(evidence.issue().is_none());
         }
     }
 
