@@ -204,6 +204,9 @@ fn failure_report(stream: &str) -> Option<()> {
     }
 
     let mut lines = lines.filter(|line| !line.is_empty()).peekable();
+    // Apply the same launcher boundary used by empty reports. Never
+    // scan past arbitrary user text to find a failure in a pasted log.
+    while lines.next_if(|line| diagnostic(line)).is_some() {}
     let mut shown = [0; 3];
     let mut subtests = false;
     let quiet = lines.peek().is_none_or(|line| *line == DETAIL);
@@ -394,6 +397,9 @@ mod tests {
         let report = format!("F\n{detail}{summary}");
         assert!(failed(&report));
         assert!(failed(&report.repeat(2)));
+        assert!(failed(&format!(
+            "launcher: warning: cache unavailable\npython3: error: cache locked\n{report}"
+        )));
         assert!(failed(&report.replace('\n', "\r\n")));
         for other in [
             summary,
