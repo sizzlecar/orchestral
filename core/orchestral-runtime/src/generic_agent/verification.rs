@@ -81,6 +81,7 @@ enum Evidence {
     Pending(u64),
     Passed,
     Failed(i64),
+    FailedReport,
     EmptyTests,
     IncompleteTests,
     Stale,
@@ -100,6 +101,9 @@ impl Evidence {
             Self::Missing => {
                 "verification_missing: run the exact verification command in the primary workspace in the foreground without a session"
                     .into()
+            }
+            Self::FailedReport => {
+                "verification_failed: verification command exited 0 but its test report records a failure".into()
             }
             Self::EmptyTests => {
                 "verification_empty: command exited 0 without a confirmed passing test. Check filters, skips, TODOs, expected failures and subtest results".into()
@@ -256,6 +260,9 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                         }
                     }
                     match code {
+                        0 if verification && capture.failed_report(&requirement.command) => {
+                            Evidence::FailedReport
+                        }
                         0 if verification && capture.empty_tests_for(&requirement.command) => {
                             Evidence::EmptyTests
                         }

@@ -4,6 +4,7 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DirectTest {
     Other,
+    Unittest,
     Node,
     Npm,
     OptionalNpm,
@@ -136,9 +137,17 @@ impl DirectTest {
             {
                 args.next_if_eq(&"-B");
                 match args.next() {
-                    Some("-m") => matches!(args.next(), Some("unittest" | "pytest")),
-                    Some(script) => script_report && !script.is_empty() && !script.starts_with('-'),
-                    None => false,
+                    Some("-m") => match args.next() {
+                        Some("unittest") => return Some(Self::Unittest),
+                        Some("pytest") => true,
+                        _ => false,
+                    },
+                    Some(script)
+                        if script_report && !script.is_empty() && !script.starts_with('-') =>
+                    {
+                        return Some(Self::Unittest)
+                    }
+                    _ => false,
                 }
             }
             // A directly launched libtest binary can have any file name.

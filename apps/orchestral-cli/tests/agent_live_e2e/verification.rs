@@ -1492,6 +1492,99 @@ class Selected(unittest.TestCase):
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
 }
 
+fn write_exit_zero_runner(ws: &TestWorkspace) {
+    fs::write(
+        ws.path("suite.py"),
+        r#"import pathlib, unittest
+
+class Checks(unittest.TestCase):
+    def test_check(self):
+        with open("executions", "a") as log:
+            print("run", file=log)
+        self.assertTrue(pathlib.Path("fixed").exists())
+
+unittest.main(exit=False)
+"#,
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_zero_exit_does_not_verify_a_reported_failure() {
+    let _guard = local_e2e_guard();
+    let cmd = "python3 -B suite.py";
+    for pass in [false, true] {
+        let ws = TestWorkspace::new("exit-zero-unittest");
+        write_exit_zero_runner(&ws);
+        if pass {
+            fs::write(ws.path("fixed"), "").unwrap();
+        }
+        let result = verify_and_inspect(
+            &ws,
+            cmd,
+            vec![tool("test", "exec_command", json!({"cmd":cmd}))],
+            |request| {
+                assert_last_exit_zero(request);
+                let output = model_tool_result_envelopes(request);
+                let text = output[0]["result"]["stderr"].as_str().unwrap();
+                assert!(text.contains("Ran 1 test"), "{text}");
+                assert_eq!(text.contains("FAILED (failures=1)"), !pass);
+            },
+        );
+        assert_eq!(fs::read_to_string(ws.path("executions")).unwrap(), "run\n");
+        if pass {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        } else {
+            assert_incomplete(&result, "verification_failed:");
+        }
+    }
+}
+
+#[test]
+fn default_delivery_distinguishes_reported_failure_from_process_exit() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("default-exit-zero-unittest");
+    write_exit_zero_runner(&ws);
+    let check = || tool("test", "exec_command", json!({"cmd":"python3 -B suite.py"}));
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        check(),
+        Box::new(|_| openai_text_response("One test failed.")),
+        check(),
+        Box::new(|_| openai_text_response("The retry passed.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    for (pass, answer) in [(false, "One test failed."), (true, "The retry passed.")] {
+        if pass {
+            fs::write(ws.path("fixed"), "").unwrap();
+        }
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "check", "Run the suite.", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    assert_eq!(
+        fs::read_to_string(ws.path("executions")).unwrap(),
+        "run\nrun\n"
+    );
+    for (pos, failed) in [(1, true), (3, false)] {
+        assert_last_exit_zero(&requests[pos].body);
+        let results = model_tool_result_envelopes(&requests[pos].body);
+        let last = &results.last().unwrap()["result"];
+        assert_eq!(
+            last["stderr"]
+                .as_str()
+                .unwrap()
+                .contains("FAILED (failures=1)"),
+            failed
+        );
+        assert_eq!(last.get("test_notice").is_some(), failed, "{last}");
+    }
+}
+
 #[test]
 fn incomplete_exact_selections_only_block_explicitly_required_checks() {
     let _guard = local_e2e_guard();
@@ -1549,6 +1642,10 @@ fn c() {}
         assert!(stdout.contains("test a ... ok"));
         assert_eq!(stdout.contains("test b ... ignored"), selection == "b");
         assert_eq!(stdout.contains("test c ... ok"), selection == "c");
+        assert_eq!(
+            results[0]["result"].get("test_notice").is_some(),
+            selection != "c"
+        );
     }
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);

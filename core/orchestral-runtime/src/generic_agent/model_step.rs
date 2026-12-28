@@ -202,6 +202,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let empty_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::empty_reports);
+        let ambiguous_test_reports = reports
+            .as_ref()
+            .map(test_reports::CommandEvidence::ambiguous_reports)
+            .unwrap_or_default();
         let stale_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::stale_reports);
@@ -218,6 +222,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             ModelContextBudget {
                 empty_test_reports,
+                ambiguous_test_reports: Some(&ambiguous_test_reports),
                 recheck_notice: test_history.planning_notice(
                     stale_test_reports.is_some_and(|reports| !reports.is_empty()),
                     round_tools.can_plan_repair()
@@ -309,10 +314,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     .as_ref()
                     .map(test_reports::CommandEvidence::trace_failures)
                     .unwrap_or_default(),
-                ambiguous: reports
-                    .as_ref()
-                    .map(test_reports::CommandEvidence::ambiguous_reports)
-                    .unwrap_or_default(),
+                ambiguous: ambiguous_test_reports,
             },
             test_history,
         );

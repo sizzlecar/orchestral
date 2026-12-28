@@ -1,12 +1,30 @@
 //! Render test observations in model requests without modifying the original evidence.
 use orchestral_core::model_protocol::{ModelContent, ModelMessage, ModelToolCallId};
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) fn notices(
+    empty: Option<&BTreeSet<ModelToolCallId>>,
+    ambiguous: Option<&BTreeSet<ModelToolCallId>>,
+) -> BTreeMap<ModelToolCallId, &'static str> {
+    let mut notices = BTreeMap::new();
+    if let Some(ids) = ambiguous {
+        for id in ids {
+            notices.insert(id.clone(), "Exit 0 does not confirm a full pass here. Check the report for failures, skips or missing tests. Report only what actually ran.");
+        }
+    }
+    if let Some(ids) = empty {
+        for id in ids {
+            notices.insert(id.clone(), "No confirmed passing tests in this command's complete report. Check selection and skips before claiming a pass.");
+        }
+    }
+    notices
+}
 
 pub(super) fn attach_notices(
     assistant: &ModelMessage,
     tool: &mut ModelMessage,
-    reports: &BTreeSet<ModelToolCallId>,
+    notices: &BTreeMap<ModelToolCallId, &'static str>,
 ) {
     for item in &mut tool.content {
         if let ModelContent::ToolResult {
@@ -15,13 +33,14 @@ pub(super) fn attach_notices(
             is_error: false,
         } = item
         {
-            if reports.contains(call_id) && assistant.content.iter().any(|part| matches!(
+            let Some(notice) = notices.get(call_id) else {
+                continue;
+            };
+            if assistant.content.iter().any(|part| matches!(
                 part,
                 ModelContent::ToolCall {call_id: id, name, ..} if id == call_id && matches!(name.as_str(),"exec_command"|"write_stdin")
             )) {
-                fields.entry("test_notice").or_insert_with(|| json!(
-                    "No confirmed passing tests in this command's complete report. Check selection and skips before claiming a pass."
-                ));
+                fields.entry("test_notice").or_insert_with(|| json!(notice));
             }
         }
     }

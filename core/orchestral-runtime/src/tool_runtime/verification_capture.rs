@@ -90,8 +90,22 @@ impl VerificationCapture {
             && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
     }
 
+    // A Python launcher can suppress the runner's exit status. Only trust a
+    // complete, structured negative report for a matching test invocation.
+    // Never use output to grant a pass or infer which of two runners ran last.
+    pub(crate) fn failed_report(&self, command: &str) -> bool {
+        if self.incomplete
+            || !(self.stdout.contains("FAILED (") || self.stderr.contains("FAILED ("))
+        {
+            return false;
+        }
+        let cmd = DirectTest::report_command(command);
+        DirectTest::classify(cmd, true) == Some(DirectTest::Unittest)
+            && unittest::reports_failed(&self.stdout, &self.stderr)
+    }
+
     /// Only recognized exact selections need per-name evidence. Missing
-    /// evidence triggers review, without asserting a particular test failed.
+    /// evidence does not establish that a particular test failed.
     pub(crate) fn incomplete_exact_selection(&self, command: &str) -> bool {
         if !command.contains("--exact") {
             return false;

@@ -190,7 +190,7 @@ impl AgentSessionContextEngine {
             token_meter,
             project_references: self.project_references.clone(),
             trailing_system: self.trailing_system.clone(),
-            empty_test_reports: self.empty_test_reports.clone(),
+            test_notices: self.test_notices.clone(),
         }
     }
 

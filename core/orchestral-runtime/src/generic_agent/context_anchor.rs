@@ -161,6 +161,7 @@ pub(super) async fn replay_started_context(
         Some(trace.through_session_seq),
         ModelContextBudget {
             empty_test_reports: Some(&trace.empty_test_reports),
+            ambiguous_test_reports: Some(&trace.ambiguous_test_reports),
             recheck_notice: test_history.planning_notice(
                 !trace.stale_test_reports.is_empty(),
                 tools.can_plan_repair() && !trace.failed_test_reports.is_empty(),

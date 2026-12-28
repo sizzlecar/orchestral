@@ -1255,7 +1255,13 @@ mod context_planning_tests {
     }
 
     #[tokio::test]
-    async fn empty_test_notice_is_part_of_the_measured_request_and_replays_without_tool_io() {
+    async fn test_notices_are_measured_and_replayed_without_tool_io() {
+        for ambiguous in [false, true] {
+            replay_test_notice(ambiguous).await;
+        }
+    }
+
+    async fn replay_test_notice(ambiguous: bool) {
         let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
         let backend = Arc::new(PlanningModel {
             starts: AtomicU64::new(0),
@@ -1296,7 +1302,8 @@ mod context_planning_tests {
             project_model_context(&provider.inner, &request, &[], None, None, cursor, budget)
         };
         let budget = ModelContextBudget {
-            empty_test_reports: Some(&reports),
+            empty_test_reports: (!ambiguous).then_some(&reports),
+            ambiguous_test_reports: ambiguous.then_some(&reports),
             ..Default::default()
         };
         let projection = project(None, budget).await.unwrap();
@@ -1308,7 +1315,8 @@ mod context_planning_tests {
             &projection,
             provider.inner.config.history_limit,
             LocalTestReports {
-                empty: Some(&reports),
+                empty: budget.empty_test_reports,
+                ambiguous: budget.ambiguous_test_reports.cloned().unwrap_or_default(),
                 ..Default::default()
             },
             Default::default(),
@@ -1320,6 +1328,7 @@ mod context_planning_tests {
             Some(trace.through_session_seq),
             ModelContextBudget {
                 empty_test_reports: Some(&trace.empty_test_reports),
+                ambiguous_test_reports: Some(&trace.ambiguous_test_reports),
                 ..Default::default()
             },
         )

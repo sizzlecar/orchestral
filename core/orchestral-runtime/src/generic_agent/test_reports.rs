@@ -56,13 +56,13 @@ enum ReceiptKind {
     // Only the entire list has an exit status and a retry identity.
     List,
     // Partial or ambiguous results cannot settle a check, even on a zero exit.
-    IncompleteSelection,
+    UnconfirmedReport,
     AmbiguousList,
 }
 
 impl ReceiptKind {
     fn ambiguous(self) -> bool {
-        matches!(self, Self::AmbiguousList | Self::IncompleteSelection)
+        matches!(self, Self::AmbiguousList | Self::UnconfirmedReport)
     }
 }
 
@@ -391,7 +391,7 @@ impl CommandEvidence {
         receipts_at_launch: usize,
         capture: &VerificationCapture,
     ) {
-        if self.empty.contains(&test.call) || test.kind == ReceiptKind::IncompleteSelection {
+        if self.empty.contains(&test.call) || test.kind == ReceiptKind::UnconfirmedReport {
             self.incomplete
                 .insert(test.command.identity(), self.tests.len() + 1);
         }
@@ -687,9 +687,10 @@ impl CommandEvidence {
                     let kind = if code == 0
                         && !empty
                         && (entry.is_some() || list.is_some())
-                        && capture.incomplete_exact_selection(&command.cmd)
+                        && (capture.failed_report(&command.cmd)
+                            || capture.incomplete_exact_selection(&command.cmd))
                     {
-                        Some(ReceiptKind::IncompleteSelection)
+                        Some(ReceiptKind::UnconfirmedReport)
                     } else if entry.is_some() {
                         Some(ReceiptKind::Direct)
                     } else if list.is_some()
@@ -1518,6 +1519,71 @@ done
                 "dropped_bytes":0, "truncated":truncated
             })),
         }
+    }
+
+    #[tokio::test]
+    async fn zero_exit_with_a_failed_report_cannot_clear_an_earlier_failure() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let check = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":SUITE}));
+        evidence
+            .observe(&rt, &check("failed"), &report(1, "initial failure", false))
+            .await;
+        let (head, tail) = ONE_FAILED.split_at(ONE_FAILED.find("Ran 1").unwrap());
+        evidence
+            .observe(&rt, &check("start"), &result(head, Some(32), false))
+            .await;
+        evidence
+            .observe(
+                &rt,
+                &call("finish", WRITE_STDIN_ID, json!({"session_id":32})),
+                &result(tail, None, false),
+            )
+            .await;
+        assert!(evidence.verdict().is_none());
+        assert_eq!(
+            evidence.ambiguous_reports(),
+            BTreeSet::from([ModelToolCallId::new("finish")])
+        );
+        let history = evidence.history();
+        assert_eq!(history.failed, BTreeSet::from([list_identity(SUITE)]));
+        assert_eq!(history.incomplete, history.failed);
+        assert!(history.fresh.is_empty());
+
+        let mut resumed = CommandEvidence::continuing(history);
+        resumed
+            .observe(&rt, &check("retry"), &report(0, BOTH_PASSED, false))
+            .await;
+        assert!(!resumed.has_unresolved_tests());
+        assert_eq!(
+            resumed.history().fresh,
+            BTreeSet::from([list_identity(SUITE)])
+        );
+    }
+
+    #[test]
+    fn failed_reports_need_a_complete_capture_and_a_matching_command() {
+        let observed = |stdout: &str, stderr: &str, truncated: bool| {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&json!({"stdout":stdout, "stderr":stderr, "truncated":truncated, "dropped_bytes":0}));
+            capture
+        };
+        let suite = observed("", ONE_FAILED, false);
+        assert!(suite.failed_report(SUITE));
+        assert!(suite.failed_report("python3 -B runner.py"));
+        assert!(suite.failed_report("git diff --check && python3 -m unittest"));
+        for cmd in [
+            "cat saved.log",
+            "python3 -c 'print(1)'",
+            "python3 -m pytest",
+            "cargo test",
+            "python3 suite.py || true",
+        ] {
+            assert!(!suite.failed_report(cmd), "{cmd}");
+        }
+        assert!(!observed(BOTH_PASSED, ONE_FAILED, false).failed_report(SUITE));
+        assert!(!observed("", ONE_FAILED, true).failed_report(SUITE));
+        assert!(!observed("", BOTH_PASSED, false).failed_report(SUITE));
     }
 
     const GROUP: &str = "cargo test -p counters limits";

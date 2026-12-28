@@ -166,7 +166,7 @@ pub struct AgentSessionContextEngine {
     token_meter: Arc<dyn ModelTokenMeter>,
     project_references: Option<ModelMessage>,
     trailing_system: Option<ModelMessage>,
-    empty_test_reports: BTreeSet<ModelToolCallId>,
+    test_notices: BTreeMap<ModelToolCallId, &'static str>,
 }
 
 impl AgentSessionContextEngine {
@@ -179,7 +179,7 @@ impl AgentSessionContextEngine {
             token_meter,
             project_references: None,
             trailing_system: None,
-            empty_test_reports: BTreeSet::new(),
+            test_notices: BTreeMap::new(),
         }
     }
 
@@ -204,11 +204,12 @@ impl AgentSessionContextEngine {
         self
     }
 
-    pub(crate) fn with_empty_test_reports(
+    pub(crate) fn with_test_reports(
         mut self,
-        reports: Option<&BTreeSet<ModelToolCallId>>,
+        empty: Option<&BTreeSet<ModelToolCallId>>,
+        ambiguous: Option<&BTreeSet<ModelToolCallId>>,
     ) -> Self {
-        self.empty_test_reports = reports.cloned().unwrap_or_default();
+        self.test_notices = test_output::notices(empty, ambiguous);
         self
     }
 
@@ -224,13 +225,13 @@ impl AgentSessionContextEngine {
         )?;
         // Apply only to this Run's visible exchanges and before measuring any
         // candidate. Never edit durable effects, Session records, or summaries.
-        if !self.empty_test_reports.is_empty() {
+        if !self.test_notices.is_empty() {
             for group in groups
                 .values_mut()
                 .filter(|g| g.pinned && g.active_compactable)
             {
                 if let [assistant, tool] = group.messages.as_mut_slice() {
-                    test_output::attach_notices(assistant, tool, &self.empty_test_reports);
+                    test_output::attach_notices(assistant, tool, &self.test_notices);
                 }
             }
         }
