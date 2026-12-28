@@ -2453,6 +2453,23 @@ async fn run_turn(
     resumed: Option<orchestral_runtime::AgentRunHandle>,
 ) -> anyhow::Result<()> {
     let (handle, submitted_request) = start_or_continue_turn(client, resumed, input, turn).await?;
+    finish_headless_turn(
+        client,
+        approval_broker,
+        handle,
+        submitted_request,
+        allow_replies,
+    )
+    .await
+}
+
+async fn finish_headless_turn(
+    client: &AgentClient,
+    approval_broker: &Arc<InMemoryHostApprovalBroker>,
+    handle: orchestral_runtime::AgentRunHandle,
+    submitted_request: Option<RequestId>,
+    allow_replies: bool,
+) -> anyhow::Result<()> {
     let run_id = handle.run_id().clone();
     let mut events = handle.subscribe().await.context("subscribe to Agent Run")?;
     // Accepted input may precede the durable RequestResolved projection. Treat
@@ -2464,8 +2481,13 @@ async fn run_turn(
     let mut replies = allow_replies.then(|| BufReader::new(tokio::io::stdin()).lines());
     let view = loop {
         let view = handle.inspect().await.context("inspect Agent Run")?;
-        if is_terminal(view.state.status()) {
+        if view.state.is_terminal() {
             break view;
+        }
+        // As in AgentController::wait_for_terminal, an interrupted stream
+        // needs recovery. No further events are guaranteed on this handle.
+        if view.state.status() == AgentRunStatus::Unknown {
+            return Err(AgentControlError::ContinuityUnknown(run_id).into());
         }
         if let Some(request) = view
             .pending_requests
@@ -2701,16 +2723,6 @@ async fn resolve_cli_request(
     }
 }
 
-fn is_terminal(status: AgentRunStatus) -> bool {
-    matches!(
-        status,
-        AgentRunStatus::Delivered
-            | AgentRunStatus::Incomplete
-            | AgentRunStatus::Cancelled
-            | AgentRunStatus::Failed
-    )
-}
-
 fn print_content(body: &ContentBody) -> anyhow::Result<()> {
     match body {
         ContentBody::Inline(serde_json::Value::String(text)) => println!("{text}"),
@@ -2778,6 +2790,47 @@ mod entry_mode_tests {
     use std::path::PathBuf;
 
     use super::{select_entry_mode, unique_id, CliWorkspaceSet, EntryMode, InputMode};
+
+    #[tokio::test]
+    async fn headless_stops_waiting_when_the_provider_stream_loses_continuity() {
+        use super::*;
+        use orchestral_agent_protocol_testkit::{
+            ProviderFixtureFactory, ProviderScenario, ScriptedStatelessFactory, TestProbes,
+        };
+
+        let factory = ScriptedStatelessFactory::conformant().unwrap();
+        let mut scenario = ProviderScenario::standard(&factory.descriptor()).unwrap();
+        scenario.immediate_events.truncate(1);
+        let request = scenario.start_request.clone();
+        let controller = Arc::new(
+            AgentController::new(
+                factory.create(scenario, TestProbes::default()),
+                request.provider_binding,
+            )
+            .unwrap(),
+        );
+        let client = AgentClient::new(controller, request.run.spec.session_id.clone());
+        let run_id = request.run.spec.run_id.clone();
+        let handle = client
+            .start_with_run_id(run_id.clone(), request.run.spec.input)
+            .await
+            .unwrap();
+        let broker = Arc::new(InMemoryHostApprovalBroker::new([7; 32]).unwrap());
+        let error = tokio::time::timeout(
+            Duration::from_secs(2),
+            finish_headless_turn(&client, &broker, handle, None, false),
+        )
+        .await
+        .expect("a disconnected provider cannot supply more events")
+        .unwrap_err();
+        assert!(matches!(
+            error.downcast_ref::<AgentControlError>(),
+            Some(AgentControlError::ContinuityUnknown(id)) if *id == run_id
+        ));
+        let view = client.controller().inspect(&run_id).await.unwrap();
+        assert_eq!(view.state.status(), AgentRunStatus::Unknown);
+        assert!(view.delivery.is_none());
+    }
 
     #[tokio::test]
     async fn failed_recovery_wins_a_race_with_follow_up_input() {
