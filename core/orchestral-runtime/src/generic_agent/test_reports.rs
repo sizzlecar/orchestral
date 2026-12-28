@@ -83,6 +83,10 @@ pub(super) struct TestReceipt {
     pub(super) command: TestCommand,
     pub(super) exit: i64,
     pub(super) stale: bool,
+    // Source coordinates expire at the next edit. Only the fact of a
+    // matching change goes to the reviewer, never a path from test output.
+    failure_sites: Vec<(String, u64)>,
+    pub(super) failure_site_changed: bool,
     pub(super) kind: ReceiptKind,
     pub(super) earlier: Vec<ModelToolCallId>,
     complete: bool,
@@ -236,6 +240,9 @@ impl CommandEvidence {
         failures
     }
 
+    // Before a successful retry the call is still a failure. Afterwards
+    // only its relationship to the new result remains ambiguous. A call
+    // must never be recorded in both checkpoint categories.
     pub(super) fn ambiguous_reports(&self) -> BTreeSet<ModelToolCallId> {
         self.tests
             .iter()
@@ -243,7 +250,7 @@ impl CommandEvidence {
                 matches!(
                     test.kind,
                     ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
-                )
+                ) || (test.failure_site_changed && !self.failed.contains(&test.call))
             })
             .map(|test| test.call.clone())
             .chain(self.mixed_list.iter().cloned())
@@ -257,7 +264,10 @@ impl CommandEvidence {
         if self.unsettled() {
             return false;
         }
-        if self.review || self.mixed_list.is_some() {
+        if self.review
+            || self.mixed_list.is_some()
+            || (self.failed.is_empty() && self.stale.is_empty() && self.has_changed_failure_site())
+        {
             return true;
         }
         if self.failed.is_empty() || self.covered.is_empty() {
@@ -271,8 +281,13 @@ impl CommandEvidence {
         })
     }
 
+    pub(super) fn has_changed_failure_site(&self) -> bool {
+        self.tests.iter().any(|test| test.failure_site_changed)
+    }
+
     pub(super) fn needs_review(&self) -> bool {
         self.review
+            || self.has_changed_failure_site()
             || !self.failed.is_empty()
             || !self.stale.is_empty()
             || self.prior.needs_review()
@@ -369,6 +384,32 @@ impl CommandEvidence {
 
     pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
         &self.stale
+    }
+
+    // This signal cannot promote a failed test to a pass, invalidate a
+    // passing exit, or authorize an edit. Only match primary-workspace
+    // updates against fresh, unresolved observations in this Run.
+    fn observe_changed_sites(&mut self, output: &ToolOutput) {
+        let ToolOutput::Inline(value) = output else {
+            return;
+        };
+        let Some(changes) = value["changes"].as_array() else {
+            return;
+        };
+        for test in &mut self.tests {
+            if test.stale || test.failure_sites.is_empty() || !self.failed.contains(&test.call) {
+                continue;
+            }
+            test.failure_site_changed = changes.iter().any(|change| {
+                change["operation"] == "update"
+                    && test.failure_sites.iter().any(|(path, line)| {
+                        change["path"].as_str() == Some(path.as_str())
+                            && change["removed_lines"].as_array().is_some_and(|lines| {
+                                lines.iter().any(|n| n.as_u64() == Some(*line))
+                            })
+                    })
+            });
+        }
     }
 
     fn edited(&mut self) {
@@ -748,6 +789,13 @@ impl CommandEvidence {
                     && matches!(outcome, ToolOutcome::Completed { .. })
                     && self.seen.insert(invocation.call_id.clone())
                 {
+                    if invocation.tool_id.as_str() != FILE_WRITE_ID
+                        && args.get("workspace").is_none()
+                    {
+                        if let ToolOutcome::Completed { output } = outcome {
+                            self.observe_changed_sites(output);
+                        }
+                    }
                     self.edited();
                 }
                 return;
@@ -956,9 +1004,21 @@ impl CommandEvidence {
                                 kind,
                                 ReceiptKind::AmbiguousList | ReceiptKind::IncompleteSelection
                             );
+                        let failure_sites = if kind == ReceiptKind::Direct
+                            && code == 101
+                            && !changed
+                            && !command.escalated
+                            && command.workdir.is_none()
+                        {
+                            capture.failed_test_sites(&command.cmd)
+                        } else {
+                            Vec::new()
+                        };
                         self.record_test(
                             TestReceipt {
                                 call,
+                                failure_sites,
+                                failure_site_changed: false,
                                 command,
                                 exit: code,
                                 kind,
@@ -1762,6 +1822,102 @@ done
                 "alive":false, "exit_code":0, "stdout":stdout, "stderr":stderr,
                 "dropped_bytes":0, "truncated":truncated
             })),
+        }
+    }
+
+    fn single_failure() -> ToolOutcome {
+        let stdout = "\nrunning 1 test\ntest limits::low ... FAILED\n\nfailures:\n\n---- limits::low stdout ----\n\nthread 'limits::low' (321) panicked at src/limits.rs:42:9:\nassertion `left == right` failed\n  left: 1\n right: 2\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    limits::low\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n";
+        ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false, "exit_code":101,"stdout":stdout, "stderr":format!("{MAIN_LOG}error: test failed, to rerun pass `-p counters --bin counters`\n"),
+                "dropped_bytes":0,"truncated":false
+            })),
+        }
+    }
+
+    async fn after_retry(
+        command: Value,
+        edit: &str,
+        args: Value,
+        path: &str,
+        removed: Value,
+    ) -> CommandEvidence {
+        let rt = runtime();
+        let mut reports = CommandEvidence::default();
+        reports
+            .observe(
+                &rt,
+                &call("red", EXEC_COMMAND_ID, command.clone()),
+                &single_failure(),
+            )
+            .await;
+        assert!(reports.needs_review());
+        let mutation = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({"changed_files":1,"changes":[
+                {"operation":"update","path":path,"bytes":200,"removed_lines":removed}
+            ]})),
+        };
+        reports
+            .observe(&rt, &call("update", edit, args), &mutation)
+            .await;
+        let stdout = "\nrunning 1 test\ntest limits::low ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n";
+        reports
+            .observe(
+                &rt,
+                &call("green", EXEC_COMMAND_ID, command),
+                &cargo_pass(stdout, MAIN_LOG, false),
+            )
+            .await;
+        assert!(reports.failed_reports().is_empty());
+        assert!(reports.stale_reports().is_empty());
+        reports
+    }
+
+    #[tokio::test]
+    async fn same_named_success_after_replacing_failure_site_needs_review() {
+        let check = json!({"cmd":"cargo test -p counters low"});
+        for tool in [APPLY_PATCH_ID, FILE_EDIT_ID] {
+            let reports = after_retry(
+                check.clone(),
+                tool,
+                json!({}),
+                "src/limits.rs",
+                json!([2, 42, 45]),
+            )
+            .await;
+            assert!(reports.needs_review(), "{tool}");
+            assert!(reports.reserve_review_step());
+            assert_eq!(
+                reports.ambiguous_reports(),
+                BTreeSet::from([ModelToolCallId::new("red")])
+            );
+            assert!(!reports.history().needs_review());
+        }
+    }
+
+    #[tokio::test]
+    async fn unrelated_edits_and_other_scopes_keep_the_direct_pass_path() {
+        let check = json!({"cmd":"cargo test -p counters low"});
+        for (cmd, args, path, removed) in [
+            (check.clone(), json!({}), "src/limits.rs", json!([41, 43])),
+            (check.clone(), json!({}), "src/other.rs", json!([42])),
+            (check.clone(), json!({}), "src/limits.rs", Value::Null),
+            (
+                json!({"cmd":"cargo test -p counters low","workdir":"sub"}),
+                json!({}),
+                "src/limits.rs",
+                json!([42]),
+            ),
+            (
+                check.clone(),
+                json!({"workspace":"/other"}),
+                "src/limits.rs",
+                json!([42]),
+            ),
+        ] {
+            let reports = after_retry(cmd, FILE_EDIT_ID, args, path, removed).await;
+            assert!(!reports.needs_review(), "{path}");
+            assert!(!reports.reserve_review_step());
         }
     }
 

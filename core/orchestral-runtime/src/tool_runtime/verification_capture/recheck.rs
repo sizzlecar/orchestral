@@ -113,6 +113,17 @@ impl VerificationCapture {
                 .all(|b| b.is_ascii_alphanumeric() || b" ._:-&".contains(&b))
     }
 
+    // The caller checks process status and command scope separately.
+    // Only a single focused failure can identify a line unambiguously.
+    pub(crate) fn failed_test_sites(&self, cmd: &str) -> Vec<(String, u64)> {
+        if !self.bounded_literal(cmd) {
+            return Vec::new();
+        }
+        cargo::failed_site(cmd, &self.stdout, &self.stderr)
+            .into_iter()
+            .collect()
+    }
+
     // This observation can only reserve review time. The command failed;
     // never feed its prefix into successful retry matching.
     pub(crate) fn mixed_prefix_cases(&self, command: &str, exit: i64) -> Option<BTreeSet<Digest>> {
