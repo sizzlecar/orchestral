@@ -86,6 +86,9 @@ mod model_panic;
 #[path = "generic_agent/parallel_reads.rs"]
 mod parallel_reads;
 
+#[path = "generic_agent/foreground_batch.rs"]
+mod foreground_batch;
+
 #[path = "generic_agent/verification.rs"]
 mod verification;
 

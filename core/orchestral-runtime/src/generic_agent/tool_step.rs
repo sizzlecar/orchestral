@@ -1,4 +1,6 @@
+use super::process_status::ProcessStatus;
 use super::*;
+use crate::tools::{CommandLaunch, EXEC_COMMAND_ID};
 
 pub(super) struct ToolBatchRequest<'a> {
     pub(super) skipped: BTreeSet<ToolCallId>,
@@ -685,14 +687,17 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                 break;
             }
             GuardedToolResult::Outcome { outcome, .. } => {
-                if let Some(reports) = reports.as_deref_mut() {
-                    tokio::select! {
-                        biased;
-                        _ = reports.observe(tools.runtime.as_ref(), &invocation, &outcome) => {},
-                        _ = cancellation.cancelled() => {},
-                        _ = yield_requested.cancelled() => {},
-                    }
-                }
+                let serial_suffix =
+                    completed_reads.is_none() && tool_results.len() + 1 < pending_calls.len();
+                let proceed = tokio::select! {
+                    biased;
+                    proceed = observe_outcome(
+                        reports.as_deref_mut(), tools.runtime.as_ref(),
+                        &invocation, &outcome, serial_suffix,
+                    ) => proceed,
+                    _ = cancellation.cancelled() => false,
+                    _ = yield_requested.cancelled() => false,
+                };
                 for artifact in retained_artifacts_for_outcome(&outcome) {
                     retained_artifacts.insert(artifact.artifact_ref.as_str().to_owned(), artifact);
                 }
@@ -731,6 +736,9 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     result,
                     is_error,
                 });
+                if serial_suffix && !proceed {
+                    break;
+                }
             }
         }
         if denied {
@@ -749,6 +757,38 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
         tool_call_count,
         supporting_event_ids,
     }
+}
+
+// Observe each guarded result once. A foreground wait may end before the
+// process exits. Serial siblings must not see partial work in that case.
+// Host-approved parallel inspections have already dispatched and must drain.
+async fn observe_outcome(
+    reports: Option<&mut test_reports::CommandEvidence>,
+    runtime: &dyn AgentToolRuntime,
+    invocation: &ToolInvocation,
+    outcome: &ToolOutcome,
+    serial_suffix: bool,
+) -> bool {
+    let foreground = serial_suffix
+        && invocation.tool_id.as_str() == EXEC_COMMAND_ID
+        && CommandLaunch::parse(&invocation.arguments)
+            .is_ok_and(|launch| launch.implicit_foreground(&invocation.arguments));
+    let status = match (reports, outcome) {
+        (Some(reports), _) => reports.observe(runtime, invocation, outcome).await,
+        // With explicit verification, effects normally wait until delivery
+        // for inspection. Only look up a process that gates more dispatch.
+        (None, ToolOutcome::Completed { output }) if foreground => tokio::time::timeout(
+            test_reports::IO_BUDGET,
+            ProcessStatus::inspect(runtime, output),
+        )
+        .await
+        .ok()
+        .flatten(),
+        _ => None,
+    };
+    !foreground
+        || !matches!(outcome, ToolOutcome::Completed { .. })
+        || matches!(status, Some(ProcessStatus::Exited(_)))
 }
 
 fn immediate_steer_pending(inner: &GenericInner, run_id: &RunId) -> bool {

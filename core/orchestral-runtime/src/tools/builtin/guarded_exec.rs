@@ -2087,15 +2087,19 @@ impl CommandLaunch {
         })
     }
 
-    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> LaunchWait {
+    pub(crate) fn implicit_foreground(&self, args: &Value) -> bool {
         // Only the implicit foreground wait can grow with output. Sessions and
         // explicit SDK controls retain their original observation windows.
-        let foreground = self.session_wait_ms.is_none()
+        self.session_wait_ms.is_none()
             && !self.tty
             && !self.stdin_open
             && self.mode == ExecWaitMode::Completion
             && args.get("wait_mode").is_none()
-            && args.get("yield_time_ms").is_none();
+            && args.get("yield_time_ms").is_none()
+    }
+
+    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> LaunchWait {
+        let foreground = self.implicit_foreground(args);
         let duration = match self.session_wait_ms {
             Some(ms) => Duration::from_millis(ms.min(maximum_ms.unwrap_or(ms))),
             None if foreground => bounded_wait(args, maximum_ms, 120_000),

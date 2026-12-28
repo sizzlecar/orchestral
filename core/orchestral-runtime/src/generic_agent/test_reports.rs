@@ -23,7 +23,7 @@ pub const UNCONFIRMED_TEST_REPORT_NOTICE: &str = "test_report_unconfirmed: A com
 const MAX_PENDING: usize = 8;
 // No optional store lookup may hold up the Run indefinitely. Share the
 // artifact wait allowance across all commands in the Run.
-const IO_BUDGET: Duration = Duration::from_millis(250);
+pub(super) const IO_BUDGET: Duration = Duration::from_millis(250);
 
 // Keep the launch identity across polls. A command started before a
 // mutation cannot verify it, even if the terminal poll comes afterwards.
@@ -562,15 +562,15 @@ impl CommandEvidence {
         runtime: &dyn AgentToolRuntime,
         invocation: &ToolInvocation,
         outcome: &ToolOutcome,
-    ) {
+    ) -> Option<ProcessStatus> {
         let args = &invocation.arguments;
         let prior = match invocation.tool_id.as_str() {
             FILE_EDIT_ID | FILE_WRITE_ID | APPLY_PATCH_ID => {
                 let ToolOutcome::Completed { output } = outcome else {
-                    return;
+                    return None;
                 };
                 if self.metadata_only || !self.seen.insert(invocation.call_id.clone()) {
-                    return;
+                    return None;
                 }
                 // Exact edits can succeed without writing. Only an explicit
                 // no-op receipt preserves existing observations.
@@ -579,28 +579,23 @@ impl CommandEvidence {
                         if v["changed_files"].as_u64() == Some(0)
                             && v["changes"].as_array().is_some_and(Vec::is_empty))
                 {
-                    return;
+                    return None;
                 }
                 self.edited();
-                return;
+                return None;
             }
             EXEC_COMMAND_ID => None,
-            WRITE_STDIN_ID => {
-                let Some(id) = args["session_id"].as_u64() else {
-                    return;
-                };
-                Some(id)
-            }
-            _ => return,
+            WRITE_STDIN_ID => Some(args["session_id"].as_u64()?),
+            _ => return None,
         };
         let ToolOutcome::Completed { output } = outcome else {
             if let Some(id) = prior {
                 self.interrupted_poll(id);
             }
-            return;
+            return None;
         };
         if !self.seen.insert(invocation.call_id.clone()) {
-            return;
+            return None;
         }
         let mut report = match prior {
             Some(id) => self
@@ -631,7 +626,7 @@ impl CommandEvidence {
             }
         };
         if !required && report.is_none() {
-            return;
+            return None;
         }
 
         // If a Steer interrupts an artifact lookup, don't silently turn a
@@ -644,7 +639,7 @@ impl CommandEvidence {
         if artifact && left.is_zero() && !self.metadata_only {
             // Resolve only necessary metadata at delivery if the optional
             // Run-wide capture budget is exhausted.
-            return;
+            return None;
         }
         let observe = ProcessStatus::observe(
             runtime,
@@ -757,6 +752,7 @@ impl CommandEvidence {
             }
             _ => {}
         }
+        status
     }
 
     // Only a recovered Run needs to read old effects. Use the committed
