@@ -60,7 +60,7 @@ impl InternalGenericAgentProvider {
                 return Ok(AgentStart {
                     execution: existing.execution.clone(),
                     admission: existing.admission.clone(),
-                    stream: Self::stream_for(existing),
+                    stream: Self::stream_for(&self.inner, existing),
                 });
             }
 
@@ -121,7 +121,7 @@ impl InternalGenericAgentProvider {
                 pending_approvals: BTreeMap::new(),
                 checkpoint_seq: 0,
             };
-            let stream = Self::stream_for(&run);
+            let stream = Self::stream_for(&self.inner, &run);
             state.runs.insert(request.run.spec.run_id.clone(), run);
             (stream, cancellation, steer_updates)
         };

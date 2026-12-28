@@ -368,7 +368,7 @@ pub(super) fn stage_loop_recovery(
         pending_approvals: BTreeMap::new(),
         checkpoint_seq,
     };
-    let replay = InternalGenericAgentProvider::stream_for(&run);
+    let replay = InternalGenericAgentProvider::stream_for(&inner, &run);
 
     let activation = RecoveryActivation {
         inner,

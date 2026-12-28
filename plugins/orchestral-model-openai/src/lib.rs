@@ -11,6 +11,7 @@ pub use reasoning::{
 mod sampling;
 pub use sampling::OpenAiSamplingConfig;
 mod responses;
+mod sse;
 mod tool_result;
 mod tool_schema;
 mod vision;
@@ -567,83 +568,6 @@ const MAX_SSE_FRAME_BYTES: usize = 1024 * 1024;
 
 type HttpByteStream = BoxStream<'static, Result<Bytes, reqwest::Error>>;
 
-struct SseDecoder {
-    buffer: Vec<u8>,
-    data_lines: Vec<String>,
-    frames: VecDeque<String>,
-    max_frames: usize,
-}
-
-impl SseDecoder {
-    fn new(max_frames: usize) -> Self {
-        Self {
-            buffer: Vec::new(),
-            data_lines: Vec::new(),
-            frames: VecDeque::new(),
-            max_frames,
-        }
-    }
-
-    fn push(&mut self, bytes: &[u8]) -> Result<(), ModelError> {
-        self.buffer.extend_from_slice(bytes);
-        if self.buffer.len() > MAX_SSE_FRAME_BYTES {
-            return Err(ModelError::protocol(
-                "OpenAI SSE frame exceeds the Host limit",
-            ));
-        }
-        while let Some(position) = self.buffer.iter().position(|byte| *byte == b'\n') {
-            let mut line = self.buffer.drain(..=position).collect::<Vec<_>>();
-            line.pop();
-            if line.last() == Some(&b'\r') {
-                line.pop();
-            }
-            self.process_line(&line)?;
-        }
-        Ok(())
-    }
-
-    fn finish(&mut self) -> Result<(), ModelError> {
-        if !self.buffer.is_empty() {
-            let line = std::mem::take(&mut self.buffer);
-            self.process_line(&line)?;
-        }
-        self.dispatch_frame()?;
-        Ok(())
-    }
-
-    fn process_line(&mut self, line: &[u8]) -> Result<(), ModelError> {
-        let line = std::str::from_utf8(line)
-            .map_err(|error| ModelError::protocol(format!("OpenAI SSE is not UTF-8: {error}")))?;
-        if line.is_empty() {
-            self.dispatch_frame()?;
-        } else if !line.starts_with(':') {
-            if let Some(data) = line.strip_prefix("data:") {
-                let data = data.strip_prefix(' ').unwrap_or(data);
-                self.data_lines.push(data.to_owned());
-                if self.data_lines.iter().map(String::len).sum::<usize>() > MAX_SSE_FRAME_BYTES {
-                    return Err(ModelError::protocol(
-                        "OpenAI SSE data exceeds the Host limit",
-                    ));
-                }
-            }
-        }
-        Ok(())
-    }
-
-    fn dispatch_frame(&mut self) -> Result<(), ModelError> {
-        if !self.data_lines.is_empty() {
-            if self.frames.len() >= self.max_frames {
-                return Err(ModelError::protocol(
-                    "OpenAI SSE buffered-event limit exceeded",
-                ));
-            }
-            self.frames.push_back(self.data_lines.join("\n"));
-            self.data_lines.clear();
-        }
-        Ok(())
-    }
-}
-
 #[derive(Default)]
 struct OpenAiToolCallState {
     call_id: Option<ModelToolCallId>,
@@ -657,7 +581,7 @@ struct OpenAiStreamState {
     request_id: orchestral_core::model_protocol::ModelRequestId,
     bytes: HttpByteStream,
     cancellation: CancellationToken,
-    decoder: SseDecoder,
+    decoder: sse::SseDecoder,
     pending: VecDeque<Result<ModelStreamEvent, ModelError>>,
     sequence: u64,
     calls: BTreeMap<u64, OpenAiToolCallState>,
@@ -918,7 +842,7 @@ fn event_stream(
         request_id: request.request_id,
         bytes,
         cancellation,
-        decoder: SseDecoder::new(max_buffered_events),
+        decoder: sse::SseDecoder::default(),
         pending: VecDeque::new(),
         sequence: 0,
         calls: BTreeMap::new(),
@@ -937,36 +861,17 @@ fn event_stream(
             if state.terminated {
                 return None;
             }
-            if let Some(frame) = state.decoder.frames.pop_front() {
-                if let Err(error) = state.handle_frame(frame) {
-                    state.fail(error);
-                }
-                continue;
-            }
-            let next = tokio::select! {
-                biased;
-                _ = state.cancellation.cancelled() => {
-                    state.fail(cancelled_error());
-                    continue;
-                }
-                next = state.bytes.next() => next,
+            let frame = state
+                .decoder
+                .next_frame(&mut state.bytes, &state.cancellation)
+                .await;
+            let result = match frame {
+                Ok(Some(frame)) => state.handle_frame(frame),
+                Ok(None) => state.finalize(),
+                Err(error) => Err(error),
             };
-            match next {
-                Some(Ok(chunk)) => {
-                    if let Err(error) = state.decoder.push(&chunk) {
-                        state.fail(error);
-                    }
-                }
-                Some(Err(error)) => state.fail(map_transport_error(error)),
-                None => {
-                    if let Err(error) = state.decoder.finish() {
-                        state.fail(error);
-                    } else if state.decoder.frames.is_empty() {
-                        if let Err(error) = state.finalize() {
-                            state.fail(error);
-                        }
-                    }
-                }
+            if let Err(error) = result {
+                state.fail(error);
             }
         }
     })
@@ -1937,6 +1842,60 @@ mod tests {
                 reason: ModelFinishReason::ToolCalls
             })
         ));
+    }
+
+    #[tokio::test]
+    async fn cancellation_between_heartbeat_and_ready_data_stops_the_stream() {
+        let cancel = CancellationToken::new();
+        let token = cancel.clone();
+        let chunks = stream::iter([0, 1]).map(move |index| {
+            if index == 0 {
+                token.cancel();
+                Ok(Bytes::from_static(b": heartbeat\n\n"))
+            } else {
+                Ok(Bytes::from_static(
+                    b"data: {\"choices\":[{\"delta\":{\"content\":\"unexpected\"}}]}\n\n",
+                ))
+            }
+        });
+        let mut events = openai_event_stream(request(), chunks.boxed(), cancel, 2);
+        assert_eq!(
+            events.next().await.unwrap().unwrap_err().code,
+            ModelErrorCode::Cancelled
+        );
+        assert!(events.next().await.is_none());
+    }
+
+    #[tokio::test]
+    async fn sse_delivery_is_independent_of_http_chunk_boundaries() {
+        let delta = "data: {\"choices\":[{\"delta\":{\"content\":\"好\"}}]}\r\n\r\n";
+        let wire = delta.repeat(256)
+            + "data: {\"choices\":\ndata: [{\"delta\":{},\"finish_reason\":\"stop\"}]}";
+        for size in [1, 43, wire.len()] {
+            let bytes = wire
+                .as_bytes()
+                .chunks(size)
+                .map(|b| Ok(Bytes::copy_from_slice(b)))
+                .collect::<Vec<_>>();
+            let mut events = openai_event_stream(
+                request(),
+                stream::iter(bytes).boxed(),
+                CancellationToken::new(),
+                2,
+            );
+            for sequence in 1..=256 {
+                let event = events.next().await.unwrap().unwrap();
+                assert_eq!(event.sequence, sequence);
+                assert!(matches!(event.payload, ModelEvent::TextDelta { delta } if delta == "好"));
+            }
+            assert!(matches!(
+                events.next().await.unwrap().unwrap().payload,
+                ModelEvent::Finish {
+                    reason: ModelFinishReason::Stop
+                }
+            ));
+            assert!(events.next().await.is_none());
+        }
     }
 
     #[tokio::test]
