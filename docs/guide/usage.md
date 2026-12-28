@@ -37,6 +37,10 @@ The Host still requires an exit code for every noninteractive command, including
 
 If a command exits 0 and a recognized complete test report shows no confirmed passes, the Host records `test_report_empty`. The warning appears at most once per Run and remains after a later success. For results split across polls or retrieved from storage, the Host can add a `test_notice` to the model’s final observation of that command.
 
+Default delivery can also include `test_report_unconfirmed` when a command exits 0 but its report shows failures or omitted requested tests. A retry of the same command with the same directory and permissions can clear this warning when it exits successfully with complete, nonempty output and no further detected conflict. An unrelated success or an empty test selection cannot clear it.
+
+Both warnings can appear in one Run, each at most once. The CLI prints each to stderr. The TUI groups them in one Host message. These warnings preserve the original answer and exit status and require no extra model request.
+
 This warning is best effort. The Host checks up to 1 MiB across both output streams and all polls, tracks up to eight concurrent reports and shares a 250 ms artifact read budget per Run. Partial or interactive output can escape detection. Printing a saved report can also trigger the warning. Silence cannot establish that a test ran.
 
 #### Test history

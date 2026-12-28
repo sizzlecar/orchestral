@@ -222,6 +222,28 @@ fn check_report_warning(notice: &str) {
 }
 
 #[test]
+fn simultaneous_reports_share_one_trusted_notice_across_terminal_replay() {
+    let mut delivery = delivered(UNCONFIRMED_TEST_REPORT_NOTICE);
+    delivery.unresolved_issues.push("unknown".into());
+    delivery
+        .unresolved_issues
+        .push(EMPTY_TEST_REPORT_NOTICE.into());
+    let terminal = AgentTerminalState::Delivered {
+        delivery_id: delivery.delivery_id.clone(),
+    };
+    let mut state = UiState::new("session", "model");
+    project_terminal_view(&mut state, &terminal, Some(&delivery), None);
+    crate::tui::history::append_test_report_notice(&mut state.transcript, &delivery);
+    assert_eq!(state.transcript.len(), 2);
+    assert_eq!(state.committed_assistant_text(), Some(CLAIM));
+    assert_eq!(state.transcript[1].role, TranscriptRole::System);
+    assert_eq!(
+        state.transcript[1].text,
+        format!("Host warning · {EMPTY_TEST_REPORT_NOTICE}\n{UNCONFIRMED_TEST_REPORT_NOTICE}")
+    );
+}
+
+#[test]
 fn test_report_ignores_model_text_unknown_issues_and_external_providers() {
     for notice in [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE] {
         check_untrusted_notice(notice);

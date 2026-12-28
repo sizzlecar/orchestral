@@ -86,23 +86,25 @@ use crate::skill_command::{build_skill_setup, SkillManager};
 const GENERIC_PROVIDER_ID: &str = "orchestral/internal";
 const GENERIC_AGENT_ID: &str = "generic-agent";
 
-/// Only the built-in Agent's exact diagnostic can be shown as a Host notice.
-pub(crate) fn test_report_notice(
+/// Show each trusted built-in diagnostic once, regardless of receipt order.
+pub(crate) fn test_report_notices(
     delivery: &orchestral_core::agent_protocol::wire::AgentDelivery,
-) -> Option<&'static str> {
+) -> impl Iterator<Item = &'static str> + '_ {
     use orchestral_runtime::generic_agent::{
         EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE,
     };
 
-    if delivery.provenance.provider_id.as_str() != GENERIC_PROVIDER_ID
-        || delivery.provenance.agent_id.as_str() != GENERIC_AGENT_ID
-    {
-        return None;
-    }
-    let issues = &delivery.unresolved_issues;
+    let trusted = delivery.provenance.provider_id.as_str() == GENERIC_PROVIDER_ID
+        && delivery.provenance.agent_id.as_str() == GENERIC_AGENT_ID;
     [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE]
         .into_iter()
-        .find(|&notice| issues.iter().any(|issue| issue == notice))
+        .filter(move |&notice| {
+            trusted
+                && delivery
+                    .unresolved_issues
+                    .iter()
+                    .any(|issue| issue == notice)
+        })
 }
 
 #[derive(Clone)]
@@ -2519,7 +2521,7 @@ async fn run_turn(
             let delivery = view
                 .delivery
                 .context("Delivered Run omitted its Delivery")?;
-            if let Some(notice) = test_report_notice(&delivery) {
+            for notice in test_report_notices(&delivery) {
                 eprintln!("Warning: {notice}");
             }
             print_content(&delivery.final_response.body)?;

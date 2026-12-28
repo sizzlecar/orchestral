@@ -1778,6 +1778,76 @@ fn check_split_test_notices(prior_pass: bool) {
     );
 }
 
+fn delivery_issues(ws: &TestWorkspace) -> Vec<Value> {
+    let journal: Value =
+        serde_json::from_slice(&fs::read(&journal_files(ws, "run-")[0]).unwrap()).unwrap();
+    let records = journal["run"]["records"]
+        .as_array()
+        .or_else(|| journal["records"].as_array())
+        .unwrap();
+    let delivery = records
+        .iter()
+        .map(|r| &r["event"]["payload"])
+        .find(|p| p["type"] == "delivery_committed")
+        .unwrap();
+    delivery["delivery"]["unresolved_issues"]
+        .as_array()
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn default_delivery_preserves_both_report_warnings_in_either_batch_order() {
+    use orchestral_runtime::generic_agent::{
+        EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE,
+    };
+
+    let _guard = local_e2e_guard();
+    for reverse in [false, true] {
+        let ws = TestWorkspace::new("mixed-test-notices");
+        write_exit_zero_runner(&ws);
+        let answer = "One filter matched nothing. The other check failed.";
+        let (output, results) = default_command_exit(
+            &ws,
+            vec![Box::new(move |_| {
+                let mut calls = [
+                    (
+                        "empty",
+                        "exec_command",
+                        json!({"cmd":"python3 -B suite.py -k absent"}),
+                    ),
+                    (
+                        "failed",
+                        "exec_command",
+                        json!({"cmd":"python3 -B suite.py"}),
+                    ),
+                ];
+                if reverse {
+                    calls.reverse();
+                }
+                session_history::batch_response(&calls)
+            })],
+            answer,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
+        assert_eq!(results.len(), 2);
+        for item in &results {
+            let result = &item["result"];
+            assert_eq!(result["exit_code"], 0);
+            assert!(result["test_notice"].is_string(), "{result}");
+        }
+        assert_eq!(fs::read_to_string(ws.path("executions")).unwrap(), "run\n");
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+        let issues = delivery_issues(&ws);
+        assert_eq!(issues.len(), 2, "{issues:?}");
+        for notice in [EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE] {
+            assert!(issues.contains(&json!(notice)), "{issues:?}");
+            assert_eq!(output.stderr_text().matches(notice).count(), 1);
+        }
+    }
+}
+
 #[test]
 fn default_delivery_marks_an_empty_report_without_rewriting_the_answer() {
     let _guard = local_e2e_guard();
@@ -1812,20 +1882,7 @@ fn default_delivery_marks_an_empty_report_without_rewriting_the_answer() {
         assert!(output.status.success(), "{}", output.stderr_text());
         assert_eq!(output.stdout_text().trim(), answer);
         assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
-        let journal: Value =
-            serde_json::from_slice(&fs::read(&journal_files(&ws, "run-")[0]).unwrap()).unwrap();
-        let records = journal["run"]["records"]
-            .as_array()
-            .or_else(|| journal["records"].as_array())
-            .unwrap();
-        let delivery = records
-            .iter()
-            .map(|r| &r["event"]["payload"])
-            .find(|p| p["type"] == "delivery_committed")
-            .unwrap();
-        let issues = delivery["delivery"]["unresolved_issues"]
-            .as_array()
-            .unwrap();
+        let issues = delivery_issues(&ws);
         assert_eq!(issues.len(), usize::from(warn));
         assert_unconfirmed_warning(&output, false);
         if warn {
