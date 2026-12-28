@@ -73,7 +73,7 @@ use orchestral_runtime::{
     ModelTokenMeter, ProcessSupervisor, SessionCompactionPolicy, StdioMcpSandboxPolicy,
     StdioMcpTransportFactory, ToolArtifactStore, WorkspacePermissionPolicy,
 };
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
+use tokio::io::AsyncReadExt;
 use tokio_util::sync::CancellationToken;
 
 use crate::google_auth::{
@@ -2476,9 +2476,6 @@ async fn finish_headless_turn(
     // the initial resume answer like later answers, instead of prompting again
     // (and cancelling on closed stdin) while that same command is being applied.
     let mut handled_requests = submitted_request.into_iter().collect::<BTreeSet<_>>();
-    // Construct the reader only for an explicitly available reply channel.
-    // A pipe intended for another use must never become a source of grants.
-    let mut replies = allow_replies.then(|| BufReader::new(tokio::io::stdin()).lines());
     let view = loop {
         let view = handle.inspect().await.context("inspect Agent Run")?;
         if view.state.is_terminal() {
@@ -2501,7 +2498,7 @@ async fn finish_headless_turn(
                 approval_broker,
                 &run_id,
                 request,
-                replies.as_mut(),
+                allow_replies,
             )
             .await?;
             continue;
@@ -2576,38 +2573,89 @@ async fn finish_headless_turn(
     Ok(())
 }
 
+enum PromptReply {
+    Read(Option<String>),
+    Stopped,
+}
+
+/// Read only on demand. Tokio stdin uses an uninterruptible blocking read
+/// that runtime shutdown must join, even after the read future is dropped.
+/// A headless command runs one turn, so an outstanding read can end with
+/// the process if the Run stops while the user is still at the prompt.
+async fn read_prompt_line() -> anyhow::Result<Option<String>> {
+    use std::io::BufRead;
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    std::thread::Builder::new()
+        .name("cli-reply".into())
+        .spawn(move || {
+            let line = io::stdin().lock().lines().next().transpose();
+            let _ = tx.send(line);
+        })
+        .context("start CLI reply reader")?;
+    rx.await
+        .context("CLI reply reader stopped")?
+        .context("read CLI reply")
+}
+
+async fn prompt_reply(
+    controller: &AgentController,
+    run_id: &RunId,
+    reason: &'static str,
+    prompt: impl FnOnce(),
+) -> anyhow::Result<PromptReply> {
+    tokio::select! {
+        biased;
+        stopped = controller.wait_for_terminal(run_id) => {
+            stopped?;
+            Ok(PromptReply::Stopped)
+        }
+        signal = tokio::signal::ctrl_c() => {
+            signal.context("listen for Ctrl-C")?;
+            eprintln!("\nCancelling current Agent Run...");
+            if let Err(error) = controller.cancel(run_id, reason).await {
+                tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
+            }
+            Ok(PromptReply::Stopped)
+        }
+        line = async {
+            prompt();
+            io::stderr().flush().context("flush CLI prompt")?;
+            read_prompt_line().await
+        } => Ok(PromptReply::Read(line?)),
+    }
+}
+
 async fn resolve_cli_request(
     controller: &Arc<AgentController>,
     approval_broker: &Arc<InMemoryHostApprovalBroker>,
     run_id: &RunId,
     request: PendingRequest,
-    replies: Option<&mut tokio::io::Lines<BufReader<tokio::io::Stdin>>>,
+    allow_replies: bool,
 ) -> anyhow::Result<()> {
     let resolution = match &request.payload {
         PendingRequestPayload::Input { prompt, .. } => {
-            let Some(lines) = replies else {
+            if !allow_replies {
                 controller
                     .cancel(run_id, "CLI has no reply channel")
                     .await
                     .context("cancel Agent waiting for unavailable input")?;
                 return Ok(());
-            };
-            eprintln!("\nInput required:");
-            for item in prompt {
-                eprintln!("{}", display_content(item));
             }
-            eprint!("> ");
-            io::stderr().flush().context("flush input prompt")?;
-            let answer = tokio::select! {
-                line = lines.next_line() => line.context("read requested Agent input")?,
-                signal = tokio::signal::ctrl_c() => {
-                    signal.context("listen for Ctrl-C")?;
-                    eprintln!("\nCancelling current Agent Run...");
-                    if let Err(error) = controller.cancel(run_id, "CLI interrupted during input request").await {
-                        tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
+            let PromptReply::Read(answer) = prompt_reply(
+                controller,
+                run_id,
+                "CLI interrupted during input request",
+                || {
+                    eprintln!("\nInput required:");
+                    for item in prompt {
+                        eprintln!("{}", display_content(item));
                     }
-                    return Ok(());
-                }
+                    eprint!("> ");
+                },
+            )
+            .await?
+            else {
+                return Ok(());
             };
             let Some(answer) = answer else {
                 controller
@@ -2637,25 +2685,24 @@ async fn resolve_cli_request(
                     decision: ApprovalDecision::Allow,
                     grant_ref: Some(grant_ref),
                 }
-            } else if let Some(lines) = replies {
-                eprintln!("\nApproval required: {reason}");
-                eprintln!("Effects: {}", requested_scope.join(", "));
-                if session_approval_scope.is_some() {
-                    eprint!("Approve? [y] once / [a] this session / [N] deny ");
-                } else {
-                    eprint!("Allow this exact operation? [y/N] ");
-                }
-                io::stderr().flush().context("flush approval prompt")?;
-                let answer = tokio::select! {
-                    line = lines.next_line() => line.context("read approval decision")?,
-                    signal = tokio::signal::ctrl_c() => {
-                        signal.context("listen for Ctrl-C")?;
-                        eprintln!("\nCancelling current Agent Run...");
-                        if let Err(error) = controller.cancel(run_id, "CLI interrupted during approval").await {
-                            tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
+            } else if allow_replies {
+                let PromptReply::Read(answer) = prompt_reply(
+                    controller,
+                    run_id,
+                    "CLI interrupted during approval",
+                    || {
+                        eprintln!("\nApproval required: {reason}");
+                        eprintln!("Effects: {}", requested_scope.join(", "));
+                        if session_approval_scope.is_some() {
+                            eprint!("Approve? [y] once / [a] this session / [N] deny ");
+                        } else {
+                            eprint!("Allow this exact operation? [y/N] ");
                         }
-                        return Ok(());
-                    }
+                    },
+                )
+                .await?
+                else {
+                    return Ok(());
                 };
                 let answer = answer
                     .as_deref()
