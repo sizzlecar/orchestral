@@ -15,7 +15,10 @@ impl InternalGenericAgentProvider {
                         "recovery identity does not match the Generic Agent Run",
                     ));
                 }
-                return Ok(AgentRecovery::reattached(Self::stream_for(run)));
+                return Ok(AgentRecovery::reattached(Self::stream_for(
+                    &self.inner,
+                    run,
+                )));
             }
         }
 

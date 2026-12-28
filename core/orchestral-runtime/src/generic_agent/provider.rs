@@ -403,38 +403,6 @@ impl InternalGenericAgentProvider {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    pub(super) fn stream_for(run: &GenericRun) -> AgentProviderStream {
-        let receiver = run.sender.subscribe();
-        let replay = run
-            .durable_events
-            .clone()
-            .into_iter()
-            .map(|draft| Ok(AgentProviderStreamItem::Event(Box::new(draft))));
-        let replay_stream = stream::iter(replay);
-        if let Some(error) = &run.checkpoint_error {
-            return replay_stream
-                .chain(stream::iter([Err(error.clone())]))
-                .boxed();
-        }
-        if run.terminal {
-            return replay_stream.boxed();
-        }
-        let live = stream::unfold(receiver, |mut receiver| async move {
-            match receiver.recv().await {
-                Ok(item) => Some((item, receiver)),
-                Err(broadcast::error::RecvError::Lagged(skipped)) => Some((
-                    Err(AgentProtocolError::new(
-                        AgentProtocolErrorCode::SequenceGap,
-                        format!("Generic Agent stream subscriber lagged by {skipped}"),
-                    )),
-                    receiver,
-                )),
-                Err(broadcast::error::RecvError::Closed) => None,
-            }
-        });
-        replay_stream.chain(live).boxed()
-    }
-
     pub(super) fn rejection(
         code: AgentRejectionCode,
         message: impl Into<String>,

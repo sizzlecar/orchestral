@@ -544,6 +544,7 @@ use skills::*;
 mod workflow;
 use workflow::*;
 mod state_flow;
+mod subscription;
 use state_flow::*;
 mod test_reports;
 pub use test_reports::{EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE};

@@ -9592,3 +9592,156 @@ async fn bound_session_compaction_runs_before_a_real_model_round_and_is_durable(
     assert_eq!(summarizer_calls.load(Ordering::SeqCst), 1);
     assert_eq!(model.requests.load(Ordering::SeqCst), 2);
 }
+
+#[tokio::test]
+async fn delayed_subscriber_recovers_committed_events_once_after_broadcast_overflow() {
+    let mut config = GenericAgentConfig::new("internal-provider", "generic-agent");
+    config.stream_buffer = 1;
+    let store = Arc::new(InMemoryGenericAgentCheckpointStore::default());
+    let provider = InternalGenericAgentProvider::new(Arc::new(ScriptedModel), config)
+        .unwrap()
+        .with_checkpoint_store(store.clone())
+        .unwrap();
+    let run_id = RunId::new("slow-subscriber");
+    let request = AgentStartRequest::new(
+        AgentRunEnvelope::new(
+            AGENT_PROTOCOL_V1,
+            AgentSessionId::new("slow-session"),
+            run_id.clone(),
+            vec![Content::text("say hello")],
+        )
+        .unwrap(),
+        ProviderBindingRef::new("test-binding"),
+        &provider.describe(),
+    )
+    .unwrap();
+    let mut stream = provider.start(request).await.unwrap().stream;
+    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        // Delay the first poll until even the final pair of events has overflowed.
+        let expected = loop {
+            let events = store
+                .load_run(&run_id)
+                .unwrap()
+                .unwrap()
+                .validate()
+                .unwrap()
+                .provider_events;
+            if matches!(
+                events.last().map(|d| &d.payload),
+                Some(AgentEvent::DeliveryCommitted { .. })
+            ) {
+                break events;
+            }
+            tokio::task::yield_now().await;
+        };
+        assert!(expected.len() > 1);
+        let mut actual = Vec::new();
+        while let Some(item) = stream.next().await {
+            if let AgentProviderStreamItem::Event(event) = item.unwrap() {
+                let terminal = matches!(event.payload, AgentEvent::DeliveryCommitted { .. });
+                actual.push(*event);
+                if terminal {
+                    break;
+                }
+            }
+        }
+        assert_eq!(actual, expected);
+    })
+    .await
+    .expect("the original stream reaches the committed delivery");
+}
+
+#[tokio::test]
+async fn subscriber_catches_up_across_input_without_repeating_the_command_receipt() {
+    let mut config = GenericAgentConfig::new("internal-provider", "generic-agent");
+    config.stream_buffer = 1;
+    let store = Arc::new(InMemoryGenericAgentCheckpointStore::default());
+    let model = Arc::new(InputRequestModel {
+        rounds: AtomicUsize::new(0),
+    });
+    let provider = InternalGenericAgentProvider::new(model.clone(), config)
+        .unwrap()
+        .with_checkpoint_store(store.clone())
+        .unwrap();
+    let id = RunId::new("lag-input");
+    let request = AgentStartRequest::new(
+        AgentRunEnvelope::new(
+            AGENT_PROTOCOL_V1,
+            AgentSessionId::new("lag-session"),
+            id.clone(),
+            vec![Content::text("ask for a city")],
+        )
+        .unwrap(),
+        ProviderBindingRef::new("test-binding"),
+        &provider.describe(),
+    )
+    .unwrap();
+    let started = provider.start(request.clone()).await.unwrap();
+    let mut live = started.stream;
+    let history = || {
+        store
+            .load_run(&id)
+            .unwrap()
+            .unwrap()
+            .validate()
+            .unwrap()
+            .provider_events
+    };
+    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        while !history()
+            .iter()
+            .any(|event| matches!(event.payload, AgentEvent::RequestOpened { .. }))
+        {
+            tokio::task::yield_now().await;
+        }
+        let mut events = Vec::new();
+        let input = loop {
+            if let AgentProviderStreamItem::Event(draft) = live.next().await.unwrap().unwrap() {
+                events.push(*draft);
+                if let AgentEvent::RequestOpened { request } = &events.last().unwrap().payload {
+                    break request.request_id.clone();
+                }
+            }
+        };
+        let command = AgentCommandEnvelope::new(
+            CommandId::new("answer-city"),
+            id.clone(),
+            Some(input),
+            AgentCommand::ResolveRequest {
+                response: RequestResolution::Input {
+                    content: vec![Content::text("Shanghai")],
+                },
+            },
+        )
+        .unwrap();
+        provider.command(&started.execution, command).await.unwrap();
+        while !history()
+            .iter()
+            .any(|event| matches!(event.payload, AgentEvent::DeliveryCommitted { .. }))
+        {
+            tokio::task::yield_now().await;
+        }
+        while let Some(item) = live.next().await {
+            if let AgentProviderStreamItem::Event(draft) = item.unwrap() {
+                events.push(*draft);
+            }
+        }
+        let mut replay = provider.start(request).await.unwrap().stream;
+        let mut expected = Vec::new();
+        let mut receipts = 0;
+        while let Some(item) = replay.next().await {
+            if let AgentProviderStreamItem::Event(draft) = item.unwrap() {
+                if matches!(draft.payload, AgentEvent::CommandDispositionRecorded { .. }) {
+                    receipts += 1;
+                } else {
+                    expected.push(*draft);
+                }
+            }
+        }
+        assert_eq!(receipts, 1);
+        assert_eq!(events, expected);
+        assert_eq!(model.rounds.load(Ordering::SeqCst), 2);
+    })
+    .await
+    .expect("subscriber continues after the answer");
+}
