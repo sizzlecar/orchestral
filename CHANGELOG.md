@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- For small, complete verbose Python unittest reports, the model can now
+  see each method name, fully qualified ID and outcome alongside the
+  command output. Ambiguous, partial and paged reports keep the original
+  view. This does not change verification or grant permissions. Finish
+  interrupted runs with the old binary before switching tool contracts.
+
 - A command started with an open pipe can now receive EOF via
   `write_stdin` with `close_stdin: true`. The same call can send the last
   bytes. Empty polls keep the pipe open. Closing a pipe uses the original
