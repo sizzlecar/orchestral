@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Draft review distinguishes fresh observations from pre-edit results.
+  The reviewer can see an exact test retry after a compact Git status
+  query in the same scope. The combined output supplies context without
+  clearing previous failures or satisfying a required standalone command.
+
 - Review can now distinguish a passing rerun from proof that a previously
   failing assertion passed unchanged. This covers complete, focused Cargo
   reports when the next primary-workspace edit removes the reported line.
