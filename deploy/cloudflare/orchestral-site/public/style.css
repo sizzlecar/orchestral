@@ -66,7 +66,8 @@ h1 { font-size: clamp(43px, 5.6vw, 80px); line-height: 1.05; letter-spacing: -5p
 .section h2 { font-size: clamp(28px, 3.1vw, 44px); line-height: 1.15; letter-spacing: -1.8px; margin: 0 0 19px; font-weight: 800; }
 .section-heading > p:last-child { color: var(--muted); font-size: 14px; }
 .install-panel { border: 3px solid var(--line); box-shadow: 8px 8px 0 var(--black); background: var(--panel); padding: 30px; }
-.status { display: flex; align-items: baseline; gap: 12px; font-size: 12px; color: var(--yellow); background: #ffe68008; border: 1px solid #746b43; padding: 14px 16px; margin: 0 0 28px; line-height: 1.8; }
+.status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 12px; color: var(--yellow); background: #ffe68008; border: 1px solid #746b43; padding: 14px 16px; margin: 0; line-height: 1.8; }
+.status a { text-decoration: underline; text-underline-offset: 3px; }
 .status .status-dot { background: var(--yellow); box-shadow: none; width: 8px; height: 8px; }
 .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--line); margin-bottom: 24px; }
 .tabs button { padding: 10px 18px; border: 2px solid transparent; border-bottom: 0; font-size: 13px; font-weight: 700; background: transparent; color: var(--muted); cursor: pointer; }
@@ -80,7 +81,8 @@ pre code { font: inherit; }
 .copy:hover { background: var(--green); color: var(--black); border-color: var(--green); }
 .platform-note, .availability, .footnote { color: var(--muted); font-size: 11px; line-height: 1.9; }
 .small-link, .text-link { color: var(--cyan); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
-.availability { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; }
+.availability { font-size: 12px; margin: 18px 0 24px; }
+.availability strong { color: var(--ink); }
 details { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
 summary { font-size: 14px; color: var(--ink); font-weight: 700; cursor: pointer; }
 details > p { color: var(--muted); font-size: 12px; }

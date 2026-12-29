@@ -23,8 +23,16 @@ const server = http.createServer((req, res) => {
     // UI behavior must remain testable when optional remote media is unavailable.
     // Verify public video bytes, playback and seeking against the deployed CDN separately.
     await page.route('https://ferrum-downloads.pandaailabs.com/**', route => route.abort());
-    await page.route('https://api.github.com/**', route => route.fulfill({ status: 404, body: '{}' }));
+    let releaseResponse = { status: 404, body: '{}' };
+    await page.route('https://api.github.com/**', route => route.fulfill(releaseResponse));
     await page.goto(url);
+    const release = page.locator('#release-status');
+    const fallback = await release.textContent();
+    assert.doesNotMatch(fallback, /v\d+\.\d+\.\d+/);
+    const upgrade = await page.locator('#installer-availability').textContent();
+    assert.match(upgrade, /back up/i);
+    const downloads = 'https://github.com/sizzlecar/orchestral/releases/latest';
+    assert.equal(await release.locator('a').getAttribute('href'), downloads);
     await page.screenshot({ path: process.env.SITE_SCREENSHOT || '/tmp/orchestral-site-desktop.png', fullPage: true });
     await page.locator('#tab-windows').click();
     assert.equal(await page.locator('#panel-windows').isVisible(), true);
@@ -38,12 +46,19 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `horizontal overflow at ${width}px`);
     }
     await page.screenshot({ path: '/tmp/orchestral-site-mobile.png', fullPage: true });
-    await page.unroute('https://api.github.com/**');
     const targets = ['aarch64-apple-darwin.tar.gz', 'x86_64-apple-darwin.tar.gz', 'x86_64-unknown-linux-gnu.tar.gz', 'x86_64-pc-windows-msvc.zip'];
-    await page.route('https://api.github.com/**', route => route.fulfill({ json: { tag_name: 'v0.3.0', draft: false, prerelease: false, assets: targets.flatMap(target => ['', '.sha256'].map(suffix => ({ name: `orchestral-v0.3.0-${target}${suffix}` }))) } }));
+    const tag = 'v1.2.3';
+    const assets = targets.flatMap(target => ['', '.sha256'].map(suffix => ({ name: `orchestral-${tag}-${target}${suffix}` })));
+    const published = { tag_name: tag, draft: false, prerelease: false, assets };
+    // A missing checksum must keep the fallback even when all archives exist.
+    releaseResponse = { json: { ...published, assets: assets.slice(0, -1) } };
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await release.textContent(), fallback);
+    releaseResponse = { json: published };
     await page.reload();
-    await page.waitForFunction(() => document.getElementById('release-status').textContent.includes('is available'));
-    assert.ok(!(await page.locator('.footnote').textContent()).includes('preparation'));
+    await release.filter({ hasText: tag }).waitFor();
+    assert.equal(await release.locator('a').getAttribute('href'), downloads);
+    assert.equal(await page.locator('#installer-availability').textContent(), upgrade);
     assert.deepEqual(errors, []);
     console.log('Website checks passed: release states, tabs, keyboard, copy, desktop and narrow mobile.');
   } finally { await browser.close(); }
