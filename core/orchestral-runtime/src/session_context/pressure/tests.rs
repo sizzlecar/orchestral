@@ -990,7 +990,7 @@ async fn soft_summary_failure_keeps_raw_context_and_hard_fallback_records_actual
     };
     assert_eq!(strategy, "deterministic-extractive/fallback:model_timeout");
     assert_eq!(model, None);
-    assert_eq!(version, "11");
+    assert_eq!(version, "12");
 }
 
 #[tokio::test]
@@ -1076,4 +1076,45 @@ async fn shrink_prior_summary_before_replacing_a_lone_new_tool_observation() {
         .messages
         .ends_with(&current.messages[current.messages.len() - 2..]));
     assert!(next.used_input_tokens <= budget);
+}
+
+#[tokio::test]
+async fn early_pressure_keeps_recent_raw_exchanges_across_successive_summaries() {
+    let fixture = Fixture::new(&[6_000; 8], "Compare the results").await;
+    let compactor = AgentSessionCompactor::new(
+        fixture.store.clone(),
+        Arc::new(DeterministicExtractiveSessionSummarizer::new(2048).unwrap()),
+        SessionCompactionPolicy {
+            minimum_source_records: 32,
+            keep_recent_records: 16,
+        },
+    )
+    .unwrap();
+    for pass in 0..2 {
+        if pass == 1 {
+            for seq in 9..=16 {
+                append_tool_exchange(&fixture.store, seq, "current", 6_000).await;
+            }
+        }
+        let before = fixture.records().await;
+        let budget = fixture.input_use().await * 3 / 4;
+        let record = compactor
+            .compact_active_run_for_context(
+                &fixture.engine,
+                fixture.request(budget),
+                ContextTokenPolicy::UpperBound,
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        let AgentSessionEvent::ActiveRunCompactionCommitted { source, .. } = record.payload else {
+            panic!("active summary")
+        };
+        assert!(before
+            .iter()
+            .rev()
+            .take(4)
+            .all(|r| !source.contains(r.session_seq)));
+        assert!(fixture.input_use().await <= budget);
+    }
 }
