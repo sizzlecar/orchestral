@@ -226,18 +226,17 @@ fn valid_exec(output: &Value) -> bool {
         && output["truncated"].as_bool() == Some(output["dropped_bytes"].as_u64().unwrap() > 0)
 }
 
-// Give the model a complete exit poll. Leaving out the duration often
-// carries a short yield from the previous command into every subsequent
-// poll. The executor still honors shorter requested waits and Host bounds.
+// Avoid teaching the model to resubmit a timer. Interactive commands may
+// need input, so keep their pause hint distinct from a completion wait.
 fn wait_hint(output: &Value) -> String {
     let session = &output["session_id"];
     let mode = if output.get("output_wait_ms").is_some() {
-        "Output mode can return on a pause. "
+        "Output may pause for input. "
     } else {
         ""
     };
     format!(
-        r#"{mode}For exit use write_stdin({{"session_id":{session},"wait_mode":"completion","yield_time_ms":60000}}). Returns sooner on exit."#
+        r#"{mode}For completion use write_stdin({{"action":"wait_all","session_ids":[{session}]}}) or continue independent work."#
     )
 }
 

@@ -273,9 +273,7 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
     }
     assert!(view.get("exit_code").is_none());
     let next = view["next"].as_str().unwrap();
-    assert!(next.contains(
-        r#"write_stdin({"session_id":17,"wait_mode":"completion","yield_time_ms":60000})"#
-    ));
+    assert!(next.contains(r#"write_stdin({"action":"wait_all","session_ids":[17]})"#));
     let summary = exec_summary(&running, 256).unwrap();
     assert!(summary.starts_with("session_id=17 running."));
     assert!(summary.contains(next));
@@ -1326,7 +1324,7 @@ fn wide_partial_search_preserves_file_boundaries_and_test_locations() {
 }
 
 #[test]
-fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
+fn exit_hint_recommends_one_completion_wait_after_short_polls() {
     for (id, backend, stdout) in [
         (1, "macos_seatbelt", "starting"),
         (8123, "existing_session", ""),
@@ -1341,10 +1339,7 @@ fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
         let (_, call) = hint.split_once("write_stdin(").unwrap();
         let (args, _) = call.split_once(')').unwrap();
         let proposal: Value = serde_json::from_str(args).unwrap();
-        assert_eq!(
-            proposal,
-            json!({"session_id":id,"wait_mode":"completion","yield_time_ms":60_000})
-        );
+        assert_eq!(proposal, json!({"action":"wait_all","session_ids":[id]}));
         assert!(exec_summary(&output, 256).unwrap().contains(hint));
         assert!(output.get("next").is_none());
     }
@@ -1364,7 +1359,7 @@ fn live_snapshot_distinguishes_omitted_history_from_future_process_output() {
             "{summary}"
         );
         assert!(summary.contains("artifact_read(artifact_ref, find=<literal>)"));
-        assert!(summary.contains("write_stdin") && summary.contains("60000"));
+        assert!(summary.contains("write_stdin") && summary.contains("wait_all"));
         assert!(summary.contains("中") && summary.chars().count() <= 512);
         output["stdout"] = json!("");
         output["stderr"] = json!("中".repeat(1000));
@@ -1372,7 +1367,7 @@ fn live_snapshot_distinguishes_omitted_history_from_future_process_output() {
     // Never drop the long wait hint to fit optional advice, or suggest
     // that bytes lost before archival can be reconstructed.
     let short = exec_summary(&output, 220).unwrap();
-    assert!(!short.contains("omitted here") && short.contains("60000"));
+    assert!(!short.contains("omitted here") && short.contains("wait_all"));
     output["truncated"] = json!(true);
     output["dropped_bytes"] = json!(50);
     let lost = exec_summary(&output, 512).unwrap();
