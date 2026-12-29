@@ -1452,3 +1452,80 @@ fn failed_and_empty_checks_leave_the_last_tool_opportunity_available() {
         assert_eq!(tool_exchanges(&session_records(&ws)).len(), 3);
     }
 }
+
+#[test]
+fn responses_follow_up_keeps_progress_and_tool_results_when_the_measured_prefix_fits() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("responses-follow-up");
+    workspace.disable_exec();
+    workspace.rewrite_config(|config| {
+        config["agent"]["max_context_tokens"] = serde_yaml::to_value(32_768).unwrap();
+        config["agent"]["compaction"]["strategy"] = "model_assisted".into();
+    });
+
+    let mut handlers: Vec<FixtureHttpHandler> = vec![Box::new(|_| {
+        reply(text("prior", "Previous turn completed."), false)
+    })];
+    // The provider reports usage but no window. Its opaque continuation
+    // bytes grow much faster than the input tokens on each tool step.
+    for round in 0..5 {
+        let path = format!("part-{round}.txt");
+        fs::write(workspace.path(&path), format!("part {round}")).unwrap();
+        handlers.push(Box::new(move |_| {
+            let mut output = call(&format!("read-{round}"), "file_read", json!({"path":path}));
+            output[0]["encrypted_content"] = json!("x".repeat(20_000));
+            if round == 0 {
+                let mut update = text("update", "I found the relevant files.").pop().unwrap();
+                update["phase"] = json!("commentary");
+                output.insert(1, update);
+            }
+            json_response(json!({
+                "status":"completed","output":output,
+                "usage":{"input_tokens":3000 + 1500 * round,"output_tokens":1400}
+            }))
+        }));
+    }
+    handlers.push(Box::new(|_| {
+        reply(text("done", "Inspection complete."), true)
+    }));
+    let (endpoint, server) = spawn_fixture_http_server(handlers);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    for prompt in ["Check the workspace.", "Continue with the remaining files."] {
+        let command = local_agent_command(
+            &workspace,
+            "follow-up",
+            "Inspect the files.",
+            prompt,
+            true,
+            true,
+        );
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 7);
+    let records = session_records(&workspace);
+    assert_eq!(
+        payload_count(&records, "active_run_compaction_committed"),
+        0
+    );
+    assert_eq!(tool_exchanges(&records).len(), 5);
+    for (round, req) in requests[1..].iter().enumerate() {
+        let input = req.body["input"].as_array().unwrap();
+        assert_eq!(input.iter().filter(|m| m["id"] == "msg-prior").count(), 1);
+        assert_eq!(
+            input
+                .iter()
+                .filter(|m| m["id"] == "msg-update" && m["phase"] == "commentary")
+                .count(),
+            usize::from(round > 0)
+        );
+        assert_eq!(
+            input
+                .iter()
+                .filter(|m| m["type"] == "function_call_output")
+                .count(),
+            round
+        );
+    }
+}
