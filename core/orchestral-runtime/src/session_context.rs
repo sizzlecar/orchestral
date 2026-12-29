@@ -312,14 +312,44 @@ impl AgentSessionContextEngine {
         let input_budget = request
             .max_context_tokens
             .saturating_sub(request.reserved_output_tokens);
-        // A pinned-only trial drops optional history from the beginning of
-        // the request. That invalidates the observed prefix and can report
-        // overflow even when the complete, unchanged prefix still fits.
-        if policy == ContextTokenPolicy::Planning {
+        // Reconstruct the same sanitized user input before trying the last
+        // selection. A history summary may have replaced its original group.
+        let prior_input = records
+            .iter()
+            .rev()
+            .find_map(|record| match &record.payload {
+                AgentSessionEvent::RunInputCommitted { message }
+                    if record.run_id != request.current_run_id =>
+                {
+                    let key = record.session_seq;
+                    let restored = !groups.contains_key(&key);
+                    groups.entry(key).or_insert_with(|| MessageGroup {
+                        key,
+                        producer_seq: key,
+                        source_ranges: vec![single_range(key)],
+                        logical_source: single_range(key),
+                        messages: vec![sanitize_historical_user_message(message)],
+                        pinned: false,
+                        active_compactable: false,
+                    });
+                    Some((key, restored))
+                }
+                _ => None,
+            });
+        // A pinned-only trial discards the measured prefix. Only reuse
+        // history when the complete reconstructed request still matches.
+        if let Some(previous) = previous.filter(|_| policy == ContextTokenPolicy::Planning) {
+            let anchor = prior_input
+                .map(|(key, _)| key)
+                .filter(|key| previous.included.contains(&single_range(*key)));
             if let Some((selected, accepted)) =
-                previous.and_then(|prior| prior.candidate(self, &request, records, &groups))
+                previous.candidate(self, &request, records, &groups, anchor)
             {
-                return self.finish_projection(request, records, &groups, selected, accepted, None);
+                if let Some((key, true)) = prior_input.filter(|_| anchor.is_none()) {
+                    groups.remove(&key);
+                }
+                return self
+                    .finish_projection(request, records, &groups, selected, accepted, anchor);
             }
         }
         let mut selected = groups
@@ -357,26 +387,7 @@ impl AgentSessionContextEngine {
         // it. Never promote historical text to system authority or exceed the
         // configured history/token budget. Large originals remain recallable.
         let mut retained_anchor = None;
-        if let Some(record) = records.iter().rev().find(|record| {
-            record.run_id != request.current_run_id
-                && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
-        }) {
-            let AgentSessionEvent::RunInputCommitted { message } = &record.payload else {
-                unreachable!()
-            };
-            // An uncompacted request is already sanitized by replay_groups.
-            // Reserve it before newer tool results, just like a restored one.
-            let key = record.session_seq;
-            let restored = !groups.contains_key(&key);
-            groups.entry(key).or_insert_with(|| MessageGroup {
-                key,
-                producer_seq: key,
-                source_ranges: vec![single_range(key)],
-                logical_source: single_range(key),
-                messages: vec![sanitize_historical_user_message(message)],
-                pinned: false,
-                active_compactable: false,
-            });
+        if let Some((key, restored)) = prior_input {
             selected.insert(key);
             let next = candidate(&groups, &selected)?;
             if next.cost.tokens() <= historical_budget {
@@ -544,29 +555,7 @@ impl AgentSessionContextEngine {
             } else {
                 &mut deferred_ranges
             };
-            // Provenance is a partition of source records. An original User
-            // anchor restored from a summary must not also appear in that
-            // summary's included/deferred range in the durable model trace.
-            for source in &group.source_ranges {
-                if let Some(anchor) = retained_anchor
-                    .filter(|anchor| group.key != *anchor && source.contains(*anchor))
-                {
-                    if source.first_session_seq < anchor {
-                        destination.push(SessionSourceRange {
-                            first_session_seq: source.first_session_seq,
-                            last_session_seq: anchor - 1,
-                        });
-                    }
-                    if source.last_session_seq > anchor {
-                        destination.push(SessionSourceRange {
-                            first_session_seq: anchor + 1,
-                            last_session_seq: source.last_session_seq,
-                        });
-                    }
-                } else {
-                    destination.push(source.clone());
-                }
-            }
+            destination.extend(group.projected_ranges(retained_anchor));
         }
         Ok(SessionContextProjection {
             messages,
@@ -755,6 +744,33 @@ struct MessageGroup {
 }
 
 impl MessageGroup {
+    // The restored input owns its record. Both selection and the durable
+    // trace must describe the remaining summary with exactly the same ranges.
+    fn projected_ranges(
+        &self,
+        retained_anchor: Option<u64>,
+    ) -> impl Iterator<Item = SessionSourceRange> + '_ {
+        self.source_ranges.iter().flat_map(move |source| {
+            let Some(anchor) =
+                retained_anchor.filter(|key| self.key != *key && source.contains(*key))
+            else {
+                return [Some(source.clone()), None].into_iter().flatten();
+            };
+            [
+                (source.first_session_seq < anchor).then(|| SessionSourceRange {
+                    first_session_seq: source.first_session_seq,
+                    last_session_seq: anchor - 1,
+                }),
+                (source.last_session_seq > anchor).then(|| SessionSourceRange {
+                    first_session_seq: anchor + 1,
+                    last_session_seq: source.last_session_seq,
+                }),
+            ]
+            .into_iter()
+            .flatten()
+        })
+    }
+
     fn producer<'a>(&self, records: &'a [AgentSessionRecord]) -> Option<&'a AgentSessionRecord> {
         records.get(usize::try_from(self.producer_seq.checked_sub(1)?).ok()?)
     }

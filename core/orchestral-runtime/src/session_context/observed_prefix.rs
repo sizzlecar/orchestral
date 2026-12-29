@@ -240,6 +240,7 @@ impl PreviousInput {
         request: &SessionContextRequest,
         records: &[AgentSessionRecord],
         groups: &BTreeMap<u64, MessageGroup>,
+        retained_anchor: Option<u64>,
     ) -> Option<(BTreeSet<u64>, MeasuredCandidate)> {
         let budget = request.max_context_tokens - request.reserved_output_tokens;
         if self.budget > budget
@@ -253,13 +254,17 @@ impl PreviousInput {
         }
         let mut selected = BTreeSet::new();
         let mut history = 0;
+        let mut anchor_only_summary = None;
         for group in groups.values() {
             if !group.pinned {
-                if !group
-                    .source_ranges
-                    .iter()
-                    .all(|source| self.included.contains(source))
-                {
+                let mut ranges = group.projected_ranges(retained_anchor).peekable();
+                if ranges.peek().is_none() {
+                    // A summary of just the restored record has no independent
+                    // range. Only the request digest can tell if it was sent.
+                    anchor_only_summary = Some(group.key);
+                    continue;
+                }
+                if !ranges.all(|source| self.included.contains(&source)) {
                     continue;
                 }
                 history += 1;
@@ -269,10 +274,17 @@ impl PreviousInput {
         if history == 0 || history > request.history_limit {
             return None;
         }
-        let messages = engine.assemble(records, request, groups, &selected);
-        if !self.anchor.matches(&messages, &request.tools).ok()? {
-            return None;
-        }
+        let reconstruct = |selection: &BTreeSet<u64>| {
+            let messages = engine.assemble(records, request, groups, selection);
+            self.anchor
+                .matches(&messages, &request.tools)
+                .ok()?
+                .then_some(messages)
+        };
+        let messages = reconstruct(&selected).or_else(|| {
+            selected.insert(anchor_only_summary.filter(|_| history < request.history_limit)?);
+            reconstruct(&selected)
+        })?;
         let cost = engine
             .selection_cost(&messages, &request.tools, ContextTokenPolicy::Planning)
             .ok()?;
