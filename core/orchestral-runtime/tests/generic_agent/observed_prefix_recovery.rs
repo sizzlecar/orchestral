@@ -127,6 +127,8 @@ impl ModelBackend for PrefixModel {
 enum Cut {
     Started,
     Observed,
+    RestoredCorrection,
+    Steer,
     ToolExchange,
     Notice,
     InvalidUsage,
@@ -143,6 +145,63 @@ async fn observed_prefix_started_crash_closes_incomplete_without_model_or_tool_r
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn observed_prefix_observed_crash_recovers_old_anchor_then_advances() {
     run_cut(Cut::Observed).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_prefix_replays_a_summary_split_around_a_restored_correction() {
+    run_cut(Cut::RestoredCorrection).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn observed_prefix_replays_a_text_steer_committed_during_a_tool() {
+    run_cut(Cut::Steer).await;
+}
+
+const CORRECTION: &str = "Keep the original format.";
+const STEER: &str = "Also check the second record.";
+
+async fn seed_summarized_correction(
+    sessions: &Arc<InMemoryAgentSessionJournalStore>,
+    session_id: &AgentSessionId,
+    run_id: &RunId,
+) {
+    use orchestral_runtime::{AgentSessionCompactor, DeterministicExtractiveSessionSummarizer};
+
+    let input = |text| AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, text),
+    };
+    let answer = AgentSessionEvent::RunOutputCommitted {
+        request_id: ModelRequestId::new("prior-response"),
+        message: ModelMessage::text(ModelRole::Assistant, "First record checked."),
+        usage: None,
+    };
+    for (index, payload) in [input("Check the records."), input(CORRECTION), answer]
+        .into_iter()
+        .enumerate()
+    {
+        sessions
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(format!("prior-{index}")),
+                session_id: session_id.clone(),
+                run_id: RunId::new("prior-run"),
+                payload,
+            })
+            .await
+            .unwrap();
+    }
+    AgentSessionCompactor::new(
+        sessions.clone(),
+        Arc::new(DeterministicExtractiveSessionSummarizer::new(512).unwrap()),
+        SessionCompactionPolicy {
+            minimum_source_records: 2,
+            keep_recent_records: 1,
+        },
+    )
+    .unwrap()
+    .compact_if_needed(session_id, run_id)
+    .await
+    .unwrap()
+    .expect("summary covers both prior inputs");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -211,6 +270,13 @@ async fn run_cut(cut: Cut) {
         2_250
     };
     config.reserved_output_tokens = 1_000;
+    if matches!(cut, Cut::RestoredCorrection) {
+        seed_summarized_correction(&sessions, &session_id, &run_id).await;
+        // Admit the restored correction and summary, leaving the answer deferred.
+        // The first exchange then makes the uncalibrated estimate exceed capacity.
+        config.history_limit = 2;
+        config.max_context_tokens = 2_450;
+    }
     let first_model = Arc::new(PrefixModel {
         rounds: AtomicUsize::new(0),
         requests: Mutex::new(Vec::new()),
@@ -218,13 +284,23 @@ async fn run_cut(cut: Cut) {
         invalid_usage: matches!(cut, Cut::InvalidUsage),
         notices: matches!(cut, Cut::Notice),
     });
-    let first_tool = Arc::new(EchoTool {
+    let echo = Arc::new(EchoTool {
         calls: AtomicUsize::new(0),
     });
+    let yielding = Arc::new(YieldingEcho {
+        started: Notify::new(),
+        calls: AtomicUsize::new(0),
+    });
+    let (first_tool, first_calls): (Arc<dyn GuardedToolExecutor>, _) = if matches!(cut, Cut::Steer)
+    {
+        (yielding.clone(), &yielding.calls)
+    } else {
+        (echo.clone(), &echo.calls)
+    };
     let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
         first_model.clone(),
         config.clone(),
-        durable_direct_runtime(&bounds, effects.clone(), first_tool.clone()),
+        durable_direct_runtime(&bounds, effects.clone(), first_tool),
         RunToolGrant {
             bounds: bounds.clone(),
         },
@@ -265,6 +341,24 @@ async fn run_cut(cut: Cut) {
         .start(AgentRunEnvelope::seal(spec).unwrap())
         .await
         .unwrap();
+    if matches!(cut, Cut::Steer) {
+        tokio::time::timeout(
+            std::time::Duration::from_secs(2),
+            yielding.started.notified(),
+        )
+        .await
+        .unwrap();
+        let steer = AgentCommand::Steer {
+            content: vec![Content::text(STEER)],
+        };
+        first
+            .command(
+                AgentCommandEnvelope::new(CommandId::new("steer"), run_id.clone(), None, steer)
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+    }
     if paused_before_ack {
         tokio::time::timeout(std::time::Duration::from_secs(2), paused)
             .await
@@ -302,6 +396,31 @@ async fn run_cut(cut: Cut) {
     }
     assert!(round_two.context_estimate.as_ref().unwrap().tokens < round_two.input_budget_tokens);
     assert_eq!(planning.anchor.as_ref().unwrap().observed_input_tokens, 300);
+    if matches!(cut, Cut::RestoredCorrection | Cut::Steer) {
+        let requests = first_model.requests.lock().unwrap();
+        let messages = &requests[1].messages;
+        assert!(messages.starts_with(&requests[0].messages));
+        let estimate = round_two.context_estimate.as_ref().unwrap().tokens;
+        if matches!(cut, Cut::RestoredCorrection) {
+            assert_eq!(estimate, 500);
+            assert!(messages.contains(&ModelMessage::text(ModelRole::User, CORRECTION)));
+            // Checkpoint validation checks disjointness. Also require that the
+            // summary source and the original correction have separate identities.
+            let single = |seq| orchestral_core::agent_session::SessionSourceRange {
+                first_session_seq: seq,
+                last_session_seq: seq,
+            };
+            assert!(round_two.included_ranges.contains(&single(1)));
+            assert!(round_two.included_ranges.contains(&single(2)));
+            assert_eq!(round_two.deferred_ranges, [single(3)]);
+        } else {
+            assert_eq!(estimate, 600);
+            assert_eq!(
+                messages.last(),
+                Some(&ModelMessage::text(ModelRole::User, STEER))
+            );
+        }
+    }
     assert_eq!(
         first_model.requests.lock().unwrap().len(),
         crash_round as usize
@@ -324,7 +443,7 @@ async fn run_cut(cut: Cut) {
     } else {
         1
     };
-    assert_eq!(first_tool.calls.load(Ordering::SeqCst), committed_count);
+    assert_eq!(first_calls.load(Ordering::SeqCst), committed_count);
     let session_before = sessions.load_session(&session_id).await.unwrap();
     assert_eq!(
         session_before
