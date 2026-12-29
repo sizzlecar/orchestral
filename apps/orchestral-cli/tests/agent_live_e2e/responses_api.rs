@@ -1453,6 +1453,78 @@ fn failed_and_empty_checks_leave_the_last_tool_opportunity_available() {
     }
 }
 
+const FOLLOW_UP: &str = "Continue with the remaining files.";
+const PROGRESS: &str = "I found the relevant files.";
+
+fn append_follow_up_reads(workspace: &TestWorkspace, handlers: &mut Vec<FixtureHttpHandler>) {
+    handlers.push(Box::new(|_| {
+        reply(text("prior", "Previous turn completed."), false)
+    }));
+    // The provider reports usage but no window. Its opaque continuation
+    // bytes grow much faster than the input tokens on each tool step.
+    for round in 0..5 {
+        let path = format!("part-{round}.txt");
+        fs::write(workspace.path(&path), format!("part {round}")).unwrap();
+        handlers.push(Box::new(move |_| {
+            let mut output = call(&format!("read-{round}"), "file_read", json!({"path":path}));
+            output[0]["encrypted_content"] = json!("x".repeat(20_000));
+            if round == 0 {
+                let mut update = text("update", PROGRESS).pop().unwrap();
+                update["phase"] = json!("commentary");
+                output.insert(1, update);
+            }
+            json_response(json!({
+                "status":"completed","output":output,
+                "usage":{"input_tokens":3000 + 1500 * round,"output_tokens":1400}
+            }))
+        }));
+    }
+}
+
+fn run_inspection_turn(workspace: &TestWorkspace, prompt: &str) {
+    let command = local_agent_command(
+        workspace,
+        "follow-up",
+        "Inspect the files.",
+        prompt,
+        true,
+        true,
+    );
+    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.stderr_text());
+}
+
+fn checked_tool_result(input: &[Value], id: &str) -> Value {
+    let mut pair = input.iter().filter(|item| item["call_id"] == id);
+    assert_eq!(
+        pair.next().expect("tool call")["type"],
+        "function_call",
+        "{id}"
+    );
+    let output = pair.next().expect("tool output");
+    assert_eq!(output["type"], "function_call_output", "{id}");
+    assert!(pair.next().is_none(), "duplicate call or result for {id}");
+    let mut envelope = tool_content::decode_tool_envelope(output["output"].as_str().unwrap());
+    assert_eq!(envelope["is_error"], false, "{id}");
+    envelope["result"].take()
+}
+
+fn assert_follow_up_reads(input: &[Value], count: usize) {
+    assert_eq!(
+        input
+            .iter()
+            .filter(|m| m["id"] == "msg-update"
+                && m["phase"] == "commentary"
+                && m["content"][0]["text"] == PROGRESS)
+            .count(),
+        usize::from(count > 0)
+    );
+    for round in 0..count {
+        let read = checked_tool_result(input, &format!("read-{round}"));
+        assert_eq!(read["content"], format!("part {round}"));
+    }
+}
+
 #[test]
 fn responses_follow_up_keeps_progress_and_tool_results_when_the_measured_prefix_fits() {
     let _guard = local_e2e_guard();
@@ -1463,45 +1535,15 @@ fn responses_follow_up_keeps_progress_and_tool_results_when_the_measured_prefix_
         config["agent"]["compaction"]["strategy"] = "model_assisted".into();
     });
 
-    let mut handlers: Vec<FixtureHttpHandler> = vec![Box::new(|_| {
-        reply(text("prior", "Previous turn completed."), false)
-    })];
-    // The provider reports usage but no window. Its opaque continuation
-    // bytes grow much faster than the input tokens on each tool step.
-    for round in 0..5 {
-        let path = format!("part-{round}.txt");
-        fs::write(workspace.path(&path), format!("part {round}")).unwrap();
-        handlers.push(Box::new(move |_| {
-            let mut output = call(&format!("read-{round}"), "file_read", json!({"path":path}));
-            output[0]["encrypted_content"] = json!("x".repeat(20_000));
-            if round == 0 {
-                let mut update = text("update", "I found the relevant files.").pop().unwrap();
-                update["phase"] = json!("commentary");
-                output.insert(1, update);
-            }
-            json_response(json!({
-                "status":"completed","output":output,
-                "usage":{"input_tokens":3000 + 1500 * round,"output_tokens":1400}
-            }))
-        }));
-    }
+    let mut handlers = Vec::new();
+    append_follow_up_reads(&workspace, &mut handlers);
     handlers.push(Box::new(|_| {
         reply(text("done", "Inspection complete."), true)
     }));
     let (endpoint, server) = spawn_fixture_http_server(handlers);
     workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    for prompt in ["Check the workspace.", "Continue with the remaining files."] {
-        let command = local_agent_command(
-            &workspace,
-            "follow-up",
-            "Inspect the files.",
-            prompt,
-            true,
-            true,
-        );
-        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
-        assert!(output.status.success(), "{}", output.stderr_text());
-    }
+    run_inspection_turn(&workspace, "Check the workspace.");
+    run_inspection_turn(&workspace, FOLLOW_UP);
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 7);
     let records = session_records(&workspace);
@@ -1513,13 +1555,7 @@ fn responses_follow_up_keeps_progress_and_tool_results_when_the_measured_prefix_
     for (round, req) in requests[1..].iter().enumerate() {
         let input = req.body["input"].as_array().unwrap();
         assert_eq!(input.iter().filter(|m| m["id"] == "msg-prior").count(), 1);
-        assert_eq!(
-            input
-                .iter()
-                .filter(|m| m["id"] == "msg-update" && m["phase"] == "commentary")
-                .count(),
-            usize::from(round > 0)
-        );
+        assert_follow_up_reads(input, round);
         assert_eq!(
             input
                 .iter()
@@ -1528,4 +1564,175 @@ fn responses_follow_up_keeps_progress_and_tool_results_when_the_measured_prefix_
             round
         );
     }
+}
+
+fn check_follow_up_history(keep_recent: usize, expected_summaries: usize) {
+    const CORRECTION: &str = "Correction: preserve the existing output format.";
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("responses-history");
+    workspace.disable_exec();
+    workspace.configure_compaction(2, keep_recent);
+    workspace.rewrite_config(|config| {
+        config["agent"]["max_context_tokens"] = serde_yaml::to_value(32_768).unwrap();
+        config["agent"]["compaction"]["working_set_tokens"] = serde_yaml::to_value(4_000).unwrap();
+    });
+
+    // The prior turn has eight records. Keeping six summarizes the correction
+    // and one read together, leaving the original user message to be restored.
+    let mut handlers: Vec<FixtureHttpHandler> = Vec::new();
+    for i in 0..6 {
+        let path = format!("old-{i}.txt");
+        fs::write(workspace.path(&path), format!("previous {i}")).unwrap();
+        handlers.push(Box::new(move |_| {
+            reply(
+                call(&format!("old-{i}"), "file_read", json!({"path":path})),
+                false,
+            )
+        }));
+    }
+    append_follow_up_reads(&workspace, &mut handlers);
+    handlers.push(Box::new(|_| {
+        reply(text("done", "Inspection complete."), true)
+    }));
+    let (endpoint, server) = spawn_fixture_http_server(handlers);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    run_inspection_turn(&workspace, CORRECTION);
+    run_inspection_turn(&workspace, FOLLOW_UP);
+
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 13);
+    let records = session_records(&workspace);
+    assert_eq!(tool_exchanges(&records).len(), 11);
+    assert_eq!(
+        payload_count(&records, "compaction_committed"),
+        expected_summaries
+    );
+    assert_eq!(
+        payload_count(&records, "active_run_compaction_committed"),
+        0
+    );
+    for (round, req) in requests[7..].iter().enumerate() {
+        let input = req.body["input"].as_array().unwrap();
+        // The summary can also quote the correction, so require a standalone message.
+        assert_eq!(
+            input
+                .iter()
+                .filter(|m| m["role"] == "user" && m["content"] == CORRECTION)
+                .count(),
+            1
+        );
+        assert_follow_up_reads(input, round);
+    }
+}
+
+#[test]
+fn responses_follow_up_keeps_reads_with_an_uncompacted_correction() {
+    check_follow_up_history(8, 0);
+}
+
+#[test]
+fn responses_follow_up_keeps_reads_with_a_correction_restored_from_history() {
+    check_follow_up_history(6, 1);
+}
+
+#[cfg(unix)]
+fn check_follow_up_command(steer: bool) {
+    const STEER: &str = "Also verify the CLI.";
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("responses-command");
+    workspace.rewrite_config(|config| {
+        config["agent"]["max_context_tokens"] = serde_yaml::to_value(32_768).unwrap();
+        config["agent"]["compaction"]["strategy"] = "model_assisted".into();
+    });
+
+    let mut handlers = Vec::new();
+    append_follow_up_reads(&workspace, &mut handlers);
+    handlers.push(Box::new(|_| {
+        let cmd = "echo once >> started; i=0; while [ ! -f release ]; do i=$((i+1)); [ $i -lt 200 ] || exit 9; sleep 0.05; done; printf complete";
+        json_response(json!({
+            "status":"completed",
+            "output":call("start","exec_command",json!({"cmd":cmd})),
+            "usage":{"input_tokens":10500,"output_tokens":72}
+        }))
+    }));
+    let release = workspace.path("release");
+    if steer {
+        // The command cannot complete until the first request after the steer.
+        handlers.push(Box::new(move |req| {
+            let start = checked_tool_result(req.body["input"].as_array().unwrap(), "start");
+            assert_eq!(start["alive"], true);
+            fs::write(&release, "").unwrap();
+            reply(call("finish", "write_stdin", json!({
+                "session_id":start["session_id"],"wait_mode":"completion","yield_time_ms":5000
+            })), false)
+        }));
+    } else {
+        fs::write(release, "").unwrap();
+    }
+    handlers.push(Box::new(|_| {
+        reply(text("done", "INSPECTION_COMPLETE"), true)
+    }));
+    let (endpoint, server) = spawn_fixture_http_server(handlers);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    run_inspection_turn(&workspace, "Check the workspace.");
+
+    let mut tui = PtyHarness::spawn(local_tui_command(
+        &workspace,
+        "follow-up",
+        "Inspect the files.",
+    ));
+    tui.wait_for_text("\u{1b}[?2004h", LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste(FOLLOW_UP);
+    if steer {
+        let deadline = Instant::now() + LOCAL_PROCESS_TIMEOUT;
+        while !workspace.path("started").exists() {
+            assert!(Instant::now() < deadline, "command did not start");
+            thread::sleep(Duration::from_millis(20));
+        }
+        tui.send(format!("\x1b[200~{STEER}\x1b[201~\x1b\r").as_bytes());
+    }
+    tui.wait_for_text("INSPECTION_COMPLETE", LOCAL_PROCESS_TIMEOUT);
+    tui.wait_for_text("○ replied", Duration::from_secs(5));
+    tui.send(&[0x04]);
+    tui.wait_for_terminal_restore(Duration::from_secs(5));
+    let output = tui.finish(Duration::from_secs(5));
+    assert!(output.status.success(), "{}", output.text());
+
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 8 + usize::from(steer));
+    assert_eq!(
+        fs::read_to_string(workspace.path("started")).unwrap(),
+        "once\n"
+    );
+    let records = session_records(&workspace);
+    assert_eq!(tool_exchanges(&records).len(), 6 + usize::from(steer));
+    assert_eq!(
+        payload_count(&records, "active_run_compaction_committed"),
+        0
+    );
+    let input = requests[7].body["input"].as_array().unwrap();
+    assert_eq!(
+        input
+            .iter()
+            .filter(|m| m["role"] == "user" && m["content"] == STEER)
+            .count(),
+        usize::from(steer)
+    );
+    assert_follow_up_reads(input, 5);
+    let last = requests.last().unwrap().body["input"].as_array().unwrap();
+    let result = checked_tool_result(last, if steer { "finish" } else { "start" });
+    assert_completed_exec_result(&result);
+    assert_eq!(result["stdout"], "complete");
+}
+
+#[cfg(unix)]
+#[test]
+fn responses_follow_up_keeps_reads_after_a_foreground_command() {
+    check_follow_up_command(false);
+}
+
+#[cfg(unix)]
+#[test]
+fn responses_follow_up_keeps_reads_when_steering_a_running_command() {
+    check_follow_up_command(true);
 }
