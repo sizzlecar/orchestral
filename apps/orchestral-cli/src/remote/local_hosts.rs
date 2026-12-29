@@ -16,7 +16,8 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use futures_util::{stream, StreamExt};
-use orchestral_core::agent_protocol::wire::AgentSessionId;
+use orchestral_core::agent_protocol::wire::{AgentSessionId, RunId};
+use orchestral_runtime::api::AgentApi;
 use orchestral_runtime::{AgentDirectory, AgentRunHandle};
 use serde::{Deserialize, Serialize};
 use tokio::sync::{mpsc, oneshot, RwLock};
@@ -78,9 +79,28 @@ pub(crate) enum LocalRunStartError {
 }
 
 pub(crate) struct LocalRunRequest {
-    pub run_id: String,
-    pub input: String,
+    pub run_id: RunId,
+    input: String,
     pub reply: oneshot::Sender<Result<AgentRunHandle, LocalRunStartError>>,
+}
+
+impl LocalRunRequest {
+    /// Reconfiguration preserves the listener and journals, not the AgentApi
+    /// session registry. Register on the Host that actually starts the Run.
+    pub(crate) async fn start_on(
+        self,
+        api: &AgentApi,
+        session: &AgentSessionId,
+    ) -> Option<AgentRunHandle> {
+        let result = async {
+            api.create_session(Some(session.clone())).await?;
+            api.start_text(session, Some(self.run_id), self.input).await
+        }
+        .await;
+        let handle = result.as_ref().ok().cloned();
+        let _ = self.reply.send(result.map_err(LocalRunStartError::Agent));
+        handle
+    }
 }
 
 pub(crate) struct LocalHostOwner {
@@ -92,7 +112,7 @@ pub(crate) struct LocalHostOwner {
 impl LocalHostOwner {
     pub async fn start(
         &self,
-        run_id: String,
+        run_id: RunId,
         input: String,
     ) -> Result<AgentRunHandle, LocalRunStartError> {
         let (reply, result) = oneshot::channel();
@@ -482,12 +502,7 @@ pub(super) async fn route_local_host(
             match directory.owner(session, run).await {
                 Ok(Some(owner)) => {
                     if let Some(run) = run {
-                        if state
-                            .agent
-                            .has_run(&orchestral_core::agent_protocol::wire::RunId::new(run))
-                            .await
-                            .unwrap_or(true)
-                        {
+                        if state.agent.has_run(&RunId::new(run)).await.unwrap_or(true) {
                             return unavailable("Run identity is claimed by gateway and terminal");
                         }
                     }
