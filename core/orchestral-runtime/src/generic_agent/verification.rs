@@ -137,6 +137,24 @@ impl Evidence {
     }
 }
 
+fn assess_exit(code: i64, check: Option<(&VerificationCapture, &CommandVerification)>) -> Evidence {
+    if code != 0 {
+        return Evidence::Failed(code);
+    }
+    let Some((capture, requirement)) = check else {
+        return Evidence::Passed;
+    };
+    if capture.failed_report(&requirement.command) {
+        Evidence::FailedReport
+    } else if capture.empty_tests_for(&requirement.command) {
+        Evidence::EmptyTests
+    } else if capture.incomplete_exact_selection(&requirement.command) {
+        Evidence::IncompleteTests
+    } else {
+        Evidence::Passed
+    }
+}
+
 fn has_skip_receipt(tool: &ModelMessage, call_id: &ModelToolCallId) -> bool {
     let mut paired = tool.content.iter().filter(
         |item| matches!(item, ModelContent::ToolResult { call_id: id, .. } if id == call_id),
@@ -247,6 +265,47 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                 return Evidence::Unavailable.issue();
             };
             let id = invocation.tool_id.as_str();
+            if id == WRITE_STDIN_ID && arguments.get("action").is_some() && is_stdin_poll(arguments)
+            {
+                let ToolOutcome::Completed { output } = &outcome else {
+                    continue;
+                };
+                let Some(batch) = super::process_status::ProcessBatch::inspect(
+                    tools.runtime.as_ref(),
+                    arguments,
+                    output,
+                )
+                .await
+                else {
+                    return Evidence::Unavailable.issue();
+                };
+                for (session, row) in batch.finished {
+                    if matches!(evidence,Evidence::Pending(p) if session==p) {
+                        if arguments["action"] == "list" {
+                            continue;
+                        }
+                        let Some(code) = row["exit_code"].as_i64() else {
+                            return Evidence::Unavailable.issue();
+                        };
+                        capture = VerificationCapture::default();
+                        capture.observe(&row);
+                        evidence = if code != 0 {
+                            Evidence::Failed(code)
+                        } else if !capture.is_complete() {
+                            Evidence::Unavailable
+                        } else {
+                            assess_exit(code, Some((&capture, requirement)))
+                        };
+                        interrupted_suffix = false;
+                    }
+                    live.remove(&session);
+                }
+                if let Evidence::Pending(session) = evidence {
+                    interrupted_suffix |= batch.pending.contains(&session)
+                        && matches!(arguments["action"].as_str(), Some("wait_all" | "wait_any"));
+                }
+                continue;
+            }
             let poll = id == WRITE_STDIN_ID
                 && name == "write_stdin"
                 && matches!(evidence, Evidence::Pending(session) if arguments["session_id"] == session)
@@ -315,21 +374,7 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                             live.remove(&session);
                         }
                     }
-                    match code {
-                        0 if verification && capture.failed_report(&requirement.command) => {
-                            Evidence::FailedReport
-                        }
-                        0 if verification && capture.empty_tests_for(&requirement.command) => {
-                            Evidence::EmptyTests
-                        }
-                        0 if verification
-                            && capture.incomplete_exact_selection(&requirement.command) =>
-                        {
-                            Evidence::IncompleteTests
-                        }
-                        0 => Evidence::Passed,
-                        code => Evidence::Failed(code),
-                    }
+                    assess_exit(code, verification.then_some((&capture, requirement)))
                 }
                 None => return Evidence::Unavailable.issue(),
             };

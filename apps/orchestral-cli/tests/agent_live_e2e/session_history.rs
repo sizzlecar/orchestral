@@ -1652,23 +1652,30 @@ fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
 #[cfg(unix)]
 #[test]
 fn a_terminal_poll_clears_the_live_session_before_restart() {
-    check_completed_poll(ProcessOutput::Inline);
+    check_completed_poll(ProcessOutput::Inline, false);
 }
 
 #[cfg(unix)]
 #[test]
 fn archived_terminal_poll_clears_the_live_session_before_restart() {
-    check_completed_poll(ProcessOutput::Archived);
+    check_completed_poll(ProcessOutput::Archived, false);
 }
 
 #[cfg(unix)]
 #[test]
 fn archived_unreadable_poll_cannot_clear_a_live_session() {
-    check_completed_poll(ProcessOutput::Corrupt);
+    check_completed_poll(ProcessOutput::Corrupt, false);
 }
 
 #[cfg(unix)]
-fn check_completed_poll(mode: ProcessOutput) {
+#[test]
+fn selected_exit_does_not_reappear_as_a_lost_process_on_recovery() {
+    check_completed_poll(ProcessOutput::Inline, true);
+    check_completed_poll(ProcessOutput::Archived, true);
+}
+
+#[cfg(unix)]
+fn check_completed_poll(mode: ProcessOutput, multi: bool) {
     let archive = mode != ProcessOutput::Inline;
     let uncertain = mode == ProcessOutput::Corrupt;
     let _guard = local_e2e_guard();
@@ -1705,13 +1712,19 @@ fn check_completed_poll(mode: ProcessOutput) {
             openai_tool_response(
                 "poll",
                 "write_stdin",
-                json!({"session_id":id,"chars":"","yield_time_ms":3000,"max_output_tokens":512}),
+                if multi {
+                    json!({"action":"wait_all","session_ids":[id],"yield_time_ms":3000,"max_output_tokens":512})
+                } else {
+                    json!({"session_id":id,"chars":"","yield_time_ms":3000,"max_output_tokens":512})
+                },
             )
         }),
         Box::new(move |request| {
             let results = model_tool_result_envelopes(&request.body);
             if archive {
                 assert_eq!(results[1]["result"]["kind"], "artifact");
+            } else if multi {
+                assert_eq!(results[1]["result"]["processes"][0]["exit_code"], 0);
             } else {
                 assert_eq!(results[1]["result"]["exit_code"], 0);
             }

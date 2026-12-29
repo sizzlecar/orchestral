@@ -850,6 +850,26 @@ async fn observe_outcome(
         .flatten(),
         _ => None,
     };
+    if serial_suffix
+        && invocation.tool_id.as_str() == WRITE_STDIN_ID
+        && args.get("action").is_some()
+    {
+        let ToolOutcome::Completed { output } = outcome else {
+            return true;
+        };
+        let Some(batch) = super::process_status::ProcessBatch::inspect(runtime, args, output).await
+        else {
+            return false;
+        };
+        for id in batch.finished.keys() {
+            waiting.remove(id);
+        }
+        if args["action"] == "wait_all"
+            || (args["action"] == "wait_any" && batch.finished.is_empty())
+        {
+            waiting.extend(batch.pending);
+        }
+    }
     if poll {
         let Some(session) = args["session_id"].as_u64() else {
             return false;

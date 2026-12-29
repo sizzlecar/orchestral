@@ -1968,3 +1968,32 @@ fn empty_report_is_scoped_to_its_run_and_does_not_block_a_correction() {
         );
     }
 }
+
+#[test]
+fn a_selected_exit_verifies_only_the_full_original_check() {
+    let ws = TestWorkspace::new("selected-exit-check");
+    let check = "while [ ! -f release ]; do sleep 0.02; done; echo done";
+    let release = ws.path("release");
+    let output = verify(
+        &ws,
+        check,
+        vec![
+            tool(
+                "launch",
+                "exec_command",
+                json!({"cmd":check,"yield_time_ms":1}),
+            ),
+            Box::new(move |request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let session = results[0]["result"]["session_id"].as_u64().unwrap();
+                fs::write(&release, "go").unwrap();
+                openai_tool_response(
+                    "finish",
+                    "write_stdin",
+                    json!({"action":"wait_all","session_ids":[session]}),
+                )
+            }),
+        ],
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+}
