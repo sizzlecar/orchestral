@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 26,
+        "exec" => 27,
         "text-search" => 11,
         "file-read" => 7,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -213,6 +213,8 @@ fn valid_exec(output: &Value) -> bool {
             ("stdout_continued", Value::is_boolean),
             ("stderr_continued", Value::is_boolean),
             ("prior_stderr_fragment_only", Value::is_boolean),
+            ("test_summary", Value::is_object),
+            ("check_snapshot", Value::is_object),
         ],
     ) {
         return false;
@@ -499,6 +501,24 @@ fn temp_notice(output: &Value) -> Option<&'static str> {
 /// Put process metadata first so even a short preview can distinguish a live
 /// session from a finished command. The stored bytes remain the original JSON.
 pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
+    if let Some(rows) = output["processes"].as_array() {
+        // Do not let a large first stdout hide the remaining exit statuses.
+        let mut summary = String::new();
+        for row in rows {
+            let id = row["session_id"].as_u64()?;
+            let status = row["status"].as_str()?;
+            let code = row["exit_code"]
+                .as_i64()
+                .map(|v| format!(" ({v})"))
+                .unwrap_or_default();
+            let note = format!("#{id} {status}{code} ");
+            if summary.len().saturating_add(note.len()) > max_chars {
+                break;
+            }
+            summary.push_str(&note);
+        }
+        return Some(summary.trim_end().to_owned());
+    }
     if !valid_exec(output) {
         return None;
     }
@@ -663,10 +683,40 @@ pub(super) fn exec_for_command(
     command: Option<&str>,
     preview_limit: Option<usize>,
 ) -> Value {
-    if !valid_exec(output) {
-        return output.clone();
+    if let Some(rows) = output["processes"].as_array() {
+        let mut view = output.clone();
+        if let Some(limit) = preview_limit {
+            let share = limit / rows.len().max(1);
+            for (index, row) in rows.iter().enumerate() {
+                if let (Some(out), Some(err)) = (row["stdout"].as_str(), row["stderr"].as_str()) {
+                    let (out, err, missing) = super::guarded_exec::bounded_streams(out, err, share);
+                    if missing > 0 {
+                        let short = &mut view["processes"][index];
+                        short["stdout"] = json!(out);
+                        short["stderr"] = json!(err);
+                        short["truncated"] = json!(true);
+                        short["dropped_bytes"] = json!(row["dropped_bytes"]
+                            .as_u64()
+                            .unwrap_or(0)
+                            .saturating_add(missing));
+                    }
+                }
+            }
+        }
+        return view;
     }
-    let mut view = exec_view(output, command);
+    let mut view = if valid_exec(output) {
+        exec_view(output, command)
+    } else {
+        let mut raw = output.clone();
+        if let Some(map) = raw.as_object_mut() {
+            map.remove("check_snapshot");
+        }
+        return raw;
+    };
+    if let Some(map) = view.as_object_mut() {
+        map.remove("check_snapshot");
+    }
     // Diagnostics use the captured report. Limit only the text shown to the model,
     // including failed launches and live polls, without changing verification evidence.
     if let Some(limit) = preview_limit {
@@ -705,6 +755,7 @@ fn exec_view(output: &Value, command: Option<&str>) -> Value {
             "exit_code",
             "stdout_continued",
             "stderr_continued",
+            "test_summary",
         ],
     );
     if output["exit_code"] == 0

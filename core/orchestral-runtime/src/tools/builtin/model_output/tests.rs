@@ -226,7 +226,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v26"
+        "orchestral.builtin-exec-model-output/v27"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1588,4 +1588,23 @@ fn tiny_preview_counts_host_and_model_omissions_across_both_streams() {
     assert_eq!(exec_for_command(&output, None, Some(12)), output);
     output["unknown"] = json!(true);
     assert_eq!(exec_for_command(&output, None, Some(1)), output);
+}
+
+#[test]
+fn grouped_process_previews_preserve_every_status_and_the_original_evidence() {
+    let output = json!({"processes":[
+        {"session_id":12,"status":"succeeded","exit_code":0,"stdout":"alpha","stderr":"","dropped_bytes":0},
+        {"session_id":17,"status":"failed","exit_code":7,"stdout":"","stderr":"error","dropped_bytes":2}
+    ]});
+    let view = exec_for_command(&output, None, Some(6));
+    assert_eq!(view["processes"][0]["stdout"], "pha");
+    assert_eq!(view["processes"][0]["truncated"], true);
+    assert_eq!(view["processes"][1]["stderr"], "ror");
+    assert_eq!(view["processes"][1]["dropped_bytes"], 4);
+    assert_eq!(view["processes"][1]["exit_code"], 7);
+    assert_eq!(output["processes"][0]["stdout"], "alpha");
+    assert_eq!(
+        exec_summary(&output, 100).as_deref(),
+        Some("#12 succeeded (0) #17 failed (7)")
+    );
 }

@@ -24,6 +24,8 @@ use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSa
 
 use super::support::canonical_roots;
 
+mod observation;
+use observation::Observation;
 #[cfg(unix)]
 mod python_cache;
 
@@ -401,15 +403,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
-        // Keep the host receipt in the effect journal, outside the model's text budget.
-        let mut public;
-        let output = if output.get("check_snapshot").is_some() {
-            public = output.clone();
-            public.as_object_mut().unwrap().remove("check_snapshot");
-            &public
-        } else {
-            output
-        };
         super::model_output::exec_for_command(
             output,
             invocation.arguments["cmd"].as_str(),
@@ -932,7 +925,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         };
         let session_id = match self
             .manager
-            .spawn_with_stdin(
+            .spawn_named(
                 ExecSpawnSpec {
                     run_id: execution.invocation.run_id.clone(),
                     program,
@@ -944,6 +937,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     operation: execution.operation.clone(),
                 },
                 stdin,
+                execution.invocation.arguments["session"]["label"].as_str(),
             )
             .await
         {
@@ -994,6 +988,12 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             max_output_bytes,
             &backend,
             output_wait.map(|start| start.elapsed()),
+        );
+        observation::attach_summary(
+            &mut output,
+            &self.manager,
+            &execution.invocation.run_id,
+            session_id,
         );
         if let Some(scope) = check_snapshot {
             output["check_snapshot"] = json!(scope);
@@ -1046,6 +1046,26 @@ fn input_summary(session_id: u64, input: Option<ExecInput<'_>>) -> String {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedWriteStdinExecutor {
+    fn validate_batch_arguments(&self, arguments: &Value) -> Result<(), ToolProtocolError> {
+        Observation::parse(arguments)
+            .and_then(|query| {
+                if query.is_none() && arguments["session_id"].as_u64().is_none() {
+                    return Err(rejected(
+                        "exec_session_missing",
+                        "Provide a session_id or process action",
+                    ));
+                }
+                Ok(())
+            })
+            .map_err(|error| {
+                let message = match error {
+                    ToolOutcome::Rejected { message, .. } => message,
+                    _ => "Invalid process arguments".into(),
+                };
+                ToolProtocolError::new(ToolProtocolErrorCode::SchemaViolation, message)
+            })
+    }
+
     fn model_output_contract(&self) -> Value {
         self.output_budget.contract()
     }
@@ -1068,7 +1088,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
 
     fn planning_contract(&self) -> Value {
         json!({
-            "contract": "orchestral.write-stdin-operation-planner/v4"
+            "contract": "orchestral.write-stdin-operation-planner/v5"
         })
     }
 
@@ -1078,6 +1098,20 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         descriptor: &ToolDescriptor,
         _effective_policy: &orchestral_core::tool_protocol::EffectiveToolPolicy,
     ) -> Result<ToolOperationPlan, ToolOutcome> {
+        if let Some(query) = Observation::parse(&invocation.arguments)? {
+            let operation = ToolOperationPlan {
+                required_capabilities: CapabilityRequest::from_effects(BTreeSet::from([
+                    EffectScope::Process,
+                ])),
+                risk: ToolOperationRisk::Routine,
+                session_approval_scope: None,
+                summary: query.summary(),
+            };
+            operation
+                .validate_envelope(&descriptor.effect_scopes)
+                .map_err(|error| rejected("exec_operation_invalid", error.message))?;
+            return Ok(operation);
+        }
         let Some(session_id) = invocation
             .arguments
             .get("session_id")
@@ -1144,6 +1178,9 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
     }
 
     fn approval_summary(&self, invocation: &ToolInvocation) -> String {
+        if let Ok(Some(query)) = Observation::parse(&invocation.arguments) {
+            return query.summary();
+        }
         let session_id = invocation
             .arguments
             .get("session_id")
@@ -1160,6 +1197,18 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             return ToolOutcome::Cancelled;
         }
         let bounds = execution.effective_policy.bounds();
+        match Observation::parse(&execution.invocation.arguments) {
+            Ok(Some(query)) => {
+                return match query.execute(self, &execution).await {
+                    Ok(output) => ToolOutcome::Completed {
+                        output: output.into(),
+                    },
+                    Err(error) => exec_error(error),
+                }
+            }
+            Err(error) => return error,
+            Ok(None) => {}
+        }
         let Some(raw_session_id) = execution
             .invocation
             .arguments
@@ -1222,6 +1271,12 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
                     max_output_bytes,
                     "existing_session",
                     output_wait.map(|start| start.elapsed()),
+                );
+                observation::attach_summary(
+                    &mut output,
+                    &self.manager,
+                    &execution.invocation.run_id,
+                    session_id,
                 );
                 if continued.stdout {
                     output["stdout_continued"] = Value::Bool(true);
@@ -1286,6 +1341,7 @@ fn build_exec_command_descriptor(
                 "required":["kind"],
                 "properties":{
                     "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."},
+                    "label":{"type":"string","minLength":1,"maxLength":80},
                     "return_after_ms":{"type":"integer","minimum":1,"description":"Return a live session after this delay if still running."}
                 },
                 "additionalProperties":false
@@ -1376,14 +1432,16 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
             name: "write_stdin".to_owned(),
             description: concat!(
                 "Poll a live session or send chars to tty/pipe. Returns new output and exit status. ",
-                "Input may be undelivered if already exited."
+                "Input may be undelivered if already exited. Read-only actions: list, result (retained output by session_id), ",
+                "wait_any or wait_all (session_ids). Prefer one wait over repeated polls."
             )
             .to_owned(),
             input_schema: json!({
                 "type": "object",
-                "required": ["session_id"],
                 "properties": {
                     "session_id": { "type": "integer", "minimum": 1 },
+                    "action": {"type":"string","enum":["list","result","wait_any","wait_all"]},
+                    "session_ids":{"type":"array","items":{"type":"integer","minimum":1},"minItems":1,"maxItems":16},
                     "chars": { "type": "string" },
                     "close_stdin": {
                         "type": "boolean",
@@ -1393,13 +1451,13 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
                     "yield_time_ms": yield_time_schema(),
                     "max_output_tokens": {
                         "type": "integer", "minimum": 1,
-                        "description": "Only new output from this call."
+                        "description": "Budget for new output or retained results."
                     }
                 },
                 "additionalProperties": false
             }),
         },
-        output_schema: exec_output_schema(),
+        output_schema: observation::output_schema(),
         effect_scopes,
         restriction,
         idempotency: ToolIdempotency::NonIdempotent,
@@ -1880,6 +1938,7 @@ fn exec_output_schema() -> Value {
                 "description": "Bytes omitted by capture limits or by shortening the decoded output."
             },
             "check_snapshot": {"type":"object"},
+            "test_summary": {"type":"object"},
             "sandbox_backend": { "type": "string" }
         },
         "additionalProperties": false
