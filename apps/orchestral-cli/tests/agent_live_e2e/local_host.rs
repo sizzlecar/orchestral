@@ -113,6 +113,11 @@ fn local_host_pty_accepts_remote_turns_approvals_and_cancel_without_a_second_wri
     tui.wait_for_text("TERMINAL_APPROVAL_DONE", LOCAL_PROCESS_TIMEOUT);
     tui.wait_for_text_count("○ replied", 1, LOCAL_PROCESS_TIMEOUT);
     assert!(!workspace.path("approved.marker").exists());
+    tui.send_paste("/permissions full-access");
+    tui.wait_for_screen(
+        |s| s.contains("Permissions set to Full Access"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
     let turn = json!({"run_id":"pwa-run", "input":"Message from the PWA"});
     api(
         reqwest::Method::POST,
@@ -288,8 +293,20 @@ fn local_host_model_controls_update_the_terminal_and_next_wire_request() {
         sessions[0]["execution_profile"]["reasoning_effort"],
         "xhigh"
     );
-    tui.send_paste("Second turn");
+    let runs = "/sessions/model-settings-session/runs";
+    let turn = json!({"run_id":"after-settings", "input":"Second turn"});
+    let (status, started) = request(reqwest::Method::POST, runs, turn.clone());
+    assert_eq!(status, reqwest::StatusCode::CREATED, "{started}");
     tui.wait_for_screen(|s| s.contains("NEW_MODEL_WAITING"), LOCAL_PROCESS_TIMEOUT);
+    // A retry must observe the pending request on the live controller, not replay
+    // an active Run through the controller that originally opened the listener.
+    let (status, retry) = request(reqwest::Method::POST, runs, turn);
+    assert_eq!(status, reqwest::StatusCode::CREATED, "{retry}");
+    assert_eq!(retry["view"]["state"]["state"], "waiting", "{retry}");
+    assert_eq!(
+        retry["view"]["pending_requests"].as_array().unwrap().len(),
+        1
+    );
     let (status, _) = request(
         reqwest::Method::POST,
         path,

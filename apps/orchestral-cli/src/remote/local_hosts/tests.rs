@@ -112,15 +112,9 @@ async fn owner(root: &Path, session_id: &str, api: Option<AgentApi>) -> OwnerFix
     let session = AgentSessionId::new(session_id);
     let driver = tokio::spawn(async move {
         while let Some(request) = requests.recv().await {
-            let result = api
-                .start_text(&session, Some(RunId::new(request.run_id)), request.input)
-                .await;
-            if let Ok(handle) = &result {
-                let _ = observed.send(handle.clone());
+            if let Some(handle) = request.start_on(&api, &session).await {
+                let _ = observed.send(handle);
             }
-            let _ = request
-                .reply
-                .send(result.map_err(LocalRunStartError::Agent));
         }
     });
     let app = router(state.clone());

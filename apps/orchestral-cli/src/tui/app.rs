@@ -347,8 +347,7 @@ pub(crate) async fn run_tui(
                     let _ = request.reply.send(Err(LocalRunStartError::Busy));
                     continue;
                 }
-                let run_id = RunId::new(&request.run_id);
-                let existing = host.api.has_run(&run_id).await?;
+                let existing = host.api.has_run(&request.run_id).await?;
                 if !existing && active.is_some() {
                     if reconcile_active(&mut active, &mut state, &approval_broker).await? {
                         stop_active(&mut active);
@@ -357,12 +356,9 @@ pub(crate) async fn run_tui(
                         continue;
                     }
                 }
-                let result = host.api.start_text(client.session_id(), Some(run_id), request.input).await;
-                let handle = match result {
-                    Ok(handle) => handle,
-                    Err(error) => { let _ = request.reply.send(Err(LocalRunStartError::Agent(error))); continue; }
+                let Some(handle) = request.start_on(&host.api, client.session_id()).await else {
+                    continue;
                 };
-                let _ = request.reply.send(Ok(handle.clone()));
                 if existing { continue; }
                 let observer = observe_run(&handle, agent_tx.clone()).await?;
                 let input = display_contents(&host.api.initial_input(handle.run_id()).await?);

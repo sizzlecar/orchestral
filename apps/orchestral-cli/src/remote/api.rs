@@ -1811,12 +1811,14 @@ async fn start_run(
         ));
     }
     let session_id = AgentSessionId::new(session_id);
-    state.agent.create_session(Some(session_id.clone())).await?;
     let run_id = RunId::new(request.run_id);
     if state.agent.has_run(&run_id).await? {
-        let view = state.agent.inspect(&run_id).await?;
+        // The listener can outlive its Host. Inspecting through the original
+        // controller would replay a live Run as a disconnected one on retry.
+        let agent = native_run_api(&state, &run_id).await?;
+        let view = agent.inspect(&run_id).await?;
         if view.execution.session_id != session_id
-            || state.agent.initial_input(&run_id).await? != vec![Content::text(&request.input)]
+            || agent.initial_input(&run_id).await? != vec![Content::text(&request.input)]
         {
             return Err(ApiError::conflict(
                 "run_id_conflict",
@@ -1834,7 +1836,7 @@ async fn start_run(
     let handle = if let Some(owner) = &state.local_owner {
         use super::local_hosts::LocalRunStartError;
         owner
-            .start(run_id.as_str().to_owned(), request.input)
+            .start(run_id.clone(), request.input)
             .await
             .map_err(|error| match error {
                 LocalRunStartError::Unavailable => ApiError::service_unavailable(
@@ -1856,6 +1858,7 @@ async fn start_run(
         spawn_run_supervisor(state.clone(), agent, None, run_id.clone());
         handle
     } else {
+        state.agent.create_session(Some(session_id.clone())).await?;
         let handle = state
             .agent
             .start_text(&session_id, Some(run_id.clone()), request.input)
@@ -3037,6 +3040,15 @@ async fn resolve_agent_session_approval(
     Ok(Json(json!({"resolved": true})))
 }
 
+async fn native_run_api(state: &RemoteApiState, run_id: &RunId) -> Result<AgentApi, ApiError> {
+    match &state.native_models {
+        Some(controls) => controls.api_for_run(run_id).await.map_err(|error| {
+            ApiError::conflict("model_configuration_unavailable", error.to_string())
+        }),
+        None => Ok(state.agent.clone()),
+    }
+}
+
 async fn require_run(
     state: &RemoteApiState,
     connector_id: Option<&str>,
@@ -3051,6 +3063,7 @@ async fn require_run(
             "此页面版本过旧，请刷新页面后重新处理审批或回复；当前操作尚未执行",
         ));
     }
+    let run_id = RunId::new(run_id);
     let agent = match connector_id {
         Some(connector_id) => {
             state
@@ -3058,19 +3071,8 @@ async fn require_run(
                 .agent_api(&AgentConnectorId::new(connector_id))
                 .await?
         }
-        None => match &state.native_models {
-            Some(controls) => {
-                controls
-                    .api_for_run(&RunId::new(&run_id))
-                    .await
-                    .map_err(|error| {
-                        ApiError::conflict("model_configuration_unavailable", error.to_string())
-                    })?
-            }
-            None => state.agent.clone(),
-        },
+        None => native_run_api(state, &run_id).await?,
     };
-    let run_id = RunId::new(run_id);
     if !agent.has_run(&run_id).await? {
         tracing::warn!(%run_id, connector_id, "requested Agent Run was not found");
         return Err(ApiError::not_found("run_not_found", "run was not found"));
