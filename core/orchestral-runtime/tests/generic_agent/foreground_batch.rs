@@ -1,6 +1,7 @@
 use super::*;
 use orchestral_runtime::tools::{
-    workspace_exec_command_descriptor, workspace_write_stdin_descriptor,
+    guarded_file_read_descriptor, workspace_exec_command_descriptor,
+    workspace_write_stdin_descriptor,
 };
 
 #[derive(Default)]
@@ -14,9 +15,14 @@ impl GuardedToolExecutor for Commands {
             .lock()
             .unwrap()
             .push(call.call_id.as_str().to_owned());
+        if call.call_id.as_str().starts_with("read-") {
+            return ToolOutcome::Completed {
+                output: json!({"path":call.arguments["path"]}).into(),
+            };
+        }
         let session = match call.call_id.as_str() {
             "launch" | "poll-live" | "sample" => Some(42),
-            "launch-other" => Some(43),
+            "launch-other" | "still-live" => Some(43),
             _ => None,
         };
         let mut result = json!({
@@ -79,7 +85,7 @@ impl ModelBackend for CommandBatch {
         let background = json!({"kind":"background","return_after_ms":1});
         match requests.len() {
             1 => {
-                if self.batch == Batch::TwoPolls {
+                if matches!(self.batch, Batch::TwoPolls | Batch::Mixed("pqA")) {
                     call(
                         "launch-other",
                         "exec_command",
@@ -87,12 +93,36 @@ impl ModelBackend for CommandBatch {
                     );
                 }
                 let mut launch = json!({"cmd":"build"});
-                if self.batch == Batch::Background {
+                if self.batch == Batch::Background || matches!(self.batch, Batch::Mixed(_)) {
                     launch["session"] = background;
                 }
                 call("launch", "exec_command", launch);
                 if !self.batch.live_poll() {
                     call("append", "exec_command", append);
+                }
+            }
+            2 if matches!(self.batch, Batch::Mixed(_)) => {
+                let Batch::Mixed(order) = self.batch else {
+                    unreachable!()
+                };
+                for step in order.chars() {
+                    match step {
+                        'p' => call(
+                            "poll-live",
+                            "write_stdin",
+                            json!({"session_id":42, "yield_time_ms":1}),
+                        ),
+                        'q' => call(
+                            "still-live",
+                            "write_stdin",
+                            json!({"session_id":43, "yield_time_ms":1}),
+                        ),
+                        path => call(
+                            &format!("read-{path}"),
+                            "file_read",
+                            json!({"path":path.to_string(),"limit":1}),
+                        ),
+                    }
                 }
             }
             2 if self.batch.live_poll() => {
@@ -196,11 +226,15 @@ enum Batch {
     VerifyPoll,
     VerifySample,
     TwoPolls,
+    Mixed(&'static str),
 }
 
 impl Batch {
     fn live_poll(self) -> bool {
-        matches!(self, Self::VerifyPoll | Self::TwoPolls | Self::VerifySample)
+        matches!(
+            self,
+            Self::VerifyPoll | Self::TwoPolls | Self::VerifySample | Self::Mixed(_)
+        )
     }
 
     fn resubmit(self) -> bool {
@@ -227,12 +261,18 @@ async fn check_batch(batch: Batch) {
             ..Default::default()
         },
     });
-    let bounds = launch.restriction.bounds.clone();
+    let mut bounds = launch.restriction.bounds.clone();
+    bounds.allowed_effects.insert(EffectScope::FilesystemRead);
+    let mut read = guarded_file_read_descriptor(ToolRestriction {
+        bounds: bounds.clone(),
+    });
+    read.output_schema = json!({"type":"object","properties":{"path":{"type":"string"}}});
     let poll = workspace_write_stdin_descriptor(launch.restriction.clone());
     let commands = Arc::new(Commands::default());
     let runtime =
         recovery_identity_tool_runtime_with_descriptor(bounds.clone(), launch, commands.clone());
     runtime.register(poll, commands.clone()).unwrap();
+    runtime.register(read, commands.clone()).unwrap();
     let model = Arc::new(CommandBatch {
         batch,
         requests: Mutex::default(),
@@ -263,6 +303,7 @@ async fn check_batch(batch: Batch) {
     .spec;
     // A skipped write must not consume the last poll's budget.
     spec.limits.max_tool_calls = Some(match batch {
+        Batch::Mixed(_) => 6,
         Batch::TwoPolls => 5,
         Batch::VerifySample => 4,
         _ => 3,
@@ -275,6 +316,51 @@ async fn check_batch(batch: Batch) {
         .wait_for_terminal(&execution.run_id)
         .await
         .unwrap();
+    if let Batch::Mixed(order) = batch {
+        let requests = model.requests.lock().unwrap();
+        let results = requests[2]
+            .messages
+            .iter()
+            .flat_map(|m| &m.content)
+            .filter_map(|item| match item {
+                ModelContent::ToolResult {
+                    call_id,
+                    result,
+                    is_error,
+                } if call_id.as_str().starts_with("read-") => {
+                    assert!(!is_error, "{order}: {result:?}");
+                    assert_eq!(
+                        call_id.as_str(),
+                        format!("read-{}", result["path"].as_str().unwrap())
+                    );
+                    Some(call_id.as_str())
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let expected = order
+            .chars()
+            .filter(|c| c.is_ascii_uppercase())
+            .map(|c| format!("read-{c}"))
+            .collect::<Vec<_>>();
+        assert_eq!(results, expected);
+        let seen = commands.0.lock().unwrap();
+        assert_eq!(
+            seen.iter()
+                .filter(|k| k.starts_with("read-"))
+                .collect::<Vec<_>>(),
+            expected.iter().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            seen.iter().filter(|id| id.as_str() == "poll-live").count(),
+            1
+        );
+        assert_eq!(
+            seen.iter().filter(|id| id.as_str() == "still-live").count(),
+            usize::from(order.contains('q'))
+        );
+        return;
+    }
     let expected: &[&str] = match batch {
         Batch::TwoPolls => &["launch-other", "launch", "poll-live", "poll-other", "poll"],
         Batch::VerifySample => &["launch", "poll-live", "sample", "poll"],
@@ -340,5 +426,12 @@ async fn check_batch(batch: Batch) {
     } else {
         assert_eq!(next["status"], "rejected");
         assert_eq!(next["code"], "batch_interrupted");
+    }
+}
+
+#[tokio::test]
+async fn pending_polls_do_not_skip_or_duplicate_independent_reads_in_any_position() {
+    for order in ["pABC", "ApBC", "ABCp", "pqA"] {
+        check_batch(Batch::Mixed(order)).await;
     }
 }

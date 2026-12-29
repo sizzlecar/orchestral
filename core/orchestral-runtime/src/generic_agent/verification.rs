@@ -208,7 +208,7 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             if interrupted_suffix && matches!(effect, Ok(None)) && has_skip_receipt(tool, call_id) {
                 continue;
             }
-            let was_interrupted = std::mem::take(&mut interrupted_suffix);
+            let was_interrupted = interrupted_suffix;
             let effect = match effect {
                 Ok(Some(effect)) => effect,
                 // A preflight rejection has no effect record. Only a Host-attested
@@ -267,6 +267,9 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             {
                 continue;
             }
+            // Reads between a live exit poll and a deferred write leave that
+            // wait intact. Only another process observation can settle it.
+            interrupted_suffix = false;
             evidence.invalidate();
             if !matches!(id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
                 continue;
