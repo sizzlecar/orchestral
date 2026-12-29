@@ -2,6 +2,7 @@ use super::*;
 use orchestral_runtime::tools::{
     workspace_exec_command_descriptor, workspace_write_stdin_descriptor,
 };
+use std::time::Duration;
 
 #[derive(Default)]
 struct Commands(Mutex<Vec<String>>);
@@ -17,6 +18,19 @@ impl GuardedToolExecutor for Commands {
         let session = match call.call_id.as_str() {
             "launch" | "poll-live" | "sample" => Some(42),
             "launch-other" => Some(43),
+            "wait-first" | "wait-live" => {
+                tokio::time::sleep(Duration::from_secs(45)).await;
+                (call.call_id.as_str() == "wait-live").then_some(42)
+            }
+            "wait-second" => {
+                assert_eq!(call.arguments["yield_time_ms"], 60_000);
+                tokio::select! {
+                    _ = execution.yield_requested.cancelled() => {},
+                    _ = tokio::time::sleep(Duration::from_secs(60)) => {}
+                }
+                assert!(!execution.cancellation.is_cancelled());
+                Some(43)
+            }
             _ => None,
         };
         let mut result = json!({
@@ -78,6 +92,35 @@ impl ModelBackend for CommandBatch {
         let append = json!({"cmd":"echo done >> log"});
         let background = json!({"kind":"background","return_after_ms":1});
         match requests.len() {
+            1 if matches!(self.batch, Batch::TimedPolls { .. }) => {
+                call(
+                    "launch",
+                    "exec_command",
+                    json!({"cmd":"build","session":background}),
+                );
+                call(
+                    "launch-other",
+                    "exec_command",
+                    json!({"cmd":"lint","session":background}),
+                );
+            }
+            2 if matches!(self.batch, Batch::TimedPolls { .. }) => {
+                let first = if matches!(self.batch, Batch::TimedPolls { first_exited: true }) {
+                    "wait-first"
+                } else {
+                    "wait-live"
+                };
+                call(
+                    first,
+                    "write_stdin",
+                    json!({"session_id":42, "yield_time_ms":45000}),
+                );
+                call(
+                    "wait-second",
+                    "write_stdin",
+                    json!({"session_id":43,"yield_time_ms":60000}),
+                );
+            }
             1 => {
                 if self.batch == Batch::TwoPolls {
                     call(
@@ -116,6 +159,11 @@ impl ModelBackend for CommandBatch {
             3 if self.batch.live_poll() => call("poll", "write_stdin", json!({"session_id":42})),
             3 if self.batch.resubmit() => call("resubmit", "exec_command", append),
             _ => {}
+        }
+        if matches!(self.batch, Batch::TimedPolls { .. }) && requests.len() == 2 {
+            for text in ["Running ", "both checks."].into_iter().rev() {
+                events.insert(0, ModelEvent::TextDelta { delta: text.into() });
+            }
         }
         let reason = if events.is_empty() {
             events.push(ModelEvent::TextDelta {
@@ -196,6 +244,7 @@ enum Batch {
     VerifyPoll,
     VerifySample,
     TwoPolls,
+    TimedPolls { first_exited: bool },
 }
 
 impl Batch {
@@ -211,8 +260,13 @@ impl Batch {
     }
 }
 
-async fn check_batch(batch: Batch) {
-    let background = batch == Batch::Background;
+fn fixture(
+    batch: Batch,
+) -> (
+    InternalGenericAgentProvider,
+    Arc<Commands>,
+    Arc<CommandBatch>,
+) {
     let check = match batch {
         Batch::VerifyAppend => Some("echo done >> log"),
         Batch::VerifyBuild
@@ -250,6 +304,117 @@ async fn check_batch(batch: Batch) {
         RunToolGrant { bounds },
     )
     .unwrap();
+    (provider, commands, model)
+}
+
+#[tokio::test(start_paused = true)]
+async fn exit_polls_share_one_window_and_release_progress_but_not_a_pending_draft() {
+    check_timed_polls(false).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_observed_exit_returns_without_waiting_for_an_unrelated_live_terminal() {
+    check_timed_polls(true).await;
+}
+
+async fn check_timed_polls(first_exited: bool) {
+    use orchestral_core::agent_protocol::wire::ToolActivityState;
+    let (provider, commands, model) = fixture(Batch::TimedPolls { first_exited });
+    let run = AgentRunEnvelope::new(
+        AGENT_PROTOCOL_V1,
+        AgentSessionId::new("poll-session"),
+        RunId::new("poll-run"),
+        vec![Content::text("Run both checks")],
+    )
+    .unwrap();
+    let request = AgentStartRequest::new(
+        run,
+        ProviderBindingRef::new("poll-binding"),
+        &provider.describe(),
+    )
+    .unwrap();
+    let start = tokio::time::Instant::now();
+    let mut stream = provider.start(request).await.unwrap().stream;
+    let mut deltas = vec![];
+    let mut waits = vec![];
+    loop {
+        match stream.next().await.unwrap().unwrap() {
+            AgentProviderStreamItem::Telemetry(event) => match event.payload {
+                AgentTelemetry::OutputDelta { delta, .. } => deltas.push(delta),
+                AgentTelemetry::ToolActivity {
+                    tool_name,
+                    state: ToolActivityState::Running,
+                    ..
+                } if tool_name == "write_stdin" => {
+                    assert_eq!(deltas, [Content::text("Running both checks.")]);
+                }
+                AgentTelemetry::ProgressReported { message, .. } => waits.push(message),
+                _ => {}
+            },
+            AgentProviderStreamItem::Event(event) => match event.payload {
+                AgentEvent::RunStarted => {}
+                AgentEvent::RunIncomplete {
+                    reason: IncompleteReason::ProviderEnded { reason },
+                    ..
+                } => {
+                    assert!(reason.starts_with("verification_pending:"), "{reason}");
+                    break;
+                }
+                other => panic!("unexpected event: {other:?}"),
+            },
+            _ => {}
+        }
+    }
+    // Return a confirmed exit immediately. Otherwise the second poll
+    // gets the remaining 15 seconds of the shared 60-second window.
+    let expected = if first_exited { 45 } else { 60 };
+    assert!(
+        (expected..=expected + 1).contains(&start.elapsed().as_secs()),
+        "{:?}",
+        start.elapsed()
+    );
+    assert_eq!(deltas, [Content::text("Running both checks.")]);
+    let mut expected_waits = vec!["Waiting for terminal #42"];
+    if !first_exited {
+        expected_waits.push("Waiting for terminal #43");
+    }
+    assert_eq!(waits, expected_waits);
+    let first = if first_exited {
+        "wait-first"
+    } else {
+        "wait-live"
+    };
+    assert_eq!(
+        *commands.0.lock().unwrap(),
+        ["launch", "launch-other", first, "wait-second"]
+    );
+    let requests = model.requests.lock().unwrap();
+    assert_eq!(requests.len(), 3);
+    let polls: Vec<_> = requests[2]
+        .messages
+        .iter()
+        .flat_map(|m| &m.content)
+        .filter_map(|c| match c {
+            ModelContent::ToolResult {
+                call_id,
+                result,
+                is_error: false,
+            } if call_id.as_str().starts_with("wait-") => Some(result),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(polls.len(), 2);
+    if first_exited {
+        assert_eq!(polls[0]["exit_code"], 0);
+    } else {
+        assert_eq!(polls[0]["session_id"], 42);
+    }
+    assert_eq!(polls[1]["session_id"], 43);
+}
+
+async fn check_batch(batch: Batch) {
+    let background = batch == Batch::Background;
+    let (provider, commands, model) = fixture(batch);
     let controller = Arc::new(
         AgentController::new(Arc::new(provider), ProviderBindingRef::new("batch-binding")).unwrap(),
     );

@@ -552,6 +552,10 @@ impl CommandEvidence {
         }
     }
 
+    pub(super) fn pending_exits(&self) -> &BTreeSet<u64> {
+        &self.outstanding
+    }
+
     pub(super) fn unsettled(&self) -> bool {
         self.lost
             || self.replay_incomplete

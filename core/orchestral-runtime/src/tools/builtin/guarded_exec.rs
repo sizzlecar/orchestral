@@ -338,6 +338,10 @@ impl GuardedExecCommandExecutor {
 }
 
 impl GuardedWriteStdinExecutor {
+    pub(crate) fn completion_wait(arguments: &Value, maximum_ms: Option<u64>) -> Duration {
+        poll_wait(arguments, maximum_ms, ExecWaitMode::Completion)
+    }
+
     pub fn new(manager: Arc<ProcessSupervisor>) -> Self {
         Self {
             manager,

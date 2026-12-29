@@ -15,6 +15,31 @@ pub(super) struct ModelRunExecution {
     pub(super) steer_updates: watch::Receiver<u64>,
 }
 
+fn publish_output_delta(
+    inner: &GenericInner,
+    run_id: &RunId,
+    round: u64,
+    sequence: u64,
+    delta: String,
+) {
+    publish_telemetry(
+        inner,
+        run_id,
+        AgentTelemetryEnvelope {
+            telemetry_id: TelemetryId::new(format!(
+                "generic-{}-round-{round}-delta-{sequence}",
+                run_id.as_str(),
+            )),
+            run_id: run_id.clone(),
+            provider_seq: Some(sequence),
+            payload: AgentTelemetry::OutputDelta {
+                output_id: model_output_id(run_id, round),
+                delta: Content::text(delta),
+            },
+        },
+    );
+}
+
 pub(super) async fn execute_model_run(execution: ModelRunExecution) {
     let ModelRunExecution {
         inner,
@@ -537,26 +562,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 }
                 ModelEvent::TextDelta { delta } => {
                     response.push_str(&delta);
-                    if hold_output {
-                        continue;
+                    if !hold_output {
+                        publish_output_delta(&inner, &run_id, round, event.sequence, delta);
                     }
-                    publish_telemetry(
-                        &inner,
-                        &run_id,
-                        AgentTelemetryEnvelope {
-                            telemetry_id: TelemetryId::new(format!(
-                                "generic-{}-round-{round}-delta-{}",
-                                run_id.as_str(),
-                                event.sequence
-                            )),
-                            run_id: run_id.clone(),
-                            provider_seq: Some(event.sequence),
-                            payload: AgentTelemetry::OutputDelta {
-                                output_id: model_output_id(&run_id, round),
-                                delta: Content::text(delta),
-                            },
-                        },
-                    );
                 }
                 ModelEvent::Continuation { namespace, value } => {
                     if continuation.insert(namespace, value).is_some() {
@@ -1092,6 +1100,19 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 return;
                             }
                             Ok(needs_observations) => {
+                                // Only a complete, accepted tool round is known to
+                                // contain progress rather than a delivery candidate.
+                                // Release it once, before another potentially long wait.
+                                // Explicit Host verification still holds all output.
+                                if hold_output && reports.is_some() && !response.is_empty() {
+                                    publish_output_delta(
+                                        &inner,
+                                        &run_id,
+                                        round,
+                                        event.sequence,
+                                        response,
+                                    );
+                                }
                                 let yield_requested = CancellationToken::new();
                                 let batch = execute_tool_batch(ToolBatchRequest {
                                     skipped: skipped_reads.clone().unwrap_or_default(),

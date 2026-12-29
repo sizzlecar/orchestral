@@ -1,3 +1,5 @@
+mod poll_batch;
+
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
@@ -179,6 +181,13 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     let mut retained_artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
     let mut failure = None;
     let mut waiting = BTreeSet::new();
+    let mut poll_deadline = reports.as_deref().and_then(|reports| {
+        poll_batch::deadline(
+            &parsed_calls,
+            reports.pending_exits(),
+            inner.tools.as_ref()?.run_grant.bounds.max_timeout_ms,
+        )
+    });
     for (call, arguments) in parsed_calls {
         let internal_activity_evidence = internal_tool_activity_evidence(&call.name, &arguments);
         if completed_reads.is_none() && cancellation.is_cancelled() {
@@ -533,20 +542,33 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                 ToolActivityState::Running,
                 &activity_evidence,
             );
-            tools
-                .runtime
-                .invoke_with_observations(
-                    invocation.clone(),
-                    tools.run_grant.clone(),
-                    None,
-                    cancellation.clone(),
-                    yield_requested.clone(),
-                    &observations,
-                )
-                .await
+            let poll_yield = if poll_deadline.is_some() {
+                yield_requested.child_token()
+            } else {
+                yield_requested.clone()
+            };
+            let dispatch = tools.runtime.invoke_with_observations(
+                invocation.clone(),
+                tools.run_grant.clone(),
+                None,
+                cancellation.clone(),
+                poll_yield.clone(),
+                &observations,
+            );
+            poll_batch::observe(
+                &inner,
+                round,
+                &invocation,
+                poll_deadline,
+                poll_yield,
+                dispatch,
+            )
+            .await
         };
         let result = match result {
             GuardedToolResult::ApprovalRequired { binding, summary } => {
+                // A human decision is not part of a passive observation window.
+                poll_deadline = None;
                 match await_tool_approval(
                     inner.clone(),
                     tools,
@@ -716,7 +738,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     biased;
                     proceed = observe_outcome(
                         reports.as_deref_mut(), tools.runtime.as_ref(),
-                        &invocation, &outcome, serial_suffix, &mut waiting,
+                        &invocation, &outcome, serial_suffix, &mut waiting, &mut poll_deadline,
                     ) => proceed,
                     _ = cancellation.cancelled() => false,
                     _ = yield_requested.cancelled() => false,
@@ -792,6 +814,7 @@ async fn observe_outcome(
     outcome: &ToolOutcome,
     serial_suffix: bool,
     waiting: &mut BTreeSet<u64>,
+    poll_deadline: &mut Option<tokio::time::Instant>,
 ) -> bool {
     let foreground = serial_suffix
         && invocation.tool_id.as_str() == EXEC_COMMAND_ID
@@ -818,6 +841,11 @@ async fn observe_outcome(
         let Some(session) = args["session_id"].as_u64() else {
             return false;
         };
+        // Do not hold a completed result behind an unrelated long-running
+        // process. Drain each remaining poll once without another wait.
+        if poll_deadline.is_some() && matches!(status, Some(ProcessStatus::Exited(_))) {
+            *poll_deadline = Some(tokio::time::Instant::now());
+        }
         record_poll(waiting, session, args, status);
     }
     !foreground
