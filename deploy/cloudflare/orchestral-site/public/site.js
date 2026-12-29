@@ -34,8 +34,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     }
   });
 }
-// The page stays honest before the first release and during API/network failures.
-// Enable the published-release state only after every advertised platform has assets.
+// Show the version only when every advertised platform has an archive and checksum.
 fetch('https://api.github.com/repos/sizzlecar/orchestral/releases/latest', { signal: AbortSignal.timeout(5000) })
   .then(response => response.ok ? response.json() : null)
   .then(release => {
@@ -43,8 +42,6 @@ fetch('https://api.github.com/repos/sizzlecar/orchestral/releases/latest', { sig
     const targets = ['aarch64-apple-darwin.tar.gz', 'x86_64-apple-darwin.tar.gz', 'x86_64-unknown-linux-gnu.tar.gz', 'x86_64-pc-windows-msvc.zip'];
     const assets = new Set(release.assets.map(asset => asset.name));
     if (!targets.every(target => ['', '.sha256'].every(suffix => assets.has(`orchestral-${release.tag_name}-${target}${suffix}`)))) return;
-    document.getElementById('release-status').textContent = `${release.tag_name} is available for macOS, Linux, and Windows.`;
-    document.getElementById('installer-availability').textContent = 'Run the same installer again to upgrade. Your configuration and conversations are preserved.';
+    document.getElementById('release-version').textContent = `${release.tag_name} is available for macOS, Linux and Windows.`;
     document.getElementById('source-build').open = false;
-    document.querySelector('.footnote').textContent = 'Your server and model must support tool calling to perform coding actions.';
   }).catch(() => {});

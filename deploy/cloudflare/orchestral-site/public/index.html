@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A runtime for reliable, interactive AI agents.">
+  <meta name="description" content="Run coding agents with local or cloud models. Start in your terminal, review changes and approve commands from your phone.">
   <meta name="theme-color" content="#1d2027">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Orchestral — A runtime for reliable, interactive AI agents.">
-  <meta property="og:description" content="A runtime for reliable, interactive AI agents. Agents are the new processes. Orchestral is the runtime.">
+  <meta property="og:description" content="Run coding agents with local or cloud models. Start in your terminal, review changes and approve commands from your phone.">
   <meta property="og:url" content="https://orch.pandaailabs.com/">
   <meta property="og:image" content="https://orch.pandaailabs.com/brand/social-card.png">
   <meta property="og:image:width" content="1280">
@@ -30,48 +30,27 @@
       <div class="hero-copy panel">
         <p class="eyebrow">OPEN SOURCE // BUILT IN RUST</p>
         <h1>Orchestral<span class="cursor" aria-hidden="true">_</span></h1>
-        <p class="intro">A runtime for reliable,<br class="desktop-break"> interactive AI agents.</p>
-        <p class="hero-description">Read code, edit files and run tools.<br>Steer the work in the same conversation.</p>
-        <div class="hero-actions"><a class="button primary" href="#install">Get started <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/sizzlecar/orchestral">View source <span aria-hidden="true">↗</span></a></div>
-        <p class="quiet"><span class="status-dot" aria-hidden="true"></span> TERMINAL · CLI · BROWSER · SDK <span class="quiet-divider">/</span> MIT LICENSE</p>
+        <p class="intro">Run coding agents with<br class="desktop-break"> local or cloud models.</p>
+        <p class="hero-description">Start in your terminal. Review changes, approve commands<br class="desktop-break"> or steer the same session from your phone.</p>
+        <div class="hero-actions"><a class="button primary" href="#install">Install <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/sizzlecar/orchestral">View source <span aria-hidden="true">↗</span></a></div>
+        <p class="quiet"><span class="status-dot" aria-hidden="true"></span> TERMINAL · WEB · RUST SDK <span class="quiet-divider">/</span> MIT LICENSE</p>
       </div>
       <div class="terminal panel" aria-label="Illustrative terminal session">
         <div class="terminal-bar"><span>TERMINAL / 01</span><img class="terminal-badge" src="/brand/symbol.svg" width="32" height="32" alt=""></div>
-        <div class="terminal-body"><p class="launch"><span class="prompt">$</span> orchestral</p><div class="terminal-rule"></div><p class="terminal-label"><span class="status-dot" aria-hidden="true"></span> ORCHESTRAL</p><p class="terminal-muted">~/your-project</p><p class="terminal-request"><span class="prompt">›</span> Trace this request through<br><span class="indent">the codebase.</span></p><p class="terminal-muted terminal-step"><span class="prompt">✓</span> Inspect relevant files</p><p class="terminal-muted terminal-step"><span class="prompt">✓</span> Follow the call path</p><div class="terminal-rule"></div><p class="terminal-hint"><span class="prompt">›</span> Ask a follow-up…</p></div>
+        <div class="terminal-body"><p class="launch"><span class="prompt">$</span> orchestral</p><div class="terminal-rule"></div><p class="terminal-label"><span class="status-dot" aria-hidden="true"></span> ORCHESTRAL</p><p class="terminal-muted">~/your-project</p><p class="terminal-request"><span class="prompt">›</span> How does this app<br><span class="indent">handle errors?</span></p><p class="terminal-muted terminal-step"><span class="prompt">✓</span> Inspect relevant files</p><p class="terminal-muted terminal-step"><span class="prompt">✓</span> Follow the call path</p><div class="terminal-rule"></div><p class="terminal-hint"><span class="prompt">›</span> Ask a follow-up…</p></div>
         <p class="terminal-caption">ILLUSTRATIVE SESSION · RESPONSES VARY</p>
       </div>
     </section>
-    <section id="demo" class="section wrap" aria-labelledby="demo-heading">
-      <div class="section-heading"><p class="eyebrow">LOCAL DEMO</p><h2 id="demo-heading">One local model.<br>Three working terminals.</h2><p>Ferrum serves the model in the upper left. Three native Orchestral sessions inspect code, make changes, and run tests at the same time.</p></div>
-      <figure class="demo-recording">
-        <video controls playsinline preload="metadata" aria-describedby="demo-caption" poster="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.png">
-          <source src="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.mp4" type="video/mp4">
-          <a href="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.mp4">Download the terminal demo</a>.
-        </video>
-        <figcaption id="demo-caption">Three concurrent coding sessions, with all repairs independently tested. M1 Max · Qwen3.5-9B Q4_K_M. Authentic terminal replay · 8× speed. <a href="https://github.com/sizzlecar/orchestral#see-it-in-action">Try it locally ↗</a> · <a href="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-demo-notes.md">Recording details ↗</a></figcaption>
-      </figure>
-    </section>
-    <section class="principles wrap" aria-label="Why Orchestral">
-      <article><span class="index">[01]</span><h2>Work in your project</h2><p>Read and edit files, run commands, and bring in project instructions, skills and MCP tools.</p></article>
-      <article><span class="index">[02]</span><h2>Keep the context</h2><p>Resume a recorded session. Original messages and tool records remain available through compaction.</p></article>
-      <article><span class="index">[03]</span><h2>Stay in control</h2><p>Inspect tool activity, answer questions, review approvals, steer or cancel from your terminal or browser.</p></article>
-    </section>
-    <section class="section wrap" aria-labelledby="runtime-heading">
-      <div class="section-heading"><h2 id="runtime-heading">Agents are the new processes.<br>Orchestral is the runtime.</h2></div>
-    </section>
-    <section class="section wrap" aria-labelledby="release-heading">
-      <div class="section-heading"><p class="eyebrow">NEW IN v0.5.0</p><h2 id="release-heading">Keep your sessions close.</h2><p>Use Orchestral, Codex, and Claude Code from one browser, with recent conversations ready to read.</p></div>
-      <div class="principles">
-        <article><span class="index">[01]</span><h3>Two recent sessions</h3><p>Switch between Codex, Claude Code, and Orch. Read the latest messages in two independent panes, each with its own conversation history.</p></article>
-        <article><span class="index">[02]</span><h3>Room to work on mobile</h3><p>One composer sends to the selected session. Opening the keyboard expands that conversation; closing it brings both sessions back.</p></article>
-        <article><span class="index">[03]</span><h3>Continue from your terminal</h3><p>Connect running Orchestral terminals to the PWA. Share messages, approvals, and cancellation while the same process keeps working.</p></article>
-      </div>
-      <p><a class="small-link" href="https://github.com/sizzlecar/orchestral/releases/tag/v0.5.0">Read the v0.5.0 release notes and upgrade details ↗</a></p>
+    <section class="principles wrap" aria-label="Working with Orchestral">
+      <article><span class="index">[01]</span><h2>Edit and test</h2><p>Read code with line numbers, apply patches and run tests. Use <code>--verify</code> to require a command to pass after edits.</p></article>
+      <article><span class="index">[02]</span><h2>Resume a conversation</h2><p>Run <code>orchestral resume --last</code> in your project to pick up where you left off. The agent can search past messages and tool output.</p></article>
+      <article><span class="index">[03]</span><h2>Switch sessions on mobile</h2><p>Browse Orchestral, Codex and Claude Code sessions together. Pin a conversation and keep a separate draft in each.</p></article>
     </section>
     <section id="install" class="section wrap">
-      <div class="section-heading"><p class="eyebrow">01 // INSTALL</p><h2>Start here<span class="heading-dot">.</span></h2><p>Choose your platform. One executable, with the web client included.</p></div>
+      <div class="section-heading"><p class="eyebrow">01 // INSTALL</p><h2>Install Orchestral<span class="heading-dot">.</span></h2><p>One executable includes the CLI and web app.</p></div>
       <div class="install-panel">
-        <p id="release-status" class="status" role="status"><span class="status-dot" aria-hidden="true"></span> Install the latest stable release for macOS, Linux, or Windows. <a href="https://github.com/sizzlecar/orchestral/releases/latest">View downloads ↗</a></p>
+        <p id="release-status" class="status" role="status"><span><span class="status-dot" aria-hidden="true"></span> <span id="release-version">Latest stable release for macOS, Linux and Windows.</span></span> <a href="https://github.com/sizzlecar/orchestral/releases/latest">Downloads and release notes ↗</a></p>
+        <p id="installer-availability" class="availability"><strong>Upgrading?</strong> Finish pending tasks with your original version and settings. Back up your workspace and sessions, then rerun the installer. The 0.5.0 CLI cannot resume built-in agent sessions written by 0.6.0.</p>
         <div class="tabs" role="tablist" aria-label="Installation platform">
           <button id="tab-unix" role="tab" aria-selected="true" aria-controls="panel-unix" tabindex="0">macOS / Linux</button>
           <button id="tab-windows" role="tab" aria-selected="false" aria-controls="panel-windows" tabindex="-1">Windows</button>
@@ -85,29 +64,38 @@
         <div id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
           <p class="code-label">PowerShell · binary installer</p>
           <div class="command"><pre><code id="install-windows">irm https://orch.pandaailabs.com/install.ps1 | iex</code></pre><button class="copy" data-copy="install-windows" aria-label="Copy Windows install command">Copy</button></div>
-          <p class="platform-note">Windows x64. Native shell commands require your approval. Use WSL for sandboxed commands; install with the Linux command inside WSL.</p>
+          <p class="platform-note">Windows x64. Native shell commands require approval. For sandboxing, run the Linux installer inside WSL.</p>
           <a class="small-link" href="/install.ps1">Read the PowerShell installer ↗</a>
         </div>
-        <p id="installer-availability" class="availability">Installers download the latest stable GitHub Release. Run them again to upgrade; your configuration and conversations are preserved.</p>
-        <details><summary>Homebrew or Cargo</summary><p class="code-label">Homebrew · macOS / Linux</p><div class="command"><pre><code id="install-brew">brew install sizzlecar/orchestral/orchestral</code></pre><button class="copy" data-copy="install-brew" aria-label="Copy Homebrew install command">Copy</button></div><p>Already installed? Run <code>brew update &amp;&amp; brew upgrade orchestral</code>.</p><p class="code-label">Cargo · requires the Rust toolchain</p><div class="command"><pre><code id="install-cargo">cargo install orchestral-cli --locked</code></pre><button class="copy" data-copy="install-cargo" aria-label="Copy Cargo install command">Copy</button></div></details>
-        <details open id="source-build"><summary>Build from source</summary><p>The checkout pins its Rust toolchain. Rust and Git are required.</p><div class="command"><pre><code id="source-command">git clone https://github.com/sizzlecar/orchestral.git
+        <details><summary>Homebrew or Cargo</summary><p class="code-label">Homebrew · macOS / Linux</p><div class="command"><pre><code id="install-brew">brew install sizzlecar/orchestral/orchestral</code></pre><button class="copy" data-copy="install-brew" aria-label="Copy Homebrew install command">Copy</button></div><p>Upgrade with <code>brew update &amp;&amp; brew upgrade orchestral</code>.</p><p class="code-label">Cargo · requires the Rust toolchain</p><div class="command"><pre><code id="install-cargo">cargo install orchestral-cli --locked</code></pre><button class="copy" data-copy="install-cargo" aria-label="Copy Cargo install command">Copy</button></div></details>
+        <details open id="source-build"><summary>Build from source</summary><p>Requires Git and Rust. The repository pins the toolchain.</p><div class="command"><pre><code id="source-command">git clone https://github.com/sizzlecar/orchestral.git
 cd orchestral
-cargo install --locked --path apps/orchestral-cli</code></pre><button class="copy" data-copy="source-command" aria-label="Copy source build commands">Copy</button></div><p class="platform-note">Source builds follow the public main branch. See its README for the commands it supports.</p></details>
+cargo install --locked --path apps/orchestral-cli</code></pre><button class="copy" data-copy="source-command" aria-label="Copy source build commands">Copy</button></div></details>
       </div>
     </section>
     <section id="quickstart" class="section wrap quickstart">
-      <div class="section-heading"><p class="eyebrow">02 // FIRST SESSION</p><h2>Make the connection<span class="heading-dot">.</span></h2><p>Open a terminal in your project. Choose a provider, then start a conversation.</p></div>
+      <div class="section-heading"><p class="eyebrow">02 // FIRST SESSION</p><h2>Choose a model<span class="heading-dot">.</span></h2><p>Open a new terminal in your project. Use a model that supports tool calling.</p></div>
       <div class="guide-grid">
-        <article class="guide"><span class="tag">CLOUD API</span><h3>Bring your API key</h3><p>For OpenAI, set a key and launch Orchestral. Keys stay in your environment.</p><p class="code-label">macOS / Linux</p><div class="command"><pre><code id="cloud-unix">export OPENAI_API_KEY="your-api-key"
+        <article class="guide"><span class="tag">CLOUD API</span><h3>OpenAI</h3><p>Replace the placeholder with your API key.</p><p class="code-label">macOS / Linux</p><div class="command"><pre><code id="cloud-unix">export OPENAI_API_KEY="your-api-key"
 orchestral</code></pre><button class="copy" data-copy="cloud-unix" aria-label="Copy Shell cloud setup">Copy</button></div><p class="code-label">PowerShell</p><div class="command"><pre><code id="cloud-windows">$env:OPENAI_API_KEY="your-api-key"
 orchestral</code></pre><button class="copy" data-copy="cloud-windows" aria-label="Copy PowerShell cloud setup">Copy</button></div></article>
-        <article class="guide"><span class="tag">LOCAL API</span><h3>Connect a local model</h3><p>Connect to an OpenAI-compatible server running a tool-capable model on port 8000. Ferrum is the optional local example above, not an Orchestral dependency.</p><div class="command"><pre><code id="local-command">orchestral --base-url http://127.0.0.1:8000/v1</code></pre><button class="copy" data-copy="local-command" aria-label="Copy local API command">Copy</button></div><p>A single available model is selected automatically. With several models, add <code>--model your-model-id</code>. Custom URLs default to no authentication; a protected server can use <code>--api-key-env YOUR_KEY_VARIABLE</code>.</p><p class="code-label">Check the connection without generating a response</p><div class="command"><pre><code id="doctor-command">orchestral --base-url http://127.0.0.1:8000/v1 doctor --check-connection</code></pre><button class="copy" data-copy="doctor-command" aria-label="Copy connection check command">Copy</button></div></article>
+        <article class="guide"><span class="tag">LOCAL API</span><h3>Local server</h3><p>Start an OpenAI-compatible server and use its URL.</p><div class="command"><pre><code id="local-command">orchestral --base-url http://127.0.0.1:8000/v1</code></pre><button class="copy" data-copy="local-command" aria-label="Copy local API command">Copy</button></div><p>For multiple models, add <code>--model your-model-id</code>. Custom URLs receive no key unless you add <code>--api-key-env YOUR_KEY_VARIABLE</code>.</p><p class="code-label">Check the connection without generating text</p><div class="command"><pre><code id="doctor-command">orchestral doctor --base-url http://127.0.0.1:8000/v1 --check-connection</code></pre><button class="copy" data-copy="doctor-command" aria-label="Copy connection check command">Copy</button></div></article>
       </div>
-      <p class="footnote">Your server and model must support tool calling to perform coding actions.</p>
+      <p class="footnote">Try asking “How does this app handle errors?” Use <code>/model</code> to switch models during the conversation.</p>
+    </section>
+    <section id="demo" class="section wrap" aria-labelledby="demo-heading">
+      <div class="section-heading"><p class="eyebrow">LOCAL DEMO</p><h2 id="demo-heading">One local model.<br>Three terminals.</h2><p>Three Orchestral sessions fix bugs and run tests in parallel. Ferrum serves the model.</p></div>
+      <figure class="demo-recording">
+        <video controls playsinline preload="metadata" aria-describedby="demo-caption" poster="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.png">
+          <source src="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.mp4" type="video/mp4">
+          <a href="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-three-agents.mp4">Download the terminal demo</a>.
+        </video>
+        <figcaption id="demo-caption">M1 Max · Qwen3.5-9B Q4_K_M · 8× replay · <a href="#quickstart">Try it locally ↗</a> · <a href="https://ferrum-downloads.pandaailabs.com/v0.3.1/ferrum-orch-demo-notes.md">Recording details ↗</a></figcaption>
+      </figure>
     </section>
     <section class="section wrap next-steps">
-      <div><p class="eyebrow">03 // KEEP GOING</p><h2>Make it your workflow.</h2></div>
-      <div class="next-grid"><a href="https://github.com/sizzlecar/orchestral#configure"><strong>Usage & configuration <span aria-hidden="true">↗</span></strong><span>Models, sessions, tools, and everyday commands.</span></a><a href="https://github.com/sizzlecar/orchestral#start"><strong>Mobile web control <span aria-hidden="true">↗</span></strong><span>Run your local host and pair a browser.</span></a><a href="https://github.com/sizzlecar/orchestral/releases"><strong>Releases <span aria-hidden="true">↗</span></strong><span>Published versions and downloadable assets.</span></a><a href="https://github.com/sizzlecar/orchestral/issues"><strong>Report an issue <span aria-hidden="true">↗</span></strong><span>Share your version, platform, and reproduction steps.</span></a></div>
+      <div><p class="eyebrow">03 // RESOURCES</p><h2>Guides and support.</h2></div>
+      <div class="next-grid"><a href="https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.md"><strong>User guide <span aria-hidden="true">↗</span></strong><span>Configure models, skills and MCP tools.</span></a><a href="https://github.com/sizzlecar/orchestral/blob/main/docs/guide/web.md"><strong>Phone setup <span aria-hidden="true">↗</span></strong><span>Set up HTTPS and pair your phone.</span></a><a href="https://github.com/sizzlecar/orchestral/releases"><strong>Releases <span aria-hidden="true">↗</span></strong><span>Published versions and downloadable assets.</span></a><a href="https://github.com/sizzlecar/orchestral/issues"><strong>Report an issue <span aria-hidden="true">↗</span></strong><span>Share your version, platform, and reproduction steps.</span></a></div>
     </section>
   </main>
   <footer class="wrap"><a class="brand" href="/"><img src="/brand/logo-mark.svg" width="36" height="36" alt="">ORCHESTRAL</a><p>PANDA AI LABS // OPEN SOURCE // MIT</p><a href="https://github.com/sizzlecar/orchestral/blob/main/README.zh-CN.md" lang="zh-CN">中文文档 ↗</a></footer>
