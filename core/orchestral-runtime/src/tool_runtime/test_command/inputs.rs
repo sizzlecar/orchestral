@@ -157,7 +157,13 @@ impl Scan {
             {
                 continue;
             }
-            let child = self.fingerprint(&path.join(part), depth + 1)?;
+            // Build root-relative keys without a platform-specific ./ prefix.
+            let child_path = if path == Path::new(".") {
+                PathBuf::from(part)
+            } else {
+                path.join(part)
+            };
+            let child = self.fingerprint(&child_path, depth + 1)?;
             children.insert(part.to_owned(), child);
         }
         Some(Digest::sha256(serde_json::to_vec(&children).ok()?))
@@ -257,7 +263,7 @@ impl CheckSnapshot {
                 .keys()
                 .chain(scan.leaves.keys())
                 .filter(|path| self.leaves.get(*path) != scan.leaves.get(*path))
-                .map(|path| path.trim_start_matches("./").to_owned())
+                .cloned()
                 .collect::<std::collections::BTreeSet<_>>();
             if !paths.is_empty() {
                 self.changed = paths.into_iter().take(MAX_PATHS).collect();
