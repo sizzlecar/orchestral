@@ -841,10 +841,8 @@ async fn observe_outcome(
         let Some(session) = args["session_id"].as_u64() else {
             return false;
         };
-        // Do not hold a completed result behind an unrelated long-running
-        // process. Drain each remaining poll once without another wait.
-        if poll_deadline.is_some() && matches!(status, Some(ProcessStatus::Exited(_))) {
-            *poll_deadline = Some(tokio::time::Instant::now());
+        if let (Some(end), Some(ProcessStatus::Exited(_))) = (poll_deadline, status) {
+            poll_batch::observe_exit(end);
         }
         record_poll(waiting, session, args, status);
     }

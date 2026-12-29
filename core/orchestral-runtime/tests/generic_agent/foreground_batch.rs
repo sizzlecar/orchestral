@@ -365,11 +365,11 @@ async fn check_timed_polls(first_exited: bool) {
             _ => {}
         }
     }
-    // Return a confirmed exit immediately. Otherwise the second poll
-    // gets the remaining 15 seconds of the shared 60-second window.
-    let expected = if first_exited { 45 } else { 60 };
+    // A confirmed exit allows one second for other exits to arrive.
+    // Otherwise the second poll gets the remaining 15 seconds.
+    let expected = if first_exited { 46 } else { 60 };
     assert!(
-        (expected..=expected + 1).contains(&start.elapsed().as_secs()),
+        start.elapsed().as_secs() == expected,
         "{:?}",
         start.elapsed()
     );

@@ -1717,7 +1717,16 @@ fn default_test_notice_preserves_a_named_pass_before_an_empty_tail() {
     check_split_test_notices(true);
 }
 
+#[test]
+fn a_slightly_later_exit_still_supplies_its_archived_test_report() {
+    check_split_test_notices_with_tail(false, "sleep 0.5; cat many >&2");
+}
+
 fn check_split_test_notices(prior_pass: bool) {
+    check_split_test_notices_with_tail(prior_pass, "cat many >&2");
+}
+
+fn check_split_test_notices_with_tail(prior_pass: bool, second_tail: &'static str) {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("split-test-notices");
     ws.rewrite_config(|config| {
@@ -1745,7 +1754,7 @@ fn check_split_test_notices(prior_pass: bool) {
     let (output, results) = default_command_exit(
         &ws,
         vec![
-            Box::new(|_| {
+            Box::new(move |_| {
                 let launch = |start: &str, end: &str| {
                     json!({
                         "cmd":format!("cat {start}; while [ ! -f release ]; do sleep 0.05; done; {end}"),
@@ -1754,7 +1763,7 @@ fn check_split_test_notices(prior_pass: bool) {
                 };
                 session_history::batch_response(&[
                     ("inline", "exec_command", launch("prefix", "cat tail")),
-                    ("stored", "exec_command", launch("first", "cat many >&2")),
+                    ("stored", "exec_command", launch("first", second_tail)),
                 ])
             }),
             Box::new(move |request| {

@@ -33,6 +33,13 @@ pub(super) fn deadline(
     Instant::now().checked_add(window)
 }
 
+// A sibling can still be closing its pipes as the first exit arrives.
+// Give the entire remaining batch one short window to collect those exits.
+// A later result must never restart the timer or extend the original budget.
+pub(super) fn observe_exit(end: &mut Instant) {
+    *end = (*end).min(Instant::now() + Duration::from_secs(1));
+}
+
 pub(super) async fn observe(
     inner: &GenericInner,
     round: u64,
@@ -62,11 +69,15 @@ pub(super) async fn observe(
         }
         dispatch.await
     };
+    let notify_at = Instant::now() + Duration::from_secs(1);
+    if deadline.is_some_and(|end| end <= notify_at) {
+        return observe.await;
+    }
     tokio::pin!(observe);
     tokio::select! {
         biased;
         result = &mut observe => result,
-        _ = tokio::time::sleep(Duration::from_secs(1)) => {
+        _ = tokio::time::sleep_until(notify_at) => {
             let run_id = &invocation.run_id;
             publish_telemetry(inner, run_id, AgentTelemetryEnvelope {
                 telemetry_id: TelemetryId::new(format!(
@@ -100,6 +111,20 @@ mod tests {
             },
             args,
         )
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn exits_share_one_grace_period_within_the_existing_deadline() {
+        let start = Instant::now();
+        let mut end = start + Duration::from_secs(60);
+        let mut short = start + Duration::from_millis(100);
+        observe_exit(&mut short);
+        assert_eq!(short, start + Duration::from_millis(100));
+        observe_exit(&mut end);
+        assert_eq!(end, start + Duration::from_secs(1));
+        tokio::time::advance(Duration::from_millis(500)).await;
+        observe_exit(&mut end);
+        assert_eq!(end, start + Duration::from_secs(1));
     }
 
     #[tokio::test(start_paused = true)]
