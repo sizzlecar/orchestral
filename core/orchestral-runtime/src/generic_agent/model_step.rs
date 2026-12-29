@@ -200,7 +200,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             output_recovery,
         );
         if let (Some(reports), Some(tools)) = (&mut reports, inner.tools.as_ref()) {
-            reports.refresh_inputs(tools).await;
+            reports
+                .refresh_inputs(|| tools.runtime.check_read_roots(&tools.run_grant))
+                .await;
         }
         let empty_test_reports = reports
             .as_ref()

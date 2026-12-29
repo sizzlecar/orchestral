@@ -1,10 +1,11 @@
 //! Bounded metadata receipts for test inputs. Paths are relative to a
 //! capability root, never absolute Host paths supplied by a model.
 use super::DirectTest;
-use cap_std::fs::Dir;
+use cap_std::fs::{Dir, OpenOptions};
 use orchestral_core::agent_protocol::wire::Digest;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::io::Read;
 use std::{
     collections::BTreeMap,
     path::{Component, Path, PathBuf},
@@ -13,6 +14,8 @@ use std::{
 
 const MAX_PATHS: usize = 16;
 const MAX_ENTRIES: usize = 2048;
+const MAX_BYTES: u64 = 2 * 1024 * 1024;
+const MAX_LEAVES: usize = 64;
 const MAX_DEPTH: usize = 24;
 const MAX_PATH_BYTES: usize = 512;
 
@@ -25,6 +28,9 @@ pub struct CheckSnapshot {
     // Explicit inputs may include sibling fixtures and shared libraries.
     declared: bool,
     inputs: BTreeMap<String, Digest>,
+    // An optional small index for reporting file-level changes. The full
+    // tree digest, never a shortened diagnostic tag, decides invalidation.
+    leaves: BTreeMap<String, String>,
     pub(crate) changed: Vec<String>,
     uncertain: bool,
 }
@@ -61,6 +67,8 @@ struct Scan {
     dir: Dir,
     left: usize,
     end: Instant,
+    bytes: u64,
+    leaves: BTreeMap<String, String>,
     inferred: bool,
 }
 
@@ -74,6 +82,8 @@ impl Scan {
             dir: Dir::open_ambient_dir(root, cap_std::ambient_authority()).ok()?,
             left: MAX_ENTRIES,
             end: Instant::now() + Duration::from_millis(60),
+            bytes: MAX_BYTES,
+            leaves: BTreeMap::new(),
             inferred,
         })
     }
@@ -97,11 +107,37 @@ impl Scan {
                 .into_std()
                 .duration_since(UNIX_EPOCH)
                 .ok()?;
-            return Some(Digest::sha256(format!(
-                "file:{}:{}",
-                meta.len(),
-                modified.as_nanos()
-            )));
+            let digest = if self.inferred {
+                Digest::sha256(format!("file:{}:{}", meta.len(), modified.as_nanos()))
+            } else {
+                // Only explicitly declared inputs are read. Do not follow a
+                // final symlink or block on a pipe substituted after stat.
+                self.bytes = self.bytes.checked_sub(meta.len())?;
+                let mut opts = OpenOptions::new();
+                opts.read(true);
+                #[cfg(unix)]
+                {
+                    use cap_std::fs::OpenOptionsExt;
+                    opts.custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW);
+                }
+                let file = self.dir.open_with(path, &opts).ok()?;
+                if !file.metadata().ok()?.is_file() {
+                    return None;
+                }
+                let mut contents = Vec::new();
+                let read = file.take(meta.len() + 1).read_to_end(&mut contents).ok()?;
+                if read as u64 != meta.len() {
+                    return None;
+                }
+                Digest::sha256(contents)
+            };
+            if let Some(label) = name(path).filter(|s| s.len() <= 128) {
+                self.leaves.insert(label, digest.as_str()[..16].to_owned());
+                if self.leaves.len() > MAX_LEAVES {
+                    self.leaves.pop_last();
+                }
+            }
+            return Some(digest);
         }
         if !meta.is_dir() {
             return None;
@@ -155,6 +191,7 @@ impl CheckSnapshot {
             check_id: check_id.to_owned(),
             declared: paths.is_some(),
             inputs: BTreeMap::new(),
+            leaves: BTreeMap::new(),
             changed: Vec::new(),
             uncertain: false,
         };
@@ -187,6 +224,9 @@ impl CheckSnapshot {
                     scope.uncertain = true;
                 }
             }
+            if let Some(scan) = scan {
+                scope.leaves = scan.leaves;
+            }
             scope
         })
         .await
@@ -211,7 +251,20 @@ impl CheckSnapshot {
                 _ => {}
             }
         }
+        if let Some(scan) = scan.filter(|_| !self.changed.is_empty() && !self.uncertain) {
+            let paths = self
+                .leaves
+                .keys()
+                .chain(scan.leaves.keys())
+                .filter(|path| self.leaves.get(*path) != scan.leaves.get(*path))
+                .map(|path| path.trim_start_matches("./").to_owned())
+                .collect::<std::collections::BTreeSet<_>>();
+            if !paths.is_empty() {
+                self.changed = paths.into_iter().take(MAX_PATHS).collect();
+            }
+        }
     }
+
     pub(crate) fn uncertain(&self) -> bool {
         self.uncertain
     }

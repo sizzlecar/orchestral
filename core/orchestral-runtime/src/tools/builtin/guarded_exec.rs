@@ -833,20 +833,31 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 self.manager.runtime_temp_root(),
             )
         };
-        let check_snapshot = if !tty
-            && !stdin_open
-            && execution
-                .lease
-                .granted()
-                .requires(EffectScope::FilesystemRead)
-        {
-            crate::tool_runtime::test_command::inputs::CheckSnapshot::launch(
-                &cwd,
-                &readable_roots,
-                &execution.invocation.arguments,
-                execution.invocation.call_id.as_str(),
-            )
-            .await
+        // Declared inputs are sampled before launch. With no declaration,
+        // use the first guarded observation as a workdir baseline so a test
+        // creating its own report cannot invalidate itself.
+        let declared = execution.invocation.arguments.get("check_inputs").is_some();
+        let capture_scope = || async {
+            if !tty
+                && !stdin_open
+                && execution
+                    .lease
+                    .granted()
+                    .requires(EffectScope::FilesystemRead)
+            {
+                crate::tool_runtime::test_command::inputs::CheckSnapshot::launch(
+                    &cwd,
+                    &readable_roots,
+                    &execution.invocation.arguments,
+                    execution.invocation.call_id.as_str(),
+                )
+                .await
+            } else {
+                None
+            }
+        };
+        let mut check_snapshot = if declared {
+            capture_scope().await
         } else {
             None
         };
@@ -870,7 +881,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     Ok(network) => network,
                     Err(outcome) => return outcome,
                 };
-                let mut sandbox_reads = readable_roots;
+                let mut sandbox_reads = readable_roots.clone();
                 sandbox_reads.extend(self.runtime_readable_roots.iter().cloned());
                 sandbox_reads.push(runtime_temp.clone());
                 sandbox_reads.sort();
@@ -930,7 +941,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     run_id: execution.invocation.run_id.clone(),
                     program,
                     args,
-                    cwd,
+                    cwd: cwd.clone(),
                     environment,
                     tty,
                     backend_starts_new_session,
@@ -995,6 +1006,9 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             &execution.invocation.run_id,
             session_id,
         );
+        if !declared {
+            check_snapshot = capture_scope().await;
+        }
         if let Some(scope) = check_snapshot {
             output["check_snapshot"] = json!(scope);
         }
