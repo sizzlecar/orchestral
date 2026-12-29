@@ -87,9 +87,9 @@ pub struct PtyReadOptions {
 }
 
 struct PtyOutputBuffer {
-    bytes: VecDeque<u8>,
+    stream: crate::process_output::OutputRing,
+    eof: CancellationToken,
     tail: VecDeque<u8>,
-    dropped_bytes: u64,
     generation: u64,
     closed: bool,
 }
@@ -99,9 +99,9 @@ const PTY_TAIL_PREVIEW_MAX_BYTES: usize = 2048;
 impl PtyOutputBuffer {
     fn new() -> Self {
         Self {
-            bytes: VecDeque::new(),
+            stream: Default::default(),
+            eof: CancellationToken::new(),
             tail: VecDeque::new(),
-            dropped_bytes: 0,
             generation: 0,
             closed: false,
         }
@@ -109,11 +109,7 @@ impl PtyOutputBuffer {
 
     fn push_bounded(&mut self, bytes: &[u8], max_bytes: usize) {
         for byte in bytes {
-            if self.bytes.len() == max_bytes {
-                self.bytes.pop_front();
-                self.dropped_bytes = self.dropped_bytes.saturating_add(1);
-            }
-            self.bytes.push_back(*byte);
+            self.stream.push(*byte, max_bytes);
             if self.tail.len() == PTY_TAIL_PREVIEW_MAX_BYTES {
                 self.tail.pop_front();
             }
@@ -123,10 +119,7 @@ impl PtyOutputBuffer {
     }
 
     fn drain(&mut self) -> (Vec<u8>, u64) {
-        let ready = crate::process_output::readable_len(&self.bytes, self.closed);
-        let bytes = self.bytes.drain(..ready).collect();
-        let dropped = std::mem::take(&mut self.dropped_bytes);
-        (bytes, dropped)
+        self.stream.drain(self.closed)
     }
 
     fn tail_preview(&self) -> (u64, Vec<String>) {
@@ -150,6 +143,26 @@ impl PtyOutputBuffer {
 }
 
 type SharedOutput = Arc<(Mutex<PtyOutputBuffer>, Condvar)>;
+
+#[derive(Clone)]
+pub(crate) struct PtyTranscript {
+    output: SharedOutput,
+    pub(crate) eof: CancellationToken,
+}
+
+impl PtyTranscript {
+    pub(crate) fn retained(&self) -> Result<(String, u64), PtyProcessError> {
+        let buffer = self
+            .output
+            .0
+            .lock()
+            .map_err(|_| PtyProcessError::Unavailable)?;
+        let (raw, dropped) = buffer.stream.retained(buffer.closed);
+        drop(buffer);
+        let bytes = strip_ansi_escapes::strip(&raw);
+        Ok((String::from_utf8_lossy(&bytes).replace('\r', ""), dropped))
+    }
+}
 
 struct PtyProcess {
     writer: Option<Box<dyn Write + Send>>,
@@ -256,6 +269,7 @@ impl PtyProcess {
             let (buffer, changed) = &*reader_output;
             if let Ok(mut buffer) = buffer.lock() {
                 buffer.closed = true;
+                buffer.eof.cancel();
                 buffer.generation = buffer.generation.saturating_add(1);
                 changed.notify_all();
             }
@@ -335,6 +349,7 @@ impl PtyProcess {
         let (buffer, changed) = &*self.output;
         if let Ok(mut buffer) = buffer.lock() {
             buffer.closed = true;
+            buffer.eof.cancel();
             changed.notify_all();
         }
     }
@@ -400,11 +415,36 @@ impl PtyProcessManager {
         process_id: &PtyProcessId,
     ) -> Result<Option<i32>, PtyProcessError> {
         let process = self.process(run_id, process_id)?;
-        let status = process
+        let mut process = process.lock().map_err(|_| PtyProcessError::Unavailable)?;
+        let status = process.status()?;
+        // ConPTY owns the pipe writer. Release it when the watcher observes
+        // exit even if no incremental read is waiting for the final bytes.
+        #[cfg(windows)]
+        if status.is_some() {
+            process.writer.take();
+            process.master.take();
+        }
+        Ok(status)
+    }
+
+    pub(crate) fn transcript(
+        &self,
+        run_id: &RunId,
+        process_id: &PtyProcessId,
+    ) -> Result<PtyTranscript, PtyProcessError> {
+        let process = self.process(run_id, process_id)?;
+        let output = process
             .lock()
             .map_err(|_| PtyProcessError::Unavailable)?
-            .status();
-        status
+            .output
+            .clone();
+        let eof = output
+            .0
+            .lock()
+            .map_err(|_| PtyProcessError::Unavailable)?
+            .eof
+            .clone();
+        Ok(PtyTranscript { output, eof })
     }
 
     pub(crate) fn output_tail(
@@ -502,8 +542,7 @@ impl PtyProcessManager {
                     break status;
                 }
             }
-            if (crate::process_output::readable_len(&buffer.bytes, buffer.closed) > 0
-                && last_change.elapsed() >= settle)
+            if (buffer.stream.readable(buffer.closed) && last_change.elapsed() >= settle)
                 || yield_requested.is_cancelled()
                 || started.elapsed() >= timeout
             {
@@ -694,6 +733,7 @@ mod tests {
             let mut buffer = output.0.lock().unwrap();
             buffer.push_bounded(b" trailing", 1024);
             buffer.closed = true;
+            buffer.eof.cancel();
         }
         let last = manager
             .read(

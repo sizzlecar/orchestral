@@ -1,5 +1,49 @@
 use std::collections::VecDeque;
 
+pub(crate) mod cargo;
+
+/// One bounded stream, with a cursor for incremental polls. Reading the
+/// transcript does not advance the cursor, or count previously returned bytes
+/// against a later poll's dropped-byte count.
+#[derive(Default)]
+pub(crate) struct OutputRing {
+    bytes: VecDeque<u8>,
+    read: usize,
+    omitted: u64,
+    unread_omitted: u64,
+}
+
+impl OutputRing {
+    pub(crate) fn push(&mut self, byte: u8, capacity: usize) {
+        if self.bytes.len() == capacity {
+            self.bytes.pop_front();
+            self.omitted = self.omitted.saturating_add(1);
+            if self.read == 0 {
+                self.unread_omitted = self.unread_omitted.saturating_add(1);
+            } else {
+                self.read -= 1;
+            }
+        }
+        self.bytes.push_back(byte);
+    }
+
+    pub(crate) fn readable(&self, closed: bool) -> bool {
+        readable_len(&self.bytes, closed) > self.read
+    }
+
+    pub(crate) fn drain(&mut self, closed: bool) -> (Vec<u8>, u64) {
+        let end = readable_len(&self.bytes, closed).max(self.read);
+        let bytes = self.bytes.range(self.read..end).copied().collect();
+        self.read = end;
+        (bytes, std::mem::take(&mut self.unread_omitted))
+    }
+
+    pub(crate) fn retained(&self, closed: bool) -> (Vec<u8>, u64) {
+        let end = readable_len(&self.bytes, closed);
+        (self.bytes.range(..end).copied().collect(), self.omitted)
+    }
+}
+
 /// Hold only a valid, unfinished UTF-8 suffix for the next observation.
 /// Malformed bytes and incomplete input at EOF still go through lossy decoding.
 pub(super) fn readable_len(bytes: &VecDeque<u8>, closed: bool) -> usize {
@@ -25,6 +69,26 @@ pub(super) fn readable_len(bytes: &VecDeque<u8>, closed: bool) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lifetime_eviction_and_unread_loss_have_independent_counts() {
+        let mut stream = OutputRing::default();
+        for byte in b"first" {
+            stream.push(*byte, 5);
+        }
+        assert_eq!(stream.drain(false), (b"first".to_vec(), 0));
+        for byte in b"two" {
+            stream.push(*byte, 5);
+        }
+        assert_eq!(stream.retained(false), (b"sttwo".to_vec(), 3));
+        assert_eq!(stream.drain(false), (b"two".to_vec(), 0));
+        for byte in b"fourth" {
+            stream.push(*byte, 5);
+        }
+        assert_eq!(stream.retained(true), (b"ourth".to_vec(), 9));
+        assert_eq!(stream.drain(true), (b"ourth".to_vec(), 1));
+        assert_eq!(stream.drain(true), (vec![], 0));
+    }
 
     #[test]
     fn only_an_unfinished_scalar_is_deferred_until_more_data_or_eof() {

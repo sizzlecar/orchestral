@@ -26,6 +26,13 @@ pub struct VerificationCapture {
 }
 
 impl VerificationCapture {
+    pub(crate) fn complete_libtest_suite(text: &str) -> bool {
+        let mut lines = text.lines().filter(|line| !line.trim().is_empty());
+        lines.next().is_some_and(|heading| {
+            libtest::suite(heading, &mut lines, |_| {}).is_some() && lines.next().is_none()
+        })
+    }
+
     pub(crate) fn is_complete(&self) -> bool {
         !self.incomplete
     }
