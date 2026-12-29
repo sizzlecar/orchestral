@@ -139,8 +139,17 @@ fn selection(words: &[String]) -> Option<BTreeSet<&str>> {
 pub(super) fn suite<'a>(
     heading: &str,
     lines: &mut impl Iterator<Item = &'a str>,
-    mut passed_name: impl FnMut(&'a str),
+    passed_name: impl FnMut(&'a str),
 ) -> Option<usize> {
+    let (passed, ignored) = suite_rows(heading, lines, passed_name)?;
+    summary(lines.next()?, passed, ignored).then_some(passed)
+}
+
+pub(super) fn suite_rows<'a>(
+    heading: &str,
+    lines: &mut impl Iterator<Item = &'a str>,
+    mut passed_name: impl FnMut(&'a str),
+) -> Option<(usize, usize)> {
     let selected = match heading {
         "running 0 tests" => 0,
         "running 1 test" => 1,
@@ -194,7 +203,7 @@ pub(super) fn suite<'a>(
             seen += 1;
         }
     }
-    summary(lines.next()?, passed, selected - passed).then_some(passed)
+    Some((passed, selected - passed))
 }
 
 fn summary(line: &str, passed: usize, ignored: usize) -> bool {

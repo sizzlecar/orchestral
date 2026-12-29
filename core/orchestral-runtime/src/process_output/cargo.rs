@@ -74,8 +74,10 @@ impl Totals {
             let observed = counts[..4].iter().try_fold(0u64, |a, b| a.checked_add(*b));
             if observed != Some(selected)
                 || (counts[1] == 0
-                    && !VerificationCapture::complete_libtest_suite(
-                        &text[start..offset + line.len()],
+                    && !VerificationCapture::libtest_rows_match(
+                        &text[start..offset],
+                        counts[0],
+                        counts[2],
                     ))
             {
                 self.incomplete = true;
@@ -158,6 +160,20 @@ mod tests {
                 assert_eq!(summary["filtered_out"], 7);
             }
         }
+    }
+
+    #[test]
+    fn descriptive_totals_validate_rows_independently_of_elapsed_precision() {
+        let log = OK.replace("0.01s", "4s");
+        let summary = cargo_summary(&log, "", false, Some(0)).unwrap();
+        assert_eq!(summary["passed"], 1);
+        assert_eq!(summary["ignored"], 1);
+        assert_eq!(summary["complete"], true);
+        let inconsistent = log.replace("a ... ok", "a ... ignored");
+        assert_eq!(
+            cargo_summary(&inconsistent, "", false, Some(0)).unwrap()["complete"],
+            false
+        );
     }
 
     #[test]

@@ -26,10 +26,12 @@ pub struct VerificationCapture {
 }
 
 impl VerificationCapture {
-    pub(crate) fn complete_libtest_suite(text: &str) -> bool {
+    pub(crate) fn libtest_rows_match(text: &str, passed: u64, ignored: u64) -> bool {
         let mut lines = text.lines().filter(|line| !line.trim().is_empty());
         lines.next().is_some_and(|heading| {
-            libtest::suite(heading, &mut lines, |_| {}).is_some() && lines.next().is_none()
+            libtest::suite_rows(heading, &mut lines, |_| {})
+                .is_some_and(|(ok, skip)| ok as u64 == passed && skip as u64 == ignored)
+                && lines.next().is_none()
         })
     }
 
