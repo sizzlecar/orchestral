@@ -531,6 +531,7 @@ pub(super) fn model_context_trace(
     tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
+        check_snapshots: tests.snapshots,
         empty_test_reports: reports.empty.cloned().unwrap_or_default(),
         stale_test_reports: reports.stale.cloned().unwrap_or_default(),
         failed_test_reports: reports.failed,

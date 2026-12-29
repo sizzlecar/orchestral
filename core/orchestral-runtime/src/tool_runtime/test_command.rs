@@ -1,5 +1,6 @@
 //! Identify direct test entry points without inferring a successful run.
 //! Retry identity still includes the exact launch, directory and permissions.
+pub(crate) mod inputs;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DirectTest {

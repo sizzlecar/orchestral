@@ -199,6 +199,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             tool_call_count,
             output_recovery,
         );
+        if let (Some(reports), Some(tools)) = (&mut reports, inner.tools.as_ref()) {
+            reports.refresh_inputs(tools).await;
+        }
         let empty_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::empty_reports);

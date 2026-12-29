@@ -686,6 +686,11 @@ pub struct ProcessObservation {
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// Revalidate current authority before comparing a guarded test input receipt.
+    fn check_read_roots(&self, _grant: &RunToolGrant) -> Vec<std::path::PathBuf> {
+        Vec::new()
+    }
+
     /// Has a precondition for a previously failed read demonstrably changed?
     /// No effects, content access or interactive approvals are allowed here.
     async fn failed_read_changed(
@@ -726,6 +731,14 @@ pub trait AgentToolRuntime: Send + Sync {
     /// After an approval denial, unknown implementations fail closed.
     fn observation_only(&self, _model_name: &str) -> bool {
         false
+    }
+
+    /// Resolve a multi-process receipt only after validating artifact integrity.
+    async fn inspect_processes_artifact(
+        &self,
+        _artifact: &ToolArtifact,
+    ) -> Option<serde_json::Value> {
+        None
     }
 
     /// Read only process metadata from an integrity-checked spilled result.
@@ -2715,6 +2728,31 @@ where
         )
     }
 
+    fn check_read_roots(&self, grant: &RunToolGrant) -> Vec<std::path::PathBuf> {
+        let Ok(Some(tool)) = self.registered_tool(&ToolId::new(crate::tools::EXEC_COMMAND_ID))
+        else {
+            return Vec::new();
+        };
+        let Ok(policy) =
+            EffectiveToolPolicy::resolve(&self.host_ceiling, grant, &tool.descriptor.restriction)
+        else {
+            return Vec::new();
+        };
+        let bounds = policy.bounds();
+        if !bounds
+            .allowed_effects
+            .contains(&EffectScope::FilesystemRead)
+        {
+            return Vec::new();
+        }
+        bounds
+            .filesystem
+            .readable_roots
+            .iter()
+            .map(std::path::PathBuf::from)
+            .collect()
+    }
+
     fn observation_only(&self, model_name: &str) -> bool {
         let Ok(Some(id)) = self.resolve_tool_id(model_name) else {
             return false;
@@ -2786,6 +2824,16 @@ where
         outcome: Option<&ToolOutcome>,
     ) -> Result<Vec<ToolActivityEvidence>, ToolRuntimeError> {
         GuardedToolRuntime::activity_evidence(self, invocation, outcome)
+    }
+
+    async fn inspect_processes_artifact(
+        &self,
+        artifact: &ToolArtifact,
+    ) -> Option<serde_json::Value> {
+        let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
+        let value: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+        value.get("processes")?.as_array()?;
+        Some(value)
     }
 
     async fn inspect_process_artifact(

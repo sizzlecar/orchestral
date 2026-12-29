@@ -4,6 +4,7 @@
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::generic_agent_checkpoint::GenericTestSelection;
+use crate::tool_runtime::test_command::inputs::CheckSnapshot;
 use crate::tool_runtime::{test_command::DirectTest, VerificationCapture};
 use crate::tools::{
     CommandLaunch, APPLY_PATCH_ID, EXEC_COMMAND_ID, FILE_EDIT_ID, FILE_WRITE_ID, WRITE_STDIN_ID,
@@ -71,6 +72,7 @@ impl ReceiptKind {
 }
 
 struct TestReceipt {
+    snapshot: Option<CheckSnapshot>,
     call: ModelToolCallId,
     command: TestCommand,
     exit: i64,
@@ -105,9 +107,10 @@ impl TestReceipt {
     }
 }
 
-// Only command and selection digests can outlive a Run.
+// Only identities and bounded input metadata can outlive a Run.
 #[derive(Clone, Default)]
 pub(super) struct TestHistory {
+    pub(super) snapshots: BTreeMap<Digest, CheckSnapshot>,
     pub(super) stale: BTreeSet<Digest>,
     pub(super) failed: BTreeSet<Digest>,
     pub(super) incomplete: BTreeSet<Digest>,
@@ -118,6 +121,26 @@ pub(super) struct TestHistory {
 }
 
 impl TestHistory {
+    pub(super) fn with_scope(&self, notice: Option<String>) -> Option<String> {
+        let details = self
+            .snapshots
+            .iter()
+            .filter(|(id, scope)| self.stale.contains(*id) || scope.uncertain())
+            .take(3)
+            .map(|(_, scope)| scope.describe())
+            .collect::<Vec<_>>();
+        if details.is_empty() {
+            return notice;
+        }
+        let mut notice = notice.unwrap_or_default();
+        if !notice.is_empty() {
+            notice.push(' ');
+        }
+        notice.push_str("Test input metadata (untrusted labels). Unknown scope requires independent confirmation. ");
+        notice.push_str(&details.join(" "));
+        Some(notice)
+    }
+
     // A local failure is evidence for the next decision, not permission
     // to edit. Never replay this advice from another Run's failed commands.
     pub(super) fn planning_notice(
@@ -148,6 +171,7 @@ impl TestHistory {
 impl From<&GenericModelContextTrace> for TestHistory {
     fn from(trace: &GenericModelContextTrace) -> Self {
         Self {
+            snapshots: trace.check_snapshots.clone(),
             stale: trace.stale_test_commands.clone(),
             failed: trace.failed_test_commands.clone(),
             incomplete: trace.incomplete_test_commands.clone(),
@@ -300,6 +324,11 @@ impl CommandEvidence {
             } else {
                 continue;
             }
+            if let Some(snapshot) = &test.snapshot {
+                history.snapshots.insert(key.clone(), snapshot.clone());
+            } else {
+                history.snapshots.remove(&key);
+            }
             // A successful substitution must not replace the unresolved
             // selection when saving the next turn's starting evidence.
             if let Some(selection) = test.selection() {
@@ -332,6 +361,9 @@ impl CommandEvidence {
                 || history.failed.contains(key)
         });
         history
+            .snapshots
+            .retain(|id, _| history.stale.contains(id) || history.fresh.contains(id));
+        history
     }
 
     pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -341,15 +373,112 @@ impl CommandEvidence {
     fn edited(&mut self) {
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
-        self.prior.stale.append(&mut self.prior.fresh);
+        let mut fresh = std::mem::take(&mut self.prior.fresh);
+        fresh.retain(|id| {
+            if self.prior.snapshots.get(id).is_some_and(|s| !s.uncertain()) {
+                return true;
+            }
+            self.prior.stale.insert(id.clone());
+            false
+        });
+        self.prior.fresh = fresh;
         self.failed.extend(self.covered.keys().cloned());
         for launch in self.pending.values_mut() {
-            launch.changed = true;
+            if launch
+                .capture
+                .check_snapshot
+                .as_ref()
+                .is_none_or(CheckSnapshot::uncertain)
+            {
+                launch.changed = true;
+            }
         }
         for test in &mut self.tests {
-            if !test.kind.ambiguous() && test.exit == 0 && !self.empty.contains(&test.call) {
+            if test.snapshot.as_ref().is_none_or(CheckSnapshot::uncertain)
+                && !test.kind.ambiguous()
+                && test.exit == 0
+                && !self.empty.contains(&test.call)
+            {
                 test.stale = true;
                 self.stale.insert(test.call.clone());
+            }
+        }
+    }
+
+    // Check the currently authorized inputs before projection. Compare the launch
+    // receipt even if an external process, shell or a different Run made the edit.
+    pub(super) async fn refresh_inputs(&mut self, tools: &GenericTools) {
+        let snapshots = self
+            .prior
+            .fresh
+            .iter()
+            .filter_map(|k| self.prior.snapshots.get(k))
+            .chain(
+                self.pending
+                    .values()
+                    .filter_map(|p| p.capture.check_snapshot.as_ref()),
+            )
+            .chain(
+                self.tests
+                    .iter()
+                    .filter(|t| t.exit == 0 && !t.stale && !t.kind.ambiguous())
+                    .filter_map(|t| t.snapshot.as_ref()),
+            )
+            .filter(|s| !s.uncertain())
+            .cloned()
+            .collect::<Vec<_>>();
+        if snapshots.is_empty() {
+            return;
+        }
+        let roots = tools.runtime.check_read_roots(&tools.run_grant);
+        let Ok(updated) = tokio::task::spawn_blocking(move || {
+            let mut refreshed = Vec::new();
+            let started = std::time::Instant::now();
+            for old in snapshots {
+                if started.elapsed() >= Duration::from_millis(120) {
+                    break;
+                }
+                let mut new = old.clone();
+                new.refresh(&roots);
+                if old != new {
+                    refreshed.push((old, new));
+                }
+            }
+            refreshed
+        })
+        .await
+        else {
+            return;
+        };
+        for (old, new) in updated {
+            let changed = !new.changed.is_empty();
+            for (id, scope) in &mut self.prior.snapshots {
+                if scope == &old {
+                    *scope = new.clone();
+                    if changed && self.prior.fresh.remove(id) {
+                        self.prior.stale.insert(id.clone());
+                    }
+                }
+            }
+            for launch in self.pending.values_mut() {
+                if launch.capture.check_snapshot.as_ref() == Some(&old) {
+                    launch.capture.check_snapshot = Some(new.clone());
+                    launch.changed |= changed;
+                }
+            }
+            for test in &mut self.tests {
+                if test.snapshot.as_ref() == Some(&old)
+                    && !test.stale
+                    && test.exit == 0
+                    && !test.kind.ambiguous()
+                    && !self.empty.contains(&test.call)
+                {
+                    test.snapshot = Some(new.clone());
+                    if changed {
+                        test.stale = true;
+                        self.stale.insert(test.call.clone());
+                    }
+                }
             }
         }
     }
@@ -793,6 +922,7 @@ impl CommandEvidence {
                     if let Some(kind) = kind {
                         self.record_test(
                             TestReceipt {
+                                snapshot: capture.check_snapshot.clone(),
                                 call,
                                 command,
                                 exit: code,

@@ -19,6 +19,7 @@ const LIMIT: usize = 1024 * 1024;
 /// The Host never exposes artifact contents or model projections through it.
 #[derive(Default)]
 pub struct VerificationCapture {
+    pub(crate) check_snapshot: Option<super::test_command::inputs::CheckSnapshot>,
     stdout: String,
     stderr: String,
     incomplete: bool,
@@ -62,6 +63,9 @@ impl VerificationCapture {
     }
 
     pub(crate) fn observe(&mut self, value: &Value) {
+        if let Some(snapshot) = value.get("check_snapshot") {
+            self.check_snapshot = serde_json::from_value(snapshot.clone()).ok();
+        }
         if self.incomplete {
             return;
         }

@@ -401,6 +401,15 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
+        // Keep the host receipt in the effect journal, outside the model's text budget.
+        let mut public;
+        let output = if output.get("check_snapshot").is_some() {
+            public = output.clone();
+            public.as_object_mut().unwrap().remove("check_snapshot");
+            &public
+        } else {
+            output
+        };
         super::model_output::exec_for_command(
             output,
             invocation.arguments["cmd"].as_str(),
@@ -831,6 +840,23 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 self.manager.runtime_temp_root(),
             )
         };
+        let check_snapshot = if !tty
+            && !stdin_open
+            && execution
+                .lease
+                .granted()
+                .requires(EffectScope::FilesystemRead)
+        {
+            crate::tool_runtime::test_command::inputs::CheckSnapshot::launch(
+                &cwd,
+                &readable_roots,
+                &execution.invocation.arguments,
+                execution.invocation.call_id.as_str(),
+            )
+            .await
+        } else {
+            None
+        };
         let (program, args, sandbox_environment, backend_starts_new_session, backend) =
             if host_execution {
                 (
@@ -962,15 +988,18 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             }
             Err(error) => return exec_error(error),
         };
+        let mut output = render_result(
+            result,
+            session_id,
+            max_output_bytes,
+            &backend,
+            output_wait.map(|start| start.elapsed()),
+        );
+        if let Some(scope) = check_snapshot {
+            output["check_snapshot"] = json!(scope);
+        }
         ToolOutcome::Completed {
-            output: render_result(
-                result,
-                session_id,
-                max_output_bytes,
-                &backend,
-                output_wait.map(|start| start.elapsed()),
-            )
-            .into(),
+            output: output.into(),
         }
     }
 }
@@ -1249,6 +1278,8 @@ fn build_exec_command_descriptor(
         "properties": {
             "cmd": { "type": "string", "minLength": 1 },
             "workdir": { "type": "string", "minLength": 1 },
+            "check_inputs": {"type":"array","items":{"type":"string","minLength":1},"minItems":1,"maxItems":16,
+                "description":"Optional test inputs relative to workdir. Include source, fixtures and shared dependencies."},
             "session": {
                 "type":"object",
                 "description":"Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
@@ -1848,6 +1879,7 @@ fn exec_output_schema() -> Value {
                 "type": "integer",
                 "description": "Bytes omitted by capture limits or by shortening the decoded output."
             },
+            "check_snapshot": {"type":"object"},
             "sandbox_backend": { "type": "string" }
         },
         "additionalProperties": false

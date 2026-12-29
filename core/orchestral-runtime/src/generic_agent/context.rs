@@ -153,6 +153,10 @@ impl<'a> RoundTools<'a> {
     }
 
     pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
+        history.with_scope(self.budget_notice(history))
+    }
+
+    fn budget_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
         let steps = self.model_step_notice(history);
         let Some(calls) = self.notice_calls else {
             return steps.map(str::to_owned);
