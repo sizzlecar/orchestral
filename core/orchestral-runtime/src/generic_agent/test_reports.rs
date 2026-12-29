@@ -1017,7 +1017,17 @@ impl CommandEvidence {
                     .is_some_and(|ids| ids.iter().any(|v| v == id)),
                 _ => false,
             };
-            if !selected || !self.outstanding.contains(&id) {
+            // Inventory attests the exit but has no transcript. Release
+            // the exit wait only. A later result can still supply the report.
+            if invocation.arguments["action"] == "list" {
+                if matches!((row["status"].as_str(),row["exit_code"].as_i64()),
+                    (Some("succeeded"), Some(0)) | (Some("failed"), Some(1.. | ..=-1)))
+                {
+                    self.outstanding.remove(&id);
+                }
+                continue;
+            }
+            if !selected || (!self.outstanding.contains(&id) && !self.pending.contains_key(&id)) {
                 continue;
             }
             let code = match (row["status"].as_str(), row["exit_code"].as_i64()) {

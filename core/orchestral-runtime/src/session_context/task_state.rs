@@ -175,7 +175,9 @@ impl TaskIndex {
                 self.observe_process(
                     record,
                     index,
-                    result["session_id"].as_u64(),
+                    result["session_id"]
+                        .as_u64()
+                        .or_else(|| result["test_summary"]["process_id"].as_u64()),
                     result,
                     current,
                 );

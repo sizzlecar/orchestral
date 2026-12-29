@@ -73,6 +73,7 @@ impl<'a> Search<'a> {
                     {
                         if let Some(id) = result["session_id"]
                             .as_u64()
+                            .or_else(|| result["test_summary"]["process_id"].as_u64())
                             .filter(|_| call_id.as_str() == check)
                         {
                             launches.insert(&record.run_id, (record.session_seq, id));
@@ -169,7 +170,9 @@ impl<'a> Search<'a> {
             }
             if let Some(id) = target {
                 match name.as_str() {
-                    "exec_command" if result["session_id"] == id => {}
+                    "exec_command"
+                        if result["session_id"] == id
+                            || result["test_summary"]["process_id"] == id => {}
                     "write_stdin" if result["processes"].is_array() => {
                         // With a multi-process receipt a sibling may contain
                         // the query. Keep the process and text predicates joined.

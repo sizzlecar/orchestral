@@ -137,9 +137,7 @@ impl Observation {
         for record in records {
             let output = (self.query != Query::List).then_some(per_session);
             let row = receipt(&record, output)?;
-            if matches!(self.query, Query::WaitAll | Query::WaitAny)
-                && row.get("exit_code").is_some()
-            {
+            if self.query != Query::List && row.get("exit_code").is_some() {
                 executor
                     .manager
                     .release_observed_exit(&invocation.run_id, record.id)
@@ -257,6 +255,9 @@ pub(super) fn attach_summary(
         crate::process_output::cargo::cargo_summary(&out, &err, dropped > 0, Some(exit_code))
     {
         output["test_summary"] = summary;
+        // Foreground calls usually have no session_id after exit. Preserve
+        // their identity for subsequent non-consuming receipt queries.
+        output["test_summary"]["process_id"] = json!(session.get());
     }
 }
 

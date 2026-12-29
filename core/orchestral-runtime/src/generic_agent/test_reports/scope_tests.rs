@@ -123,6 +123,20 @@ async fn selected_processes_refresh_each_launch_once_and_never_count_partial_out
     evidence.observe(&rt, &selected, &result).await;
     assert_eq!(evidence.outstanding, BTreeSet::from([3]));
     assert!(evidence.failed.contains(&ModelToolCallId::new("launch-2")));
+    let inventory = tests::call("inventory", WRITE_STDIN_ID, json!({"action":"list"}));
+    evidence
+        .observe(
+            &rt,
+            &inventory,
+            &ToolOutcome::Completed {
+                output: ToolOutput::Inline(
+                    json!({"processes":[{"session_id":3,"status":"succeeded","exit_code":0}]}),
+                ),
+            },
+        )
+        .await;
+    assert!(!evidence.unsettled());
+    assert_eq!(evidence.tests.len(), 2);
     for query in ["next", "again"] {
         let call = tests::call(
             query,

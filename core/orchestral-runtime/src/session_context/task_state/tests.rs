@@ -209,3 +209,44 @@ async fn deferred_results_with_reused_process_ids_remain_distinct_across_runs() 
     assert_eq!(scoped["initial_user_seq"], 3);
     assert_eq!(scoped["recent_tests"].as_array().unwrap().len(), 1);
 }
+
+#[tokio::test]
+async fn retained_result_does_not_duplicate_a_foreground_test() {
+    let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+    let run = RunId::new("current");
+    let session = AgentSessionId::new("session-1");
+    tests::append_input(&store, 1, "current", "Check both targets".into()).await;
+    let summary = json!({"passed":4,"failed":0,"ignored":0,"filtered_out":1,"complete":true,"exit_code":0,"process_id":5});
+    for (id, payload) in [
+        (
+            "direct",
+            exchange(
+                "exec_command",
+                json!({"cmd":"cargo test"}),
+                json!({"exit_code":0,"test_summary":summary}),
+            ),
+        ),
+        (
+            "retained",
+            exchange(
+                "write_stdin",
+                json!({"action":"result","session_id":5}),
+                json!({"processes":[{"session_id":5,"exit_code":0,"test_summary":summary}]}),
+            ),
+        ),
+    ] {
+        store
+            .append(AgentSessionEventDraft {
+                session_id: session.clone(),
+                run_id: run.clone(),
+                event_id: AgentSessionEventId::new(id),
+                payload,
+            })
+            .await
+            .unwrap();
+    }
+    let records = store.load_session(&session).await.unwrap();
+    let index = state(&super::notice(&records, &run, 10, true).unwrap());
+    assert_eq!(index["recent_tests"].as_array().unwrap().len(), 1);
+    assert_eq!(index["recent_tests"][0]["seq"], 3);
+}
