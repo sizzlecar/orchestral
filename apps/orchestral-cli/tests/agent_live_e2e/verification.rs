@@ -1139,13 +1139,96 @@ fn has_planning_hint(request: &CapturedHttpRequest, hint: &str) -> bool {
 fn install_passing_check(ws: &TestWorkspace) {
     use std::os::unix::fs::PermissionsExt;
 
+    // Keep test instrumentation in the build output directory. The default
+    // check scope includes changes made inside the workdir during execution.
+    fs::create_dir_all(ws.path("target")).unwrap();
     let script = ws.path("checks");
     fs::write(
         &script,
-        "#!/bin/sh\necho ran >> calls\necho original-receipt\n",
+        "#!/bin/sh\necho ran >> target/calls\necho original-receipt\n",
     )
     .unwrap();
     fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+#[test]
+fn foreground_check_detects_an_external_edit_before_its_first_result() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("foreground-edit");
+    fs::create_dir(ws.path("checkout")).unwrap();
+    let source = ws.path("checkout/source.rs");
+    fs::write(&source, "OLD").unwrap();
+    // Make the equal-length edit observable even on coarse timestamp filesystems.
+    fs::File::options()
+        .write(true)
+        .open(&source)
+        .unwrap()
+        .set_modified(UNIX_EPOCH + Duration::from_secs(86_400))
+        .unwrap();
+    let script = ws.path("checkout/checks");
+    fs::write(
+        &script,
+        r#"#!/bin/sh
+set -e
+value=$(cat source.rs)
+if [ "$value" = OLD ]; then
+    : > ../read
+    while [ ! -f ../updated ]; do sleep 0.01; done
+fi
+echo "$value"
+test "$value" = OLD
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+    let check = |id| {
+        tool(
+            id,
+            "exec_command",
+            json!({"cmd":"./checks --exact selected","workdir":"checkout"}),
+        )
+    };
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        check("first"),
+        check("rerun"),
+        Box::new(|_| openai_text_response("The rerun failed.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    // Synchronize outside the inferred workdir so only the source changes there.
+    let read = ws.path("read");
+    let updated = ws.path("updated");
+    let editor = thread::spawn(move || {
+        let deadline = Instant::now() + LOCAL_PROCESS_TIMEOUT;
+        while !read.exists() {
+            assert!(Instant::now() < deadline, "check never read the source");
+            thread::sleep(Duration::from_millis(10));
+        }
+        fs::write(source, "NEW").unwrap();
+        fs::write(updated, "").unwrap();
+    });
+    let result = run_to_completion(
+        local_default_agent_command(&ws, "foreground", "Check and repeat.", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    editor.join().unwrap();
+    assert!(result.status.success(), "{}", result.stderr_text());
+    let requests = server.join().unwrap();
+    let first = model_tool_result_envelopes(&requests[1].body);
+    assert_eq!(first[0]["result"]["exit_code"], 0);
+    assert_eq!(first[0]["result"]["stdout"], "OLD\n");
+    let rerun = model_tool_result_envelopes(&requests[2].body);
+    assert_eq!(rerun[1]["result"]["exit_code"], 1);
+    assert_eq!(rerun[1]["result"]["stdout"], "NEW\n");
+    assert!(has_planning_hint(
+        &requests[1],
+        "Files changed after a test started"
+    ));
+    assert!(has_planning_hint(
+        &requests[1],
+        "changed=[checkout/source.rs]"
+    ));
 }
 
 #[test]
@@ -1238,11 +1321,17 @@ fn default_delivery_preserves_stale_hints_until_a_matching_rerun() {
         second.stdout_text().trim(),
         "No, the result predates the edit."
     );
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    assert_eq!(
+        fs::read_to_string(ws.path("target/calls")).unwrap(),
+        "ran\n"
+    );
     let third = ask("Run the check again.");
     assert!(third.status.success(), "{}", third.stderr_text());
     assert_eq!(third.stdout_text().trim(), "The new check passed.");
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+    assert_eq!(
+        fs::read_to_string(ws.path("target/calls")).unwrap(),
+        "ran\nran\n"
+    );
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 6);
     let stale = "Files changed after a test started";
@@ -1302,7 +1391,10 @@ fn default_delivery_marks_a_prior_pass_stale_only_after_a_later_edit() {
     // A claim of a successful retry cannot erase the stale evidence.
     let edit = ask("Change the value and retest.");
     assert_eq!(fs::read_to_string(ws.path("value")).unwrap(), "after");
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    assert_eq!(
+        fs::read_to_string(ws.path("target/calls")).unwrap(),
+        "ran\n"
+    );
     assert!(edit.status.success(), "{}", edit.stderr_text());
     assert_eq!(
         edit.stdout_text().trim(),
@@ -1311,7 +1403,10 @@ fn default_delivery_marks_a_prior_pass_stale_only_after_a_later_edit() {
     let retry = ask("Run the check again.");
     assert!(retry.status.success(), "{}", retry.stderr_text());
     assert_eq!(retry.stdout_text().trim(), "The new check passed.");
-    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+    assert_eq!(
+        fs::read_to_string(ws.path("target/calls")).unwrap(),
+        "ran\nran\n"
+    );
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 9);
     assert_last_exit_zero(&requests[1].body);
