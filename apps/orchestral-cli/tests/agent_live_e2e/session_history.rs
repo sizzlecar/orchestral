@@ -1536,6 +1536,20 @@ fn corrupt_process_output(workspace: &TestWorkspace) {
     fs::write(&files[0], replacement).unwrap();
 }
 
+// Kill the first CLI during its retry backoff. Signalling inside the handler
+// races the HTTP response write and can kill the server needed by the resume.
+#[cfg(unix)]
+fn spawn_restart_server(
+    marker: PathBuf,
+    handlers: Vec<FixtureHttpHandler>,
+) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
+    spawn_observed_fixture_server(handlers, None, Duration::from_secs(35), move |status| {
+        if status == "429 Too Many Requests" {
+            fs::write(&marker, "ready").unwrap();
+        }
+    })
+}
+
 #[cfg(unix)]
 fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
     let archive = mode != ProcessOutput::Inline;
@@ -1581,13 +1595,12 @@ fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
     if let Some(workdir) = retry_workdir {
         args["workdir"] = json!(workdir);
     }
-    let (endpoint, server) = spawn_fixture_http_server(vec![
+    let handlers: Vec<FixtureHttpHandler> = vec![
         Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
         Box::new(move |request| {
             let results = model_tool_result_envelopes(&request.body);
             assert_eq!(results[0]["result"]["kind"] == "artifact", archive);
             assert!(results[0]["result"].to_string().contains("session_id"));
-            fs::write(&marker, "observed").unwrap();
             FixtureHttpResponse {
                 status: "429 Too Many Requests",
                 repeat_handler: false,
@@ -1601,7 +1614,8 @@ fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
                 .contains("unresolved Tool effect"));
             openai_tool_response("repeat", "exec_command", args.clone())
         }),
-    ]);
+    ];
+    let (endpoint, server) = spawn_restart_server(marker, handlers);
     workspace.configure_local_openai(&endpoint);
     interrupt_after_effect(&workspace);
     if mode == ProcessOutput::Corrupt {
@@ -1697,7 +1711,7 @@ fn check_completed_poll(mode: ProcessOutput, multi: bool) {
     )
     .unwrap();
     let release = workspace.path("release");
-    let (endpoint, server) = spawn_fixture_http_server(vec![
+    let handlers: Vec<FixtureHttpHandler> = vec![
         Box::new(|_| {
             openai_tool_response(
                 "start",
@@ -1728,7 +1742,6 @@ fn check_completed_poll(mode: ProcessOutput, multi: bool) {
             } else {
                 assert_eq!(results[1]["result"]["exit_code"], 0);
             }
-            fs::write(&marker, "finished").unwrap();
             FixtureHttpResponse {
                 status: "429 Too Many Requests",
                 repeat_handler: false,
@@ -1745,7 +1758,8 @@ fn check_completed_poll(mode: ProcessOutput, multi: bool) {
             );
             openai_text_response("Confirmed")
         }),
-    ]);
+    ];
+    let (endpoint, server) = spawn_restart_server(marker, handlers);
     workspace.configure_local_openai(&endpoint);
     interrupt_after_effect(&workspace);
     if uncertain {
