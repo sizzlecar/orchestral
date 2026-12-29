@@ -102,6 +102,13 @@ fn layout_areas(area: Rect, state: &UiState) -> [Rect; 7] {
     // for a selector's title, filter and first actionable choice.
     let status_height =
         u16::from(shows_working_status(state.phase) && (menu.is_none() || area.height > 2 + 4));
+    let status_height = status_height
+        + u16::from(
+            status_height > 0
+                && state.active_process_count() > 0
+                && area.height >= 16
+                && menu.is_none(),
+        );
     let body_height = area.height.saturating_sub(2 + status_height);
     // A question must retain an editable row. Approval and selectors instead
     // reserve their actions first; transcript history can temporarily be hidden.
@@ -883,6 +890,7 @@ fn render_working_status(frame: &mut Frame<'_>, area: Rect, state: &UiState) {
         return;
     }
     let (label, style) = match state.phase {
+        UiPhase::Running if state.waiting_for_process() => ("Waiting for process", ACCENT),
         UiPhase::Running => ("Working", ACCENT),
         UiPhase::Cancelling => ("Stopping", Style::new().fg(Color::Yellow)),
         _ => return,
@@ -908,6 +916,25 @@ fn render_working_status(frame: &mut Frame<'_>, area: Rect, state: &UiState) {
         Span::styled(timer, MUTED),
     ];
     let process_count = state.active_process_count();
+    if process_count > 0 && area.height > 1 {
+        if let Some(detail) = state.working_detail.as_deref() {
+            spans.push(Span::styled(
+                format!(" · {}", super::text::plain(detail)),
+                MUTED,
+            ));
+        }
+        let activity = fmt_elapsed_compact(state.since_activity().as_secs());
+        let details = format!(
+            "Last activity {activity} ago · {process_count} running · {}",
+            state.running_checks()
+        );
+        frame.render_widget(
+            Paragraph::new(vec![Line::from(spans), Line::styled(details, MUTED)])
+                .block(Block::default().padding(Padding::horizontal(CONTENT_PADDING))),
+            area,
+        );
+        return;
+    }
     if process_count > 0 {
         if let Some(detail) = state.working_detail.as_deref() {
             spans.push(Span::styled(format!(" · {detail}"), MUTED));
@@ -2067,6 +2094,7 @@ mod tests {
                 run_id: "run-running".to_owned(),
                 session_id: 7,
                 running: true,
+                label: "cargo test".into(),
                 recent_output: Vec::new(),
             },
         );

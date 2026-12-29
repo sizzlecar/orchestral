@@ -19,8 +19,8 @@ expression: "render_to_string(&state, 100, 24)"
 
 
 
-
-  ⠸ Working (1m 12s · ctrl+c to interrupt) · 1 background terminal running
+  ⠸ Working (1m 12s · ctrl+c to interrupt)
+  Last activity 0s ago · 1 running · #7 cargo test
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   › Add guidance while Orchestral works…
 
