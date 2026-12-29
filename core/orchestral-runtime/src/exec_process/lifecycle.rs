@@ -44,6 +44,7 @@ pub struct ExecSessionEvent {
 
 pub(super) struct SessionLifecycle {
     status: Mutex<ExecSessionStatus>,
+    pub(super) ended: std::sync::OnceLock<std::time::Instant>,
     pub(super) changed: Notify,
     // Monotonic across reads, even after the output buffers are drained.
     pub(super) streams_started: AtomicU8,
@@ -53,6 +54,7 @@ impl SessionLifecycle {
     pub(super) fn running() -> Arc<Self> {
         Arc::new(Self {
             status: Mutex::new(ExecSessionStatus::Running),
+            ended: std::sync::OnceLock::new(),
             changed: Notify::new(),
             streams_started: AtomicU8::new(0),
         })
@@ -74,6 +76,7 @@ impl SessionLifecycle {
             return Ok(false);
         }
         *current = status;
+        self.ended.get_or_init(std::time::Instant::now);
         drop(current);
         self.changed.notify_waiters();
         Ok(true)

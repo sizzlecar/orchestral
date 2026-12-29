@@ -268,6 +268,7 @@ pub(crate) enum UiMsg {
         run_id: String,
         session_id: u64,
         running: bool,
+        label: String,
         recent_output: Vec<String>,
     },
     ProcessInventory {
@@ -372,7 +373,9 @@ pub(crate) struct UiState {
     seen_delta_ids: BTreeSet<String>,
     seen_summary_delta_ids: BTreeSet<String>,
     activity_reducer: ActivityReducer,
-    active_processes: BTreeSet<u64>,
+    active_processes: BTreeMap<u64, String>,
+    process_waits: BTreeSet<String>,
+    last_activity: Duration,
     process_outputs: BTreeMap<u64, Vec<String>>,
     last_tick: Option<Instant>,
 }
@@ -432,7 +435,9 @@ impl UiState {
             seen_delta_ids: BTreeSet::new(),
             seen_summary_delta_ids: BTreeSet::new(),
             activity_reducer: ActivityReducer::default(),
-            active_processes: BTreeSet::new(),
+            active_processes: BTreeMap::new(),
+            process_waits: BTreeSet::new(),
+            last_activity: Duration::ZERO,
             process_outputs: BTreeMap::new(),
             last_tick: None,
         }
@@ -520,6 +525,29 @@ impl UiState {
 
     pub(crate) fn active_process_count(&self) -> usize {
         self.active_processes.len()
+    }
+
+    pub(super) fn waiting_for_process(&self) -> bool {
+        !self.process_waits.is_empty()
+    }
+
+    pub(super) fn since_activity(&self) -> Duration {
+        self.working_elapsed.saturating_sub(self.last_activity)
+    }
+
+    pub(super) fn running_checks(&self) -> String {
+        self.active_processes
+            .iter()
+            .take(3)
+            .map(|(id, label)| {
+                if label.is_empty() {
+                    format!("#{id}")
+                } else {
+                    format!("#{id} {label}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" · ")
     }
 
     pub(crate) fn committed_assistant_text(&self) -> Option<&str> {
@@ -728,7 +756,7 @@ impl UiState {
     fn sync_live_command_output(&mut self) {
         let output = self
             .active_processes
-            .iter()
+            .keys()
             .next_back()
             .and_then(|id| self.process_outputs.get(id))
             .cloned()
@@ -1033,6 +1061,8 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
                 state.working_elapsed = Duration::ZERO;
                 state.animation_frame = 0;
                 state.active_processes.clear();
+                state.process_waits.clear();
+                state.last_activity = Duration::ZERO;
                 state.process_outputs.clear();
                 state.last_tick = None;
             }
@@ -1051,6 +1081,7 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
                 return Vec::new();
             }
             if state.seen_delta_ids.insert(delta_id) {
+                state.last_activity = state.working_elapsed;
                 let id = format!("output:{output_id}");
                 state
                     .stream_outputs
@@ -1079,6 +1110,7 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             text,
         } => {
             if !text.is_empty() && state.seen_summary_delta_ids.insert(delta_id) {
+                state.last_activity = state.working_elapsed;
                 state.working_detail = Some("Thinking".to_owned());
                 let id = format!("reasoning:{summary_id}");
                 if let Some((index, entry)) =
@@ -1109,6 +1141,12 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             evidence,
         } => {
             state.working_detail = None;
+            state.last_activity = state.working_elapsed;
+            if tool_name == "write_stdin" && activity_state == ToolActivityState::Running {
+                state.process_waits.insert(activity_id.clone());
+            } else {
+                state.process_waits.remove(&activity_id);
+            }
             let projection =
                 state
                     .activity_reducer
@@ -1117,6 +1155,7 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.viewport.changed();
         }
         UiMsg::ProgressReported { summary } => {
+            state.last_activity = state.working_elapsed;
             let trimmed = summary.trim();
             state.working_detail = (!trimmed.is_empty()).then(|| trimmed.to_owned());
         }
@@ -1124,18 +1163,31 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             run_id,
             session_id,
             running,
+            label,
             recent_output,
         } => {
             if state.run_id.as_deref() == Some(run_id.as_str()) {
                 if running {
-                    state.active_processes.insert(session_id);
+                    let is_new = state.active_processes.insert(session_id, label).is_none();
+                    if is_new
+                        || state
+                            .process_outputs
+                            .get(&session_id)
+                            .map(Vec::as_slice)
+                            .unwrap_or_default()
+                            != recent_output
+                    {
+                        state.last_activity = state.working_elapsed;
+                    }
                     if recent_output.is_empty() {
                         state.process_outputs.remove(&session_id);
                     } else {
                         state.process_outputs.insert(session_id, recent_output);
                     }
                 } else {
-                    state.active_processes.remove(&session_id);
+                    if state.active_processes.remove(&session_id).is_some() {
+                        state.last_activity = state.working_elapsed;
+                    }
                     state.process_outputs.remove(&session_id);
                 }
                 state.sync_live_command_output();
@@ -1146,10 +1198,13 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             session_ids,
         } => {
             if state.run_id.as_deref() == Some(run_id.as_str()) {
-                state.active_processes = session_ids.into_iter().collect();
+                state.active_processes = session_ids
+                    .into_iter()
+                    .map(|id| (id, state.active_processes.remove(&id).unwrap_or_default()))
+                    .collect();
                 state
                     .process_outputs
-                    .retain(|id, _| state.active_processes.contains(id));
+                    .retain(|id, _| state.active_processes.contains_key(id));
                 state.sync_live_command_output();
             }
         }
@@ -1291,6 +1346,8 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.pending = None;
             state.working_detail = None;
             state.active_processes.clear();
+            state.process_waits.clear();
+            state.last_activity = Duration::ZERO;
             state.process_outputs.clear();
             state.last_tick = None;
             state.run_id = None;
@@ -1309,6 +1366,8 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.pending = None;
             state.working_detail = None;
             state.active_processes.clear();
+            state.process_waits.clear();
+            state.last_activity = Duration::ZERO;
             state.process_outputs.clear();
             state.last_tick = None;
             state.run_id = None;
@@ -1326,6 +1385,8 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.pending = None;
             state.working_detail = None;
             state.active_processes.clear();
+            state.process_waits.clear();
+            state.last_activity = Duration::ZERO;
             state.process_outputs.clear();
             state.last_tick = None;
             state.run_id = None;
@@ -1342,6 +1403,8 @@ pub(crate) fn update(state: &mut UiState, msg: UiMsg) -> Vec<UiEffect> {
             state.pending = None;
             state.working_detail = None;
             state.active_processes.clear();
+            state.process_waits.clear();
+            state.last_activity = Duration::ZERO;
             state.process_outputs.clear();
             state.last_tick = None;
             state.run_id = None;
@@ -1373,6 +1436,8 @@ fn begin_run(state: &mut UiState, input: String) {
     state.working_elapsed = Duration::ZERO;
     state.animation_frame = 0;
     state.active_processes.clear();
+    state.process_waits.clear();
+    state.last_activity = Duration::ZERO;
     state.process_outputs.clear();
     state.last_tick = None;
     state.run_id = None;
@@ -1995,6 +2060,7 @@ mod tests {
                 run_id: "stale-run".to_owned(),
                 session_id: 1,
                 running: true,
+                label: String::new(),
                 recent_output: Vec::new(),
             },
         );
@@ -2005,6 +2071,7 @@ mod tests {
                 run_id: "run-a".to_owned(),
                 session_id: 7,
                 running: true,
+                label: String::new(),
                 recent_output: vec!["Compiling orchestral-runtime v0.1.0".to_owned()],
             },
         );
@@ -2080,6 +2147,7 @@ mod tests {
                 run_id: "run-live".to_owned(),
                 session_id: 1,
                 running: true,
+                label: String::new(),
                 recent_output: vec![
                     "Compiling orchestral-core v0.4.1".to_owned(),
                     "Compiling orchestral-runtime v0.4.1".to_owned(),
@@ -2107,6 +2175,7 @@ mod tests {
                 run_id: "run-live".to_owned(),
                 session_id: 1,
                 running: false,
+                label: String::new(),
                 recent_output: vec!["Finished dev profile".to_owned()],
             },
         );

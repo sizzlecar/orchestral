@@ -1400,3 +1400,114 @@ fn earlier_stderr_pass_prevents_a_zero_test_warning_on_the_exit_poll() {
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(server.join().unwrap().len(), 3);
 }
+
+// Both programs run in the same Host workspace. Their readiness is driven by
+// the fixture server, so scheduling cannot make the mixed batch pass by luck.
+#[test]
+fn pending_suites_keep_reads_and_deliver_each_final_result_on_resume() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("process-results");
+    for dir in ["first", "second"] {
+        fs::create_dir(ws.path(dir)).unwrap();
+        fs::write(ws.path(&format!("{dir}/input")), dir).unwrap();
+    }
+    let finish_second = ws.path("second/release");
+    let finish_first = ws.path("first/release");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            let launch = |dir: &str, code: i32| {
+                json!({
+                    "cmd": format!("printf 'running 1 test\\ntest a ... ok\\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\\n'; while [ ! -f release ]; do sleep 0.02; done; printf 'running 0 tests\\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\\n'; exit {code}"),
+                    "workdir":dir,"session":{"kind":"background","return_after_ms":1,"label":dir}
+                })
+            };
+            session_history::batch_response(&[
+                ("a", "exec_command", launch("first", 0)),
+                ("b", "exec_command", launch("second", 7)),
+            ])
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let id = results[0]["result"]["session_id"].as_u64().unwrap();
+            session_history::batch_response(&[
+                (
+                    "sample",
+                    "write_stdin",
+                    json!({"session_id":id,"yield_time_ms":1}),
+                ),
+                ("read-a", "file_read", json!({"path":"first/input"})),
+                ("read-b", "file_read", json!({"path":"second/input"})),
+            ])
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results[2]["result"]["alive"], true);
+            assert_eq!(results[3]["result"]["content"], "first");
+            assert_eq!(results[4]["result"]["content"], "second");
+            openai_tool_response(
+                "note",
+                "file_write",
+                json!({"path":"report.md","mode":"create","content":"running"}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let ids = [
+                &results[0]["result"]["session_id"],
+                &results[1]["result"]["session_id"],
+            ];
+            fs::write(&finish_second, "").unwrap();
+            openai_tool_response(
+                "any",
+                "write_stdin",
+                json!({"action":"wait_any","session_ids":ids}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = &results.last().unwrap()["result"]["processes"];
+            assert_eq!(rows[0]["status"], "running", "{rows}");
+            assert_eq!(rows[1]["exit_code"], 7);
+            assert_eq!(rows[1]["test_summary"]["status"], "process_failed");
+            fs::write(&finish_first, "").unwrap();
+            openai_tool_response(
+                "all",
+                "write_stdin",
+                json!({"action":"wait_all","session_ids":[rows[0]["session_id"],rows[1]["session_id"]]}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = &results.last().unwrap()["result"]["processes"];
+            assert_eq!(rows[0]["label"], "first");
+            assert_eq!(rows[0]["exit_code"], 0);
+            assert_eq!(rows[0]["test_summary"]["suites"], 2);
+            assert_eq!(rows[1]["label"], "second");
+            assert_eq!(rows[1]["exit_code"], 7);
+            openai_tool_response("result", "write_stdin", rows[0]["output_ref"].clone())
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let row = &results.last().unwrap()["result"]["processes"][0];
+            assert_eq!(row["test_summary"]["passed"], 1);
+            assert_eq!(row["test_summary"]["filtered_out"], 2);
+            assert_eq!(row["test_summary"]["suites"], 2);
+            openai_text_response("Second process failed.")
+        }),
+        Box::new(|request| {
+            let messages = request.body["messages"].to_string();
+            assert!(messages.contains("Only the first checkout now"));
+            assert!(!messages.contains("unresolved Tool effect"));
+            openai_text_response("First checkout finished.")
+        }),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    for input in ["Run both checks", "Only the first checkout now"] {
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "pending-suites", input, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    assert_eq!(server.join().unwrap().len(), 8);
+}

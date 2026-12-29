@@ -179,6 +179,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     let mut retained_artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
     let mut failure = None;
     let mut waiting = BTreeSet::new();
+    let mut stopped_by = "interruption";
     for (call, arguments) in parsed_calls {
         let internal_activity_evidence = internal_tool_activity_evidence(&call.name, &arguments);
         if completed_reads.is_none() && cancellation.is_cancelled() {
@@ -199,20 +200,22 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             tool_results.push(undispatched_call(call.call_id));
             continue;
         }
-        // Polls of other checks can still drain, even when the previous
-        // session has not exited. Resolve the exact built-in before reserving
-        // credit, and dispatch that same ID below.
-        let passive_poll = if waiting.is_empty() {
+        // A pending exit protects later mutations, not unrelated observations.
+        // Resolve the descriptor before reserving credit and keep the ordinary
+        // guarded path (including approvals) for every eligible call. Never
+        // reorder a read across a skipped write.
+        let passive_id = if waiting.is_empty() {
             None
         } else {
-            if call.name != "write_stdin" || !verification::is_stdin_poll(&arguments) {
-                break;
-            }
+            stopped_by = "waiting for process exit";
             let Some(tools) = &inner.tools else { break };
             let Ok(Some(id)) = tools.runtime.resolve_tool_id(&call.name) else {
                 break;
             };
-            if id.as_str() != WRITE_STDIN_ID {
+            let poll = id.as_str() == WRITE_STDIN_ID
+                && call.name == "write_stdin"
+                && verification::is_stdin_poll(&arguments);
+            if !poll && !tools.runtime.observation_only(&call.name) {
                 break;
             }
             Some(id)
@@ -481,7 +484,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             });
             continue;
         }
-        let resolved = match passive_poll {
+        let resolved = match passive_id {
             Some(id) => Ok(Some(id)),
             None => tools.runtime.resolve_tool_id(&call.name),
         };
@@ -760,14 +763,46 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                     is_error,
                 });
                 if serial_suffix && !proceed {
+                    stopped_by = "waiting for foreground exit";
                     break;
                 }
             }
         }
         if denied {
+            stopped_by = "approval denied";
             // The suffix passed preflight before the denial took effect.
             break;
         }
+    }
+    // Skip receipts are also reconstructed from absent effects during recovery.
+    // Keep them canonical and report the live dispatch reason separately.
+    if tool_results.len() < pending_calls.len() {
+        let reason = if cancellation.is_cancelled() {
+            "run cancelled"
+        } else if yield_requested.is_cancelled() || immediate_steer_pending(&inner, &run_id) {
+            "user guidance received"
+        } else if failure.is_some() {
+            "unresolved tool effect"
+        } else {
+            stopped_by
+        };
+        let skipped = pending_calls.len() - tool_results.len();
+        publish_telemetry(
+            &inner,
+            &run_id,
+            AgentTelemetryEnvelope {
+                telemetry_id: TelemetryId::new(format!(
+                    "generic-{}-skipped-{round}",
+                    run_id.as_str()
+                )),
+                run_id: run_id.clone(),
+                provider_seq: None,
+                payload: AgentTelemetry::ProgressReported {
+                    message: format!("Skipped {skipped} tool call(s) before dispatch ({reason})"),
+                    fraction: None,
+                },
+            },
+        );
     }
     // Preserve atomic call/result pairs, including the unexecuted suffix.
     for pending in pending_calls.iter().skip(tool_results.len()) {
@@ -799,6 +834,7 @@ async fn observe_outcome(
             .is_ok_and(|launch| launch.implicit_foreground(&invocation.arguments));
     let args = &invocation.arguments;
     let poll = serial_suffix
+        && args.get("action").is_none()
         && invocation.tool_id.as_str() == WRITE_STDIN_ID
         && verification::is_stdin_poll(args);
     let status = match (reports, outcome) {
@@ -814,6 +850,26 @@ async fn observe_outcome(
         .flatten(),
         _ => None,
     };
+    if serial_suffix
+        && invocation.tool_id.as_str() == WRITE_STDIN_ID
+        && args.get("action").is_some()
+    {
+        let ToolOutcome::Completed { output } = outcome else {
+            return true;
+        };
+        let Some(batch) = super::process_status::ProcessBatch::inspect(runtime, args, output).await
+        else {
+            return false;
+        };
+        for id in batch.finished.keys() {
+            waiting.remove(id);
+        }
+        if args["action"] == "wait_all"
+            || (args["action"] == "wait_any" && batch.finished.is_empty())
+        {
+            waiting.extend(batch.pending);
+        }
+    }
     if poll {
         let Some(session) = args["session_id"].as_u64() else {
             return false;

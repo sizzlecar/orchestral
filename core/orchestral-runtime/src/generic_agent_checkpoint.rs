@@ -147,6 +147,9 @@ impl GenericTestSelection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GenericModelContextTrace {
+    /// Bounded, workspace-relative input metadata for recorded test identities.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub check_snapshots: BTreeMap<Digest, crate::tool_runtime::test_command::inputs::CheckSnapshot>,
     /// Terminal calls whose complete reports showed no passing tests.
     /// Replay the exact request even if the original artifact is no longer available.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -1688,6 +1691,7 @@ mod tests {
 
     fn context_trace() -> GenericModelContextTrace {
         GenericModelContextTrace {
+            check_snapshots: Default::default(),
             empty_test_reports: Default::default(),
             stale_test_reports: Default::default(),
             failed_test_reports: Default::default(),

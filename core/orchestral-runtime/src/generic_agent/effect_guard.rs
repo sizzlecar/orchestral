@@ -154,7 +154,12 @@ pub(super) fn same_effect(
             args["stdin_open"] = launch.stdin_open.into();
         }
         if let Some(map) = args.as_object_mut() {
-            for key in ["wait_mode", "yield_time_ms", "max_output_tokens"] {
+            for key in [
+                "wait_mode",
+                "yield_time_ms",
+                "max_output_tokens",
+                "check_inputs",
+            ] {
                 map.remove(key);
             }
             map.remove("justification");
@@ -244,6 +249,19 @@ pub(super) async fn record_lost_processes(
                             append_effect_uncertainty(inner, request, *round, &call.call_id, &call.name,
                                 "Host restarted without verifiable command status. Its final effects are unknown. Inspect the workspace before continuing.")
                                 .await.map_err(observed_recovery_error)?;
+                        }
+                    }
+                }
+                WRITE_STDIN_ID if invocation.arguments.get("action").is_some() => {
+                    if let Some(batch) = super::process_status::ProcessBatch::inspect(
+                        tools.runtime.as_ref(),
+                        &invocation.arguments,
+                        &output,
+                    )
+                    .await
+                    {
+                        for id in batch.finished.keys() {
+                            live.remove(id);
                         }
                     }
                 }

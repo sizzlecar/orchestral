@@ -114,7 +114,34 @@ fn recover_compact_test_names_without_a_prior_command_or_rewriting_evidence() {
         &assistant,
         &approved
     ));
+    let summary = json!({"process_id":7, "passed":32, "failed":0, "complete":true});
+    for mut original in [tool.clone(), approved] {
+        let ModelContent::ToolResult { result: fields, .. } = &mut original.content[0] else {
+            unreachable!()
+        };
+        fields["test_summary"] = summary.clone();
+        let mut projected = original.clone();
+        super::super::test_output::project(&assistant, &mut projected);
+        let visible = result(&projected);
+        assert_eq!(visible["test_summary"], summary);
+        assert_eq!(
+            visible["sandbox_backend"],
+            result(&original)["sandbox_backend"]
+        );
+        assert_eq!(
+            super::super::test_output::restore(visible["stdout_parts"].as_array().unwrap()),
+            output
+        );
+        assert!(ends_with_exchange(
+            &[assistant.clone(), projected],
+            &assistant,
+            &original
+        ));
+    }
     for extra in [
+        json!({"test_summary": false}),
+        json!({"test_summary": summary, "truncated":true}),
+        json!({"test_summary": summary, "future":1}),
         json!({"sandbox_backend": false}),
         json!({"sandbox_backend": "unrecognized"}),
         json!({"sandbox_backend": "host-approved", "truncated": true}),

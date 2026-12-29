@@ -153,6 +153,10 @@ impl<'a> RoundTools<'a> {
     }
 
     pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
+        history.with_scope(self.budget_notice(history))
+    }
+
+    fn budget_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
         let steps = self.model_step_notice(history);
         let Some(calls) = self.notice_calls else {
             return steps.map(str::to_owned);
@@ -422,14 +426,14 @@ pub(super) async fn project_model_context(
             },
         };
         match context_engine
-            .project_with_history(
+            .project_for_turn(
                 make_request(reserved_output_tokens, active_input_limit),
                 policy,
                 history,
             )
             .await
         {
-            Ok(mut projection) => {
+            Ok((mut projection, task_index)) => {
                 let planned_tokens = projection
                     .context_estimate
                     .as_ref()
@@ -533,15 +537,14 @@ pub(super) async fn project_model_context(
                         model_definitions,
                         budget.observed_prefix,
                     )?;
-                    if let Some(notice) = budget.step_notice {
-                        inner.context_engine.try_append_notice(
-                            &mut projection,
-                            model_definitions,
-                            high_watermark,
-                            notice,
-                        );
-                    }
-                    if let Some(notice) = budget.recheck_notice {
+                    for notice in [
+                        budget.step_notice,
+                        budget.recheck_notice,
+                        task_index.as_deref(),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    {
                         inner.context_engine.try_append_notice(
                             &mut projection,
                             model_definitions,

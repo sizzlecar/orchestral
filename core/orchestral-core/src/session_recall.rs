@@ -29,6 +29,30 @@ pub struct SessionReadRequest {
     pub limit: Option<usize>,
 }
 
+/// Session recall with optional conjunctive filters. The unfiltered
+/// request wire shape remains valid for existing clients.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionReadQuery {
+    #[serde(flatten)]
+    pub request: SessionReadRequest,
+    /// Restrict a list/search to an exact Run within this Session.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run_id: Option<RunId>,
+    /// Original Journal event type, excluding compaction summaries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// Exact model-facing tool name. Search only matching call/result pairs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool: Option<String>,
+    /// Terminal session ID, scoped to a Run when run_id is supplied.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub process_id: Option<u64>,
+    /// Command launch call ID. Includes later receipts for the same process.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub check_id: Option<String>,
+}
+
 /// One search hit. Preview text is explicitly incomplete; use its sequence
 /// with `session_read` to inspect readable fields and full visible content.
 #[derive(Debug, Clone, Serialize, Deserialize)]

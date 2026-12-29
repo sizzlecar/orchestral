@@ -844,3 +844,208 @@ async fn recall_only_shows_the_host_verdict_for_withheld_drafts() {
     assert_eq!(f.sessions.load_session(&session).await.unwrap(), before);
     assert!(serde_json::to_string(&record).unwrap().contains(draft));
 }
+
+impl Fixture {
+    async fn exchange(&self, request: &str, calls: &[(&str, &str, Value, Value)]) -> u64 {
+        let assistant = ModelMessage {
+            role: ModelRole::Assistant,
+            content: calls
+                .iter()
+                .map(|(id, name, args, _)| ModelContent::ToolCall {
+                    call_id: ModelToolCallId::new(*id),
+                    name: (*name).to_owned(),
+                    arguments: args.clone(),
+                    extensions: Default::default(),
+                })
+                .collect(),
+        };
+        let tool = ModelMessage {
+            role: ModelRole::Tool,
+            content: calls
+                .iter()
+                .map(|(id, _, _, result)| ModelContent::ToolResult {
+                    call_id: ModelToolCallId::new(*id),
+                    result: result.clone(),
+                    is_error: false,
+                })
+                .collect(),
+        };
+        self.sessions
+            .append(AgentSessionEventDraft {
+                event_id: AgentSessionEventId::new(request),
+                session_id: AgentSessionId::new("a"),
+                run_id: self.run.clone(),
+                payload: AgentSessionEvent::ToolExchangeCommitted {
+                    request_id: ModelRequestId::new(request),
+                    assistant,
+                    tool,
+                    retained_artifacts: vec![],
+                    usage: None,
+                },
+            })
+            .await
+            .unwrap()
+            .record
+            .session_seq
+    }
+}
+
+#[tokio::test]
+async fn filters_follow_launch_identity_across_pages_and_ignore_recall_copies() {
+    let f = Fixture::new().await;
+    let launch = f
+        .exchange(
+            "launch",
+            &[
+                (
+                    "suite",
+                    "exec_command",
+                    json!({"cmd":"cargo test"}),
+                    json!({"alive":true,"session_id":42}),
+                ),
+                (
+                    "other",
+                    "exec_command",
+                    json!({"cmd":"build"}),
+                    json!({"alive":true,"session_id":13}),
+                ),
+            ],
+        )
+        .await;
+    let receipt = f
+        .exchange(
+            "poll",
+            &[
+                (
+                    "done",
+                    "write_stdin",
+                    json!({"session_id":42}),
+                    json!({"exit_code":0,"stdout":"test result: ✓"}),
+                ),
+                (
+                    "copy",
+                    "session_read",
+                    json!({"query":"Keep names unchanged"}),
+                    json!({"preview":"nested copy only"}),
+                ),
+            ],
+        )
+        .await;
+    f.exchange(
+        "recall",
+        &[(
+            "again",
+            "session_read",
+            json!({"query":"test result"}),
+            json!({"preview":"test result: ✓"}),
+        )],
+    )
+    .await;
+
+    let first = output(
+        f.call(
+            "first",
+            json!({"run_id":f.run,"kind":"tool_exchange_committed","check_id":"suite","limit":1}),
+            true,
+        )
+        .await,
+    );
+    assert_eq!(first["records"][0]["session_seq"], launch);
+    assert_eq!(first["complete"], false);
+    let second=output(f.call("next",json!({"after_seq":first["next_after_seq"],"through_seq":first["through_seq"],"check_id":"suite","tool":"write_stdin","process_id":42,"query":"test result"}),true).await);
+    assert_eq!(second["records"].as_array().unwrap().len(), 1);
+    let hit = &second["records"][0];
+    assert_eq!(hit["session_seq"], receipt);
+    assert!(!hit["preview"].as_str().unwrap().contains("nested copy"));
+    let jump = output(
+        f.call(
+            "jump",
+            json!({"session_seq":receipt,"offset":hit["match_offset"]}),
+            true,
+        )
+        .await,
+    );
+    assert!(jump["content"].as_str().unwrap().starts_with("test result"));
+    for (id, query) in [
+        ("original", json!({"query":"Keep names unchanged"})),
+        ("result", json!({"query":"test result"})),
+        (
+            "explicit",
+            json!({"tool":"session_read","query":"nested copy"}),
+        ),
+    ] {
+        let page = output(f.call(id, query, true).await);
+        assert_eq!(page["records"].as_array().unwrap().len(), 1, "{id}");
+    }
+    for (id, query) in [
+        ("run", json!({"run_id":"other"})),
+        (
+            "kind",
+            json!({"kind":"run_input_committed","query":"test result"}),
+        ),
+        ("sibling", json!({"process_id":13,"query":"cargo test"})),
+        (
+            "copy-sibling",
+            json!({"tool":"write_stdin","query":"nested copy"}),
+        ),
+        ("mismatch", json!({"check_id":"suite","process_id":13})),
+    ] {
+        assert_eq!(
+            output(f.call(id, query, true).await)["records"],
+            json!([]),
+            "{id}"
+        );
+    }
+    for (id, args) in [
+        ("mixed-mode", json!({"session_seq":1,"process_id":42})),
+        ("bad-kind", json!({"kind":"all_events"})),
+    ] {
+        assert!(!matches!(
+            f.call(id, args, true).await,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Completed { .. },
+                ..
+            }
+        ));
+    }
+}
+
+#[tokio::test]
+async fn process_filter_matches_text_in_the_selected_process_only() {
+    let f = Fixture::new().await;
+    f.exchange(
+        "inventory",
+        &[(
+            "status",
+            "write_stdin",
+            json!({"action":"list"}),
+            json!({"processes":[
+                {"session_id":11,"label":"first process"},
+                {"session_id":22,"label":"second process"}
+            ]}),
+        )],
+    )
+    .await;
+    assert_eq!(
+        output(
+            f.call(
+                "mismatch",
+                json!({"process_id":11,"query":"second process"}),
+                true
+            )
+            .await
+        )["records"],
+        json!([])
+    );
+    let page = output(
+        f.call(
+            "selected",
+            json!({"process_id":22,"query":"second process"}),
+            true,
+        )
+        .await,
+    );
+    let preview = page["records"][0]["preview"].as_str().unwrap();
+    assert!(preview.contains("second process"));
+    assert!(!preview.contains("first process"));
+}

@@ -67,6 +67,39 @@ impl Preview {
         }))
     }
 
+    // Filtered previews must not leak a sibling's unrelated match. Keep
+    // offsets relative to the complete readable record, including UTF-8.
+    pub(super) fn member(
+        record: &ReadableRecord,
+        part: &Value,
+        query: &str,
+    ) -> Result<Option<Self>, String> {
+        let payload = serde_jcs::to_string(part).map_err(|e| e.to_string())?;
+        let mut position = None;
+        let mut match_offset = None;
+        if !query.is_empty() {
+            let Some(pos) = match_start(&payload, query) else {
+                return Ok(None);
+            };
+            position = Some(pos);
+            let text = serde_jcs::to_string(&record.value).map_err(|e| e.to_string())?;
+            // Do not give a misleading jump offset when a second verbatim
+            // copy appears in a nested result in this same exchange.
+            if let Some(offset) = text
+                .find(&payload)
+                .filter(|&start| text.rfind(&payload) == Some(start))
+            {
+                match_offset = Some((offset + pos) as u64);
+            }
+        }
+        Ok(Some(Self {
+            payload,
+            position,
+            match_offset,
+            query_chars: query.chars().count(),
+        }))
+    }
+
     pub(super) fn excerpt(&self, limit: usize) -> (String, bool) {
         let mut start = 0;
         if let Some(pos) = self.position {

@@ -4197,6 +4197,15 @@ fn spawn_fixture_http_server_with_timeout(
     models: Option<FixtureHttpHandler>,
     timeout: Duration,
 ) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
+    spawn_observed_fixture_server(handlers, models, timeout, |_| {})
+}
+
+fn spawn_observed_fixture_server(
+    handlers: Vec<FixtureHttpHandler>,
+    models: Option<FixtureHttpHandler>,
+    timeout: Duration,
+    after_flush: impl Fn(&str) + Send + 'static,
+) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind local HTTP fixture");
     listener
         .set_nonblocking(true)
@@ -4251,7 +4260,9 @@ fn spawn_fixture_http_server_with_timeout(
                 }
                 let response = handler(&request);
                 let repeat = response.repeat_handler;
+                let status = response.status;
                 write_http_fixture_response(&mut stream, response);
+                after_flush(status);
                 captured.push(request);
                 if !repeat {
                     break;

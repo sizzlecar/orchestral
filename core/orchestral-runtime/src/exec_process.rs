@@ -3,7 +3,9 @@
 //! Pipe and PTY are execution details. Both are addressed by one integer
 //! session ID and remain strictly scoped to the owning Agent Run.
 
+mod inventory;
 mod lifecycle;
+pub(crate) use inventory::ProcessRecord;
 #[cfg(test)]
 mod pipe_tests;
 
@@ -153,9 +155,8 @@ use lifecycle::SessionLifecycle;
 
 #[derive(Default)]
 struct OutputState {
-    bytes: VecDeque<u8>,
+    stream: crate::process_output::OutputRing,
     tail: VecDeque<u8>,
-    dropped_bytes: u64,
     generation: u64,
     last_write: Option<tokio::time::Instant>,
     closed: bool,
@@ -192,11 +193,7 @@ impl SharedOutput {
         if let Ok(mut state) = self.state.lock() {
             state.last_write = Some(tokio::time::Instant::now());
             for byte in bytes {
-                if state.bytes.len() == self.max_bytes {
-                    state.bytes.pop_front();
-                    state.dropped_bytes = state.dropped_bytes.saturating_add(1);
-                }
-                state.bytes.push_back(*byte);
+                state.stream.push(*byte, self.max_bytes);
                 if state.tail.len() == TAIL_PREVIEW_MAX_BYTES {
                     state.tail.pop_front();
                 }
@@ -224,7 +221,7 @@ impl SharedOutput {
             generation: state.generation,
             last_write: state.last_write,
             closed: state.closed,
-            readable: crate::process_output::readable_len(&state.bytes, state.closed) != 0,
+            readable: state.stream.readable(state.closed),
         })
     }
 
@@ -256,9 +253,8 @@ impl SharedOutput {
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        let ready = crate::process_output::readable_len(&state.bytes, state.closed);
-        let raw = state.bytes.drain(..ready).collect::<Vec<_>>();
-        let dropped = std::mem::take(&mut state.dropped_bytes);
+        let closed = state.closed;
+        let (raw, dropped) = state.stream.drain(closed);
         Ok((String::from_utf8_lossy(&raw).into_owned(), dropped))
     }
 
@@ -548,6 +544,7 @@ const PROCESS_WATCH_INTERVAL: Duration = Duration::from_millis(20);
 
 /// Run-scoped owner and observer for pipe and PTY execution resources.
 pub struct ProcessSupervisor {
+    records: Mutex<BTreeMap<SessionKey, ProcessRecord>>,
     sessions: Mutex<BTreeMap<SessionKey, ManagedSession>>,
     next_session_id: AtomicU64,
     pty: Arc<PtyProcessManager>,
@@ -586,6 +583,7 @@ impl ProcessSupervisor {
         let (events, _) = broadcast::channel(PROCESS_EVENT_BUFFER);
         Ok(Self {
             sessions: Mutex::new(BTreeMap::new()),
+            records: Mutex::new(BTreeMap::new()),
             next_session_id: AtomicU64::new(1),
             pty: Arc::new(pty),
             max_output_bytes,
@@ -651,6 +649,15 @@ impl ProcessSupervisor {
         spec: ExecSpawnSpec,
         stdin: std::process::Stdio,
     ) -> Result<ExecSessionId, ExecProcessError> {
+        self.spawn_named(spec, stdin, None).await
+    }
+
+    pub(crate) async fn spawn_named(
+        &self,
+        spec: ExecSpawnSpec,
+        stdin: std::process::Stdio,
+        label: Option<&str>,
+    ) -> Result<ExecSessionId, ExecProcessError> {
         spec.operation
             .validate_shape()
             .map_err(|error| ExecProcessError::Invalid(error.message))?;
@@ -693,10 +700,14 @@ impl ProcessSupervisor {
                 .cloned(),
         };
         let key = (spec.run_id, session_id);
-        self.sessions
-            .lock()
-            .map_err(|_| ExecProcessError::Unavailable)?
-            .insert(key.clone(), session.clone());
+        {
+            let mut sessions = self
+                .sessions
+                .lock()
+                .map_err(|_| ExecProcessError::Unavailable)?;
+            self.register_record(&key, &session, label, &sessions)?;
+            sessions.insert(key.clone(), session.clone());
+        }
         publish_session_event(&self.events, &key, &session, &self.pty);
         spawn_exit_watcher(key, session, self.pty.clone(), self.events.clone());
         Ok(session_id)
@@ -945,6 +956,10 @@ impl ProcessSupervisor {
                 .sessions
                 .lock()
                 .map_err(|_| ExecProcessError::Unavailable)?;
+            self.records
+                .lock()
+                .map_err(|_| ExecProcessError::Unavailable)?
+                .retain(|(owner, _), _| owner != run_id);
             let keys = sessions
                 .keys()
                 .filter(|(owner, _)| owner == run_id)
@@ -1023,7 +1038,9 @@ impl ProcessSupervisor {
         session: &ManagedSession,
     ) {
         if let Ok(mut sessions) = self.sessions.lock() {
-            sessions.remove(&(run_id.clone(), session_id));
+            if sessions.remove(&(run_id.clone(), session_id)).is_none() {
+                return;
+            }
         }
         // A normal, fully drained exit may have intentionally left a
         // detached background job. Disarm the guard before closing its pipe.

@@ -551,6 +551,20 @@ fn project_process_event(state: &mut UiState, event: ExecSessionEvent) {
             run_id: event.snapshot.run_id.as_str().to_owned(),
             session_id: event.snapshot.session_id.get(),
             running: matches!(event.snapshot.status, ExecSessionStatus::Running),
+            label: {
+                let summary = &event.snapshot.operation.summary;
+                let command = summary
+                    .strip_prefix("Execute in workspace sandbox: ")
+                    .unwrap_or(summary);
+                super::text::plain(command)
+                    .split_whitespace()
+                    .take(3)
+                    .collect::<Vec<_>>()
+                    .join(" ")
+                    .chars()
+                    .take(36)
+                    .collect()
+            },
             recent_output: event.snapshot.recent_output,
         },
     );

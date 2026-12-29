@@ -4,6 +4,7 @@
 use super::process_status::ProcessStatus;
 use super::*;
 use crate::generic_agent_checkpoint::GenericTestSelection;
+use crate::tool_runtime::test_command::inputs::CheckSnapshot;
 use crate::tool_runtime::{test_command::DirectTest, VerificationCapture};
 use crate::tools::{
     CommandLaunch, APPLY_PATCH_ID, EXEC_COMMAND_ID, FILE_EDIT_ID, FILE_WRITE_ID, WRITE_STDIN_ID,
@@ -31,6 +32,7 @@ pub(super) const IO_BUDGET: Duration = Duration::from_millis(250);
 struct TestCommand {
     cmd: String,
     workdir: Option<String>,
+    inputs: Option<Digest>,
     escalated: bool,
 }
 
@@ -43,11 +45,19 @@ impl TestCommand {
 
     fn identity_for(&self, cmd: &str) -> Digest {
         let key = ("test-command/v1", cmd, &self.workdir, self.escalated);
+        // A narrowed set of declared inputs cannot silently replace the
+        // previous receipt. Keep the legacy key for undeclared commands.
+        if let Some(inputs) = &self.inputs {
+            return Digest::sha256(
+                serde_json::to_vec(&(key, inputs)).expect("serializable identity"),
+            );
+        }
         Digest::sha256(serde_json::to_vec(&key).expect("strings and booleans serialize"))
     }
 }
 
 struct PendingCommand {
+    launch: ModelToolCallId,
     command: TestCommand,
     capture: VerificationCapture,
     changed: bool,
@@ -71,6 +81,7 @@ impl ReceiptKind {
 }
 
 struct TestReceipt {
+    snapshot: Option<CheckSnapshot>,
     call: ModelToolCallId,
     command: TestCommand,
     exit: i64,
@@ -105,9 +116,10 @@ impl TestReceipt {
     }
 }
 
-// Only command and selection digests can outlive a Run.
+// Only identities and bounded input metadata can outlive a Run.
 #[derive(Clone, Default)]
 pub(super) struct TestHistory {
+    pub(super) snapshots: BTreeMap<Digest, CheckSnapshot>,
     pub(super) stale: BTreeSet<Digest>,
     pub(super) failed: BTreeSet<Digest>,
     pub(super) incomplete: BTreeSet<Digest>,
@@ -118,6 +130,26 @@ pub(super) struct TestHistory {
 }
 
 impl TestHistory {
+    pub(super) fn with_scope(&self, notice: Option<String>) -> Option<String> {
+        let details = self
+            .snapshots
+            .iter()
+            .filter(|(id, scope)| self.stale.contains(*id) || scope.uncertain())
+            .take(3)
+            .map(|(_, scope)| scope.describe())
+            .collect::<Vec<_>>();
+        if details.is_empty() {
+            return notice;
+        }
+        let mut notice = notice.unwrap_or_default();
+        if !notice.is_empty() {
+            notice.push(' ');
+        }
+        notice.push_str("Test input metadata (untrusted labels). Unknown scope requires independent confirmation. ");
+        notice.push_str(&details.join(" "));
+        Some(notice)
+    }
+
     // A local failure is evidence for the next decision, not permission
     // to edit. Never replay this advice from another Run's failed commands.
     pub(super) fn planning_notice(
@@ -148,6 +180,7 @@ impl TestHistory {
 impl From<&GenericModelContextTrace> for TestHistory {
     fn from(trace: &GenericModelContextTrace) -> Self {
         Self {
+            snapshots: trace.check_snapshots.clone(),
             stale: trace.stale_test_commands.clone(),
             failed: trace.failed_test_commands.clone(),
             incomplete: trace.incomplete_test_commands.clone(),
@@ -300,6 +333,11 @@ impl CommandEvidence {
             } else {
                 continue;
             }
+            if let Some(snapshot) = &test.snapshot {
+                history.snapshots.insert(key.clone(), snapshot.clone());
+            } else {
+                history.snapshots.remove(&key);
+            }
             // A successful substitution must not replace the unresolved
             // selection when saving the next turn's starting evidence.
             if let Some(selection) = test.selection() {
@@ -332,6 +370,9 @@ impl CommandEvidence {
                 || history.failed.contains(key)
         });
         history
+            .snapshots
+            .retain(|id, _| history.stale.contains(id) || history.fresh.contains(id));
+        history
     }
 
     pub(super) fn stale_reports(&self) -> &BTreeSet<ModelToolCallId> {
@@ -341,15 +382,115 @@ impl CommandEvidence {
     fn edited(&mut self) {
         // Only an observed, successful built-in mutation can invalidate a
         // previous turn. This Run's checks still use their own receipts.
-        self.prior.stale.append(&mut self.prior.fresh);
+        let mut fresh = std::mem::take(&mut self.prior.fresh);
+        fresh.retain(|id| {
+            if self.prior.snapshots.get(id).is_some_and(|s| !s.uncertain()) {
+                return true;
+            }
+            self.prior.stale.insert(id.clone());
+            false
+        });
+        self.prior.fresh = fresh;
         self.failed.extend(self.covered.keys().cloned());
         for launch in self.pending.values_mut() {
-            launch.changed = true;
+            if launch
+                .capture
+                .check_snapshot
+                .as_ref()
+                .is_none_or(CheckSnapshot::uncertain)
+            {
+                launch.changed = true;
+            }
         }
         for test in &mut self.tests {
-            if !test.kind.ambiguous() && test.exit == 0 && !self.empty.contains(&test.call) {
+            if test.snapshot.as_ref().is_none_or(CheckSnapshot::uncertain)
+                && !test.kind.ambiguous()
+                && test.exit == 0
+                && !self.empty.contains(&test.call)
+            {
                 test.stale = true;
                 self.stale.insert(test.call.clone());
+            }
+        }
+    }
+
+    // Check the currently authorized inputs before projection. Compare the launch
+    // receipt even if an external process, shell or a different Run made the edit.
+    pub(super) async fn refresh_inputs(&mut self, roots: impl FnOnce() -> Vec<std::path::PathBuf>) {
+        let snapshots = self
+            .prior
+            .fresh
+            .iter()
+            .filter_map(|k| self.prior.snapshots.get(k))
+            .chain(
+                self.pending
+                    .values()
+                    .filter_map(|p| p.capture.check_snapshot.as_ref()),
+            )
+            .chain(
+                self.tests
+                    .iter()
+                    .filter(|t| t.exit == 0 && !t.stale && !t.kind.ambiguous())
+                    .filter_map(|t| t.snapshot.as_ref()),
+            )
+            .filter(|s| !s.uncertain())
+            .cloned()
+            .collect::<Vec<_>>();
+        if snapshots.is_empty() {
+            return;
+        }
+        let roots = roots();
+        let Ok(updated) = tokio::task::spawn_blocking(move || {
+            let mut refreshed = Vec::new();
+            let started = std::time::Instant::now();
+            for old in snapshots {
+                let mut new = old.clone();
+                // Once the shared budget is exhausted, make missing observations
+                // explicit. A skipped comparison cannot attest to freshness.
+                if started.elapsed() >= Duration::from_millis(120) {
+                    new.refresh(&[]);
+                } else {
+                    new.refresh(&roots);
+                }
+                if old != new {
+                    refreshed.push((old, new));
+                }
+            }
+            refreshed
+        })
+        .await
+        else {
+            return;
+        };
+        for (old, new) in updated {
+            let changed = !new.changed.is_empty();
+            for (id, scope) in &mut self.prior.snapshots {
+                if scope == &old {
+                    *scope = new.clone();
+                    if changed && self.prior.fresh.remove(id) {
+                        self.prior.stale.insert(id.clone());
+                    }
+                }
+            }
+            for launch in self.pending.values_mut() {
+                if launch.capture.check_snapshot.as_ref() == Some(&old) {
+                    launch.capture.check_snapshot = Some(new.clone());
+                    launch.changed |= changed;
+                }
+            }
+            for test in &mut self.tests {
+                if test.snapshot.as_ref() == Some(&old)
+                    && !test.stale
+                    && test.exit == 0
+                    && !test.kind.ambiguous()
+                    && !self.empty.contains(&test.call)
+                {
+                    test.snapshot = Some(new.clone());
+                    if changed {
+                        test.stale = true;
+                        self.stale.insert(test.call.clone());
+                    }
+                }
             }
         }
     }
@@ -419,6 +560,7 @@ impl CommandEvidence {
                 let Some(key) = &earlier.named else { continue };
                 if earlier.kind != ReceiptKind::Direct
                     || earlier.command.workdir != test.command.workdir
+                    || earlier.command.inputs != test.command.inputs
                     || earlier.command.escalated != test.command.escalated
                 {
                     continue;
@@ -617,6 +759,10 @@ impl CommandEvidence {
         outcome: &ToolOutcome,
     ) -> Option<ProcessStatus> {
         let args = &invocation.arguments;
+        if invocation.tool_id.as_str() == WRITE_STDIN_ID && args.get("action").is_some() {
+            self.observe_processes(runtime, invocation, outcome).await;
+            return None;
+        }
         let prior = match invocation.tool_id.as_str() {
             FILE_EDIT_ID | FILE_WRITE_ID | APPLY_PATCH_ID => {
                 let ToolOutcome::Completed { output } = outcome else {
@@ -656,8 +802,12 @@ impl CommandEvidence {
                 .remove(&id)
                 .filter(|_| super::verification::is_stdin_poll(args)),
             None if !self.metadata_only => args["cmd"].as_str().map(|cmd| PendingCommand {
+                launch: ModelToolCallId::new(invocation.call_id.as_str()),
                 command: TestCommand {
                     cmd: cmd.to_owned(),
+                    inputs: args
+                        .get("check_inputs")
+                        .map(|v| Digest::sha256(v.to_string())),
                     // Both forms select the default command directory. Do
                     // not resolve other paths here or follow mutable links.
                     workdir: args["workdir"]
@@ -730,87 +880,177 @@ impl CommandEvidence {
                 if let Some(id) = prior {
                     self.outstanding.remove(&id);
                 }
-                if let Some(PendingCommand {
-                    command,
-                    capture,
-                    changed,
-                    receipts_at_launch,
-                }) = report
-                {
-                    let call = ModelToolCallId::new(invocation.call_id.as_str());
-                    // A check can short-circuit before the first test. Track
-                    // failures against the complete AND list, never a member.
-                    let list = required
-                        .then(|| DirectTest::after_checks(&command.cmd))
-                        .flatten();
-                    let empty_report = code == 0 && capture.empty_tests_for(&command.cmd);
-                    let entry = if required {
-                        DirectTest::classify(
-                            &command.cmd,
-                            empty_report || capture.has_unittest_summary(),
-                        )
-                    } else {
-                        None
-                    };
-                    // An optional package script can exit successfully without
-                    // running anything. Do not let that settle an earlier failure.
-                    let empty = empty_report
-                        || (code == 0
-                            && entry.or(list) == Some(DirectTest::OptionalNpm)
-                            && capture.no_script_output());
-                    if empty {
-                        self.empty.insert(call.clone());
-                    }
-                    let kind = if code == 0
-                        && !empty
-                        && (entry.is_some() || list.is_some())
-                        && (capture.failed_report(&command.cmd)
-                            || capture.incomplete_exact_selection(&command.cmd))
-                    {
-                        Some(ReceiptKind::UnconfirmedReport)
-                    } else if required
-                        && code == 0
-                        && !empty
-                        && (capture.ambiguous_failure(&command.cmd)
-                            || list == Some(DirectTest::OptionalNpm)
-                            || (list.is_some() && capture.has_empty_list_prefix()))
-                    {
-                        // Do not let a zero exit erase a previous failure
-                        // when its test output is missing or contradictory.
-                        Some(ReceiptKind::AmbiguousOutput)
-                    } else if entry.is_some() {
-                        Some(ReceiptKind::Direct)
-                    } else if list.is_some()
-                        && (code != 0
-                            || empty
-                            || capture.is_complete()
-                            || self.unresolved(&command))
-                    {
-                        Some(ReceiptKind::List)
-                    } else {
-                        None
-                    };
-                    if let Some(kind) = kind {
-                        self.record_test(
-                            TestReceipt {
-                                call,
-                                command,
-                                exit: code,
-                                kind,
-                                stale: changed && !empty,
-                                complete: capture.is_complete(),
-                                named: None,
-                                selected_cases: BTreeSet::new(),
-                            },
-                            receipts_at_launch,
-                            &capture,
-                        );
-                    }
+                if let Some(report) = report {
+                    self.finish_check(
+                        report,
+                        ModelToolCallId::new(invocation.call_id.as_str()),
+                        code,
+                        required,
+                    );
                 }
             }
             _ => {}
         }
         status
+    }
+
+    fn finish_check(
+        &mut self,
+        report: PendingCommand,
+        call: ModelToolCallId,
+        code: i64,
+        required: bool,
+    ) {
+        let PendingCommand {
+            command,
+            capture,
+            changed,
+            receipts_at_launch,
+            ..
+        } = report;
+        // A check can short-circuit before the first test. Track
+        // failures against the complete AND list, never a member.
+        let list = required
+            .then(|| DirectTest::after_checks(&command.cmd))
+            .flatten();
+        let empty_report = code == 0 && capture.empty_tests_for(&command.cmd);
+        let entry = if required {
+            DirectTest::classify(&command.cmd, empty_report || capture.has_unittest_summary())
+        } else {
+            None
+        };
+        // An optional package script can exit successfully without
+        // running anything. Do not let that settle an earlier failure.
+        let empty = empty_report
+            || (code == 0
+                && entry.or(list) == Some(DirectTest::OptionalNpm)
+                && capture.no_script_output());
+        if empty {
+            self.empty.insert(call.clone());
+        }
+        let kind = if code == 0
+            && !empty
+            && (entry.is_some() || list.is_some())
+            && (capture.failed_report(&command.cmd)
+                || capture.incomplete_exact_selection(&command.cmd))
+        {
+            Some(ReceiptKind::UnconfirmedReport)
+        } else if required
+            && code == 0
+            && !empty
+            && (capture.ambiguous_failure(&command.cmd)
+                || list == Some(DirectTest::OptionalNpm)
+                || (list.is_some() && capture.has_empty_list_prefix()))
+        {
+            // Do not let a zero exit erase a previous failure
+            // when its test output is missing or contradictory.
+            Some(ReceiptKind::AmbiguousOutput)
+        } else if entry.is_some() {
+            Some(ReceiptKind::Direct)
+        } else if list.is_some()
+            && (code != 0 || empty || capture.is_complete() || self.unresolved(&command))
+        {
+            Some(ReceiptKind::List)
+        } else {
+            None
+        };
+        if let Some(kind) = kind {
+            self.record_test(
+                TestReceipt {
+                    snapshot: capture.check_snapshot.clone(),
+                    call,
+                    command,
+                    exit: code,
+                    kind,
+                    stale: changed && !empty,
+                    complete: capture.is_complete(),
+                    named: None,
+                    selected_cases: BTreeSet::new(),
+                },
+                receipts_at_launch,
+                &capture,
+            );
+        }
+    }
+
+    // A retained result contains the entire stream, not the next increment.
+    // Replace the capture, preserving the launch scope. Use each original
+    // launch ID since a single wait can finish several independent checks.
+    async fn observe_processes(
+        &mut self,
+        runtime: &dyn AgentToolRuntime,
+        invocation: &ToolInvocation,
+        outcome: &ToolOutcome,
+    ) {
+        let ToolOutcome::Completed { output } = outcome else {
+            return;
+        };
+        if !self.seen.insert(invocation.call_id.clone()) {
+            return;
+        }
+        let artifact;
+        let value = match output {
+            ToolOutput::Inline(value) => value,
+            ToolOutput::Artifact(reference) => {
+                let left = IO_BUDGET.saturating_sub(self.artifact_wait);
+                let start = tokio::time::Instant::now();
+                let result =
+                    tokio::time::timeout(left, runtime.inspect_processes_artifact(reference)).await;
+                self.artifact_wait += start.elapsed();
+                let Ok(Some(value)) = result else { return };
+                artifact = value;
+                &artifact
+            }
+            _ => return,
+        };
+        let Some(rows) = value["processes"].as_array() else {
+            return;
+        };
+        for row in rows {
+            let Some(id) = row["session_id"].as_u64() else {
+                continue;
+            };
+            let selected = match invocation.arguments["action"].as_str() {
+                Some("result") => invocation.arguments["session_id"] == id,
+                Some("wait_any" | "wait_all") => invocation.arguments["session_ids"]
+                    .as_array()
+                    .is_some_and(|ids| ids.iter().any(|v| v == id)),
+                _ => false,
+            };
+            // Inventory attests the exit but has no transcript. Release
+            // the exit wait only. A later result can still supply the report.
+            if invocation.arguments["action"] == "list" {
+                if matches!((row["status"].as_str(),row["exit_code"].as_i64()),
+                    (Some("succeeded"), Some(0)) | (Some("failed"), Some(1.. | ..=-1)))
+                {
+                    self.outstanding.remove(&id);
+                }
+                continue;
+            }
+            if !selected || (!self.outstanding.contains(&id) && !self.pending.contains_key(&id)) {
+                continue;
+            }
+            let code = match (row["status"].as_str(), row["exit_code"].as_i64()) {
+                (Some("succeeded"), Some(0)) => 0,
+                (Some("failed"), Some(code)) if code != 0 => code,
+                (Some("cancelled" | "failed"), None) => {
+                    self.outstanding.remove(&id);
+                    self.pending.remove(&id);
+                    self.lost = true;
+                    continue;
+                }
+                _ => continue,
+            };
+            self.outstanding.remove(&id);
+            if let Some(mut report) = self.pending.remove(&id) {
+                let scope = report.capture.check_snapshot.take();
+                report.capture = VerificationCapture::default();
+                report.capture.observe(row);
+                report.capture.check_snapshot = scope;
+                let launch = report.launch.clone();
+                self.finish_check(report, launch, code, true);
+            }
+        }
     }
 
     // Only a recovered Run needs to read old effects. Use the committed
@@ -935,6 +1175,9 @@ impl CommandEvidence {
 }
 
 #[cfg(test)]
+mod scope_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use orchestral_core::tool_protocol::{
@@ -946,7 +1189,7 @@ mod tests {
     const START: &str = "running 0 te";
     const END: &str = "sts\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
 
-    fn runtime() -> impl AgentToolRuntime {
+    pub(super) fn runtime() -> impl AgentToolRuntime {
         crate::GuardedToolRuntime::new(
             HostToolPolicy {
                 bounds: ToolPolicyBounds::default(),
@@ -960,7 +1203,7 @@ mod tests {
         .unwrap()
     }
 
-    fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
+    pub(super) fn call(id: &str, tool: &str, arguments: Value) -> ToolInvocation {
         ToolInvocation {
             call_id: ToolCallId::new(id),
             run_id: RunId::new("run"),
@@ -969,7 +1212,7 @@ mod tests {
         }
     }
 
-    fn result(text: &str, session: Option<u64>, truncated: bool) -> ToolOutcome {
+    pub(super) fn result(text: &str, session: Option<u64>, truncated: bool) -> ToolOutcome {
         ToolOutcome::Completed {
             output: ToolOutput::inline(json!({
                 "alive":session.is_some(), "exit_code":session.is_none().then_some(0),
@@ -991,6 +1234,7 @@ mod tests {
     fn list_identity(cmd: &str) -> Digest {
         TestCommand {
             cmd: cmd.into(),
+            inputs: None,
             workdir: None,
             escalated: false,
         }
