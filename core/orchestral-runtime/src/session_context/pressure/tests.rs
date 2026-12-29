@@ -617,7 +617,7 @@ async fn planning_compaction_can_preserve_an_observed_prefix_above_the_raw_subse
     let engine =
         fixture
             .engine
-            .with_observed_prefix(&RunId::new("current"), &config, Some(&anchor));
+            .with_observed_prefix(&RunId::new("current"), &config, Some(&anchor), &[]);
     let policy = ContextTokenPolicy::Planning;
     let before = engine
         .context_input_tokens(&original.messages, &request(100_000).tools, policy)

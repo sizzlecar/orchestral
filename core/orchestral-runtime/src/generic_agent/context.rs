@@ -364,6 +364,9 @@ pub(super) async fn project_model_context(
             &request.run.spec.run_id,
             &inner.config_digest,
             budget.observed_prefix.map(|prior| &prior.anchor),
+            budget
+                .observed_prefix
+                .map_or(&[], |prior| prior.committed_steers.as_slice()),
         )
         .with_trailing_system(trailing_system)
         .with_test_reports(budget.empty_test_reports, budget.ambiguous_test_reports);

@@ -10,9 +10,43 @@ impl PreviousInput {
         Self {
             anchor,
             included: trace.included_ranges.clone(),
+            committed_steers: Vec::new(),
             budget: trace.input_budget_tokens,
             history_limit: trace.history_limit,
         }
+    }
+
+    // Recovery must see the same steer evidence as the live loop. Bound the
+    // scan by the observed request and the attempt being reconstructed.
+    fn from_checkpoint(
+        anchor: ObservedPrefixAnchor,
+        trace: &GenericModelContextTrace,
+        records: &[crate::generic_agent_checkpoint::GenericCheckpointRecord],
+    ) -> Option<Self> {
+        let observed = records.iter().rposition(|record| {
+            matches!(
+                &record.payload,
+                GenericCheckpointEvent::ModelAttemptObserved { request_id, .. }
+                    if *request_id == anchor.source_request_id
+            )
+        })?;
+        let mut prior = Self::from_trace(anchor, trace);
+        for record in &records[observed + 1..] {
+            if let GenericCheckpointEvent::ProviderEventsCommitted { events } = &record.payload {
+                for event in events {
+                    if let AgentEvent::InputCommitted { content } = &event.payload {
+                        event.causation_id.as_ref()?;
+                        if event.run_id != prior.anchor.run_id {
+                            return None;
+                        }
+                        prior
+                            .committed_steers
+                            .push(agent_content_message(content).ok()?);
+                    }
+                }
+            }
+        }
+        Some(prior)
     }
 }
 
@@ -58,7 +92,7 @@ pub(super) fn observed_prefix_for_run(
                 } if *request_id == anchor.source_request_id => Some(context),
                 _ => None,
             })
-            .map(|trace| PreviousInput::from_trace(anchor, trace))
+            .and_then(|trace| PreviousInput::from_checkpoint(anchor, trace, &stored.records))
     }))
 }
 
@@ -184,7 +218,9 @@ pub(super) async fn replay_started_context(
         .planning
         .as_ref()
         .and_then(|p| p.anchor.clone())
-        .map(|anchor| PreviousInput::from_trace(anchor, trace));
+        .and_then(|anchor| {
+            PreviousInput::from_checkpoint(anchor, trace, &stored.records[..started])
+        });
     let projection = project_model_context(
         inner,
         request,

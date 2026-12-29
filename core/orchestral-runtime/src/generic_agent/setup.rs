@@ -289,7 +289,7 @@ pub(super) fn generic_config_digest(
         "approval_denial_contract": "observation-only-until-next-run/v1",
         "context_projection_contract": "source-positioned-summary+denial+history-retention/v28",
         "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v6",
-        "observed_prefix_planning_contract": "completed-input-prefix/v3",
+        "observed_prefix_planning_contract": "completed-input-prefix/v4",
         "model_retry": config.model_retry,
         "context_recovery": config.context_recovery,
         "context_recovery_contract": "persistent-input-output-ceilings/v4",

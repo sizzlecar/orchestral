@@ -66,16 +66,34 @@ impl ObservedPrefixAnchor {
         &self,
         messages: &[ModelMessage],
         tools: &[ModelToolDefinition],
+        committed_steers: &[ModelMessage],
     ) -> Result<bool, ModelError> {
-        let Some(prefix) = messages.get(..self.input.messages_len) else {
+        let Some((prefix, suffix)) = messages.split_at_checked(self.input.messages_len) else {
             return Ok(false);
         };
-        Ok(digest(prefix)? == self.input.messages_digest
-            && digest(tools)? == self.input.tools_digest
-            && messages[self.input.messages_len..].iter().all(|message| {
-                matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
-                    || placement::is_summary_context(message)
-            }))
+        // A User role alone does not prove an append. Match every text steer
+        // in order against the inputs actually committed since the observation.
+        let mut steers = committed_steers.iter();
+        for message in suffix {
+            if matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
+                || placement::is_summary_context(message)
+            {
+                continue;
+            }
+            if message.role != ModelRole::User
+                || message.content.is_empty()
+                || !message
+                    .content
+                    .iter()
+                    .all(|part| matches!(part, ModelContent::Text { .. }))
+                || steers.next() != Some(message)
+            {
+                return Ok(false);
+            }
+        }
+        Ok(steers.next().is_none()
+            && digest(prefix)? == self.input.messages_digest
+            && digest(tools)? == self.input.tools_digest)
     }
 
     fn estimate(
@@ -83,9 +101,12 @@ impl ObservedPrefixAnchor {
         meter: &dyn ModelTokenMeter,
         messages: &[ModelMessage],
         tools: &[ModelToolDefinition],
+        committed_steers: &[ModelMessage],
     ) -> Result<ModelContextEstimate, ModelError> {
         let raw = meter.estimate_context_input(messages, tools)?;
-        if raw.accounting != ModelTokenAccounting::Estimated || !self.matches(messages, tools)? {
+        if raw.accounting != ModelTokenAccounting::Estimated
+            || !self.matches(messages, tools, committed_steers)?
+        {
             return Ok(raw);
         }
         // A short new exchange can cost less than the expired notices. Allow
@@ -122,6 +143,7 @@ impl ObservedPrefixAnchor {
 struct ObservedPrefixMeter {
     inner: Arc<dyn ModelTokenMeter>,
     anchor: ObservedPrefixAnchor,
+    committed_steers: Vec<ModelMessage>,
 }
 
 impl ModelTokenMeter for ObservedPrefixMeter {
@@ -132,7 +154,7 @@ impl ModelTokenMeter for ObservedPrefixMeter {
         outputs: &[(&ModelMessage, u64)],
     ) -> u64 {
         // An observed prefix already accounts for the historical payload.
-        if self.anchor.matches(messages, tools) == Ok(false) {
+        if self.anchor.matches(messages, tools, &self.committed_steers) == Ok(false) {
             self.inner
                 .historical_transport_overhead(messages, tools, outputs)
         } else {
@@ -161,7 +183,8 @@ impl ModelTokenMeter for ObservedPrefixMeter {
         messages: &[ModelMessage],
         tools: &[ModelToolDefinition],
     ) -> Result<ModelContextEstimate, ModelError> {
-        self.anchor.estimate(self.inner.as_ref(), messages, tools)
+        self.anchor
+            .estimate(self.inner.as_ref(), messages, tools, &self.committed_steers)
     }
 }
 
@@ -171,6 +194,7 @@ impl AgentSessionContextEngine {
         run_id: &RunId,
         config_digest: &Digest,
         anchor: Option<&ObservedPrefixAnchor>,
+        committed_steers: &[ModelMessage],
     ) -> Self {
         let anchor = anchor.filter(|anchor| {
             self.token_meter.supports_observed_prefix_estimation()
@@ -182,6 +206,7 @@ impl AgentSessionContextEngine {
             Some(anchor) => Arc::new(ObservedPrefixMeter {
                 inner: self.token_meter.clone(),
                 anchor: anchor.clone(),
+                committed_steers: committed_steers.to_vec(),
             }) as Arc<dyn ModelTokenMeter>,
             None => self.token_meter.clone(),
         };
@@ -229,6 +254,8 @@ impl AgentSessionContextEngine {
 pub(crate) struct PreviousInput {
     pub anchor: ObservedPrefixAnchor,
     pub included: Vec<SessionSourceRange>,
+    /// Only dual-committed inputs since this observation, never queued edits.
+    pub committed_steers: Vec<ModelMessage>,
     pub budget: u64,
     pub history_limit: usize,
 }
@@ -277,7 +304,7 @@ impl PreviousInput {
         let reconstruct = |selection: &BTreeSet<u64>| {
             let messages = engine.assemble(records, request, groups, selection);
             self.anchor
-                .matches(&messages, &request.tools)
+                .matches(&messages, &request.tools, &self.committed_steers)
                 .ok()?
                 .then_some(messages)
         };

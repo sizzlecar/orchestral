@@ -749,6 +749,7 @@ pub(super) async fn commit_queued_steers(
     inner: &GenericInner,
     request: &AgentStartRequest,
     model_messages: &mut Vec<ModelMessage>,
+    mut prior: Option<&mut crate::session_context::observed_prefix::PreviousInput>,
 ) -> Result<usize, AgentFailure> {
     let run_id = &request.run.spec.run_id;
     let queued = take_queued_steers(inner, run_id);
@@ -792,6 +793,9 @@ pub(super) async fn commit_queued_steers(
                 "steer input could not be committed to the private WAL",
                 true,
             ));
+        }
+        if let Some(prior) = prior.as_deref_mut() {
+            prior.committed_steers.push(steer.message.clone());
         }
         model_messages.push(steer.message);
     }

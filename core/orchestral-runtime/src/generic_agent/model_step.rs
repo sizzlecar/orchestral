@@ -149,7 +149,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             emit_cancel(&inner, &request, &user_message);
             return;
         }
-        match commit_queued_steers(&inner, &request, &mut model_messages).await {
+        match commit_queued_steers(
+            &inner,
+            &request,
+            &mut model_messages,
+            observed_prefix.as_mut(),
+        )
+        .await
+        {
             Ok(0) => {}
             Ok(_) => repeated_errors = RepeatedErrors::default(),
             Err(failure) => {
@@ -353,7 +360,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 model_cancellation.cancel();
                 repeated_errors = RepeatedErrors::default();
                 if let Err(failure) =
-                    commit_queued_steers(&inner, &request, &mut model_messages).await
+                    commit_queued_steers(&inner, &request, &mut model_messages, observed_prefix.as_mut()).await
                 {
                     emit_failure(&inner, &request, &user_message, failure);
                     return;
@@ -451,7 +458,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     model_cancellation.cancel();
                     repeated_errors = RepeatedErrors::default();
                     if let Err(failure) =
-                        commit_queued_steers(&inner, &request, &mut model_messages).await
+                        commit_queued_steers(&inner, &request, &mut model_messages, observed_prefix.as_mut()).await
                     {
                         emit_failure(&inner, &request, &user_message, failure);
                         return;
@@ -796,9 +803,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         }
                                         None => assistant_message,
                                     });
-                                    if let Err(failure) =
-                                        commit_queued_steers(&inner, &request, &mut model_messages)
-                                            .await
+                                    if let Err(failure) = commit_queued_steers(
+                                        &inner,
+                                        &request,
+                                        &mut model_messages,
+                                        observed_prefix.as_mut(),
+                                    )
+                                    .await
                                     {
                                         emit_failure(&inner, &request, &user_message, failure);
                                         return;

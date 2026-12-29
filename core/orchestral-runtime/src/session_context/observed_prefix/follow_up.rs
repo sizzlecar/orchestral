@@ -457,10 +457,12 @@ async fn ongoing_turn_tries_the_measured_partial_history_before_pinned_only_over
             .input,
         observed_input_tokens: 4_000,
     };
-    let wrapped = engine.with_observed_prefix(&anchor.run_id, &anchor.config_digest, Some(&anchor));
+    let wrapped =
+        engine.with_observed_prefix(&anchor.run_id, &anchor.config_digest, Some(&anchor), &[]);
     let previous = PreviousInput {
         anchor,
         included: first.included_ranges,
+        committed_steers: Vec::new(),
         budget: first.input_budget_tokens,
         history_limit: request().history_limit,
     };

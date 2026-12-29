@@ -83,7 +83,12 @@ fn estimate(
     tools: &[ModelToolDefinition],
 ) -> u64 {
     engine
-        .with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(anchor))
+        .with_observed_prefix(
+            &RunId::new("run"),
+            &Digest::sha256("config"),
+            Some(anchor),
+            &[],
+        )
         .context_input_tokens(messages, tools, ContextTokenPolicy::Planning)
         .unwrap()
 }
@@ -109,8 +114,12 @@ fn historical_transport_is_not_discounted_twice_on_an_observed_prefix() {
         ModelMessage::text(ModelRole::User, "continue"),
     ];
     let anchor = anchor(&engine, &messages, &tools, 250);
-    let observed =
-        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&anchor));
+    let observed = engine.with_observed_prefix(
+        &RunId::new("run"),
+        &Digest::sha256("config"),
+        Some(&anchor),
+        &[],
+    );
     append_exchange(&mut messages);
     let overhead = |messages: &[ModelMessage]| {
         observed
@@ -128,8 +137,12 @@ fn optional_notice_does_not_discard_a_larger_observed_input() {
     let tools = tools();
     let mut messages = vec![ModelMessage::text(ModelRole::User, "review")];
     let first = anchor(&engine, &messages, &tools, 2_000);
-    let observed =
-        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&first));
+    let observed = engine.with_observed_prefix(
+        &RunId::new("run"),
+        &Digest::sha256("config"),
+        Some(&first),
+        &[],
+    );
     append_exchange(&mut messages);
     let (bound, estimate) = observed
         .measure_selected(&messages, &tools, ContextTokenPolicy::Planning, 4_000)
@@ -164,6 +177,7 @@ fn optional_notices_keep_calibration_and_expire_before_the_next_exchange() {
             &RunId::new("run"),
             &Digest::sha256("config"),
             Some(&first),
+            &[],
         );
         let (bound, initial) = observed
             .measure_selected(&messages, &tools, ContextTokenPolicy::Planning, 4_000)
@@ -246,7 +260,12 @@ fn three_rounds_use_raw_prior_estimate_without_repeated_calibration() {
     assert_eq!(estimate(&engine, &second, &messages, &tools), 550);
     assert_eq!(
         engine
-            .with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&second))
+            .with_observed_prefix(
+                &RunId::new("run"),
+                &Digest::sha256("config"),
+                Some(&second),
+                &[]
+            )
             .context_input_tokens(&messages, &tools, ContextTokenPolicy::UpperBound)
             .unwrap(),
         20_000
@@ -290,6 +309,46 @@ fn changed_scope_prefix_tools_or_new_user_falls_back_to_full_estimate() {
     assert_eq!(estimate(&engine, &first, &[], &tools), 1_050);
     let unsupported = new_engine(false);
     assert_eq!(estimate(&unsupported, &first, &original, &tools), 1_150);
+}
+
+#[test]
+fn only_committed_text_steers_in_order_extend_the_prefix_and_pay_the_whole_delta() {
+    let engine = new_engine(true);
+    let tools = tools();
+    let mut messages = vec![ModelMessage::text(ModelRole::User, "inspect")];
+    let first = anchor(&engine, &messages, &tools, 200);
+    append_exchange(&mut messages);
+    let steers = [
+        ModelMessage::text(ModelRole::User, "check compatibility"),
+        ModelMessage::text(ModelRole::User, "include the result"),
+    ];
+    messages.extend_from_slice(&steers);
+    let measured = |messages: &[ModelMessage], committed: &[ModelMessage], policy| {
+        engine
+            .with_observed_prefix(&first.run_id, &first.config_digest, Some(&first), committed)
+            .context_input_tokens(messages, &tools, policy)
+            .unwrap()
+    };
+    let plan = ContextTokenPolicy::Planning;
+    // Two tool messages and both text instructions are billed at the raw rate.
+    assert_eq!(measured(&messages, &steers, plan), 600);
+    assert_eq!(
+        measured(&messages, &steers, ContextTokenPolicy::UpperBound),
+        20_000
+    );
+    assert_eq!(measured(&messages, &steers[..1], plan), 1_550);
+    assert_eq!(measured(&messages[..4], &steers, plan), 1_450);
+    messages.swap(3, 4);
+    assert_eq!(measured(&messages, &steers, plan), 1_550);
+    messages.swap(3, 4);
+    messages[0] = ModelMessage::text(ModelRole::User, "different task");
+    assert_eq!(measured(&messages, &steers, plan), 1_550);
+    messages[0] = ModelMessage::text(ModelRole::User, "inspect");
+    messages[4].content.push(ModelContent::Data {
+        media_type: "image/png".into(),
+        value: serde_json::json!("AA=="),
+    });
+    assert_eq!(measured(&messages, &messages[3..], plan), 1_550);
 }
 
 #[test]
