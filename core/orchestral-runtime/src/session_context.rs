@@ -12,6 +12,7 @@ mod repeated_reads;
 pub(crate) use repeated_reads::ends_with_run_exchange;
 mod soft_attempts;
 mod summary_continuation;
+mod task_state;
 mod test_output;
 
 pub use self::model_assisted::ModelAssistedSessionSummarizer;
@@ -280,6 +281,19 @@ impl AgentSessionContextEngine {
         policy: ContextTokenPolicy,
         history: observed_prefix::HistorySource<'_>,
     ) -> Result<SessionContextProjection, SessionContextError> {
+        self.project_for_turn(request, policy, history)
+            .await
+            .map(|(projection, _)| projection)
+    }
+
+    // The index and projection must see exactly the same immutable cursor,
+    // including when replaying a model attempt after later Session appends.
+    pub(crate) async fn project_for_turn(
+        &self,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+        history: observed_prefix::HistorySource<'_>,
+    ) -> Result<(SessionContextProjection, Option<String>), SessionContextError> {
         validate_context_request(&request)?;
         let records = self
             .journal
@@ -526,17 +540,32 @@ impl AgentSessionContextEngine {
                 }
             }
         }
-        Ok(SessionContextProjection {
-            messages,
-            included_ranges,
-            deferred_ranges,
-            used_input_tokens,
-            context_estimate,
-            planning: None,
-            input_budget_tokens: input_budget,
-            through_session_seq: records.last().map(|record| record.session_seq).unwrap_or(0),
-            config_digest: request.config_digest,
-        })
+        let task = if policy == ContextTokenPolicy::Planning
+            && request.tools.iter().any(|tool| tool.name == "session_read")
+        {
+            task_state::notice(
+                records,
+                &request.current_run_id,
+                request.history_limit,
+                !deferred_ranges.is_empty(),
+            )
+        } else {
+            None
+        };
+        Ok((
+            SessionContextProjection {
+                messages,
+                included_ranges,
+                deferred_ranges,
+                used_input_tokens,
+                context_estimate,
+                planning: None,
+                input_budget_tokens: input_budget,
+                through_session_seq: records.last().map(|record| record.session_seq).unwrap_or(0),
+                config_digest: request.config_digest,
+            },
+            task,
+        ))
     }
 
     fn measure_selected(
