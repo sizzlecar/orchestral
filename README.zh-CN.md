@@ -24,13 +24,7 @@ curl -fsSL https://orch.pandaailabs.com/install.sh | sh
 irm https://orch.pandaailabs.com/install.ps1 | iex
 ```
 
-Homebrew · `brew install sizzlecar/orchestral/orchestral` · [下载预编译包](https://github.com/sizzlecar/orchestral/releases/latest)
-
-**用 Cargo 安装 0.6.0 源码版**
-
-```sh
-cargo install --locked --git https://github.com/sizzlecar/orchestral --tag v0.6.0 orchestral-cli
-```
+也可用 `brew install sizzlecar/orchestral/orchestral` 或 `cargo install --locked orchestral-cli` 安装，或[直接下载](https://github.com/sizzlecar/orchestral/releases/latest)。
 
 ## 启动
 
