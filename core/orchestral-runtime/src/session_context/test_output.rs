@@ -59,7 +59,11 @@ pub(super) fn project(assistant: &ModelMessage, tool: &mut ModelMessage) {
         // Only the inline, complete foreground shape. Preserve errors, extra
         // notices, partial streams, archived outputs and unknown schemas.
         // Approved commands retain the execution boundary in the model view.
-        let expected_fields = 3 + usize::from(result["sandbox_backend"] == "host-approved");
+        // The retained process summary is separate from the lossless stdout
+        // projection. Preserve it alongside either execution boundary.
+        let expected_fields = 3
+            + usize::from(result["sandbox_backend"] == "host-approved")
+            + usize::from(result["test_summary"].is_object());
         if result
             .as_object()
             .is_none_or(|fields| fields.len() != expected_fields)

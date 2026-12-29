@@ -626,6 +626,8 @@ fn repeated_checks_keep_the_new_order_and_both_original_outputs() {
     for ((_, envelope), original) in messages.iter().zip([&first, &second]) {
         let view = &envelope["result"];
         assert_eq!(view["exit_code"], 0);
+        assert_eq!(view["test_summary"]["passed"], 48);
+        assert_eq!(view["test_summary"]["complete"], true);
         let parts = view["stdout_parts"].as_array().unwrap();
         let mut text = parts[0].as_str().unwrap().to_owned();
         let names = parts[1]["names_in_order"].as_array().unwrap();
