@@ -833,34 +833,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 self.manager.runtime_temp_root(),
             )
         };
-        // Declared inputs are sampled before launch. With no declaration,
-        // use the first guarded observation as a workdir baseline so a test
-        // creating its own report cannot invalidate itself.
-        let declared = execution.invocation.arguments.get("check_inputs").is_some();
-        let capture_scope = || async {
-            if !tty
-                && !stdin_open
-                && execution
-                    .lease
-                    .granted()
-                    .requires(EffectScope::FilesystemRead)
-            {
-                crate::tool_runtime::test_command::inputs::CheckSnapshot::launch(
-                    &cwd,
-                    &readable_roots,
-                    &execution.invocation.arguments,
-                    execution.invocation.call_id.as_str(),
-                )
-                .await
-            } else {
-                None
-            }
-        };
-        let mut check_snapshot = if declared {
-            capture_scope().await
-        } else {
-            None
-        };
         let (program, args, sandbox_environment, backend_starts_new_session, backend) =
             if host_execution {
                 (
@@ -934,6 +906,28 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         } else {
             std::process::Stdio::null()
         };
+        // The first poll may return after the check has already exited.
+        // Both declared and inferred inputs must predate the child's first read.
+        let check_snapshot = if !tty
+            && !stdin_open
+            && execution
+                .lease
+                .granted()
+                .requires(EffectScope::FilesystemRead)
+        {
+            crate::tool_runtime::test_command::inputs::CheckSnapshot::launch(
+                &cwd,
+                &readable_roots,
+                &execution.invocation.arguments,
+                execution.invocation.call_id.as_str(),
+            )
+            .await
+        } else {
+            None
+        };
+        if execution.cancellation.is_cancelled() {
+            return ToolOutcome::Cancelled;
+        }
         let session_id = match self
             .manager
             .spawn_named(
@@ -941,7 +935,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     run_id: execution.invocation.run_id.clone(),
                     program,
                     args,
-                    cwd: cwd.clone(),
+                    cwd,
                     environment,
                     tty,
                     backend_starts_new_session,
@@ -1006,9 +1000,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             &execution.invocation.run_id,
             session_id,
         );
-        if !declared {
-            check_snapshot = capture_scope().await;
-        }
         if let Some(scope) = check_snapshot {
             output["check_snapshot"] = json!(scope);
         }
