@@ -1,6 +1,7 @@
 use super::context_recovery::{commit_context_recovery, context_recovery_for_run};
 use super::model_retry::ModelStartFailure;
 use super::*;
+use crate::session_context::observed_prefix::PreviousInput;
 
 pub(super) struct ModelRunExecution {
     pub(super) inner: Arc<GenericInner>,
@@ -647,12 +648,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         role: ModelRole::Assistant,
                         content: observation.assistant_content(),
                     };
-                    let next_observed_prefix = context_trace.observed_prefix(
-                        &run_id,
-                        &model_request.request_id,
-                        &observation,
-                        dispatch_budget.max_output_tokens,
-                    );
+                    let next_observed_prefix = context_trace
+                        .observed_prefix(
+                            &run_id,
+                            &model_request.request_id,
+                            &observation,
+                            dispatch_budget.max_output_tokens,
+                        )
+                        .map(|anchor| PreviousInput::from_trace(anchor, &context_trace));
                     if let Err(failure) = commit_model_observation(
                         &inner,
                         &run_id,

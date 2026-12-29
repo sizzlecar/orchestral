@@ -1,6 +1,20 @@
 use super::test_reports::TestHistory;
 use super::*;
-use crate::session_context::observed_prefix::ObservedPrefixAnchor;
+use crate::session_context::observed_prefix::{ObservedPrefixAnchor, PreviousInput};
+
+impl PreviousInput {
+    pub(super) fn from_trace(
+        anchor: ObservedPrefixAnchor,
+        trace: &GenericModelContextTrace,
+    ) -> Self {
+        Self {
+            anchor,
+            included: trace.included_ranges.clone(),
+            budget: trace.input_budget_tokens,
+            history_limit: trace.history_limit,
+        }
+    }
+}
 
 pub(super) fn context_checkpoint(
     inner: &GenericInner,
@@ -24,16 +38,28 @@ pub(super) fn context_checkpoint(
 pub(super) fn observed_prefix_for_run(
     inner: &GenericInner,
     request: &AgentStartRequest,
-) -> Result<Option<ObservedPrefixAnchor>, SessionContextError> {
-    context_checkpoint(inner, request)?
-        .map(|stored| {
-            stored
-                .validate()
-                .map(|projection| projection.observed_prefix)
-        })
-        .transpose()
-        .map(Option::flatten)
-        .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
+) -> Result<Option<PreviousInput>, SessionContextError> {
+    let Some(stored) = context_checkpoint(inner, request)? else {
+        return Ok(None);
+    };
+    let projection = stored
+        .validate()
+        .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
+    Ok(projection.observed_prefix.and_then(|anchor| {
+        stored
+            .records
+            .iter()
+            .rev()
+            .find_map(|record| match &record.payload {
+                GenericCheckpointEvent::ModelAttemptStarted {
+                    request_id,
+                    context,
+                    ..
+                } if *request_id == anchor.source_request_id => Some(context),
+                _ => None,
+            })
+            .map(|trace| PreviousInput::from_trace(anchor, trace))
+    }))
 }
 
 /// Use the Tool count at the replayed boundary. Later actions and prior
@@ -152,6 +178,13 @@ pub(super) async fn replay_started_context(
     let recovery = pending_output_recovery(&stored, round, tool_call_count);
     let tools = RoundTools::new(inner, request, &available, round, tool_call_count, recovery);
     let test_history = TestHistory::from(trace);
+    // Replay can use the recorded selection directly. The full trace and
+    // request digest below must still match, including the prior anchor.
+    let previous = trace
+        .planning
+        .as_ref()
+        .and_then(|p| p.anchor.clone())
+        .map(|anchor| PreviousInput::from_trace(anchor, trace));
     let projection = project_model_context(
         inner,
         request,
@@ -180,10 +213,7 @@ pub(super) async fn replay_started_context(
                     .min(inner.config.reserved_output_tokens),
             ),
             replay_all_history: Some(trace.deferred_ranges.is_empty()),
-            observed_prefix: trace
-                .planning
-                .as_ref()
-                .and_then(|planning| planning.anchor.as_ref()),
+            observed_prefix: previous.as_ref(),
         },
     )
     .await?;

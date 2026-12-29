@@ -420,3 +420,78 @@ async fn cold_history_only_loads_the_checkpoint_when_selection_would_defer_recor
         assert_eq!(loads.swap(0, Ordering::Relaxed), usize::from(!fits));
     }
 }
+
+#[tokio::test]
+async fn ongoing_turn_tries_the_measured_partial_history_before_pinned_only_overflow() {
+    use crate::session_context::tests::{append_input, append_tool_exchange};
+
+    let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+    let engine = AgentSessionContextEngine::new(store.clone(), Arc::new(CountingMeter::default()));
+    let request = || SessionContextRequest {
+        session_id: AgentSessionId::new("session-1"),
+        current_run_id: RunId::new("active"),
+        through_session_seq: None,
+        system_message: None,
+        tools: vec![],
+        history_limit: 16,
+        max_context_tokens: 11_000,
+        reserved_output_tokens: 1_000,
+        config_digest: Digest::sha256("config"),
+        allowed_skill_digests: BTreeMap::new(),
+    };
+    append_input(&store, 1, "old", "omitted".repeat(2000)).await;
+    append_input(&store, 2, "recent", "prior request".into()).await;
+    append_input(&store, 3, "active", "continue".into()).await;
+    append_tool_exchange(&store, 4, "active", 25_000).await;
+    let plan = ContextTokenPolicy::Planning;
+    let first = engine.project_with_policy(request(), plan).await.unwrap();
+    assert_eq!(first.deferred_ranges, [single_range(1)]);
+    let anchor = ObservedPrefixAnchor {
+        run_id: request().current_run_id,
+        config_digest: request().config_digest,
+        source_request_id: ModelRequestId::new("first"),
+        input: engine
+            .planning_trace(&first.messages, &[], None)
+            .unwrap()
+            .unwrap()
+            .input,
+        observed_input_tokens: 4_000,
+    };
+    let wrapped = engine.with_observed_prefix(&anchor.run_id, &anchor.config_digest, Some(&anchor));
+    let previous = PreviousInput {
+        anchor,
+        included: first.included_ranges,
+        budget: first.input_budget_tokens,
+        history_limit: request().history_limit,
+    };
+    append_tool_exchange(&store, 5, "active", 6_000).await;
+    let overflow = |result| {
+        assert!(matches!(
+            result,
+            Err(SessionContextError::ContextOverflow { .. })
+        ))
+    };
+    overflow(wrapped.project_with_policy(request(), plan).await);
+    let project = |req, policy| {
+        wrapped.project_continuing(req, policy, HistorySource::Ordinary, Some(&previous))
+    };
+    let next = project(request(), plan).await.unwrap();
+    assert!(next.messages.starts_with(&first.messages));
+    assert_eq!(next.deferred_ranges, first.deferred_ranges);
+    assert_eq!(next.included_ranges.last(), Some(&single_range(5)));
+    assert_eq!(next.used_input_tokens, size(&next.messages, &[]));
+    assert_eq!(
+        next.context_estimate.unwrap().tokens,
+        4_000 + next.used_input_tokens.div_ceil(3) - first.used_input_tokens.div_ceil(3)
+    );
+
+    overflow(project(request(), ContextTokenPolicy::UpperBound).await);
+    let mut smaller = request();
+    smaller.max_context_tokens -= 100;
+    overflow(project(smaller, plan).await);
+    let mut changed = request();
+    changed.system_message = Some(ModelMessage::text(ModelRole::System, "updated"));
+    overflow(project(changed, plan).await);
+    append_tool_exchange(&store, 6, "active", 18_000).await;
+    overflow(project(request(), plan).await);
+}

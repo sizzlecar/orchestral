@@ -223,6 +223,63 @@ impl AgentSessionContextEngine {
     }
 }
 
+/// Selection from the same Run's last completed request. The existing
+/// checkpoint supplies the ranges. They are hints, never proof of a match.
+#[derive(Debug)]
+pub(crate) struct PreviousInput {
+    pub anchor: ObservedPrefixAnchor,
+    pub included: Vec<SessionSourceRange>,
+    pub budget: u64,
+    pub history_limit: usize,
+}
+
+impl PreviousInput {
+    pub(super) fn candidate(
+        &self,
+        engine: &AgentSessionContextEngine,
+        request: &SessionContextRequest,
+        records: &[AgentSessionRecord],
+        groups: &BTreeMap<u64, MessageGroup>,
+    ) -> Option<(BTreeSet<u64>, MeasuredCandidate)> {
+        let budget = request.max_context_tokens - request.reserved_output_tokens;
+        if self.budget > budget
+            || self.history_limit != request.history_limit
+            || self.anchor.run_id != request.current_run_id
+            || self.anchor.config_digest != request.config_digest
+            || !self.anchor.validate()
+            || !engine.token_meter.supports_observed_prefix_estimation()
+        {
+            return None;
+        }
+        let mut selected = BTreeSet::new();
+        let mut history = 0;
+        for group in groups.values() {
+            if !group.pinned {
+                if !group
+                    .source_ranges
+                    .iter()
+                    .all(|source| self.included.contains(source))
+                {
+                    continue;
+                }
+                history += 1;
+            }
+            selected.insert(group.key);
+        }
+        if history == 0 || history > request.history_limit {
+            return None;
+        }
+        let messages = engine.assemble(records, request, groups, &selected);
+        if !self.anchor.matches(&messages, &request.tools).ok()? {
+            return None;
+        }
+        let cost = engine
+            .selection_cost(&messages, &request.tools, ContextTokenPolicy::Planning)
+            .ok()?;
+        (cost.tokens() <= budget).then_some((selected, MeasuredCandidate { messages, cost }))
+    }
+}
+
 /// A prior observation only changes the historical share, never dispatch
 /// accounting. Replay uses the recorded selection and rechecks the complete
 /// request digest instead of depending on another Run's continued availability.

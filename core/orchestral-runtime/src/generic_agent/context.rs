@@ -1,5 +1,5 @@
 use super::*;
-use crate::session_context::observed_prefix::ObservedPrefixAnchor;
+use crate::session_context::observed_prefix::PreviousInput;
 use std::borrow::Cow;
 
 /// A silent limit during active work permits one fresh decision. A partial
@@ -232,7 +232,7 @@ pub(super) struct ModelContextBudget<'a> {
     pub(super) input_compaction_target_tokens: Option<u64>,
     pub(super) reserved_output_tokens: Option<u64>,
     pub(super) replay_all_history: Option<bool>,
-    pub(super) observed_prefix: Option<&'a ObservedPrefixAnchor>,
+    pub(super) observed_prefix: Option<&'a PreviousInput>,
 }
 
 pub(super) fn backend_context_limit(inner: &GenericInner) -> u64 {
@@ -363,7 +363,7 @@ pub(super) async fn project_model_context(
         .with_observed_prefix(
             &request.run.spec.run_id,
             &inner.config_digest,
-            budget.observed_prefix,
+            budget.observed_prefix.map(|prior| &prior.anchor),
         )
         .with_trailing_system(trailing_system)
         .with_test_reports(budget.empty_test_reports, budget.ambiguous_test_reports);
@@ -422,10 +422,11 @@ pub(super) async fn project_model_context(
             },
         };
         match context_engine
-            .project_with_history(
+            .project_continuing(
                 make_request(reserved_output_tokens, active_input_limit),
                 policy,
                 history,
+                budget.observed_prefix,
             )
             .await
         {
@@ -531,7 +532,7 @@ pub(super) async fn project_model_context(
                     projection.planning = inner.context_engine.planning_trace(
                         &projection.messages,
                         model_definitions,
-                        budget.observed_prefix,
+                        budget.observed_prefix.map(|prior| &prior.anchor),
                     )?;
                     if let Some(notice) = budget.step_notice {
                         inner.context_engine.try_append_notice(

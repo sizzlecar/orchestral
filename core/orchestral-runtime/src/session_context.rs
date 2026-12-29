@@ -280,6 +280,17 @@ impl AgentSessionContextEngine {
         policy: ContextTokenPolicy,
         history: observed_prefix::HistorySource<'_>,
     ) -> Result<SessionContextProjection, SessionContextError> {
+        self.project_continuing(request, policy, history, None)
+            .await
+    }
+
+    pub(crate) async fn project_continuing(
+        &self,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+        history: observed_prefix::HistorySource<'_>,
+        previous: Option<&observed_prefix::PreviousInput>,
+    ) -> Result<SessionContextProjection, SessionContextError> {
         validate_context_request(&request)?;
         let records = self
             .journal
@@ -300,6 +311,16 @@ impl AgentSessionContextEngine {
         let input_budget = request
             .max_context_tokens
             .saturating_sub(request.reserved_output_tokens);
+        // A pinned-only trial drops optional history from the beginning of
+        // the request. That invalidates the observed prefix and can report
+        // overflow even when the complete, unchanged prefix still fits.
+        if policy == ContextTokenPolicy::Planning {
+            if let Some((selected, accepted)) =
+                previous.and_then(|prior| prior.candidate(self, &request, records, &groups))
+            {
+                return self.finish_projection(request, records, &groups, selected, accepted, None);
+            }
+        }
         let mut selected = groups
             .values()
             .filter(|group| group.pinned)
@@ -491,6 +512,26 @@ impl AgentSessionContextEngine {
                 }
             }
         }
+        self.finish_projection(
+            request,
+            records,
+            &groups,
+            selected,
+            accepted,
+            retained_anchor,
+        )
+    }
+
+    fn finish_projection(
+        &self,
+        request: SessionContextRequest,
+        records: &[AgentSessionRecord],
+        groups: &BTreeMap<u64, MessageGroup>,
+        selected: BTreeSet<u64>,
+        accepted: MeasuredCandidate,
+        retained_anchor: Option<u64>,
+    ) -> Result<SessionContextProjection, SessionContextError> {
+        let input_budget = request.max_context_tokens - request.reserved_output_tokens;
         let MeasuredCandidate { messages, cost } = accepted;
         let (used_input_tokens, context_estimate) =
             self.finalize_cost(&messages, &request.tools, cost, input_budget)?;
