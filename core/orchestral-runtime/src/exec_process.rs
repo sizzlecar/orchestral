@@ -705,7 +705,7 @@ impl ProcessSupervisor {
                 .sessions
                 .lock()
                 .map_err(|_| ExecProcessError::Unavailable)?;
-            self.register_record(&key, &session, label)?;
+            self.register_record(&key, &session, label, &sessions)?;
             sessions.insert(key.clone(), session.clone());
         }
         publish_session_event(&self.events, &key, &session, &self.pty);

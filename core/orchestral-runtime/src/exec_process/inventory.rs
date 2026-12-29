@@ -106,6 +106,7 @@ impl ProcessSupervisor {
         key: &SessionKey,
         session: &ManagedSession,
         label: Option<&str>,
+        sessions: &BTreeMap<SessionKey, ManagedSession>,
     ) -> Result<(), ExecProcessError> {
         let streams = match &session.process {
             ManagedProcess::Pipe(p) => Streams::Pipe(p.stdout.clone(), p.stderr.clone()),
@@ -119,11 +120,11 @@ impl ProcessSupervisor {
             .records
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        // Keep identifiers, labels and exit statuses for this Run. Evict
-        // older completed output only, never a pending or undrained stream.
+        // An exited but unobserved background job can precede dozens of
+        // foreground calls. Never discard its first completion receipt.
         let mut retained = 0;
-        for ((owner, _), record) in records.iter_mut().rev() {
-            if owner == &key.0 && record.available() && record.status()?.is_terminal() {
+        for (id, record) in records.iter_mut().rev() {
+            if id.0 == key.0 && record.available() && !sessions.contains_key(id) {
                 retained += 1;
                 if retained > 32 {
                     record.streams = None;

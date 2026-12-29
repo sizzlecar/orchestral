@@ -201,4 +201,53 @@ mod unix {
         assert_eq!(exits, 1);
         manager.close_run(&run).await.unwrap();
     }
+
+    #[tokio::test]
+    async fn completed_history_expires_explicitly_but_never_before_first_collection() {
+        let manager = ProcessSupervisor::new(128).unwrap();
+        let run = RunId::new("retention");
+        let background = manager
+            .spawn(spec(&run, "printf background"))
+            .await
+            .unwrap();
+        let records = manager.process_records(&run, &[background]).unwrap();
+        let timeout = Duration::from_secs(5);
+        tokio::time::timeout(timeout, records[0].wait())
+            .await
+            .unwrap()
+            .unwrap();
+
+        let cancel = CancellationToken::new();
+        // The 34th launch makes the first collected session eligible for
+        // eviction. The older unobserved completion must remain addressable.
+        for _ in 0..34 {
+            let id = manager.spawn(spec(&run, "printf done")).await.unwrap();
+            assert_eq!(
+                manager
+                    .write_and_poll(&run, id, None, timeout, &cancel)
+                    .await
+                    .unwrap()
+                    .exit_code,
+                Some(0)
+            );
+        }
+        let records = manager.process_records(&run, &[]).unwrap();
+        assert_eq!(records.len(), 35);
+        assert_eq!(
+            receipt(&records[0], Some(128)).unwrap()["stdout"],
+            "background"
+        );
+        let expired = receipt(&records[1], Some(128)).unwrap();
+        assert_eq!(expired["exit_code"], 0);
+        assert_eq!(expired["output_expired"], true);
+        assert_eq!(expired["truncated"], true);
+        assert!(expired.get("output_ref").is_none());
+        assert_eq!(
+            receipt(records.last().unwrap(), Some(128)).unwrap()["stdout"],
+            "done"
+        );
+        manager.release_observed_exit(&run, background).await;
+        assert!(manager.snapshot(&run, background).is_err());
+        assert_eq!(manager.close_run(&run).await.unwrap(), 0);
+    }
 }
