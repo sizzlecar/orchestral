@@ -227,7 +227,7 @@ fn legacy_sessions_without_metadata_remain_readable_and_explicitly_resumable() {
     );
 }
 
-fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Command {
+pub(super) fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Command {
     let mut command = resume_without_prompt(workspace, selector);
     command.arg(prompt);
     command

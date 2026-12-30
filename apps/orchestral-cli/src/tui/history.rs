@@ -114,7 +114,7 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
                 }
                 AgentEvent::RunFailed { failure } => entries.push(TranscriptEntry::error(
                     format!("history-failed-{id}"),
-                    format!("Run failed [{}]: {}", failure.code, failure.message),
+                    format!("Run failed: {}", crate::agent::failure_detail(failure)),
                 )),
                 AgentEvent::RunCancelled { reason } => {
                     entries.push(TranscriptEntry::system(format!("Run cancelled: {reason}")))

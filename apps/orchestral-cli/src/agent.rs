@@ -860,15 +860,7 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
         match entry_mode {
             EntryMode::HeadlessPrompt(input) => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
-                run_turn(
-                    &client,
-                    &host.approvals,
-                    1,
-                    input,
-                    local_input_available,
-                    resumed,
-                )
-                .await
+                run_turn(&client, &host, 1, input, local_input_available, resumed).await
             }
             EntryMode::HeadlessPipe => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
@@ -880,15 +872,7 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 if input.trim().is_empty() {
                     bail!("stdin pipe did not contain an Agent prompt")
                 }
-                run_turn(
-                    &client,
-                    &host.approvals,
-                    1,
-                    input,
-                    local_input_available,
-                    resumed,
-                )
-                .await
+                run_turn(&client, &host, 1, input, local_input_available, resumed).await
             }
             EntryMode::Tui => {
                 crate::tui::run_tui(
@@ -2443,7 +2427,7 @@ async fn start_or_continue_turn(
 
 async fn run_turn(
     client: &AgentClient,
-    approval_broker: &Arc<InMemoryHostApprovalBroker>,
+    host: &AgentHost,
     turn: u64,
     input: String,
     allow_replies: bool,
@@ -2452,12 +2436,32 @@ async fn run_turn(
     let (handle, submitted_request) = start_or_continue_turn(client, resumed, input, turn).await?;
     finish_headless_turn(
         client,
-        approval_broker,
+        &host.approvals,
         handle,
         submitted_request,
         allow_replies,
+        matches!(
+            host.session_history,
+            crate::local_sessions::LocalSessionHistory::Directory(_)
+        ),
     )
     .await
+}
+
+/// Shared by headless output, the live TUI and restored history. A model
+/// failure does not roll back earlier tool effects or authorize a replay.
+pub(crate) fn failure_detail(
+    failure: &orchestral_core::agent_protocol::wire::AgentFailure,
+) -> String {
+    let retry = if failure.retryable {
+        " (retryable)"
+    } else {
+        ""
+    };
+    format!(
+        "[{}]{retry}: {}\nUse recorded results. If an action’s outcome is unclear, check what changed before repeating it.",
+        failure.code, failure.message
+    )
 }
 
 async fn finish_headless_turn(
@@ -2466,6 +2470,7 @@ async fn finish_headless_turn(
     handle: orchestral_runtime::AgentRunHandle,
     submitted_request: Option<RequestId>,
     allow_replies: bool,
+    persistent_session: bool,
 ) -> anyhow::Result<()> {
     let run_id = handle.run_id().clone();
     let mut events = handle.subscribe().await.context("subscribe to Agent Run")?;
@@ -2545,16 +2550,21 @@ async fn finish_headless_turn(
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Failed { failure },
         } => {
-            bail!(
-                "Agent Run failed [{}]{}: {}",
-                failure.code,
-                if failure.retryable {
-                    " (retryable)"
-                } else {
-                    ""
-                },
-                failure.message
-            )
+            let detail = failure_detail(failure);
+            if !persistent_session {
+                bail!("Agent Run failed {detail}\nThis session was in memory only.")
+            }
+            let id = client.session_id().as_str();
+            // Session IDs can be supplied by scripts. Only print a runnable
+            // command when the ID is a plain argument on every supported shell.
+            if !id.starts_with('-')
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+            {
+                bail!("Agent Run failed {detail}\nContinue with `orchestral resume {id}` using the same workspace and configuration.")
+            }
+            bail!("Agent Run failed {detail}\nResume session {id:?} in the same workspace.")
         }
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Incomplete { reason },
@@ -2862,7 +2872,7 @@ mod entry_mode_tests {
         let broker = Arc::new(InMemoryHostApprovalBroker::new([7; 32]).unwrap());
         let error = tokio::time::timeout(
             Duration::from_secs(2),
-            finish_headless_turn(&client, &broker, handle, None, false),
+            finish_headless_turn(&client, &broker, handle, None, false, false),
         )
         .await
         .expect("a disconnected provider cannot supply more events")

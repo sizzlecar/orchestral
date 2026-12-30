@@ -185,6 +185,169 @@ fn responses_cli_edits_through_guarded_tools_and_restores_native_history_after_r
 }
 
 #[test]
+fn responses_failure_after_tool_keeps_the_cli_session_resumable() {
+    check_responses_failure_after_tool(false);
+}
+
+#[test]
+fn responses_failure_after_tool_stops_the_tui_and_keeps_the_evidence() {
+    check_responses_failure_after_tool(true);
+}
+
+#[test]
+fn cli_failure_does_not_print_an_unusable_resume_command() {
+    let _guard = local_e2e_guard();
+    for (memory, session, notice) in [
+        (true, "unsaved", "in memory only"),
+        (
+            false,
+            "session with spaces",
+            "Resume session \"session with spaces\"",
+        ),
+    ] {
+        let ws = TestWorkspace::new("failure-resume");
+        if memory {
+            ws.rewrite_config(|value| value["journal"]["backend"] = "memory".into());
+        }
+        let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(|_| reply(vec![], true))]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let first = run_to_completion(
+            local_default_agent_command(&ws, session, "Hello", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(!first.status.success());
+        let stderr = first.stderr_text();
+        assert!(stderr.contains(notice), "{stderr}");
+        assert!(!stderr.contains("orchestral resume"), "{stderr}");
+        assert_eq!(server.join().unwrap().len(), 1);
+    }
+}
+
+fn check_responses_failure_after_tool(tui: bool) {
+    const SESSION: &str = "failed-after-write";
+    const FOLLOW_UP: &str = "Summarize the recorded change.";
+    let _guard = local_e2e_guard();
+    for (event, code, reason) in [
+        (
+            json!({"type":"response.unsupported"}),
+            "model_unsupported",
+            "unsupported Responses event type 'response.unsupported'",
+        ),
+        (
+            json!({"type":"response.completed", "response":{"status":"completed","output":[]}}),
+            "model_protocol",
+            "Responses completed without deliverable text or Tool calls",
+        ),
+    ] {
+        let ws = TestWorkspace::new("failed-after-write");
+        ws.disable_exec();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                reply(
+                    call(
+                        "save",
+                        "file_write",
+                        json!({"path":"saved.txt","mode":"create","content":"saved once"}),
+                    ),
+                    true,
+                )
+            }),
+            Box::new(move |_| sse_response(format!("data: {event}\n\n"))),
+            Box::new(|request| {
+                assert!(request.body["input"].to_string().contains(FOLLOW_UP));
+                reply(text("summary", "RECORDED_CHANGE_VISIBLE"), true)
+            }),
+        ]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let assert_failure = |message: &str| {
+            for expected in [
+                "Run failed",
+                code,
+                reason,
+                "recorded results",
+                "before repeating",
+            ] {
+                assert!(message.contains(expected), "missing {expected}: {message}");
+            }
+        };
+        if tui {
+            let start = || {
+                PtyHarness::spawn_with_size(
+                    local_tui_command(&ws, SESSION, "Save changes."),
+                    130,
+                    30,
+                )
+            };
+            let mut first = start();
+            first.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+            first.send_paste("Save the file.");
+            let screen = first.wait_for_screen(
+                |s| {
+                    s.contains("Run failed")
+                        && s.contains("Continue in this session")
+                        && !s.contains("Working")
+                },
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert_failure(&screen);
+            assert!(!screen.contains("replied"));
+            first.send(&[0x04]);
+            assert!(first.finish(LOCAL_PROCESS_TIMEOUT).status.success());
+            let mut next = start();
+            let history = next.wait_for_screen(
+                |s| s.contains("Run failed") && s.contains("Ask Orchestral"),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert_failure(&history);
+            next.send_paste(FOLLOW_UP);
+            next.wait_for_screen(
+                |s| s.contains("RECORDED_CHANGE_VISIBLE") && s.contains("replied"),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            next.send(&[0x04]);
+            assert!(next.finish(LOCAL_PROCESS_TIMEOUT).status.success());
+        } else {
+            let first = run_to_completion(
+                local_default_agent_command(&ws, SESSION, "Save the file.", true, true),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert!(!first.status.success());
+            assert_failure(&first.stderr_text());
+            assert!(first
+                .stderr_text()
+                .contains("orchestral resume failed-after-write"));
+            let next = run_to_completion(
+                session_history::resume_command(&ws, SESSION, FOLLOW_UP),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert!(next.status.success(), "{}", next.stderr_text());
+            assert_eq!(next.stdout_text().trim(), "RECORDED_CHANGE_VISIBLE");
+        }
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), 3);
+        let saved_result = |request: &CapturedHttpRequest| {
+            let input = request.body["input"].as_array().unwrap();
+            let outputs: Vec<_> = input
+                .iter()
+                .filter(|item| item["type"] == "function_call_output" && item["call_id"] == "save")
+                .collect();
+            assert_eq!(outputs.len(), 1, "{input:?}");
+            let output = tool_content::decode_tool_envelope(outputs[0]["output"].as_str().unwrap());
+            assert_eq!(output["is_error"], false);
+            output
+        };
+        assert_eq!(saved_result(&requests[1]), saved_result(&requests[2]));
+        assert_eq!(run_payload_count(&ws, "run_failed"), 1);
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+        assert_eq!(journal_files(&ws, "effect-").len(), 1);
+        assert_eq!(
+            fs::read_to_string(ws.path("saved.txt")).unwrap(),
+            "saved once"
+        );
+    }
+}
+
+#[test]
 fn responses_tui_sends_large_images_and_restores_only_readable_answers() {
     use base64::{engine::general_purpose::STANDARD, Engine};
 
