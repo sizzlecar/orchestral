@@ -104,11 +104,34 @@ fn external_cwd_filter(path: &Path) -> anyhow::Result<String> {
             _ => absolute.push(component),
         }
     }
+    #[cfg(windows)]
+    let absolute = expand_short_names(absolute);
     absolute
         .into_os_string()
         .into_string()
         .ok()
         .context("session directory is not UTF-8")
+}
+
+// Windows can inherit a cwd containing DOS aliases (e.g. RUNNER~1), while
+// session creation records long names. Expand only the user-supplied filter,
+// never paths read from transcripts. GetLongPathNameW preserves symlinks.
+#[cfg(windows)]
+fn expand_short_names(path: PathBuf) -> PathBuf {
+    use normpath::PathExt;
+
+    // A deleted workspace may still have an existing short-named ancestor.
+    for prefix in path.ancestors() {
+        if !prefix.as_os_str().as_encoded_bytes().contains(&b'~') {
+            break;
+        }
+        if let Ok(expanded) = prefix.expand() {
+            let mut result = expanded.into_owned();
+            result.extend(path.strip_prefix(prefix).unwrap().components());
+            return result;
+        }
+    }
+    path
 }
 
 async fn external_directory() -> anyhow::Result<Arc<AgentDirectory>> {

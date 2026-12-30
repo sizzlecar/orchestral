@@ -291,7 +291,13 @@ fn check_session_browsing(root: &TestRoot, address: SocketAddr, token: &str) {
         ],
     ] {
         let page = browse(&args);
-        assert_eq!(page["sessions"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            page["sessions"].as_array().unwrap().len(),
+            1,
+            "{args:?} from {:?} (canonical: {:?}): {page}",
+            root.path,
+            root.path.canonicalize()
+        );
         assert_eq!(page["sessions"][0]["session_id"], first);
     }
     let page = browse(&[
@@ -374,7 +380,13 @@ fn assert_external_filter(root: &TestRoot, cwd: &std::path::Path, id: &str) {
         String::from_utf8_lossy(&result.stderr)
     );
     let page: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
-    assert_eq!(page["sessions"].as_array().unwrap().len(), 1, "{page}");
+    assert_eq!(
+        page["sessions"].as_array().unwrap().len(),
+        1,
+        "filter {cwd:?} from {:?} (canonical: {:?}): {page}",
+        root.path,
+        root.path.canonicalize()
+    );
     assert_eq!(page["sessions"][0]["session_id"], id);
 }
 
@@ -389,6 +401,21 @@ fn session_browsing_filters_deleted_workspaces() {
     assert_external_filter(&root, &deleted, &id);
     assert_external_filter(&root, std::path::Path::new("./deleted"), &id);
     assert_external_filter(&root, std::path::Path::new("old/../deleted/"), &id);
+    assert!(!deleted.exists());
+}
+
+#[cfg(windows)]
+#[test]
+fn session_browsing_accepts_short_windows_ancestors_of_deleted_workspaces() {
+    use normpath::PathExt;
+
+    let root = TestRoot::new();
+    let long = root.path.join("Project with long name");
+    fs::create_dir(&long).unwrap();
+    let short = long.shorten().unwrap();
+    let deleted = long.canonicalize().unwrap().join("deleted");
+    let id = claude_transcript(&root, &deleted);
+    assert_external_filter(&root, &short.join("deleted"), &id);
     assert!(!deleted.exists());
 }
 
