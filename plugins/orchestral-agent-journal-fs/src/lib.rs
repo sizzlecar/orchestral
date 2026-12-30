@@ -78,7 +78,8 @@ impl FileAgentJournalStore {
         Self::open_with_access(root, JournalAccess::SingleWriter)
     }
 
-    /// Opens a journal for discovery without permission to mutate any trace.
+    /// Opens a journal for discovery without creating the directory or mutating
+    /// any trace. A missing journal reads as empty until a writer creates it.
     pub fn open_read_only(root: impl Into<PathBuf>) -> Result<Self, AgentJournalStoreError> {
         Self::open_with_access(root, JournalAccess::ReadOnly)
     }
@@ -88,13 +89,21 @@ impl FileAgentJournalStore {
         access: JournalAccess,
     ) -> Result<Self, AgentJournalStoreError> {
         let root = root.into();
-        fs::create_dir_all(&root).map_err(unavailable)?;
-        let metadata = fs::metadata(&root).map_err(unavailable)?;
-        if !metadata.is_dir() {
-            return Err(AgentJournalStoreError::Unavailable(format!(
-                "Agent journal root is not a directory: {}",
-                root.display()
-            )));
+        if access != JournalAccess::ReadOnly {
+            fs::create_dir_all(&root).map_err(unavailable)?;
+        }
+        match fs::metadata(&root) {
+            Ok(metadata) if metadata.is_dir() => {}
+            Ok(_) => {
+                return Err(AgentJournalStoreError::Unavailable(format!(
+                    "Agent journal root is not a directory: {}",
+                    root.display()
+                )));
+            }
+            Err(error)
+                if access == JournalAccess::ReadOnly
+                    && error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(unavailable(error)),
         }
         let writer_lease = if access == JournalAccess::SingleWriter {
             let path = root.join(".writer.lock");
@@ -215,8 +224,15 @@ impl FileAgentJournalStore {
     }
 
     fn scan_runs(&self) -> Result<Vec<AgentRunCatalogEntry>, AgentJournalStoreError> {
+        let directory = match fs::read_dir(self.root.as_path()) {
+            Ok(directory) => directory,
+            Err(error) if self.read_only && error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(Vec::new())
+            }
+            Err(error) => return Err(unavailable(error)),
+        };
         let mut entries = Vec::new();
-        for directory_entry in fs::read_dir(self.root.as_path()).map_err(unavailable)? {
+        for directory_entry in directory {
             let directory_entry = directory_entry.map_err(unavailable)?;
             let file_name = directory_entry.file_name();
             let Some(file_name) = file_name.to_str() else {
