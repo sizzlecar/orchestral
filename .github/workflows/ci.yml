@@ -3,9 +3,9 @@ name: CI
 on:
   pull_request:
     branches: ["main", "dev"]
+  # Feature branches already run the full suite on pull_request.
   push:
-    branches:
-      - "**"
+    branches: ["main", "dev"]
   workflow_dispatch:
   workflow_call:
 
@@ -45,7 +45,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-15, windows-2022]
+        # Keep ARM64 on integration branches and releases, off the congested PR path.
+        os:
+          - ubuntu-22.04
+          - ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
+          - windows-2022
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
 
@@ -67,6 +71,10 @@ jobs:
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
+        with:
+          # Restore shared base-branch caches without duplicating them on each PR.
+          # Intel macOS has no matching base-branch cache, so reuse it within the PR.
+          save-if: ${{ github.event_name != 'pull_request' || runner.os == 'macOS' }}
 
       - name: Check core production dependency boundaries
         run: bash scripts/check_workspace.sh
@@ -116,14 +124,11 @@ jobs:
         run: node scripts/installer_smoke.cjs
 
 
-  web-checks:
+  web-build:
     # Dioxus 0.7.9's prebuilt CLI requires glibc 2.39. Release binaries still
     # build on Ubuntu 22.04 so their glibc 2.35 compatibility is preserved.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      NODE_PATH: ${{ github.workspace }}/scripts/node_modules
-      PWA_SMOKE_CHANNEL: chromium
     steps:
       - uses: actions/checkout@v4
       - name: Install repository Rust toolchain and WASM target
@@ -133,6 +138,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: web
+          save-if: ${{ github.event_name != 'pull_request' }}
       - name: Check browser target
         run: cargo check --locked -p orchestral-web --target wasm32-unknown-unknown --features web
       - name: Install pinned Dioxus CLI
@@ -146,16 +152,35 @@ jobs:
           echo "$RUNNER_TEMP/dioxus" >> "$GITHUB_PATH"
       - name: Build embedded PWA
         run: bash scripts/build_web.sh
-      - uses: actions/setup-node@v4
+      - name: Share the same PWA with browser tests and packaging
+        uses: actions/upload-artifact@v4
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: scripts/package-lock.json
+          name: web-dist
+          path: web/orchestral-web/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  web-checks:
+    needs: web-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      # Match scripts/package-lock.json; avoid installing browsers and OS packages at runtime.
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --init --shm-size=1g
+    env:
+      PWA_SMOKE_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discard the checked-in PWA before testing the new bundle
+        run: rm -rf web/orchestral-web/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/orchestral-web/dist
       - name: Install browser test dependencies
         working-directory: scripts
-        run: |
-          npm ci --ignore-scripts
-          npx playwright install --with-deps chromium webkit
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build and test public website
         run: |
           node scripts/build_site.cjs
@@ -178,13 +203,6 @@ jobs:
           PWA_SMOKE_SW=1 PWA_SMOKE_WIDTH=320 node scripts/pwa_browser_smoke.cjs
           PWA_SMOKE_SW=1 PWA_SMOKE_WIDTH=320 node scripts/pwa_image_message_smoke.cjs
           PWA_SMOKE_SW=1 PWA_SMOKE_WIDTH=320 node scripts/pwa_native_input_smoke.cjs
-      - name: Save tested PWA for release packaging
-        uses: actions/upload-artifact@v4
-        with:
-          name: web-dist
-          path: web/orchestral-web/dist/
-          if-no-files-found: error
-          retention-days: 7
 
   package-checks:
     name: Verify crates.io packages
@@ -197,6 +215,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: cargo-packages
+          save-if: ${{ github.event_name != 'pull_request' }}
       - name: Replace workspace PWA with this run's tested bundle
         run: rm -rf web/orchestral-web/dist
       - uses: actions/download-artifact@v4
