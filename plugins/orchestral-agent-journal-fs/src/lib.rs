@@ -438,11 +438,13 @@ impl FileAgentJournalStore {
                 .checkpoint_validation
                 .lock()
                 .map_err(|_| checkpoint_unavailable("checkpoint validation lock poisoned"))?;
-            if bytes.len() > MAX_CACHED_CHECKPOINT_BYTES {
-                *cache = GenericCheckpointValidationCache::default();
-                run.validate()?;
-            } else if matches!(
-                cache.validate(run)?.phase,
+            let projection = if bytes.len() > MAX_CACHED_CHECKPOINT_BYTES {
+                cache.validate_without_growth(run)?
+            } else {
+                cache.validate(run)?
+            };
+            if matches!(
+                projection.phase,
                 orchestral_runtime::GenericCheckpointPhase::Terminal
             ) {
                 *cache = GenericCheckpointValidationCache::default();

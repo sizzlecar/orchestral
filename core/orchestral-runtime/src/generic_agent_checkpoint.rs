@@ -1013,17 +1013,30 @@ impl GenericCheckpointValidationCache {
         &mut self,
         run: &StoredGenericAgentRun,
     ) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
-        // Compare every field, including the payload. A matching event ID,
-        // sequence number or stored digest alone cannot establish integrity.
-        let validated = if run.records.starts_with(&self.records) {
-            self.records.len()
-        } else {
-            0
-        };
+        let validated = self.verified_prefix_len(run);
         let projection = replay_checkpoint(run, validated)?;
         self.records.truncate(validated);
         self.records.extend_from_slice(&run.records[validated..]);
         Ok(projection)
+    }
+
+    /// Keep the existing, bounded prefix when the store cannot retain any
+    /// more records. Changed entries force a full replay, including digests.
+    pub fn validate_without_growth(
+        &self,
+        run: &StoredGenericAgentRun,
+    ) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
+        replay_checkpoint(run, self.verified_prefix_len(run))
+    }
+
+    fn verified_prefix_len(&self, run: &StoredGenericAgentRun) -> usize {
+        // Compare every field, including the payload. A matching event ID,
+        // sequence number or stored digest alone cannot establish integrity.
+        if run.records.starts_with(&self.records) {
+            self.records.len()
+        } else {
+            0
+        }
     }
 }
 
@@ -1766,7 +1779,12 @@ mod tests {
         run.records
             .push(GenericCheckpointRecord::seal(attempt, 2).unwrap());
         RECORD_DIGESTS.with(|count| count.set(0));
+        let bounded = cache.validate_without_growth(&run).unwrap();
+        assert_eq!(RECORD_DIGESTS.with(|count| count.get()), 1);
+        assert_eq!(cache.records.len(), 1);
+        RECORD_DIGESTS.with(|count| count.set(0));
         let projection = cache.validate(&run).unwrap();
+        assert_eq!(projection, bounded);
         assert_eq!(RECORD_DIGESTS.with(|count| count.get()), 1);
         assert_eq!(projection, run.validate().unwrap());
 
@@ -1776,6 +1794,7 @@ mod tests {
         {
             last_response.push_str("changed");
         }
+        assert!(cache.validate_without_growth(&altered).is_err());
         assert!(cache.validate(&altered).is_err());
         assert!(cache.validate(&altered).is_err());
         let mut stale = boundary(&run_id, 1);
