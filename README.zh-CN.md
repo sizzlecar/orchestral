@@ -10,7 +10,7 @@ Orchestral 可以在你的项目里读代码、改文件、跑测试。接入本
 
 ## 安装
 
-**升级到 0.6.0 前**，请先用原程序和原配置完成未结束的任务，备份工作区和会话。0.5.0 无法续接经 0.6.0 写入的内置 Agent 会话。
+**升级前**，先用原程序和配置完成未结束的任务，备份工作区和会话。权限值只支持 `read-only`、`auto` 和 `full-access`。
 
 **macOS 和 Linux**
 
@@ -50,10 +50,12 @@ orchestral --base-url http://127.0.0.1:8000/v1
 
 运行 `orchestral serve --pair` 启动本机网页。用手机访问时，先[配置 HTTPS 并配对](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/web.zh-CN.md)。可在 Orchestral、Codex 和 Claude Code 会话间切换，草稿分别保存。
 
-## 0.6.0 更新
+## 测试与验收
 
-长命令减少重复查询，压缩上下文后保留近期命令的退出码。手机上轻点一次即可切回上个会话。
+Agent 跟踪后台命令和测试结果，输入变化时提醒复查。在脚本或 CI 中独立检查最终代码。
 
-判断测试是否通过时，请核对实际执行的用例数和退出码。无人值守时，可[指定必须通过的检查](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.zh-CN.md)。
+```sh
+orchestral --input-mode none "修复失败的测试" && cargo test
+```
 
-[使用指南](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.zh-CN.md) · [配置示例](https://github.com/sizzlecar/orchestral/blob/main/configs/orchestral.cli.yaml) · [Rust SDK](https://docs.rs/orchestral) · [发行说明](https://github.com/sizzlecar/orchestral/releases/tag/v0.6.0)
+[使用指南](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.zh-CN.md) · [配置示例](https://github.com/sizzlecar/orchestral/blob/main/configs/orchestral.cli.yaml) · [Rust SDK](https://docs.rs/orchestral) · [发行说明](https://github.com/sizzlecar/orchestral/releases/latest)

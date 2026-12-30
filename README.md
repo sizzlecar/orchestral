@@ -10,7 +10,7 @@ Orchestral reads your code, edits files and runs tests in your workspace. Use a 
 
 ## Install
 
-**Upgrading to 0.6.0?** Finish pending tasks with the old binary and configuration. Back up your workspace and sessions. Version 0.5.0 cannot resume built-in agent sessions updated by 0.6.0.
+**Before upgrading**, finish pending work with the original binary and settings. Back up your workspace and sessions. Use `read-only`, `auto` or `full-access` for permissions.
 
 **macOS and Linux**
 
@@ -50,10 +50,12 @@ orchestral --base-url http://127.0.0.1:8000/v1
 
 Run `orchestral serve --pair` to open the web interface locally. For your phone, [configure HTTPS and pair the device](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/web.md). Switch between Orchestral, Codex and Claude Code sessions. Each conversation keeps its own draft.
 
-## What's new in 0.6.0
+## Testing changes
 
-Long commands need fewer status checks. Conversations retain recent exit codes across context compression. On phones, switch back to the previous session with one tap.
+The Agent tracks background commands and flags stale test results. Check the final files independently in scripts or CI.
 
-Check test counts and exit codes before relying on a reply. For unattended tasks, you can [require a specific check](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.md#optional-checks-for-scripts).
+```sh
+orchestral --input-mode none "Fix the failing test" && cargo test
+```
 
-[User guide](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.md) · [Configuration](https://github.com/sizzlecar/orchestral/blob/main/configs/orchestral.cli.yaml) · [Rust SDK](https://docs.rs/orchestral) · [Release notes](https://github.com/sizzlecar/orchestral/releases/tag/v0.6.0)
+[User guide](https://github.com/sizzlecar/orchestral/blob/main/docs/guide/usage.md) · [Configuration](https://github.com/sizzlecar/orchestral/blob/main/configs/orchestral.cli.yaml) · [Rust SDK](https://docs.rs/orchestral) · [Release notes](https://github.com/sizzlecar/orchestral/releases/latest)
