@@ -739,6 +739,26 @@ impl CommandEvidence {
         "verification_unavailable: could not confirm the command's exit status. Inspect existing effects before retrying.".to_owned()
     }
 
+    // Only known Run-owned process IDs can be collected. Missing or ambiguous
+    // launch evidence must still fail closed.
+    pub(super) fn pending_exit_ids(&self) -> Option<String> {
+        if self.lost || self.replay_incomplete || !self.unconfirmed.is_empty()
+            || self.outstanding.is_empty()
+            // Recovery clears live launch records. Numeric IDs alone cannot
+            // establish that an old process is still available to this Run.
+            || !self.outstanding.iter().all(|id| self.pending.contains_key(id))
+        {
+            return None;
+        }
+        Some(
+            self.outstanding
+                .iter()
+                .map(|id| format!("session_id={id}"))
+                .collect::<Vec<_>>()
+                .join(", "),
+        )
+    }
+
     fn verdict(&self) -> Option<String> {
         if let Some(id) = self.outstanding.first() {
             Some(format!(

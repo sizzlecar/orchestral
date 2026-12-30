@@ -152,6 +152,14 @@ impl<'a> RoundTools<'a> {
             && !self.definitions.is_empty()
     }
 
+    pub(super) fn can_collect_exits(&self, inner: &GenericInner) -> bool {
+        self.final_instruction.is_none()
+            && self.definitions.iter().any(|t| t.name == "write_stdin")
+            && inner.tools.as_ref().is_some_and(|tools| {
+                matches!(tools.runtime.resolve_tool_id("write_stdin"), Ok(Some(id)) if id.as_str() == crate::tools::WRITE_STDIN_ID)
+            })
+    }
+
     pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
         history.with_scope(self.budget_notice(history))
     }

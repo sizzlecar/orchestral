@@ -45,12 +45,9 @@ pub(crate) fn history_entries(history: &SessionHistory) -> Vec<TranscriptEntry> 
                     entries.push(TranscriptEntry::assistant(entry_id, model_text(message)));
                     final_recorded = true;
                 }
-                AgentSessionEvent::RunOutputUnverified { message, issue, .. } => {
-                    entries.push(TranscriptEntry::error(
-                        entry_id,
-                        unverified_text(issue, &model_text(message)),
-                    ));
-                }
+                // A withheld draft may be followed by more work in this Run.
+                // Only a terminal partial delivery below makes it user-visible.
+                AgentSessionEvent::RunOutputUnverified { .. } => {}
                 AgentSessionEvent::ToolExchangeCommitted {
                     assistant, tool, ..
                 } => {

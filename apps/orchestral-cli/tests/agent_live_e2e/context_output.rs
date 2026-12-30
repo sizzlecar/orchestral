@@ -1193,6 +1193,155 @@ fn explicit_pipe_eof_drains_the_same_process_with_or_without_final_input() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_keeps_the_original_run_open() {
+    check_pending_steer_reply(true);
+}
+
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_cannot_loop_or_claim_a_pass() {
+    check_pending_steer_reply(false);
+}
+
+#[cfg(unix)]
+fn check_pending_steer_reply(collect: bool) {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("progress-background");
+    let release = ws.path("release");
+    let (ready_tx, ready_rx) = mpsc::channel();
+    let (continue_tx, continue_rx) = mpsc::channel();
+    let mut handlers: Vec<FixtureHttpHandler> = vec![
+        Box::new(|_| {
+            let launch = |name: &str| {
+                json!({
+                    "cmd": format!("echo {name} >> starts; i=0; while [ ! -f release ]; do i=$((i+1)); [ $i -lt 300 ] || exit 9; sleep 0.05; done; echo {name}"),
+                    "session":{"kind":"background","return_after_ms":1}
+                })
+            };
+            session_history::batch_response(&[
+                ("first", "exec_command", launch("first")),
+                ("second", "exec_command", launch("second")),
+            ])
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            ready_tx.send(()).unwrap();
+            continue_rx.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+            openai_tool_response(
+                "observe",
+                "write_stdin",
+                json!({
+                    "action":"wait_all","yield_time_ms":10,
+                    "session_ids":[results[0]["result"]["session_id"], results[1]["result"]["session_id"]]
+                }),
+            )
+        }),
+        Box::new(|request| {
+            assert!(model_request_text(&request.body).contains("Progress so far?"));
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = &results.last().unwrap()["result"]["processes"];
+            assert_eq!(rows[0]["status"], "running", "{rows}");
+            assert_eq!(rows[1]["status"], "running", "{rows}");
+            openai_tool_response("inspect", "exec_command", json!({"cmd":"printf checking"}))
+        }),
+        Box::new(|_| openai_text_response("INTERIM_DRAFT: both checks are running.")),
+        Box::new(move |request| {
+            let text = model_request_text(&request.body);
+            assert!(!text.contains("INTERIM_DRAFT"));
+            let results = model_tool_result_envelopes(&request.body);
+            let ids = [
+                results[0]["result"]["session_id"].as_u64().unwrap(),
+                results[1]["result"]["session_id"].as_u64().unwrap(),
+            ];
+            for id in ids {
+                assert!(text.contains(&format!("session_id={id}")), "{text}");
+            }
+            if !collect {
+                return openai_text_response("SECOND_UNVERIFIED_DRAFT");
+            }
+            fs::write(&release, "").unwrap();
+            openai_tool_response(
+                "finish",
+                "write_stdin",
+                json!({"action":"wait_all","session_ids":ids}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = &results.last().unwrap()["result"]["processes"];
+            assert_eq!(rows[0]["exit_code"], 0, "{rows}");
+            assert_eq!(rows[1]["exit_code"], 0, "{rows}");
+            openai_text_response("BOTH_EXITS_OBSERVED")
+        }),
+    ];
+    if !collect {
+        handlers.pop();
+    }
+    let (endpoint, server) = spawn_fixture_http_server(handlers);
+    ws.configure_local_openai(&endpoint);
+    let mut tui = PtyHarness::spawn_with_size(
+        local_tui_command(&ws, "progress-background", "Follow the user's task."),
+        120,
+        32,
+    );
+    tui.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste("Run both checks.");
+    ready_rx.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+    tui.send_paste("Progress so far?");
+    tui.wait_for_screen(|s| s.contains("Queued 1"), LOCAL_PROCESS_TIMEOUT);
+    continue_tx.send(()).unwrap();
+    let end = tui.wait_for_screen(
+        |s| s.contains("replied") || s.contains("Run incomplete") || s.contains("Run failed"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let expected = if collect {
+        "BOTH_EXITS_OBSERVED"
+    } else {
+        "SECOND_UNVERIFIED_DRAFT"
+    };
+    assert!(end.contains(expected), "{end}");
+    assert_eq!(end.contains("verification_pending"), !collect, "{end}");
+    tui.send_paste("/resume");
+    tui.wait_for_screen(
+        |s| s.contains("Sessions · this workspace"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    tui.send(b"\r");
+    let replay = tui.wait_for_screen(
+        |s| s.contains("Resumed ·") && s.contains(expected),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert_eq!(
+        replay.contains("Verification did not pass"),
+        !collect,
+        "{replay}"
+    );
+    assert!(!replay.contains("INTERIM_DRAFT"));
+    tui.send(&[0x04]);
+    let output = tui.finish(LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.text());
+    assert!(!output.text().contains("INTERIM_DRAFT"));
+    assert_eq!(server.join().unwrap().len(), if collect { 6 } else { 5 });
+    assert_eq!(
+        fs::read_to_string(ws.path("starts"))
+            .unwrap()
+            .lines()
+            .count(),
+        2
+    );
+    assert_eq!(run_payload_count(&ws, "run_started"), 1);
+    assert_eq!(
+        run_payload_count(&ws, "delivery_committed"),
+        usize::from(collect)
+    );
+    assert_eq!(
+        run_payload_count(&ws, "run_incomplete"),
+        usize::from(!collect)
+    );
+}
+
 #[test]
 fn tui_steer_yields_the_running_command_without_restarting_it() {
     let _guard = local_e2e_guard();
