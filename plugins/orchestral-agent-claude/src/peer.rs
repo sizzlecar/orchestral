@@ -21,7 +21,7 @@ use crate::{ClaudeCodeConfig, ClaudeCodeConnector, NativeSession};
 pub(crate) const INPUT_ACTION: &str = "claude.send-to-owner";
 
 #[derive(Serialize, Deserialize)]
-struct Dispatch {
+pub(super) struct Dispatch {
     session_id: AgentSessionId,
     input: AgentSessionTextInput,
     status: Option<String>,
@@ -86,21 +86,44 @@ fn unresolved(dispatch: &Dispatch) -> bool {
     )
 }
 
-/// A durable Host submission remains visible while the native owner is busy.
-/// This records submission, not delivery or execution. Native echoes own the
-/// same client identity and replace this projection once they are observed.
-pub(crate) fn overlay_pending(
+pub(super) enum Receipts {
+    Observe,
+    ReadOnly,
+    Commit,
+}
+
+/// Reconcile durable claims without sending anything. One journal pass per
+/// session covers all unresolved submissions, including claims from older Hosts.
+pub(super) fn pending(
     config: &ClaudeCodeConfig,
-    sessions: &mut BTreeMap<String, AgentSessionDetail>,
-) -> Result<(), AgentConnectorError> {
+    receipts: Receipts,
+) -> Result<Vec<Dispatch>, AgentConnectorError> {
     let mut pending = Vec::new();
+    let mut journals = BTreeMap::new();
     for path in crate::entries(&dispatch_root(config)?)? {
         if path.extension().and_then(|value| value.to_str()) != Some("json") {
             continue;
         }
-        let dispatch: Dispatch = crate::read_json(&path)?;
-        if unresolved(&dispatch) {
+        let mut dispatch: Dispatch = crate::read_json(&path)?;
+        if !unresolved(&dispatch) {
+            continue;
+        }
+        if matches!(receipts, Receipts::Observe) {
             pending.push(dispatch);
+            continue;
+        }
+        let session = dispatch.session_id.as_str();
+        if !journals.contains_key(session) {
+            let mut journal =
+                crate::delivery::JournalConfirmation::new(&config.config_dir, session)?;
+            journal.poll()?;
+            journals.insert(session.to_owned(), journal);
+        }
+        if !journals[session].contains(&dispatch.input.submission_id) {
+            pending.push(dispatch);
+        } else if matches!(receipts, Receipts::Commit) {
+            dispatch.status = Some("delivered".to_owned());
+            save(&path, &dispatch)?;
         }
     }
     pending.sort_by_key(|dispatch| {
@@ -109,6 +132,16 @@ pub(crate) fn overlay_pending(
             dispatch.input.submission_id.clone(),
         )
     });
+    Ok(pending)
+}
+
+/// A durable Host submission remains visible while the native owner is busy.
+/// This records submission, not delivery or execution. Native echoes own the
+/// same client identity and replace this projection once they are observed.
+pub(super) fn overlay_pending(
+    pending: Vec<Dispatch>,
+    sessions: &mut BTreeMap<String, AgentSessionDetail>,
+) {
     for dispatch in pending {
         let Some(detail) = sessions.get_mut(dispatch.session_id.as_str()) else {
             continue;
@@ -138,34 +171,6 @@ pub(crate) fn overlay_pending(
             }],
         });
     }
-    Ok(())
-}
-
-/// Reconcile durable claims without sending anything. One journal pass per
-/// session covers all unresolved submissions, including claims from older Hosts.
-pub(crate) fn reconcile(config: &ClaudeCodeConfig) -> Result<(), AgentConnectorError> {
-    let mut journals = BTreeMap::new();
-    for path in crate::entries(&dispatch_root(config)?)? {
-        if path.extension().and_then(|value| value.to_str()) != Some("json") {
-            continue;
-        }
-        let mut dispatch: Dispatch = crate::read_json(&path)?;
-        if !unresolved(&dispatch) {
-            continue;
-        }
-        let session = dispatch.session_id.as_str();
-        if !journals.contains_key(session) {
-            let mut journal =
-                crate::delivery::JournalConfirmation::new(&config.config_dir, session)?;
-            journal.poll()?;
-            journals.insert(session.to_owned(), journal);
-        }
-        if journals[session].contains(&dispatch.input.submission_id) {
-            dispatch.status = Some("delivered".to_owned());
-            save(&path, &dispatch)?;
-        }
-    }
-    Ok(())
 }
 
 fn unknown() -> AgentConnectorError {
@@ -655,6 +660,7 @@ pub(crate) use unix::PeerInbox;
 mod tests {
     use super::*;
     use crate::ClaudeCodeConfig;
+    use orchestral_core::agent_connector::AgentConnector;
     use std::os::unix::fs::PermissionsExt;
     use std::path::Path;
     use std::process::{Child, Command};
@@ -786,7 +792,6 @@ mod tests {
     }
     #[tokio::test]
     async fn successful_socket_write_is_visible_as_submitted_until_native_confirmation() {
-        use orchestral_core::agent_connector::AgentConnector;
         let (_root, _process, connector, listener, session) = fixture().await;
         let input = AgentSessionTextInput {
             submission_id: uuid::Uuid::new_v4().to_string(),
@@ -799,6 +804,9 @@ mod tests {
         assert_eq!(frame["uuid"], input.submission_id);
         assert_eq!(result.unwrap().details["delivery_status"], "submitted");
         let detail = connector.read_session(&session).await.unwrap();
+        let reader =
+            ClaudeCodeConnector::new(connector.config.clone()).without_discovery_reconciliation();
+        assert_eq!(reader.read_session(&session).await.unwrap(), detail);
         let message = &detail.turns.last().unwrap().activities[0];
         assert_eq!(message.status, AgentSessionActivityStatus::Pending);
         assert_eq!(message.details["clientId"], input.submission_id);
@@ -838,7 +846,10 @@ mod tests {
             Sha256::digest(input.submission_id.as_bytes())
         ));
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        for status in [None, Some("unknown"), Some("held")] {
+        journal_input(&connector.config.config_dir, &session, &input, true);
+        let reader =
+            ClaudeCodeConnector::new(connector.config.clone()).without_discovery_reconciliation();
+        for status in [None, Some("unknown"), Some("held"), Some("submitted")] {
             save(
                 &path,
                 &Dispatch {
@@ -849,8 +860,15 @@ mod tests {
                 },
             )
             .unwrap();
-            journal_input(&connector.config.config_dir, &session, &input, true);
-            reconcile(&connector.config).unwrap();
+            let before = std::fs::read(&path).unwrap();
+            let observed = reader.read_session(&session).await.unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), before);
+            let reconciled = connector.read_session(&session).await.unwrap();
+            assert_eq!(observed, reconciled);
+            assert!(!observed
+                .turns
+                .iter()
+                .any(|turn| turn.status == AgentSessionTurnStatus::Pending));
             let saved: Dispatch = crate::read_json(&path).unwrap();
             assert_eq!(saved.status.as_deref(), Some("delivered"));
         }

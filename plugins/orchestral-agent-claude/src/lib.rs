@@ -61,6 +61,7 @@ pub struct ClaudeCodeConnector {
     provider_state: Arc<Mutex<provider::ProviderState>>,
     peer: tokio::sync::OnceCell<Arc<peer::PeerInbox>>,
     peer_gate: tokio::sync::Mutex<()>,
+    persist_discovery_receipts: bool,
     native_approvals: Arc<approvals::NativeApprovals>,
     #[cfg(unix)]
     approval_bridge: tokio::sync::OnceCell<Arc<approvals::ApprovalBridge>>,
@@ -102,10 +103,18 @@ impl ClaudeCodeConnector {
             provider_state: Arc::default(),
             peer: tokio::sync::OnceCell::new(),
             peer_gate: tokio::sync::Mutex::new(()),
+            persist_discovery_receipts: true,
             native_approvals: Arc::default(),
             #[cfg(unix)]
             approval_bridge: tokio::sync::OnceCell::new(),
         }
+    }
+
+    /// Browse history without committing delivery confirmations. Use this in
+    /// readers that do not own the Host's control journals.
+    pub fn without_discovery_reconciliation(mut self) -> Self {
+        self.persist_discovery_receipts = false;
+        self
     }
 
     fn provider_state(&self) -> MutexGuard<'_, provider::ProviderState> {
@@ -118,12 +127,14 @@ impl ClaudeCodeConnector {
         // Never race a live dispatch claim. Listing after a restart also repairs
         // confirmations which arrived after the original HTTP request ended.
         let gate = self.peer_gate.try_lock().ok();
-        let reconcile = gate.is_some();
+        let receipts = match (self.persist_discovery_receipts, gate.is_some()) {
+            (false, _) => peer::Receipts::ReadOnly,
+            (true, true) => peer::Receipts::Commit,
+            (true, false) => peer::Receipts::Observe,
+        };
         let mut sessions = tokio::task::spawn_blocking(move || {
-            if reconcile {
-                peer::reconcile(&config)?;
-            }
-            scan(&config, &cache, None)
+            let pending = peer::pending(&config, receipts)?;
+            scan_with_pending(&config, &cache, None, pending)
         })
         .await
         .map_err(|error| {
@@ -413,6 +424,17 @@ fn scan(
     cache: &Mutex<BTreeMap<PathBuf, CachedHistory>>,
     session_id: Option<&AgentSessionId>,
 ) -> Result<Vec<AgentSessionDetail>, AgentConnectorError> {
+    // A live subscription already watches the native transcript and receipt files.
+    let pending = peer::pending(config, peer::Receipts::Observe)?;
+    scan_with_pending(config, cache, session_id, pending)
+}
+
+fn scan_with_pending(
+    config: &ClaudeCodeConfig,
+    cache: &Mutex<BTreeMap<PathBuf, CachedHistory>>,
+    session_id: Option<&AgentSessionId>,
+    pending: Vec<peer::Dispatch>,
+) -> Result<Vec<AgentSessionDetail>, AgentConnectorError> {
     let mut sessions = BTreeMap::<String, AgentSessionDetail>::new();
     for path in entries(&config.session_store_dir)? {
         if session_id
@@ -531,7 +553,7 @@ fn scan(
             _ => AgentSessionState::BusyElsewhere,
         };
     }
-    peer::overlay_pending(config, &mut sessions)?;
+    peer::overlay_pending(pending, &mut sessions);
     Ok(sessions.into_values().collect())
 }
 
