@@ -51,19 +51,23 @@ pub(crate) async fn build_agent_directory(
         .join("agent-connectors")
         .join("codex-local")
         .join("session-list-cache.json");
-    let codex = Arc::new(
-        match (artifact_resolver, artifact_blob_store, artifact_publisher) {
-            (Some(resolver), Some(blob_store), Some(publisher)) => {
-                CodexConnector::with_artifact_services(config, resolver, blob_store, publisher)
-            }
-            (Some(resolver), Some(blob_store), None) => {
-                CodexConnector::with_artifact_io(config, resolver, blob_store)
-            }
-            (Some(resolver), None, _) => CodexConnector::with_artifact_resolver(config, resolver),
-            _ => CodexConnector::new(config),
+    let codex = match (artifact_resolver, artifact_blob_store, artifact_publisher) {
+        (Some(resolver), Some(blob_store), Some(publisher)) => {
+            CodexConnector::with_artifact_services(config, resolver, blob_store, publisher)
         }
-        .with_session_list_cache_path(session_list_cache_path),
-    );
+        (Some(resolver), Some(blob_store), None) => {
+            CodexConnector::with_artifact_io(config, resolver, blob_store)
+        }
+        (Some(resolver), None, _) => CodexConnector::with_artifact_resolver(config, resolver),
+        _ => CodexConnector::new(config),
+    };
+    // The browser's durable projection and refresh worker belong to the Host.
+    let codex = Arc::new(match journal_access {
+        AgentJournalAccess::SingleWriter => {
+            codex.with_session_list_cache_path(session_list_cache_path)
+        }
+        AgentJournalAccess::ReadOnly => codex,
+    });
     let journal_root = config_root
         .join("agent-connectors")
         .join("codex-local")
@@ -81,27 +85,29 @@ pub(crate) async fn build_agent_directory(
         .register_with_journal(codex.clone(), codex.clone(), journal)
         .await
         .context("register Codex Agent connector")?;
-    tokio::spawn(async move {
-        let query = AgentSessionListQuery {
-            limit: 25,
-            ..AgentSessionListQuery::default()
-        };
-        loop {
-            codex.wait_for_session_list_refresh().await;
-            // Collapse a burst of page loads or session mutations, then avoid
-            // repeating a scan for a notification queued during the scan that
-            // just completed.
-            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-            if let Err(error) = codex
-                .refresh_session_list_if_stale(query.clone(), std::time::Duration::ZERO)
-                .await
-            {
-                tracing::warn!(%error, "Codex session-list background refresh failed");
+    if matches!(journal_access, AgentJournalAccess::SingleWriter) {
+        tokio::spawn(async move {
+            let query = AgentSessionListQuery {
+                limit: 25,
+                ..AgentSessionListQuery::default()
+            };
+            loop {
+                codex.wait_for_session_list_refresh().await;
+                // Collapse a burst of page loads or session mutations, then avoid
+                // repeating a scan for a notification queued during the scan that
+                // just completed.
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                if let Err(error) = codex
+                    .refresh_session_list_if_stale(query.clone(), std::time::Duration::ZERO)
+                    .await
+                {
+                    tracing::warn!(%error, "Codex session-list background refresh failed");
+                }
             }
-        }
-    });
+        });
+    }
     let claude_root = config_root.join("agent-connectors").join("claude-local");
-    let claude = Arc::new(ClaudeCodeConnector::new(ClaudeCodeConfig {
+    let claude = ClaudeCodeConnector::new(ClaudeCodeConfig {
         executable: resolve_agent_executable(
             "claude",
             std::env::var_os("ORCHESTRAL_CLAUDE_PATH").as_deref(),
@@ -115,7 +121,11 @@ pub(crate) async fn build_agent_directory(
             .unwrap_or_else(|| claude_root.join("native-config")),
         session_store_dir: claude_root.join("sessions"),
         request_timeout: std::time::Duration::from_secs(60),
-    }));
+    });
+    let claude = Arc::new(match journal_access {
+        AgentJournalAccess::SingleWriter => claude,
+        AgentJournalAccess::ReadOnly => claude.without_discovery_reconciliation(),
+    });
     let claude_journal = Arc::new(
         match journal_access {
             AgentJournalAccess::SingleWriter => {

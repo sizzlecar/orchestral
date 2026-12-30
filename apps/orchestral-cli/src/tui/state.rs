@@ -1829,9 +1829,9 @@ mod tests {
             },
         );
         assert_eq!(
-            type_and_submit(&mut state, "/skills list"),
+            type_and_submit(&mut state, "/skills"),
             vec![UiEffect::HostCommand {
-                command: "/skills list".to_owned()
+                command: "/skills".to_owned()
             }]
         );
         assert_eq!(state.phase, UiPhase::Running);

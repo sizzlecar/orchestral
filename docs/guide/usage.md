@@ -27,7 +27,7 @@ On Unix, when the command environment has `python3` without `python` or `nodejs`
 
 Describe the goal directly, for example `orchestral "Fix the failure, run the relevant tests and report the results."` The built-in Agent chooses checks based on the task and project.
 
-By default the Agent delivers its answer without a private model review or a reserved review step. Failed, empty or outdated tests alone do not block delivery. The model can misreport a result. Check which command ran, which cases passed and whether the code changed afterward. For an independent assessment, rerun the relevant checks against the final files. Scripts can [require a specific command](#optional-checks-for-scripts).
+The Agent tracks the commands it runs and can deliver an answer even when tests fail, select no cases or predate edits. Check the final files independently.
 
 #### Command completion
 
@@ -50,33 +50,23 @@ This warning is best effort. The Host checks up to 1 MiB across both output stre
 
 #### Test history
 
-The Agent tracks recognized direct commands, their directory and permissions, and available test names. A built-in edit can make an earlier result stale, even if a background check exits after the edit. Arbitrary writes in shell commands can go undetected. A different test passing leaves the earlier failure unresolved. Rerun the affected checks after the last edit and confirm that the original cases ran.
+The Agent snapshots inputs before recognized tests start. Changes during or after a check
+can prompt a recheck. By default the Host compares file metadata in the working directory.
+A tool call can declare `check_inputs` to include source files, fixtures and shared dependencies
+while excluding unrelated reports. Scans are bounded. Confirm results independently when
+coverage is uncertain. Passing a different test leaves the original failure unresolved.
 
 Follow-ups can carry test markers from the previous terminal checkpoint when the session, configuration and resources match. These markers guide the model’s next decision. Back up sessions and finish interrupted Runs with the original binary and configuration before upgrading. This release changes the recovery contract. Recheck results you depend on when continuing an older session. Historical review requests are never replayed. Older builds may be unable to read checkpoints containing `failed_test_commands` or `fresh_test_commands`.
 
-### Optional checks for scripts
+### Check the final files in a script or CI
 
-Use Orchestral's `--verify` option when a script needs the exit status to depend on a specific command. The model sees that command and the logs record it.
-
-```sh
-orchestral --verify 'cargo test' "Fix the failing test"
-```
-
-With a required check, the built-in Agent buffers answer text until it has the verdict. A successful reply arrives in `OutputCommitted`. A rejected draft stays in the session journal and in the partial delivery on `RunIncomplete`. It never enters the ordinary output stream. Tool progress is still visible.
-
-With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Run in the foreground and omit `session`. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
-
-When every reported Rust suite is empty or skips all selected tests (including in `--quiet` mode), `verification_empty` keeps the Run incomplete even if the command exited 0. Check the package, target, test filter and ignored tests. The built-in Host checks standard libtest text across foreground polls, including archived output, up to 1 MiB of combined output. It requires a complete capture. With `2>&1`, stdout may also include standard right-aligned Cargo progress and recognized compiler warnings before Cargo finishes building and starts the tests. Reports with at least one executed test, other output formats, truncated output and larger captures retain the exit-status check. To require a named test, choose a command that itself fails if the test is missing or skipped. Finish older in-progress Runs using `--verify` with their original version and settings before upgrading.
-
-For Node.js `node --test`, `--verify` also returns `verification_empty` for a complete, uncolored, flat spec or TAP 13 report with zero tests or only skips and passing TODO entries. Individual results must match the totals on a single stream. Additional logs, nested suites and failure diagnostics may prevent recognition. Node.js may report a file as passing when a name filter selects no tests. To require a particular test, have the command check its execution directly.
-
-For pytest, `--verify` returns `verification_empty` when progress and totals agree that every test was skipped or failed as expected. This covers complete, uncolored reports on one stream in common default, `-q` and `-v` formats. The `-qq` option hides the summary, and extra logs can prevent recognition.
-
-To require a passing test body regardless of display format, copy [verify_pytest.py](../../examples/verify_pytest.py) into the project root and run the following in an environment with pytest installed. It runs the suite once, preserves nonzero pytest exit codes and excludes unexpected passes of expected failures (XPASS). To require a specific test, select only that test.
+Run your checks after the Agent finishes. This example returns a failure if either step fails.
 
 ```sh
-orchestral --verify 'python3 -B -m verify_pytest -qq' "Fix the failing test"
+orchestral --input-mode none "Fix the failing test" && cargo test
 ```
+
+When specific cases must run, check their names and counts in CI. A test command can exit successfully with zero tests.
 
 ### Python bytecode cache
 
@@ -299,12 +289,14 @@ orchestral resume --last                         # Most recent session in this w
 orchestral resume --last "Continue verification"  # Headless follow-up; stdin pipes also work
 ```
 
-`sessions list/show` default to the built-in Agent; select external Codex history
-with `--connector codex`. Lists support `--cursor` pagination. Browsing needs no
-model credentials and starts no model, Tool, or recovery execution. Discovery is
-rebuilt from Run/Session journals. Context compaction does not replace the original
-TUI transcript; Tool results have bounded display excerpts, with full records
-available through `sessions show SESSION_ID --json`.
+`sessions` is read-only. Omit `--connector` for built-in history. Use `sessions list --all`
+to include other built-in workspaces. Run `sessions agents` for connector IDs, then use
+`sessions list --connector codex/local` or `sessions show SESSION_ID --connector claude/local`.
+External lists accept `-C` to filter by directory. Create and control external sessions
+through the Host API or web app.
+
+Page through lists with `--cursor`. Browsing starts no model. Compaction preserves the
+original transcript. Use `sessions show SESSION_ID --json` for details.
 
 New Runs record workspace and model provenance. `--last` selects only the current
 workspace; resuming another workspace by ID reports the required `-C`. Provenance
@@ -537,9 +529,7 @@ The Host closes any remaining processes when that Run ends.
 
 An extra model round trip can outweigh the savings on short commands. Run commands that share
 writable state or depend on each other in sequence. Confirm exit code 0 before taking a step that
-requires the previous one to succeed. With `--verify`, wait for all checks to finish, then run the
-required command separately in the foreground. Host permissions, approvals and default waits stay
-the same. Actual overlap depends on the calls the model chooses.
+requires the previous one to succeed. Host permissions, approvals and default waits still apply.
 
 ### Output allowance and execution order
 

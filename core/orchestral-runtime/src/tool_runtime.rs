@@ -750,7 +750,7 @@ pub trait AgentToolRuntime: Send + Sync {
         None
     }
 
-    /// Observe the required command from its committed artifact. A custom
+    /// Observe a command from its committed artifact. A custom
     /// runtime providing only status cannot attest to a complete test report.
     async fn inspect_verification_artifact(
         &self,

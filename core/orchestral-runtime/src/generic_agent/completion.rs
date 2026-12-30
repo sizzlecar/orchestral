@@ -45,7 +45,7 @@ pub(super) fn try_emit_delivery(
             content: vec![Content::text(response.clone())],
         },
     };
-    // A draft rejected by either command guard must not appear as
+    // A draft withheld for an unresolved command must not appear as
     // ordinary output, even briefly or before a queued Steer. The partial
     // delivery and Session journal retain it with the Host verdict.
     let withhold = verification_issue.is_some();

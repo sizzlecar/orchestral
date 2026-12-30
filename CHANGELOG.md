@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0]
+
+### Breaking changes
+
+- Run final checks in a script or CI, for example `orchestral --input-mode none "Fix the failure" && cargo test`. Removed `--verify`, its Python helpers, and the Rust SDK's `CommandVerification` and `GenericAgentConfig.verification`.
+- `sessions` now offers only `agents`, `list` and `show`. Use the Host API or web app to control external sessions. Use full connector IDs such as `codex/local` and omit the connector for built-in history. Unsupported flag combinations now fail.
+- Use `RUST_LOG` for diagnostics. Removed `--verbose`. CLI, TUI and YAML permissions accept only `read-only`, `auto` and `full-access`.
+- Use `/skills`, `/queue clear`, `/goal` and `/loop` for their primary actions. Removed duplicate controls and short goal flags. Finish interrupted runs with the original binary and configuration before upgrading.
+
+### Agent and terminal
+
+- Pending process checks allow independent reads. Track multiple commands, retrieve retained output and spot test inputs that changed during execution.
+- Fix Unicode prompt parsing in `/loop` and relative directory filtering for external sessions.
+
 ## [0.6.0]
 
 ### Coding and sessions

@@ -1324,7 +1324,7 @@ mod context_planning_tests {
             &projection,
             provider.inner.config.history_limit,
             LocalTestReports {
-                empty: budget.empty_test_reports,
+                empty: budget.empty_test_reports.cloned().unwrap_or_default(),
                 ambiguous: budget.ambiguous_test_reports.cloned().unwrap_or_default(),
                 ..Default::default()
             },

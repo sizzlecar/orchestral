@@ -114,7 +114,6 @@ pub struct AgentRunOptions {
     pub model_overrides: ModelOverrides,
     pub session_id: Option<String>,
     pub system_prompt: Option<String>,
-    pub verify: Option<String>,
     pub input: Option<String>,
     pub input_mode: InputMode,
     pub no_mcp: bool,
@@ -371,15 +370,6 @@ async fn build_agent_host_with_journals(
         .context("resolve model capabilities")?;
 
     let mut agent_config = GenericAgentConfig::new(GENERIC_PROVIDER_ID, GENERIC_AGENT_ID);
-    agent_config.verification =
-        options
-            .verify
-            .as_ref()
-            .map(|command| orchestral_runtime::CommandVerification {
-                command: command.clone(),
-                workdir: workspaces.primary.to_string_lossy().into_owned(),
-                allow_default_workdir: workspaces.additional.is_empty(),
-            });
     agent_config.input_requests_enabled =
         config.agent.input_requests_enabled && local_input_available.unwrap_or(true);
     agent_config.model_retry = config.agent.model_retry.clone();

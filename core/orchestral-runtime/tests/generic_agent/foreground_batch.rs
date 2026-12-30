@@ -133,7 +133,7 @@ impl ModelBackend for CommandBatch {
                 );
                 if self.batch == Batch::TwoPolls {
                     call("poll-other", "write_stdin", json!({"session_id":43}));
-                } else if self.batch == Batch::VerifySample {
+                } else if self.batch == Batch::Sample {
                     call(
                         "sample",
                         "write_stdin",
@@ -187,23 +187,13 @@ async fn explicit_background_launch_leaves_the_sibling_in_the_original_batch() {
 }
 
 #[tokio::test]
-async fn host_verification_also_waits_for_the_foreground_exit() {
-    check_batch(Batch::VerifyAppend).await;
+async fn skipped_write_is_not_replayed_automatically_after_exit() {
+    check_batch(Batch::NoResubmit).await;
 }
 
 #[tokio::test]
-async fn skipped_write_does_not_invalidate_a_running_host_check() {
-    check_batch(Batch::VerifyBuild).await;
-}
-
-#[tokio::test]
-async fn resubmitted_write_invalidates_the_host_check_after_poll() {
-    check_batch(Batch::VerifyBuildThenWrite).await;
-}
-
-#[tokio::test]
-async fn live_completion_poll_skips_the_write_and_preserves_host_verification() {
-    check_batch(Batch::VerifyPoll).await;
+async fn live_completion_poll_skips_the_write_until_exit() {
+    check_batch(Batch::PendingPoll).await;
 }
 
 #[tokio::test]
@@ -212,19 +202,17 @@ async fn another_session_can_finish_polling_without_releasing_the_write() {
 }
 
 #[tokio::test]
-async fn sampling_more_output_does_not_release_a_pending_exit_or_invalidate_the_check() {
-    check_batch(Batch::VerifySample).await;
+async fn sampling_more_output_does_not_release_a_pending_exit() {
+    check_batch(Batch::Sample).await;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Batch {
     Foreground,
     Background,
-    VerifyAppend,
-    VerifyBuild,
-    VerifyBuildThenWrite,
-    VerifyPoll,
-    VerifySample,
+    NoResubmit,
+    PendingPoll,
+    Sample,
     TwoPolls,
     Mixed(&'static str),
 }
@@ -233,28 +221,17 @@ impl Batch {
     fn live_poll(self) -> bool {
         matches!(
             self,
-            Self::VerifyPoll | Self::TwoPolls | Self::VerifySample | Self::Mixed(_)
+            Self::PendingPoll | Self::TwoPolls | Self::Sample | Self::Mixed(_)
         )
     }
 
     fn resubmit(self) -> bool {
-        matches!(
-            self,
-            Self::Foreground | Self::VerifyAppend | Self::VerifyBuildThenWrite
-        )
+        self == Self::Foreground
     }
 }
 
 async fn check_batch(batch: Batch) {
     let background = batch == Batch::Background;
-    let check = match batch {
-        Batch::VerifyAppend => Some("echo done >> log"),
-        Batch::VerifyBuild
-        | Batch::VerifyBuildThenWrite
-        | Batch::VerifyPoll
-        | Batch::VerifySample => Some("build"),
-        _ => None,
-    };
     let launch = workspace_exec_command_descriptor(ToolRestriction {
         bounds: ToolPolicyBounds {
             approval: ApprovalPolicy::NotRequired,
@@ -277,12 +254,7 @@ async fn check_batch(batch: Batch) {
         batch,
         requests: Mutex::default(),
     });
-    let mut config = GenericAgentConfig::new("batch-provider", "batch-agent");
-    config.verification = check.map(|command| orchestral_runtime::CommandVerification {
-        command: command.into(),
-        workdir: std::env::current_dir().unwrap().display().to_string(),
-        allow_default_workdir: true,
-    });
+    let config = GenericAgentConfig::new("batch-provider", "batch-agent");
     let provider = InternalGenericAgentProvider::new_with_tools(
         model.clone(),
         config,
@@ -305,7 +277,7 @@ async fn check_batch(batch: Batch) {
     spec.limits.max_tool_calls = Some(match batch {
         Batch::Mixed(_) => 6,
         Batch::TwoPolls => 5,
-        Batch::VerifySample => 4,
+        Batch::Sample => 4,
         _ => 3,
     });
     let execution = controller
@@ -363,28 +335,18 @@ async fn check_batch(batch: Batch) {
     }
     let expected: &[&str] = match batch {
         Batch::TwoPolls => &["launch-other", "launch", "poll-live", "poll-other", "poll"],
-        Batch::VerifySample => &["launch", "poll-live", "sample", "poll"],
-        Batch::VerifyPoll => &["launch", "poll-live", "poll"],
+        Batch::Sample => &["launch", "poll-live", "sample", "poll"],
+        Batch::PendingPoll => &["launch", "poll-live", "poll"],
         Batch::Background => &["launch", "append", "poll"],
-        Batch::VerifyBuild => &["launch", "poll"],
+        Batch::NoResubmit => &["launch", "poll"],
         _ => &["launch", "poll", "resubmit"],
     };
     assert_eq!(*commands.0.lock().unwrap(), expected);
-    if batch == Batch::VerifyBuildThenWrite {
-        assert_eq!(view.state.status(), AgentRunStatus::Incomplete);
-        let events = controller.events(&execution.run_id, 0).await.unwrap();
-        assert!(events.iter().any(|event| matches!(
-            &event.event.payload,
-            AgentEvent::RunIncomplete { reason: IncompleteReason::ProviderEnded { reason }, .. }
-                if reason.starts_with("verification_stale:")
-        )));
-    } else {
-        assert_eq!(view.state.status(), AgentRunStatus::Delivered);
-        assert_eq!(
-            view.delivery.unwrap().usage.unwrap().tool_calls,
-            Some(expected.len() as u64)
-        );
-    }
+    assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+    assert_eq!(
+        view.delivery.unwrap().usage.unwrap().tool_calls,
+        Some(expected.len() as u64)
+    );
     let requests = model.requests.lock().unwrap();
     let extra_round = batch.resubmit() || batch.live_poll();
     assert_eq!(requests.len(), if extra_round { 4 } else { 3 });
@@ -406,10 +368,8 @@ async fn check_batch(batch: Batch) {
     };
     let first = match prefix {
         [("launch", first, false)] if !batch.live_poll() => first,
-        [.., ("poll-live", first, false)] if batch == Batch::VerifyPoll => first,
-        [.., ("poll-live", first, false), ("sample", _, false)] if batch == Batch::VerifySample => {
-            first
-        }
+        [.., ("poll-live", first, false)] if batch == Batch::PendingPoll => first,
+        [.., ("poll-live", first, false), ("sample", _, false)] if batch == Batch::Sample => first,
         [.., ("poll-live", first, false), ("poll-other", other, false)]
             if batch == Batch::TwoPolls =>
         {

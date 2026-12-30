@@ -1,7 +1,6 @@
-//! Evidence for runs without a Host-selected verification command. Account
-//! for every noninteractive session independently of optional test reports.
+//! Track every noninteractive command independently of optional test reports.
 //! Observing a process exit does not establish that the command succeeded.
-use super::process_status::ProcessStatus;
+use super::process_status::{is_stdin_poll, ProcessStatus};
 use super::*;
 use crate::generic_agent_checkpoint::GenericTestSelection;
 use crate::tool_runtime::test_command::inputs::CheckSnapshot;
@@ -797,10 +796,7 @@ impl CommandEvidence {
             return None;
         }
         let mut report = match prior {
-            Some(id) => self
-                .pending
-                .remove(&id)
-                .filter(|_| super::verification::is_stdin_poll(args)),
+            Some(id) => self.pending.remove(&id).filter(|_| is_stdin_poll(args)),
             None if !self.metadata_only => args["cmd"].as_str().map(|cmd| PendingCommand {
                 launch: ModelToolCallId::new(invocation.call_id.as_str()),
                 command: TestCommand {
@@ -830,10 +826,7 @@ impl CommandEvidence {
         };
         // A passive poll can still control serial dispatch after interaction
         // discarded the optional report. Read its guarded wait metadata too.
-        if !required
-            && report.is_none()
-            && !(prior.is_some() && super::verification::is_stdin_poll(args))
-        {
+        if !required && report.is_none() && !(prior.is_some() && is_stdin_poll(args)) {
             return None;
         }
 

@@ -220,6 +220,29 @@ mod tests {
             .contains("Scheduled loop-1")
             && notice.contains("every 5m")));
 
+        let session = AgentSessionId::new("session-loop");
+        let deadline = schedules.next_deadline(&session);
+        for command in [
+            "/loop list",
+            "/loop stop 1",
+            "/loop trigger 1",
+            "/loop delete all",
+        ] {
+            let rejected = route_effect(
+                &UiEffect::HostCommand {
+                    command: command.to_owned(),
+                },
+                &schedules,
+                &mut state,
+            )
+            .unwrap();
+            assert!(rejected.is_empty());
+            assert!(state.ui_notice.as_deref().unwrap().contains("Usage: /loop"));
+            assert!(state.menu.is_none());
+            assert_eq!(schedules.count(&session), 1);
+            assert_eq!(schedules.next_deadline(&session), deadline);
+        }
+
         // 2. Open the `/loop` menu
         update(&mut state, UiMsg::InsertText("/loop".to_owned()));
         let effects = update(&mut state, UiMsg::Submit);

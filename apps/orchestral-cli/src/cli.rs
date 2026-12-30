@@ -25,9 +25,6 @@ pub struct Cli {
     /// Read this YAML file instead of looking in the workspace.
     #[arg(id = "root_config", long = "config", value_name = "PATH")]
     config: Option<PathBuf>,
-    /// Show diagnostic logs on stderr.
-    #[arg(long, global = true)]
-    verbose: bool,
     #[command(flatten)]
     local: LocalOptions,
     /// Assign a session ID for scripts. Use resume to reopen a conversation.
@@ -120,19 +117,9 @@ struct AgentOptions {
 struct LocalOptions {
     #[command(flatten)]
     agent: AgentOptions,
-    /// Require this command to exit 0 after changes. The model sees the command.
-    #[arg(long, value_name = "COMMAND", help_heading = "Task", value_parser = nonempty_command)]
-    verify: Option<String>,
     /// Control follow-up questions and headless approval replies on stdin.
     #[arg(long, value_enum, help_heading = "Task")]
     input_mode: Option<InputMode>,
-}
-
-fn nonempty_command(raw: &str) -> Result<String, String> {
-    if raw.trim().is_empty() {
-        return Err("supply a nonempty verification command".into());
-    }
-    Ok(raw.to_owned())
 }
 
 #[derive(Debug, Subcommand)]
@@ -158,7 +145,7 @@ enum CliCommand {
         #[command(flatten)]
         local: LocalOptions,
     },
-    /// Discover and control sessions owned by installed Agents.
+    /// Browse built-in and external Agent sessions.
     Sessions {
         #[command(flatten)]
         project: ProjectOptions,
@@ -229,7 +216,6 @@ impl LocalOptions {
             model_overrides,
             session_id: None,
             system_prompt: agent.system_prompt,
-            verify: self.verify,
             input: None,
             input_mode: self.input_mode.unwrap_or_default(),
             no_mcp: agent.no_mcp,
@@ -278,7 +264,6 @@ impl Cli {
         );
         let config = self.config.or_else(|| file.cloned());
         let cwd = self.cwd.or_else(|| directory.cloned());
-        ensure_log_filter(self.verbose);
         install_tracing_subscriber();
         match self.command {
             Some(CliCommand::Doctor {
@@ -328,17 +313,15 @@ impl Cli {
     }
 }
 
-fn ensure_log_filter(verbose: bool) {
-    if !verbose && env::var("RUST_LOG").is_err() {
-        env::set_var("RUST_LOG", "info");
-    }
-}
-
 fn install_tracing_subscriber() {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|error| {
-        eprintln!("Invalid RUST_LOG filter ({error}); falling back to info");
-        EnvFilter::new("info")
-    });
+    let filter = env::var("RUST_LOG")
+        .map(|value| {
+            EnvFilter::try_new(value).unwrap_or_else(|error| {
+                eprintln!("Invalid RUST_LOG filter ({error}); falling back to info");
+                EnvFilter::new("info")
+            })
+        })
+        .unwrap_or_else(|_| EnvFilter::new("info"));
     // Embedders and tests may already own the global subscriber. In that case
     // retaining their subscriber is safer than failing the command at startup.
     let _ = tracing_subscriber::fmt()
@@ -460,12 +443,76 @@ mod tests {
                 "{args:?}"
             );
         }
-        let parsed =
-            Cli::try_parse_from(["orchestral", "resume", "--last", "--verify", "make test"])
-                .unwrap();
-        assert!(
-            matches!(parsed.command, Some(super::CliCommand::Resume { local, .. }) if local.verify.as_deref() == Some("make test"))
-        );
+    }
+
+    #[test]
+    fn retired_syntax_is_rejected_before_dispatch_and_absent_from_help() {
+        let mut root = Cli::command();
+        root.build();
+        fn check_help(cmd: &mut clap::Command) {
+            let help = cmd.render_long_help().to_string();
+            for flag in ["--verify", "--verbose"] {
+                assert!(!help.contains(flag), "{}: {flag}", cmd.get_name());
+            }
+            for child in cmd.get_subcommands_mut() {
+                check_help(child);
+            }
+        }
+        check_help(&mut root);
+        let sessions = root.find_subcommand_mut("sessions").unwrap();
+        let help = sessions.render_long_help().to_string();
+        for verb in ["create", "send", "steer", "cancel", "recover", "action"] {
+            assert!(!help
+                .lines()
+                .any(|line| line.split_whitespace().next() == Some(verb)));
+            let err = Cli::try_parse_from(["orchestral", "sessions", verb]).unwrap_err();
+            assert_eq!(
+                err.kind(),
+                clap::error::ErrorKind::InvalidSubcommand,
+                "{verb}"
+            );
+        }
+        for flag in ["--title", "--run-id", "--reason", "--arguments"] {
+            assert!(!help.contains(flag));
+            assert!(Cli::try_parse_from(["orchestral", "sessions", "list", flag, "x"]).is_err());
+        }
+        for retired in [
+            vec!["--verify", "cargo test", "task"],
+            vec!["resume", "--last", "--verify", "cargo test"],
+            vec!["--verbose", "task"],
+            vec!["mcp", "list", "--json", "--verbose"],
+        ] {
+            let err =
+                Cli::try_parse_from(std::iter::once("orchestral").chain(retired)).unwrap_err();
+            assert_eq!(err.kind(), clap::error::ErrorKind::UnknownArgument);
+        }
+    }
+
+    #[test]
+    fn permission_aliases_cannot_grant_access() {
+        for alias in [
+            "readonly",
+            "read_only",
+            "default",
+            "workspace-write",
+            "workspace_write",
+            "full",
+            "full_access",
+            "danger-full-access",
+            "danger_full_access",
+        ] {
+            for args in [
+                vec!["--permissions", alias, "inspect"],
+                vec!["resume", "--last", "--permissions", alias],
+                vec!["serve", "--permissions", alias],
+            ] {
+                assert!(
+                    Cli::try_parse_from(std::iter::once("orchestral").chain(args.iter().copied()))
+                        .is_err(),
+                    "{args:?}"
+                );
+            }
+        }
     }
 
     #[test]

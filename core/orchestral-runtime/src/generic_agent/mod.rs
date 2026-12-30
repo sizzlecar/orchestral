@@ -180,8 +180,6 @@ pub struct GenericAgentConfig {
     pub context_recovery: ContextRecoveryPolicy,
     pub stream_buffer: usize,
     pub continuation: ContinuationPolicy,
-    /// Optional Host requirement for a successful, current-Run command before delivery.
-    pub verification: Option<CommandVerification>,
     pub history_limit: usize,
     /// Optional soft input working set. None derives it from the effective
     /// model input capacity. Soft compaction preserves the recent tool window.
@@ -258,7 +256,6 @@ impl GenericAgentConfig {
                 "exit polls for all live checks. Repeat only for those still running. ",
                 "Keep single, short, dependent or conflicting commands in the foreground with cmd alone. ",
                 "Confirm success before dependent steps. ",
-                "Run required Host verification last in the foreground. ",
                 "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
                 "When choosing tests for a fix, prefer one that would fail on the reported behavior. ",
                 "Reuse that check after the fix and check callers when local tests miss it. ",
@@ -277,7 +274,6 @@ impl GenericAgentConfig {
             model_retry: ModelRetryPolicy::default(),
             context_recovery: ContextRecoveryPolicy::default(),
             continuation: ContinuationPolicy::default(),
-            verification: None,
             history_limit: 128,
             compaction_working_set_tokens: None,
             max_context_tokens: 128 * 1024,
@@ -548,8 +544,6 @@ mod subscription;
 use state_flow::*;
 mod test_reports;
 pub use test_reports::{EMPTY_TEST_REPORT_NOTICE, UNCONFIRMED_TEST_REPORT_NOTICE};
-mod verification;
-pub use verification::CommandVerification;
 mod completion;
 use completion::*;
 mod setup;

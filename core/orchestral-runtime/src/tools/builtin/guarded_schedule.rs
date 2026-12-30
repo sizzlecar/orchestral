@@ -599,59 +599,56 @@ fn parse_duration_tokens(input: &str) -> Result<Duration, String> {
 /// Parses a `/loop` slash command into a [`ParsedLoopCommand`].
 ///
 /// Supported forms:
-/// - `/loop` or `/loop list` -> [`ParsedLoopCommand::List`]
-/// - `/loop clear` / `/loop stop all` -> [`ParsedLoopCommand::ClearAll`]
-/// - `/loop delete <id>` / `/loop cancel <id>` / `/loop stop <id>` / `/loop rm <id>` -> [`ParsedLoopCommand::Delete`]
-/// - `/loop run <id>` / `/loop trigger <id>` -> [`ParsedLoopCommand::RunNow`]
+/// - `/loop` -> [`ParsedLoopCommand::List`]
+/// - `/loop clear` -> [`ParsedLoopCommand::ClearAll`]
+/// - `/loop delete <id>` -> [`ParsedLoopCommand::Delete`]
+/// - `/loop run <id>` -> [`ParsedLoopCommand::RunNow`]
 /// - `/loop 5m <prompt>` / `/loop every 5m <prompt>` -> recurring [`ParsedLoopCommand::Create`]
 /// - `/loop in 10m <prompt>` / `/loop once 10m <prompt>` -> one-shot [`ParsedLoopCommand::Create`]
 /// - `/loop <prompt> every 5m` -> recurring [`ParsedLoopCommand::Create`]
 /// - `/loop <prompt>` -> recurring [`ParsedLoopCommand::Create`] with default 10m interval
 pub fn parse_loop_command(command: &str) -> Result<ParsedLoopCommand, String> {
+    const USAGE: &str =
+        "Usage: /loop | /loop run <id> | /loop delete <id> | /loop clear | /loop [interval] <prompt>";
     let trimmed = command.trim();
-    let rest = if let Some(after) = trimmed.strip_prefix("/loop") {
-        after.trim()
-    } else {
-        trimmed
-    };
-    if rest.is_empty()
-        || rest.eq_ignore_ascii_case("list")
-        || rest.eq_ignore_ascii_case("ls")
-        || rest.eq_ignore_ascii_case("status")
-    {
+    let rest = trimmed.strip_prefix("/loop").unwrap_or(trimmed).trim();
+    let mut words = rest.split_whitespace();
+    let Some(action) = words.next() else {
         return Ok(ParsedLoopCommand::List);
-    }
-    if rest.eq_ignore_ascii_case("clear")
-        || rest.eq_ignore_ascii_case("stop all")
-        || rest.eq_ignore_ascii_case("cancel all")
-        || rest.eq_ignore_ascii_case("delete all")
-    {
-        return Ok(ParsedLoopCommand::ClearAll);
-    }
-    for prefix in ["delete ", "cancel ", "stop ", "rm ", "remove "] {
-        if rest.len() > prefix.len() && rest[..prefix.len()].eq_ignore_ascii_case(prefix) {
-            let target = rest[prefix.len()..].trim();
-            if target.eq_ignore_ascii_case("all") {
-                return Ok(ParsedLoopCommand::ClearAll);
+    };
+    let action = action.to_ascii_lowercase();
+    // Match whole controls before free-form scheduling. A removed command
+    // must never create a recurring task or clear existing timers.
+    match (action.as_str(), words.next(), words.next()) {
+        ("clear", None, _) => return Ok(ParsedLoopCommand::ClearAll),
+        ("list" | "ls" | "status", None, _)
+        | ("trigger" | "cancel" | "stop" | "rm" | "remove", _, None)
+        | ("delete" | "run", None, _) => return Err(USAGE.to_owned()),
+        ("delete" | "run" | "trigger" | "cancel" | "stop" | "rm" | "remove", Some(id), Some(_)) => {
+            // Don't schedule a malformed control like "stop #2 now". Keep
+            // ordinary prompts such as "run all tests every 10m".
+            let id = id.trim_start_matches('#').to_ascii_lowercase();
+            if id
+                .strip_prefix("loop-")
+                .unwrap_or(&id)
+                .parse::<u64>()
+                .is_ok()
+            {
+                return Err(USAGE.to_owned());
             }
-            if target.is_empty() {
-                return Err("missing scheduled task ID to cancel".to_owned());
+        }
+        ("delete" | "run", Some(id), None) => {
+            if id.eq_ignore_ascii_case("all") {
+                return Err(USAGE.to_owned());
             }
-            return Ok(ParsedLoopCommand::Delete {
-                id: target.to_owned(),
+            let id = id.to_owned();
+            return Ok(if action == "delete" {
+                ParsedLoopCommand::Delete { id }
+            } else {
+                ParsedLoopCommand::RunNow { id }
             });
         }
-    }
-    for prefix in ["run ", "trigger "] {
-        if rest.len() > prefix.len() && rest[..prefix.len()].eq_ignore_ascii_case(prefix) {
-            let target = rest[prefix.len()..].trim();
-            if target.is_empty() {
-                return Err("missing scheduled task ID to run".to_owned());
-            }
-            return Ok(ParsedLoopCommand::RunNow {
-                id: target.to_owned(),
-            });
-        }
+        _ => {}
     }
 
     // Check explicit leading keyword: `once in ...`, `once ...`, `in ...`, `every ...`
@@ -661,8 +658,10 @@ pub fn parse_loop_command(command: &str) -> Result<ParsedLoopCommand, String> {
         ("in ", false),
         ("every ", true),
     ] {
-        if rest.len() >= prefix.len() && rest[..prefix.len()].eq_ignore_ascii_case(prefix) {
-            let after_prefix = rest[prefix.len()..].trim();
+        if let Some((_, after_prefix)) = rest
+            .split_at_checked(prefix.len())
+            .filter(|(head, _)| head.eq_ignore_ascii_case(prefix))
+        {
             if let Some((interval, prompt)) = split_leading_duration(after_prefix)? {
                 let prompt = prompt.trim();
                 if prompt.is_empty() {
@@ -759,7 +758,8 @@ fn split_leading_duration(input: &str) -> Result<Option<(Duration, &str)>, Strin
 }
 
 fn split_trailing_duration(input: &str) -> Result<Option<(&str, Duration, bool)>, String> {
-    let lower = input.to_lowercase();
+    // Match ASCII keywords without changing byte offsets in Unicode prompts.
+    let lower = input.to_ascii_lowercase();
     for (marker, recurring) in [(" every ", true), (" once in ", false), (" in ", false)] {
         if let Some(pos) = lower.rfind(marker) {
             let prompt = &input[..pos];
@@ -1300,10 +1300,6 @@ mod tests {
             ParsedLoopCommand::List
         );
         assert_eq!(
-            parse_loop_command("/loop list").unwrap(),
-            ParsedLoopCommand::List
-        );
-        assert_eq!(
             parse_loop_command("/loop clear").unwrap(),
             ParsedLoopCommand::ClearAll
         );
@@ -1357,6 +1353,60 @@ mod tests {
                 recurring: true,
             }
         );
+    }
+
+    #[test]
+    fn removed_loop_controls_cannot_create_or_modify_timers() {
+        for input in [
+            "list",
+            "LS",
+            "status",
+            "trigger loop-1",
+            "cancel 1",
+            "stop #1",
+            "stop #2 now",
+            "run loop-3 now",
+            "delete 1 2",
+            "rm 2",
+            "remove loop-2",
+            "delete all",
+            "CANCEL ALL",
+            "stop all",
+            "rm all",
+            "remove  all",
+            "trigger all",
+            "delete",
+            "run",
+        ] {
+            assert!(
+                parse_loop_command(&format!("/loop {input}"))
+                    .unwrap_err()
+                    .contains("Usage: /loop"),
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn loop_prompts_preserve_unicode_and_natural_language() {
+        for (input, prompt, minutes) in [
+            ("检查构建", "检查构建", 10),
+            ("5m 检查构建", "检查构建", 5),
+            ("每次检查部署 every 5分钟", "每次检查部署", 5),
+            ("İstanbul every 2m", "İstanbul", 2),
+            ("list open issues", "list open issues", 10),
+            ("run tests every 10m", "run tests", 10),
+            ("run all tests every 10m", "run all tests", 10),
+        ] {
+            assert_eq!(
+                parse_loop_command(&format!("/loop {input}")).unwrap(),
+                ParsedLoopCommand::Create {
+                    prompt: prompt.to_owned(),
+                    interval: Duration::from_secs(minutes * 60),
+                    recurring: true
+                }
+            );
+        }
     }
 
     #[test]

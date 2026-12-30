@@ -157,21 +157,16 @@ impl SkillManager {
     }
 
     pub(crate) fn execute_tui(&self, arguments: &str) -> anyhow::Result<String> {
+        const USAGE: &str = "Usage: /skills [enable <name>|disable <name>]";
         let arguments = arguments.trim();
-        if arguments.is_empty() || arguments.eq_ignore_ascii_case("list") {
+        if arguments.is_empty() {
             return self.render_list();
         }
-        let (operation, selector) = arguments
-            .split_once(char::is_whitespace)
-            .map(|(operation, selector)| (operation, selector.trim()))
-            .context("usage: /skills [list|enable <name>|disable <name>]")?;
-        if selector.is_empty() {
-            bail!("usage: /skills [list|enable <name>|disable <name>]");
-        }
+        let (operation, selector) = arguments.split_once(char::is_whitespace).context(USAGE)?;
         let enabled = match operation.to_ascii_lowercase().as_str() {
             "enable" => true,
             "disable" => false,
-            _ => bail!("usage: /skills [list|enable <name>|disable <name>]"),
+            _ => bail!(USAGE),
         };
         let status = self.set_enabled(selector, enabled)?;
         Ok(format!(
@@ -415,10 +410,17 @@ mod tests {
             Some(&runtime),
         );
 
+        for arguments in ["list", " LIST ", "list demo", "disable"] {
+            let error = manager.execute_tui(arguments).unwrap_err();
+            assert!(error.to_string().contains("Usage: /skills"));
+            assert!(!manager.preferences_path.exists());
+        }
         let output = manager.execute_tui("disable demo").unwrap();
 
         assert!(output.contains("Skill 'demo' disabled"));
         assert!(!manager.statuses().unwrap()[0].enabled);
+        manager.execute_tui("enable demo").unwrap();
+        assert!(manager.statuses().unwrap()[0].enabled);
         let _ = fs::remove_dir_all(root);
     }
 }

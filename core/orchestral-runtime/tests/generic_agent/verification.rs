@@ -1,5 +1,7 @@
 use super::*;
-use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerification};
+use orchestral_runtime::{
+    generic_agent::EMPTY_TEST_REPORT_NOTICE, tools::workspace_exec_command_descriptor,
+};
 
 struct VerificationModel {
     starts: AtomicUsize,
@@ -78,16 +80,14 @@ impl ModelBackend for VerificationModel {
 }
 
 #[tokio::test(start_paused = true)]
-async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
+async fn ordinary_delivery_streams_finished_checks_and_withholds_only_unsettled_commands() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    for (explicit, exit, stdout, report, expected_issue) in [
-        (true, 7, "", "passed.", Some("verification_failed:")),
-        (true, 0, empty, "passed.", Some("verification_empty:")),
-        (true, 0, passed, "passed.", None),
-        (false, 7, "", "failed.", None),
-        (false, 0, empty, "did not run.", None),
-        (false, 0, passed, "passed.", None),
+    for (exit, stdout, report) in [
+        (None, "", "passed."),
+        (Some(7), "", "failed."),
+        (Some(0), empty, "did not run."),
+        (Some(0), passed, "passed."),
     ] {
         // Use the real command contract and effect journal without launching a shell.
         let descriptor = workspace_exec_command_descriptor(ToolRestriction {
@@ -111,25 +111,25 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             )
             .unwrap(),
         );
+        let mut output = json!({
+            "alive":exit.is_none(), "stdout":stdout, "stderr":"",
+            "wall_time_seconds":0.01, "truncated":false,
+            "dropped_bytes":0, "sandbox_backend":"fixture"
+        });
+        if let Some(code) = exit {
+            output["exit_code"] = json!(code);
+        } else {
+            output["session_id"] = json!(42);
+        }
         let tool = Arc::new(ScriptedOutcomeTool {
             calls: AtomicUsize::new(0),
             delay_ms: 0,
             outcome: ToolOutcome::Completed {
-                output: json!({
-                    "alive":false, "exit_code":exit, "stdout":stdout, "stderr":"",
-                    "wall_time_seconds":0.01, "truncated":false,
-                    "dropped_bytes":0, "sandbox_backend":"fixture"
-                })
-                .into(),
+                output: output.into(),
             },
         });
         runtime.register(descriptor, tool.clone()).unwrap();
-        let mut config = GenericAgentConfig::new("verified-provider", "verified-agent");
-        config.verification = explicit.then(|| CommandVerification {
-            command: "cargo test".into(),
-            workdir: std::env::current_dir().unwrap().display().to_string(),
-            allow_default_workdir: true,
-        });
+        let config = GenericAgentConfig::new("verified-provider", "verified-agent");
         let backend = Arc::new(VerificationModel {
             starts: AtomicUsize::new(0),
             report,
@@ -180,7 +180,9 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                         reason: IncompleteReason::ProviderEnded { reason },
                         partial_delivery: Some(partial),
                     } => {
-                        assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
+                        assert!(exit.is_none());
+                        assert!(reason.starts_with("verification_pending:"), "{reason}");
+                        assert!(reason.contains("session_id=42"), "{reason}");
                         let records = sessions.load_session(&session).await.unwrap();
                         assert!(records.iter().any(|record| matches!(
                             &record.payload,
@@ -195,7 +197,12 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                         break;
                     }
                     AgentEvent::DeliveryCommitted { delivery } => {
-                        assert!(expected_issue.is_none());
+                        assert!(exit.is_some());
+                        if stdout == empty {
+                            assert_eq!(delivery.unresolved_issues, [EMPTY_TEST_REPORT_NOTICE]);
+                        } else {
+                            assert!(delivery.unresolved_issues.is_empty());
+                        }
                         let usage = delivery.usage.unwrap();
                         assert_eq!(usage.input_tokens, Some(22));
                         assert_eq!(usage.output_tokens, Some(8));
@@ -210,11 +217,8 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
             }
         }
         assert_eq!(backend.starts.load(Ordering::SeqCst), 2);
-        if explicit {
-            assert!(
-                deltas.is_empty(),
-                "required verification must hold the reply"
-            );
+        if exit.is_none() {
+            assert!(deltas.is_empty(), "a pending process must hold the reply");
         } else {
             assert_eq!(deltas, [Content::text("Tests "), Content::text(report)]);
         }

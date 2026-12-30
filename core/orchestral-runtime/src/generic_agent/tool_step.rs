@@ -1,10 +1,10 @@
-use super::process_status::ProcessStatus;
+use super::process_status::{completion_poll, is_stdin_poll, ProcessStatus};
 use super::*;
 use crate::tools::{CommandLaunch, EXEC_COMMAND_ID, WRITE_STDIN_ID};
 
 pub(super) struct ToolBatchRequest<'a> {
     pub(super) skipped: BTreeSet<ToolCallId>,
-    pub(super) reports: Option<&'a mut test_reports::CommandEvidence>,
+    pub(super) reports: &'a mut test_reports::CommandEvidence,
     pub(super) inner: Arc<GenericInner>,
     pub(super) request: AgentStartRequest,
     pub(super) user_message: ModelMessage,
@@ -126,7 +126,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     };
     let ToolBatchRequest {
         skipped,
-        mut reports,
+        reports,
         inner,
         request,
         user_message,
@@ -214,7 +214,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             };
             let poll = id.as_str() == WRITE_STDIN_ID
                 && call.name == "write_stdin"
-                && verification::is_stdin_poll(&arguments);
+                && is_stdin_poll(&arguments);
             if !poll && !tools.runtime.observation_only(&call.name) {
                 break;
             }
@@ -718,7 +718,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
                 let proceed = tokio::select! {
                     biased;
                     proceed = observe_outcome(
-                        reports.as_deref_mut(), tools.runtime.as_ref(),
+                        reports, tools.runtime.as_ref(),
                         &invocation, &outcome, serial_suffix, &mut waiting,
                     ) => proceed,
                     _ = cancellation.cancelled() => false,
@@ -821,7 +821,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
 // process exits. Serial siblings must not see partial work in that case.
 // Host-approved parallel inspections have already dispatched and must drain.
 async fn observe_outcome(
-    reports: Option<&mut test_reports::CommandEvidence>,
+    reports: &mut test_reports::CommandEvidence,
     runtime: &dyn AgentToolRuntime,
     invocation: &ToolInvocation,
     outcome: &ToolOutcome,
@@ -836,20 +836,8 @@ async fn observe_outcome(
     let poll = serial_suffix
         && args.get("action").is_none()
         && invocation.tool_id.as_str() == WRITE_STDIN_ID
-        && verification::is_stdin_poll(args);
-    let status = match (reports, outcome) {
-        (Some(reports), _) => reports.observe(runtime, invocation, outcome).await,
-        // With explicit verification, effects normally wait until delivery
-        // for inspection. Only look up a process that gates more dispatch.
-        (None, ToolOutcome::Completed { output }) if foreground || poll => tokio::time::timeout(
-            test_reports::IO_BUDGET,
-            ProcessStatus::inspect(runtime, output),
-        )
-        .await
-        .ok()
-        .flatten(),
-        _ => None,
-    };
+        && is_stdin_poll(args);
+    let status = reports.observe(runtime, invocation, outcome).await;
     if serial_suffix
         && invocation.tool_id.as_str() == WRITE_STDIN_ID
         && args.get("action").is_some()
@@ -895,7 +883,7 @@ fn record_poll(
     // output sample never starts a wait, even if its artifact is unavailable.
     let output_wait = matches!(status,
         Some(ProcessStatus::Running { id, output_wait: true }) if id == session);
-    if verification::completion_poll(args, output_wait) {
+    if completion_poll(args, output_wait) {
         waiting.insert(session);
     }
 }

@@ -1,7 +1,22 @@
-//! Share process status checks between delivery verification and crash recovery.
+//! Share process status checks between command tracking and crash recovery.
 //! Model-visible previews and stdout are never evidence of process state.
 use super::*;
 use crate::tool_runtime::{ProcessObservation, VerificationCapture};
+
+// Closing a pipe can cause the child to act even when no bytes are sent.
+// A malformed historical argument cannot establish a passive observation.
+pub(super) fn is_stdin_poll(args: &serde_json::Value) -> bool {
+    matches!(crate::tools::session_input(args), Ok(None))
+}
+
+// The executor defaults to output mode on a terminal. A short requested
+// wait only limits observation time and does not change the mode.
+pub(super) fn completion_poll(args: &serde_json::Value, output_wait: bool) -> bool {
+    match args.get("wait_mode") {
+        Some(mode) => mode == "completion",
+        None => !output_wait,
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ProcessStatus {
@@ -128,6 +143,41 @@ impl ProcessBatch {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_short_completion_window_is_distinct_from_an_output_poll() {
+        let args = json!({"session_id": 3, "yield_time_ms": 1});
+        assert!(completion_poll(&args, false));
+        // A terminal defaults to output mode, even without an explicit mode.
+        assert!(!completion_poll(&args, true));
+        assert!(!completion_poll(
+            &json!({"session_id": 3, "wait_mode": "output"}),
+            false
+        ));
+        assert!(completion_poll(
+            &json!({"session_id": 3, "wait_mode": "completion"}),
+            false
+        ));
+    }
+
+    #[test]
+    fn only_empty_input_with_an_open_pipe_is_a_poll() {
+        for args in [
+            json!({"session_id":1}),
+            json!({"session_id":1, "chars":"", "close_stdin":false, "wait_mode":"completion"}),
+        ] {
+            assert!(is_stdin_poll(&args));
+        }
+        for args in [
+            json!({"session_id":1, "chars":"input"}),
+            json!({"session_id":1, "close_stdin":true}),
+            json!({"session_id":1, "chars":"", "close_stdin":true}),
+            json!({"session_id":1, "chars":null}),
+            json!({"session_id":1, "close_stdin":"false"}),
+        ] {
+            assert!(!is_stdin_poll(&args));
+        }
+    }
 
     #[test]
     fn selected_exit_rows_are_exactly_once_and_bound_to_the_wait() {

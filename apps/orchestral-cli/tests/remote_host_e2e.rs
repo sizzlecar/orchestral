@@ -116,6 +116,7 @@ async fn released_binary_serves_embedded_pwa_and_authenticated_host_api() {
         // The released Host opens its Agent journals with a single-writer
         // lease. E2E state must never alias a developer's running Host.
         .env("ORCHESTRAL_HOME", root.path.join("orchestral-home"))
+        .env("CLAUDE_CONFIG_DIR", root.path.join("claude-config"))
         .env("OPENAI_API_KEY", "fixture-key")
         .args([
             "serve",
@@ -214,6 +215,8 @@ async fn released_binary_serves_embedded_pwa_and_authenticated_host_api() {
         .any(|connector| connector["agent_product"] == "codex"
             && connector["capabilities"]["create"] == true));
 
+    check_session_browsing(&root, address, &claim.token);
+
     let sessions = request(
         address,
         "POST",
@@ -226,6 +229,155 @@ async fn released_binary_serves_embedded_pwa_and_authenticated_host_api() {
     );
     assert_eq!(sessions.status, 201, "{}", sessions.body);
     assert!(sessions.body.contains("mobile-e2e-session"));
+}
+
+// The Host owns both control writers. Creating a session via the same API as
+// the PWA must leave all three CLI discovery commands usable concurrently.
+fn check_session_browsing(root: &TestRoot, address: SocketAddr, token: &str) {
+    use serde_json::{json, Value};
+    let home = root.path.join("orchestral-home");
+    let create = |workspace: &str| {
+        let cwd = root.path.join(workspace);
+        fs::create_dir(&cwd).unwrap();
+        let response = request(
+            address,
+            "POST",
+            "/api/v1/agent-sessions",
+            &[
+                ("Authorization", &format!("Bearer {token}")),
+                ("Content-Type", "application/json"),
+            ],
+            &json!({"connector_id":"claude/local", "cwd":cwd, "title":workspace}).to_string(),
+        );
+        assert_eq!(response.status, 201, "{}", response.body);
+        let session: Value = serde_json::from_str(&response.body).unwrap();
+        session["session_id"].as_str().unwrap().to_owned()
+    };
+    let first = create("first");
+    let other = create("second");
+    let browse = |args: &[&str]| -> Value {
+        let result = Command::new(env!("CARGO_BIN_EXE_orchestral"))
+            .current_dir(root.path.join("first"))
+            .env("ORCHESTRAL_HOME", &home)
+            .env("CLAUDE_CONFIG_DIR", root.path.join("claude-config"))
+            .args(args)
+            .arg("--json")
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        serde_json::from_slice(&result.stdout).unwrap()
+    };
+    let agents = browse(&["sessions", "agents"]);
+    for id in ["claude/local", "codex/local"] {
+        assert!(agents
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|agent| agent["connector_id"] == id));
+    }
+    for args in [
+        ["-C", ".", "sessions", "list", "--connector", "claude/local"],
+        [
+            "sessions",
+            "list",
+            "--connector",
+            "claude/local",
+            "--cwd",
+            ".",
+        ],
+    ] {
+        let page = browse(&args);
+        assert_eq!(page["sessions"].as_array().unwrap().len(), 1);
+        assert_eq!(page["sessions"][0]["session_id"], first);
+    }
+    let page = browse(&[
+        "sessions",
+        "list",
+        "--connector",
+        "claude/local",
+        "--search",
+        "second",
+    ]);
+    assert_eq!(page["sessions"][0]["session_id"], other);
+    let page = browse(&[
+        "sessions",
+        "list",
+        "--connector",
+        "claude/local",
+        "--limit",
+        "1",
+    ]);
+    let next = browse(&[
+        "sessions",
+        "list",
+        "--connector",
+        "claude/local",
+        "--limit",
+        "1",
+        "--cursor",
+        page["next_cursor"].as_str().unwrap(),
+    ]);
+    assert_ne!(
+        page["sessions"][0]["session_id"],
+        next["sessions"][0]["session_id"]
+    );
+    let detail = browse(&["sessions", "show", &first, "--connector", "claude/local"]);
+    assert_eq!(detail["summary"]["session_id"], first);
+    for name in ["claude-local", "codex-local"] {
+        let journal = home.join("agent-connectors").join(name).join("journal");
+        assert!(
+            orchestral_agent_journal_fs::FileAgentJournalStore::open_single_writer(journal)
+                .is_err()
+        );
+    }
+}
+
+#[test]
+fn session_browsing_rejects_ignored_options_before_opening_connectors() {
+    let reject = |args: &[&str], diagnostic: &str| {
+        let result = Command::new(env!("CARGO_BIN_EXE_orchestral"))
+            // Opening any connector before checking the options would fail
+            // because the config root must be absolute.
+            .env("ORCHESTRAL_HOME", "invalid-relative-root")
+            .args(args)
+            .output()
+            .unwrap();
+        let error = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success(), "{args:?}");
+        assert!(error.contains(diagnostic), "{args:?}: {error}");
+    };
+    for command in [
+        &["agents"][..],
+        &["show", "session", "--connector", "claude/local"],
+        &["list", "--connector", "codex/local"],
+    ] {
+        for option in [["--config", "missing.yaml"], ["-C", "."], ["--cwd", "."]] {
+            if command[0] == "list" && option[0] != "--config" {
+                continue;
+            }
+            for args in [
+                [&option[..], &["sessions"], command].concat(),
+                [&["sessions"][..], &option, command].concat(),
+                [&["sessions"][..], command, &option].concat(),
+            ] {
+                reject(&args, "does not use");
+            }
+        }
+    }
+    reject(
+        &["sessions", "list", "--all", "--connector", "claude/local"],
+        "--all",
+    );
+    for args in [&["list"][..], &["show", "session"]] {
+        reject(
+            &[&["sessions"][..], args, &["--connector", "generic"]].concat(),
+            "omit --connector",
+        );
+    }
 }
 
 struct HttpResponse {

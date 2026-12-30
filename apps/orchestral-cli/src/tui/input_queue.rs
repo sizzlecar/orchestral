@@ -164,10 +164,7 @@ pub(crate) fn route_effect(effect: &UiEffect, state: &mut UiState) -> Option<Vec
         UiEffect::HostCommand { command }
             if command == "/queue" || command.starts_with("/queue ") =>
         {
-            if matches!(
-                command.trim(),
-                "/queue clear" | "/queue dismiss" | "/queue clean"
-            ) {
+            if command.trim() == "/queue clear" {
                 return route_effect(
                     &UiEffect::LocalAction {
                         action: LocalAction::ClearUnsentInputs,
@@ -176,7 +173,11 @@ pub(crate) fn route_effect(effect: &UiEffect, state: &mut UiState) -> Option<Vec
                     state,
                 );
             }
-            state.menu = Some(menu(state));
+            if command.trim() == "/queue" {
+                state.menu = Some(menu(state));
+            } else {
+                state.ui_notice = Some("Usage: /queue [clear]".to_owned());
+            }
             Some(Vec::new())
         }
         UiEffect::MenuChoice {
@@ -382,6 +383,32 @@ mod tests {
         assert_eq!(queue.observe(&consumed).unwrap().text, "edited");
         assert!(queue.observe(&consumed).is_none());
         assert!(queue.pending.is_empty());
+    }
+
+    #[test]
+    fn only_queue_clear_discards_unsent_input() {
+        let mut state = UiState::new("session", "model");
+        accept(
+            &mut state.input_queue,
+            "id",
+            QueuedInputOperation::Enqueue,
+            "keep",
+        );
+        let command = |s: &str| UiEffect::HostCommand {
+            command: s.to_owned(),
+        };
+        for removed in ["/queue clean", "/queue dismiss"] {
+            assert!(route_effect(&command(removed), &mut state)
+                .unwrap()
+                .is_empty());
+            assert_eq!(state.input_queue.pending[0].text, "keep");
+            assert!(state.menu.is_none());
+            assert_eq!(state.ui_notice.as_deref(), Some("Usage: /queue [clear]"));
+        }
+        route_effect(&command("/queue"), &mut state).unwrap();
+        assert!(state.menu.is_some());
+        route_effect(&command("/queue clear"), &mut state).unwrap();
+        assert!(state.input_queue.pending.is_empty());
     }
 
     #[test]

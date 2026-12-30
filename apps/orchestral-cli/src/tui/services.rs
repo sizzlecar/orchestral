@@ -162,7 +162,7 @@ impl Tasks {
             || super::models::permissions_argument(&name).is_some()
             || matches!(selection, Some((MenuKind::Models | MenuKind::Sessions, _)))
             || matches!(action, Some(LocalAction::SetSkillEnabled { .. }))
-            || (name.starts_with("/skills ") && name.trim() != "/skills list");
+            || name.starts_with("/skills ");
         self.cancellable = !changes_host_state;
         state.ui_notice = Some("Loading… (input remains editable)".to_owned());
         let tx = self.sender.clone();
@@ -401,11 +401,11 @@ pub(crate) async fn command(
                 ),
             )))
         }
-        "/skills" | "/skills list" => Ok(Response::Menu(super::skills::list(&host.skill_manager)?)),
+        "/skills" => Ok(Response::Menu(super::skills::list(&host.skill_manager)?)),
         command if command.starts_with("/skills ") => {
             let message = host
                 .skill_manager
-                .execute_tui(command.trim_start_matches("/skills "))?;
+                .execute_tui(command.strip_prefix("/skills ").unwrap())?;
             Ok(Response::Menu(detail("Skill preference", message)))
         }
         "/copy" => {
