@@ -272,6 +272,7 @@ fn checkpoint_fixture() -> (
             request_digest: Digest::sha256("model-request-1"),
             max_output_tokens: None,
             context: GenericModelContextTrace {
+                pending_exit_ids: Default::default(),
                 check_snapshots: Default::default(),
                 empty_test_reports: Default::default(),
                 stale_test_reports: Default::default(),

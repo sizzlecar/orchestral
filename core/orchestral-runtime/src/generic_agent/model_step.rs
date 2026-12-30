@@ -124,6 +124,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
     } else {
         None
     };
+    // A collection hint belongs to one live decision. Never restore process
+    // handles from a checkpoint or carry them across a new user instruction.
+    let mut collect_exits = BTreeSet::new();
     let rounds = std::iter::successors(Some(next_model_round), |round| round.checked_add(1));
     'model_rounds: for round in rounds {
         let mut has_usage =
@@ -204,7 +207,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         }
         let ambiguous_test_reports = reports.ambiguous_reports();
         let test_history = reports.history();
+        if awaiting_reply {
+            collect_exits.clear();
+        }
         let step_notice = round_tools.step_notice(&test_history);
+        let round_instruction = round_tools.instruction(&collect_exits);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -219,7 +226,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     !reports.stale_reports().is_empty(),
                     round_tools.can_plan_repair() && !reports.failed_reports().is_empty(),
                 ),
-                final_instruction: round_tools.final_instruction.as_deref(),
+                round_instruction: round_instruction.as_deref(),
                 step_notice: step_notice.as_deref(),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
@@ -297,6 +304,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &model_context,
             inner.config.history_limit,
             LocalTestReports {
+                pending_exit_ids: collect_exits.clone(),
                 empty: reports.empty_reports().clone(),
                 stale: reports.stale_reports().clone(),
                 failed: reports.trace_failures(),
@@ -396,6 +404,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             }
         };
 
+        // A context-size retry above is still the same decision.
+        collect_exits.clear();
         let mut model_stream = started.stream;
         let model_timing = started.timing;
         let mut expected_sequence = started.expected_sequence;
@@ -691,6 +701,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             // original commands are still pending. Allow one decision
                             // per new user input, with the normal tool and budget gates.
                             let pending = if std::mem::take(&mut awaiting_reply)
+                                // A final text-only redraft cannot reopen tool use.
+                                && !output_recovery.is_some_and(OutputRecovery::text_only)
                                 && verification_issue.is_some()
                                 && continuation_limit(
                                     &inner.config,
@@ -714,9 +726,16 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             } else {
                                 None
                             };
-                            let verification_issue = pending.as_ref().map(|ids| format!(
-                                "Pending exits in this Run only: {ids}. Collect them with write_stdin (wait_all for multiple IDs) before finishing. Never relaunch or transfer these IDs to a scheduled turn. Respect the latest user instruction."
-                            )).or(verification_issue);
+                            // Keep the original factual verdict in history, never
+                            // a directive to act on handles from an earlier Run.
+                            let verification_issue = match pending {
+                                Some(ids) => Some(format!(
+                                    "verification_pending: the draft was written with {} unconfirmed command {}.",
+                                    ids.len(),
+                                    if ids.len() == 1 { "exit" } else { "exits" }
+                                )),
+                                None => verification_issue,
+                            };
                             let request_id = model_request.request_id.clone();
                             let payload = match &verification_issue {
                                 Some(issue) => AgentSessionEvent::RunOutputUnverified {
@@ -768,7 +787,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 }
                                 DeliveryCommit::Continue => {
                                     if let Some(ids) = pending {
-                                        report_pending_exits(&inner, &run_id, round, &ids);
+                                        collect_exits.clone_from(ids);
+                                        report_pending_exits(
+                                            &inner,
+                                            &run_id,
+                                            round,
+                                            &format_exit_ids(ids),
+                                        );
                                     }
                                     // Never promote a withheld reply to the previous
                                     // response if the continuation runs out of budget.

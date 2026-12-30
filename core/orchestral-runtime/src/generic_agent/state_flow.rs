@@ -518,6 +518,7 @@ pub(super) fn commit_model_attempt(
 
 #[derive(Default)]
 pub(super) struct LocalTestReports {
+    pub pending_exit_ids: BTreeSet<u64>,
     pub empty: BTreeSet<ModelToolCallId>,
     pub stale: BTreeSet<ModelToolCallId>,
     pub failed: BTreeSet<ModelToolCallId>,
@@ -531,6 +532,7 @@ pub(super) fn model_context_trace(
     tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
+        pending_exit_ids: reports.pending_exit_ids,
         check_snapshots: tests.snapshots,
         empty_test_reports: reports.empty,
         stale_test_reports: reports.stale,

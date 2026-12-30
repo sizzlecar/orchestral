@@ -147,6 +147,10 @@ impl GenericTestSelection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GenericModelContextTrace {
+    /// Request-local process IDs used solely to reproduce the input digest.
+    /// This is never a source of live process ownership on restart.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub pending_exit_ids: BTreeSet<u64>,
     /// Bounded, workspace-relative input metadata for recorded test identities.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub check_snapshots: BTreeMap<Digest, crate::tool_runtime::test_command::inputs::CheckSnapshot>,
@@ -228,6 +232,11 @@ impl GenericModelContextTrace {
     }
 
     pub(crate) fn validate(&self) -> Result<(), GenericCheckpointError> {
+        if self.pending_exit_ids.contains(&0) {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid pending process ID".to_owned(),
+            ));
+        }
         // Preserve the evidence checks on earlier reservations. A prior
         // command identity alone did not justify a legacy review.
         let mixed_repair = !self.failed_test_reports.is_empty()
@@ -1689,8 +1698,23 @@ mod tests {
         }
     }
 
+    #[test]
+    fn trace_without_pending_exits_keeps_the_legacy_shape_and_rejects_zero_ids() {
+        let mut trace = context_trace();
+        let legacy = serde_json::to_value(&trace).unwrap();
+        assert!(legacy.get("pending_exit_ids").is_none());
+        assert_eq!(
+            serde_json::from_value::<GenericModelContextTrace>(legacy).unwrap(),
+            trace
+        );
+        trace.validate().unwrap();
+        trace.pending_exit_ids.insert(0);
+        assert!(trace.validate().is_err());
+    }
+
     fn context_trace() -> GenericModelContextTrace {
         GenericModelContextTrace {
+            pending_exit_ids: Default::default(),
             check_snapshots: Default::default(),
             empty_test_reports: Default::default(),
             stale_test_reports: Default::default(),

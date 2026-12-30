@@ -714,7 +714,7 @@ mod context_planning_tests {
             Some(input.clone()),
             None,
             ModelContextBudget {
-                final_instruction: mode.final_instruction.as_deref(),
+                round_instruction: mode.final_instruction.as_deref(),
                 ..ModelContextBudget::default()
             },
         )
@@ -1159,7 +1159,7 @@ mod context_planning_tests {
                 None,
                 None,
                 ModelContextBudget {
-                    final_instruction: tools.final_instruction.as_deref(),
+                    round_instruction: tools.final_instruction.as_deref(),
                     ..ModelContextBudget::default()
                 },
             )
@@ -1210,6 +1210,66 @@ mod context_planning_tests {
         assert_ne!(
             elastic.inner.config_digest,
             other_minimum.inner.config_digest
+        );
+    }
+
+    #[tokio::test]
+    async fn exit_collection_hint_is_scoped_to_one_metered_request_and_replays_from_its_trace() {
+        let (provider, journal, _) = fixture();
+        let req = request(&provider, RunLimits::default());
+        let baseline = initial_projection(&provider, &req).await.unwrap();
+        let before = journal
+            .load_session(&req.run.spec.session_id)
+            .await
+            .unwrap();
+        let tools = RoundTools::new(&provider.inner, &req, &[], 2, 2, None);
+        let project = |cursor, instruction| {
+            project_model_context(
+                &provider.inner,
+                &req,
+                &[],
+                None,
+                None,
+                cursor,
+                ModelContextBudget {
+                    round_instruction: instruction,
+                    ..Default::default()
+                },
+            )
+        };
+        let pending_exit_ids = BTreeSet::from([3, 9]);
+        let instruction = tools.instruction(&pending_exit_ids).unwrap();
+        let live = project(None, Some(&instruction)).await.unwrap();
+        assert_ne!(live.messages, baseline.messages);
+        let trace = model_context_trace(
+            &live,
+            provider.inner.config.history_limit,
+            LocalTestReports {
+                pending_exit_ids,
+                ..Default::default()
+            },
+            Default::default(),
+        );
+        let bytes = serde_json::to_string(&trace).unwrap();
+        assert!(!bytes.contains("write_stdin"));
+        let trace: GenericModelContextTrace = serde_json::from_str(&bytes).unwrap();
+        trace.validate().unwrap();
+        let restored = tools.instruction(&trace.pending_exit_ids);
+        let replay = project(Some(trace.through_session_seq), restored.as_deref())
+            .await
+            .unwrap();
+        assert_eq!(replay.messages, live.messages);
+        assert_eq!(replay.used_input_tokens, live.used_input_tokens);
+        let next = project(None, tools.instruction(&BTreeSet::new()).as_deref())
+            .await
+            .unwrap();
+        assert_eq!(next.messages, baseline.messages);
+        assert_eq!(
+            journal
+                .load_session(&req.run.spec.session_id)
+                .await
+                .unwrap(),
+            before
         );
     }
 

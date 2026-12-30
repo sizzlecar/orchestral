@@ -741,7 +741,7 @@ impl CommandEvidence {
 
     // Only known Run-owned process IDs can be collected. Missing or ambiguous
     // launch evidence must still fail closed.
-    pub(super) fn pending_exit_ids(&self) -> Option<String> {
+    pub(super) fn pending_exit_ids(&self) -> Option<&BTreeSet<u64>> {
         if self.lost || self.replay_incomplete || !self.unconfirmed.is_empty()
             || self.outstanding.is_empty()
             // Recovery clears live launch records. Numeric IDs alone cannot
@@ -750,13 +750,7 @@ impl CommandEvidence {
         {
             return None;
         }
-        Some(
-            self.outstanding
-                .iter()
-                .map(|id| format!("session_id={id}"))
-                .collect::<Vec<_>>()
-                .join(", "),
-        )
+        Some(&self.outstanding)
     }
 
     fn verdict(&self) -> Option<String> {

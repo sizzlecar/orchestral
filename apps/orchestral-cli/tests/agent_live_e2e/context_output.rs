@@ -1196,17 +1196,33 @@ fn explicit_pipe_eof_drains_the_same_process_with_or_without_final_input() {
 #[cfg(unix)]
 #[test]
 fn tui_status_reply_during_a_background_wait_keeps_the_original_run_open() {
-    check_pending_steer_reply(true);
+    check_pending_steer_reply(PendingReply::Collect);
 }
 
 #[cfg(unix)]
 #[test]
 fn tui_status_reply_during_a_background_wait_cannot_loop_or_claim_a_pass() {
-    check_pending_steer_reply(false);
+    check_pending_steer_reply(PendingReply::StopAgain);
 }
 
 #[cfg(unix)]
-fn check_pending_steer_reply(collect: bool) {
+#[test]
+fn tui_status_reply_during_a_background_wait_cannot_reopen_tools_after_redraft() {
+    check_pending_steer_reply(PendingReply::Redraft);
+}
+
+#[cfg(unix)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PendingReply {
+    Collect,
+    StopAgain,
+    Redraft,
+}
+
+#[cfg(unix)]
+fn check_pending_steer_reply(reply: PendingReply) {
+    const COLLECT: &str = "Collect them with write_stdin";
+    let collect = reply == PendingReply::Collect;
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("progress-background");
     let release = ws.path("release");
@@ -1246,10 +1262,30 @@ fn check_pending_steer_reply(collect: bool) {
             assert_eq!(rows[1]["status"], "running", "{rows}");
             openai_tool_response("inspect", "exec_command", json!({"cmd":"printf checking"}))
         }),
-        Box::new(|_| openai_text_response("INTERIM_DRAFT: both checks are running.")),
+        Box::new(move |_| {
+            if reply == PendingReply::Redraft {
+                let partial = json!({"choices": [{
+                    "delta": {"content": "INTERIM_DRAFT: both checks are"},
+                    "finish_reason": "length"
+                }]});
+                let usage =
+                    json!({"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 7}});
+                return sse_response(format!(
+                    "data: {partial}\n\ndata: {usage}\n\ndata: [DONE]\n\n"
+                ));
+            }
+            openai_text_response("INTERIM_DRAFT: both checks are running.")
+        }),
         Box::new(move |request| {
             let text = model_request_text(&request.body);
             assert!(!text.contains("INTERIM_DRAFT"));
+            if reply == PendingReply::Redraft {
+                assert!(text.contains("This is the last request."), "{text}");
+                assert!(request.body["tools"].is_null(), "{}", request.body);
+                assert!(!text.contains(COLLECT), "{text}");
+                return openai_text_response("SECOND_UNVERIFIED_DRAFT");
+            }
+            assert!(text.contains(COLLECT), "{text}");
             let results = model_tool_result_envelopes(&request.body);
             let ids = [
                 results[0]["result"]["session_id"].as_u64().unwrap(),
@@ -1268,16 +1304,22 @@ fn check_pending_steer_reply(collect: bool) {
                 json!({"action":"wait_all","session_ids":ids}),
             )
         }),
-        Box::new(|request| {
+    ];
+    if collect {
+        handlers.push(Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
             let rows = &results.last().unwrap()["result"]["processes"];
             assert_eq!(rows[0]["exit_code"], 0, "{rows}");
             assert_eq!(rows[1]["exit_code"], 0, "{rows}");
             openai_text_response("BOTH_EXITS_OBSERVED")
-        }),
-    ];
-    if !collect {
-        handlers.pop();
+        }));
+        handlers.push(Box::new(|request| {
+            let text = model_request_text(&request.body);
+            assert!(text.contains("BOTH_EXITS_OBSERVED"), "{text}");
+            assert!(text.contains("Summarize the results."), "{text}");
+            assert!(!request.body.to_string().contains(COLLECT), "{text}");
+            openai_text_response("SUMMARY_READY")
+        }));
     }
     let (endpoint, server) = spawn_fixture_http_server(handlers);
     ws.configure_local_openai(&endpoint);
@@ -1319,11 +1361,29 @@ fn check_pending_steer_reply(collect: bool) {
         "{replay}"
     );
     assert!(!replay.contains("INTERIM_DRAFT"));
+    assert_eq!(run_payload_count(&ws, "run_started"), 1);
+    assert_eq!(
+        run_payload_count(&ws, "delivery_committed"),
+        usize::from(collect)
+    );
+    if collect {
+        tui.send_paste("Summarize the results.");
+        tui.wait_for_screen(
+            |s| s.contains("SUMMARY_READY") && s.contains("replied"),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+    }
     tui.send(&[0x04]);
     let output = tui.finish(LOCAL_PROCESS_TIMEOUT);
     assert!(output.status.success(), "{}", output.text());
     assert!(!output.text().contains("INTERIM_DRAFT"));
-    assert_eq!(server.join().unwrap().len(), if collect { 6 } else { 5 });
+    assert_eq!(server.join().unwrap().len(), if collect { 7 } else { 5 });
+    // Two launches, one observation and one inspection. Only the normal
+    // collection path can perform another action.
+    assert_eq!(
+        journal_files(&ws, "effect-").len(),
+        4 + usize::from(collect)
+    );
     assert_eq!(
         fs::read_to_string(ws.path("starts"))
             .unwrap()
@@ -1331,10 +1391,13 @@ fn check_pending_steer_reply(collect: bool) {
             .count(),
         2
     );
-    assert_eq!(run_payload_count(&ws, "run_started"), 1);
+    assert_eq!(
+        run_payload_count(&ws, "run_started"),
+        1 + usize::from(collect)
+    );
     assert_eq!(
         run_payload_count(&ws, "delivery_committed"),
-        usize::from(collect)
+        2 * usize::from(collect)
     );
     assert_eq!(
         run_payload_count(&ws, "run_incomplete"),
