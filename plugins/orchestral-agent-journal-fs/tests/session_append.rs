@@ -132,6 +132,146 @@ async fn disk_validates_the_existing_trace_before_duplicate_or_append() {
     fs::remove_dir_all(root).unwrap();
 }
 
+fn seed_legacy(root: &std::path::Path, count: u64) -> std::path::PathBuf {
+    let path = root.join(format!(
+        "session-{}.json",
+        Digest::sha256("session").as_str()
+    ));
+    let records = (1..=count)
+        .map(|seq| AgentSessionRecord::seal(draft(&format!("old-{seq}")), seq).unwrap())
+        .collect::<Vec<_>>();
+    fs::write(&path, serde_json::to_vec(&records).unwrap()).unwrap();
+    path
+}
+
+#[tokio::test]
+async fn legacy_rollover_survives_staged_writes_and_deduplicates_across_restart() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let head = seed_legacy(&root, 128);
+    let segment = head.with_extension("00000000000000000128.json");
+    let id = draft("first").session_id;
+    // A temporary file is not a commit. Neither is a segment published just
+    // before a crash. The old tail remains the source of truth until replaced.
+    fs::write(root.join(".session-journal-interrupted.tmp"), b"[{").unwrap();
+    fs::write(&segment, b"[]").unwrap();
+    assert!(matches!(
+        store.append(draft("first")).await,
+        Err(AgentSessionError::Corrupt(_))
+    ));
+    assert_eq!(reader.load_session(&id).await.unwrap().len(), 128);
+    fs::copy(&head, &segment).unwrap();
+    assert_eq!(reader.load_session(&id).await.unwrap().len(), 128);
+    let first = store.append(draft("first")).await.unwrap();
+    assert_eq!(first.record.session_seq, 129);
+    let tail: Vec<AgentSessionRecord> = serde_json::from_slice(&fs::read(&head).unwrap()).unwrap();
+    assert_eq!(tail, [first.record]);
+    drop(store);
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let old = store.append(draft("old-57")).await.unwrap();
+    assert!(old.exact_duplicate);
+    assert_eq!(old.record.session_seq, 57);
+    assert!(store.append(draft("first")).await.unwrap().exact_duplicate);
+    let conflict = AgentSessionEventDraft {
+        run_id: RunId::new("different"),
+        ..draft("old-57")
+    };
+    assert!(matches!(
+        store.append(conflict).await,
+        Err(AgentSessionError::EventConflict(_))
+    ));
+    let mut large = draft("large");
+    large.payload = AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, "x".repeat(512 * 1024)),
+    };
+    store.append(large).await.unwrap();
+    store.append(draft("last")).await.unwrap();
+    assert_eq!(reader.load_session(&id).await.unwrap().len(), 131);
+    assert_eq!(
+        reader.load_session(&id).await.unwrap(),
+        store.load_session(&id).await.unwrap()
+    );
+    drop(store);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn sealed_corruption_and_missing_parts_are_never_accepted_as_a_shorter_session() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let head = seed_legacy(&root, 128);
+    let segment = head.with_extension("00000000000000000128.json");
+    let id = draft("first").session_id;
+    let old = fs::read(&head).unwrap();
+    store.append(draft("first")).await.unwrap();
+    let committed = fs::read(&head).unwrap();
+    // Warm the prefix cache before a same-size edit that restores the mtime.
+    store.load_session(&id).await.unwrap();
+    let modified = fs::metadata(&segment).unwrap().modified().unwrap();
+    let mut edit = old.clone();
+    let at = edit.windows(4).position(|w| w == b"Keep").unwrap();
+    edit[at] = b'k';
+    fs::write(&segment, edit).unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&segment)
+        .unwrap()
+        .set_modified(modified)
+        .unwrap();
+    for attempt in ["old-1", "first", "next"] {
+        assert!(store.append(draft(attempt)).await.is_err());
+    }
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    assert!(reader.load_session(&id).await.is_err());
+    assert_eq!(fs::read(&head).unwrap(), committed);
+    fs::remove_file(&segment).unwrap();
+    assert!(reader.load_session(&id).await.is_err());
+    fs::write(&segment, &old).unwrap();
+    assert_eq!(store.load_session(&id).await.unwrap().len(), 129);
+    for bad in [b"[]".as_slice(), &committed[..committed.len() - 1]] {
+        fs::write(&head, bad).unwrap();
+        assert!(reader.load_session(&id).await.is_err());
+    }
+    fs::remove_file(&head).unwrap();
+    assert!(reader.load_session(&id).await.is_err());
+    assert!(FileAgentJournalStore::open(&root)
+        .unwrap()
+        .append(draft("next"))
+        .await
+        .is_err());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn rolled_back_tail_cannot_reuse_a_committed_sequence_even_on_retry() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open(&root).unwrap();
+    let head = seed_legacy(&root, 1);
+    let prefix = fs::read(&head).unwrap();
+    store.append(draft("second")).await.unwrap();
+    let committed = fs::read(&head).unwrap();
+    fs::write(&head, &prefix).unwrap();
+    for _ in 0..2 {
+        assert!(matches!(
+            store.append(draft("third")).await,
+            Err(AgentSessionError::Corrupt(_))
+        ));
+        assert_eq!(fs::read(&head).unwrap(), prefix);
+    }
+    fs::write(&head, committed).unwrap();
+    assert_eq!(
+        store
+            .append(draft("third"))
+            .await
+            .unwrap()
+            .record
+            .session_seq,
+        3
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[tokio::test]
 #[ignore = "requires a private JSON array of session journal paths in ORCH_APPEND_TRACES"]
 async fn replay_session_append() {
@@ -159,8 +299,10 @@ async fn replay_session_append() {
         let elapsed = start.elapsed().as_nanos();
         assert!(!receipt.exact_duplicate);
         assert_eq!(records.last(), Some(&receipt.record));
-        let written = fs::read(copy).unwrap();
-        assert_eq!(written, serde_json::to_vec(&records).unwrap());
+        let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+        let reopened = reader.load_session(&session).await.unwrap();
+        assert_eq!(reopened, records);
+        let written = serde_json::to_vec(&reopened).unwrap();
         assert_eq!(store.load_session(&session).await.unwrap(), records);
         fs::remove_dir_all(root).unwrap();
         println!(

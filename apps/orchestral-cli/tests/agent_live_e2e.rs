@@ -3939,9 +3939,22 @@ fn read_with_updates(mut stream: impl Read, updates: mpsc::Sender<Vec<u8>>) -> V
 
 fn session_records(workspace: &TestWorkspace) -> Vec<Value> {
     let files = journal_files(workspace, "session-");
-    assert_eq!(files.len(), 1, "expected one Session journal: {files:?}");
-    serde_json::from_slice(&fs::read(&files[0]).expect("read Session journal"))
-        .expect("parse Session journal")
+    // A session may span numbered segments. Its unnumbered tail sorts last.
+    assert!(!files.is_empty(), "expected a Session journal");
+    let mut records = Vec::<Value>::new();
+    for file in files {
+        let part: Vec<Value> =
+            serde_json::from_slice(&fs::read(file).expect("read Session journal"))
+                .expect("parse Session journal");
+        for row in part {
+            assert_eq!(row["session_seq"], records.len() + 1);
+            if let Some(first) = records.first() {
+                assert_eq!(row["session_id"], first["session_id"]);
+            }
+            records.push(row);
+        }
+    }
+    records
 }
 
 fn payload_count(records: &[Value], kind: &str) -> usize {

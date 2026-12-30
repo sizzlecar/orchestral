@@ -6,6 +6,8 @@
 //! file sync, atomic rename, and directory sync. Deployments requiring
 //! concurrent writers across processes should use a database-backed plugin.
 
+mod session;
+
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -56,6 +58,7 @@ pub struct FileAgentJournalStore {
     root: Arc<PathBuf>,
     writer_gate: Arc<Mutex<()>>,
     effect_writer_gates: Arc<[Mutex<()>; EFFECT_WRITER_STRIPES]>,
+    session_cache: Arc<Mutex<Option<session::Snapshot>>>,
     checkpoint_validation: Arc<Mutex<GenericCheckpointValidationCache>>,
     read_only: bool,
     writer_lease: Option<Arc<File>>,
@@ -128,6 +131,7 @@ impl FileAgentJournalStore {
             root: Arc::new(root),
             writer_gate: Arc::new(Mutex::new(())),
             effect_writer_gates: Arc::new(std::array::from_fn(|_| Mutex::new(()))),
+            session_cache: Arc::default(),
             checkpoint_validation: Arc::default(),
             read_only: access == JournalAccess::ReadOnly,
             writer_lease,
@@ -318,58 +322,6 @@ impl FileAgentJournalStore {
         if let Err(error) = write_result {
             let _ = fs::remove_file(&temporary);
             return Err(unavailable(error));
-        }
-        Ok(())
-    }
-
-    fn load_session_sync(
-        &self,
-        session_id: &AgentSessionId,
-    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
-        let path = self.session_path(session_id);
-        let bytes = match fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return ValidatedSessionTrace::new(session_id, Vec::new())
-            }
-            Err(error) => return Err(session_unavailable(error)),
-        };
-        let records =
-            serde_json::from_slice::<Vec<AgentSessionRecord>>(&bytes).map_err(|error| {
-                AgentSessionError::Corrupt(format!("could not decode {}: {error}", path.display()))
-            })?;
-        ValidatedSessionTrace::new(session_id, records)
-    }
-
-    fn persist_validated_session_sync(
-        &self,
-        session_id: &AgentSessionId,
-        records: &[AgentSessionRecord],
-    ) -> Result<(), AgentSessionError> {
-        let destination = self.session_path(session_id);
-        let temporary = self.root.join(format!(
-            ".session-journal-{}-{}.tmp",
-            Digest::sha256(session_id.as_str()).as_str(),
-            uuid::Uuid::new_v4()
-        ));
-        let bytes = serde_json::to_vec(records).map_err(|error| {
-            AgentSessionError::Corrupt(format!("could not encode Agent Session journal: {error}"))
-        })?;
-        let write_result = (|| {
-            let mut file = OpenOptions::new()
-                .create_new(true)
-                .write(true)
-                .open(&temporary)?;
-            file.write_all(&bytes)?;
-            file.sync_all()?;
-            fs::rename(&temporary, &destination)?;
-            #[cfg(unix)]
-            File::open(self.root.as_path())?.sync_all()?;
-            Ok::<(), std::io::Error>(())
-        })();
-        if let Err(error) = write_result {
-            let _ = fs::remove_file(&temporary);
-            return Err(session_unavailable(error));
         }
         Ok(())
     }
@@ -877,43 +829,8 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
         &self,
         draft: AgentSessionEventDraft,
     ) -> Result<AgentSessionAppend, AgentSessionError> {
-        self.session_blocking(move |store| {
-            store
-                .require_writer()
-                .map_err(AgentSessionError::StoreUnavailable)?;
-            draft.validate()?;
-            let draft_digest = draft.digest()?;
-            let _guard = store.writer_gate.lock().map_err(|_| {
-                AgentSessionError::StoreUnavailable("writer lock poisoned".to_owned())
-            })?;
-            // Validate the entire persisted prefix once under the writer lock,
-            // including on retries. Only the newly sealed record can be added.
-            let mut records = store
-                .load_session_sync(&draft.session_id)?
-                .into_records(&draft.session_id)?;
-            if let Some(existing) = records
-                .iter()
-                .find(|record| record.event_id == draft.event_id)
-            {
-                return if existing.draft_digest == draft_digest {
-                    Ok(AgentSessionAppend {
-                        record: existing.clone(),
-                        exact_duplicate: true,
-                    })
-                } else {
-                    Err(AgentSessionError::EventConflict(draft.event_id))
-                };
-            }
-            let session_id = draft.session_id.clone();
-            let record = AgentSessionRecord::seal(draft, records.len() as u64 + 1)?;
-            records.push(record.clone());
-            store.persist_validated_session_sync(&session_id, &records)?;
-            Ok(AgentSessionAppend {
-                record,
-                exact_duplicate: false,
-            })
-        })
-        .await
+        self.session_blocking(move |store| store.append_session_sync(draft))
+            .await
     }
 }
 
