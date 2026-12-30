@@ -92,8 +92,9 @@ bash scripts/check_workspace.sh
 bash scripts/check_agent_surface.sh
 ```
 
-CI checks Linux, macOS and Windows, SDK doctests, the WASM target, the rebuilt PWA in Chromium, and the
-Harbor adapter without model calls. Rebuild changed web sources with `scripts/build_web.sh`;
+PR checks follow the changed files. Ordinary Rust changes run on Linux using the checked-in PWA.
+Native, browser, Harbor and package jobs run only for relevant paths. Pushes to `main` and `dev`,
+manual runs and releases run the full suite. Rebuild changed web sources with `scripts/build_web.sh`;
 see the [web development guide](../../web/orchestral-web/README.md). The
 [release process](../../RELEASING.md) describes packaging, upgrade checks, and optional live tests.
 

@@ -3598,7 +3598,9 @@ mod mcp_lifecycle_gate_tests {
         }
     }
 
-    #[tokio::test]
+    // The fault transport waits on pending futures. Let Tokio advance the mock
+    // deadlines without sleeping; the cancellation latency test uses real time.
+    #[tokio::test(start_paused = true)]
     async fn one_thousand_required_start_and_name_conflicts_are_deterministic_and_clean() {
         let start_factory = FaultFactory::new(FaultStage::Connect);
         let start_config = fault_config(start_factory.clone(), Duration::from_millis(1));
@@ -3683,7 +3685,7 @@ mod mcp_lifecycle_gate_tests {
         );
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn one_thousand_deadlines_per_mcp_stage_never_escape_or_leak_a_session() {
         let startup_stages = [
             FaultStage::Connect,
