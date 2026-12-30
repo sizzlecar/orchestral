@@ -949,46 +949,39 @@ fn zero_test_notice_distinguishes_prior_stdout_from_build_progress() {
 }
 
 #[test]
-fn final_model_step_returns_evidence_but_cannot_bypass_required_verification() {
+fn final_model_step_returns_observed_evidence_without_another_tool_call() {
     let _guard = local_e2e_guard();
-    for checked in [false, true] {
-        let ws = TestWorkspace::new("last-model-step");
-        ws.rewrite_config(|config| {
-            config["agent"]["max_model_steps"] = serde_yaml::to_value(2).unwrap();
-        });
-        let verification = fixture_exec("printf checked", "[Console]::Out.Write('checked')");
-        let args = if checked {
-            verification.clone()
-        } else {
-            fixture_exec("printf inspected", "[Console]::Out.Write('inspected')")
-        };
-        let (endpoint, server) = spawn_fixture_http_server(vec![
-            Box::new(move |_| reply(call("inspect", "exec_command", args.clone()), true)),
-            Box::new(|_| reply(text("final", "VERIFIED"), false)),
-        ]);
-        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-        let mut command =
-            local_default_agent_command(&ws, "last-step", "Check the change", true, true);
-        command.args(["--verify", verification["cmd"].as_str().unwrap()]);
-        let output = run_exec_fixture(command, LOCAL_PROCESS_TIMEOUT);
-        let requests = server.join().unwrap();
-        assert_eq!(requests.len(), 2, "{}", output.stderr_text());
-        let (first, last) = (&requests[0].body, &requests[1].body);
-        assert_eq!(first["tool_choice"], "auto");
-        assert_eq!(last["tool_choice"], "none");
-        assert_eq!(last["tools"], first["tools"]);
-        let tail = last["input"].as_array().unwrap().last().unwrap();
-        assert_eq!(tail["role"], "system");
-        assert!(tail["content"].as_str().unwrap().contains("unverified"));
-        assert_eq!(tool_exchanges(&session_records(&ws)).len(), 1);
-        assert_eq!(output.status.success(), checked, "{}", output.stderr_text());
-        if checked {
-            assert_eq!(output.stdout_text().trim(), "VERIFIED");
-        } else {
-            assert!(output.stderr_text().contains("verification_missing"));
-            assert!(!output.stdout_text().contains("VERIFIED"));
-        }
-    }
+    let ws = TestWorkspace::new("last-model-step");
+    ws.rewrite_config(|config| {
+        config["agent"]["max_model_steps"] = serde_yaml::to_value(2).unwrap();
+    });
+    let args = fixture_exec("printf inspected", "[Console]::Out.Write('inspected')");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| reply(call("inspect", "exec_command", args.clone()), true)),
+        Box::new(|_| reply(text("final", "INSPECTED"), false)),
+    ]);
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let command = local_default_agent_command(&ws, "last-step", "Check the change", true, true);
+    let output = run_exec_fixture(command, LOCAL_PROCESS_TIMEOUT);
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 2, "{}", output.stderr_text());
+    let (first, last) = (&requests[0].body, &requests[1].body);
+    assert_eq!(first["tool_choice"], "auto");
+    assert_eq!(last["tool_choice"], "none");
+    assert_eq!(last["tools"], first["tools"]);
+    let input = last["input"].as_array().unwrap();
+    assert!(input
+        .iter()
+        .any(|item| item["type"] == "function_call_output"
+            && item["output"]
+                .as_str()
+                .is_some_and(|s| s.contains("inspected"))));
+    let tail = input.last().unwrap();
+    assert_eq!(tail["role"], "system");
+    assert!(tail["content"].as_str().unwrap().contains("unverified"));
+    assert_eq!(tool_exchanges(&session_records(&ws)).len(), 1);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), "INSPECTED");
 }
 
 #[test]

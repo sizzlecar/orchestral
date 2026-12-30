@@ -76,19 +76,15 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         }
     };
     let unresolved = effect_guard::UnresolvedEffects::from_records(&records);
-    let mut reports = inner.config.verification.is_none().then(|| {
-        test_reports::CommandEvidence::continuing(inherited_tests(
-            &inner,
-            &request,
-            &records,
-            run_started,
-        ))
-    });
+    let mut reports = test_reports::CommandEvidence::continuing(inherited_tests(
+        &inner,
+        &request,
+        &records,
+        run_started,
+    ));
     drop(records);
     if run_started {
-        if let Some(reports) = &mut reports {
-            reports.restore(&inner, &request, &cancellation).await;
-        }
+        reports.restore(&inner, &request, &cancellation).await;
     }
     let mut repeated_errors = RepeatedErrors::default();
     let mut corrected_unknown_tool = false;
@@ -199,25 +195,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             tool_call_count,
             output_recovery,
         );
-        if let (Some(reports), Some(tools)) = (&mut reports, inner.tools.as_ref()) {
+        if let Some(tools) = &inner.tools {
             reports
                 .refresh_inputs(|| tools.runtime.check_read_roots(&tools.run_grant))
                 .await;
         }
-        let empty_test_reports = reports
-            .as_ref()
-            .map(test_reports::CommandEvidence::empty_reports);
-        let ambiguous_test_reports = reports
-            .as_ref()
-            .map(test_reports::CommandEvidence::ambiguous_reports)
-            .unwrap_or_default();
-        let stale_test_reports = reports
-            .as_ref()
-            .map(test_reports::CommandEvidence::stale_reports);
-        let test_history = reports
-            .as_ref()
-            .map(test_reports::CommandEvidence::history)
-            .unwrap_or_default();
+        let ambiguous_test_reports = reports.ambiguous_reports();
+        let test_history = reports.history();
         let step_notice = round_tools.step_notice(&test_history);
         let project_fut = project_model_context(
             &inner,
@@ -227,14 +211,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             None,
             ModelContextBudget {
-                empty_test_reports,
+                empty_test_reports: Some(reports.empty_reports()),
                 ambiguous_test_reports: Some(&ambiguous_test_reports),
                 recheck_notice: test_history.planning_notice(
-                    stale_test_reports.is_some_and(|reports| !reports.is_empty()),
-                    round_tools.can_plan_repair()
-                        && reports
-                            .as_ref()
-                            .is_some_and(|r| !r.failed_reports().is_empty()),
+                    !reports.stale_reports().is_empty(),
+                    round_tools.can_plan_repair() && !reports.failed_reports().is_empty(),
                 ),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: step_notice.as_deref(),
@@ -314,12 +295,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &model_context,
             inner.config.history_limit,
             LocalTestReports {
-                empty: empty_test_reports,
-                stale: stale_test_reports,
-                failed: reports
-                    .as_ref()
-                    .map(test_reports::CommandEvidence::trace_failures)
-                    .unwrap_or_default(),
+                empty: reports.empty_reports().clone(),
+                stale: reports.stale_reports().clone(),
+                failed: reports.trace_failures(),
                 ambiguous: ambiguous_test_reports,
             },
             test_history,
@@ -420,9 +398,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let model_timing = started.timing;
         let mut expected_sequence = started.expected_sequence;
         has_usage |= total_usage.input_tokens.is_some() || total_usage.output_tokens.is_some();
-        // A required check is decided at Stop, after the last tool exchange.
-        // Buffer its draft just like an outstanding noninteractive launch.
-        let hold_output = reports.as_ref().is_none_or(|e| e.unsettled());
+        // A draft with unresolved process exits must stay out of the stream.
+        let hold_output = reports.unsettled();
         let mut response = String::new();
         let mut continuation = BTreeMap::new();
         let mut round_usage = started.usage;
@@ -700,14 +677,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         ModelFinishReason::Stop
                             if tool_calls.is_empty() && !response.is_empty() =>
                         {
-                            // Bind the draft and the verification result in a single
-                            // Session record before either can enter a later request.
-                            let verification_issue = match &mut reports {
-                                Some(evidence) => {
-                                    evidence.exit_issue(&inner, &request, &cancellation).await
-                                }
-                                None => verification::issue(&inner, &request).await,
-                            };
+                            // Bind the draft and any unresolved command in one Session
+                            // record before either can enter a later request.
+                            let verification_issue =
+                                reports.exit_issue(&inner, &request, &cancellation).await;
                             if cancellation.is_cancelled() {
                                 emit_cancel(&inner, &request, &user_message);
                                 return;
@@ -750,10 +723,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCandidate {
                                     response: response.clone(),
                                     verification_issue: verification_issue.clone(),
-                                    advisories: reports
-                                        .as_ref()
-                                        .map(test_reports::CommandEvidence::issues)
-                                        .unwrap_or_default(),
+                                    advisories: reports.issues(),
                                 },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
@@ -1086,7 +1056,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 let yield_requested = CancellationToken::new();
                                 let batch = execute_tool_batch(ToolBatchRequest {
                                     skipped: skipped_reads.clone().unwrap_or_default(),
-                                    reports: reports.as_mut(),
+                                    reports: &mut reports,
                                     inner: inner.clone(),
                                     request: request.clone(),
                                     user_message: user_message.clone(),

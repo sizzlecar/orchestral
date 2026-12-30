@@ -4,63 +4,6 @@ fn tool(id: &'static str, name: &'static str, args: Value) -> FixtureHttpHandler
     Box::new(move |_| openai_tool_response(id, name, args.clone()))
 }
 
-fn verify(workspace: &TestWorkspace, check: &str, steps: Vec<FixtureHttpHandler>) -> ProcessOutput {
-    verify_and_inspect(workspace, check, steps, |_| {})
-}
-
-fn verify_and_inspect(
-    workspace: &TestWorkspace,
-    check: &str,
-    mut steps: Vec<FixtureHttpHandler>,
-    inspect: impl FnOnce(&Value),
-) -> ProcessOutput {
-    steps.push(Box::new(|_| openai_text_response("All tests passed.")));
-    let expected = steps.len();
-    let (output, requests) = run_verification(workspace, check, steps);
-    assert_eq!(requests.len(), expected, "{}", output.stderr_text());
-    inspect(&requests.last().unwrap().body);
-    output
-}
-
-fn run_verification(
-    workspace: &TestWorkspace,
-    check: &str,
-    steps: Vec<FixtureHttpHandler>,
-) -> (ProcessOutput, Vec<CapturedHttpRequest>) {
-    let (endpoint, server) = spawn_fixture_http_server(steps);
-    workspace.configure_local_openai(&endpoint);
-    let mut command =
-        local_default_agent_command(workspace, "verify", "Check the change", true, true);
-    command.args(["--verify", check]);
-    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
-    let requests = server.join().unwrap();
-    assert!(!requests.is_empty(), "{}", output.stderr_text());
-    assert!(requests[0].body["messages"][0]["content"]
-        .as_str()
-        .unwrap()
-        .contains(check));
-    (output, requests)
-}
-
-fn verify_after_exit(workspace: &TestWorkspace, args: Value) -> ProcessOutput {
-    let check = args["cmd"].as_str().unwrap().to_owned();
-    let (output, requests) = run_verification(
-        workspace,
-        &check,
-        vec![
-            tool("check", "exec_command", args),
-            Box::new(|request| {
-                continue_exec_until_exit(request)
-                    .unwrap_or_else(|| openai_text_response("All tests passed."))
-            }),
-        ],
-    );
-    let observations = assert_successful_exec_observations(&session_records(workspace));
-    assert_eq!(requests.len(), 2 + observations, "{}", output.stderr_text());
-    assert_last_exit_zero(&requests.last().unwrap().body);
-    output
-}
-
 fn assert_last_exit_zero(request: &Value) {
     let results = model_tool_result_envelopes(request);
     assert_completed_exec_result(&results.last().unwrap()["result"]);
@@ -77,392 +20,37 @@ fn assert_incomplete(output: &ProcessOutput, code: &str) {
 }
 
 #[test]
-fn verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root() {
-    let _guard = local_e2e_guard();
-    for additional in [false, true] {
-        let workspace = TestWorkspace::new("verify-primary");
-        let other = TestWorkspace::new("verify-secondary");
-        fs::write(workspace.path("marker"), "primary").unwrap();
-        let check = "test -f marker";
-        let mut args = json!({"cmd": check});
-        if additional {
-            args["workdir"] = json!(fs::canonicalize(&workspace.root).unwrap());
-        }
-        let expected = args.to_string();
-        let (endpoint, server) = spawn_fixture_http_server(vec![
-            tool("check", "exec_command", args),
-            Box::new(|_| openai_text_response("Checked.")),
-        ]);
-        workspace.configure_local_openai(&endpoint);
-        let mut command = local_default_agent_command(
-            &workspace,
-            "verify-dir",
-            "Check the workspace",
-            true,
-            true,
-        );
-        command.args(["--verify", check]);
-        if additional {
-            command.arg("--add-dir").arg(&other.root);
-        }
-        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
-        let requests = server.join().unwrap();
-        assert!(output.status.success(), "{}", output.stderr_text());
-        assert_eq!(requests.len(), 2);
-        assert_last_exit_zero(&requests[1].body);
-        let system = requests[0].body["messages"][0]["content"].as_str().unwrap();
-        assert!(
-            system.contains(&expected),
-            "expected {expected} in {system}"
-        );
-    }
-}
-
-#[test]
-fn verification_failure_overrides_claim_but_preserves_partial_delivery() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("failed-verification");
-    let result = verify(
-        &ws,
-        "exit 7",
-        vec![tool("check", "exec_command", json!({"cmd":"exit 7"}))],
-    );
-    assert_incomplete(&result, "verification_failed");
-    assert!(result.stderr_text().contains("code 7"));
-    assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
-    assert_eq!(run_payload_count(&ws, "output_committed"), 0);
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-    let journal = fs::read_to_string(&journal_files(&ws, "run-")[0]).unwrap();
-    assert!(journal.contains("partial_delivery_id") && journal.contains("All tests passed."));
-}
-
-#[test]
-fn verification_failure_survives_cli_restart_without_replaying_the_rejected_claim() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("unverified-followup");
-    let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(|_| openai_text_response("All tests passed.")),
-        tool(
-            "recall-verdict",
-            "session_read",
-            json!({"query":"verification_missing"}),
-        ),
-        Box::new(|_| openai_text_response("No verification recorded.")),
-    ]);
-    ws.configure_local_openai(&endpoint);
-    let mut first = local_default_agent_command(&ws, "same", "Check the change.", true, true);
-    first.args(["--verify", "exit 0"]);
-    assert_incomplete(
-        &run_to_completion(first, LOCAL_PROCESS_TIMEOUT),
-        "verification_missing",
-    );
-    let second = local_default_agent_command(&ws, "same", "Report the outcome.", true, true);
-    let result = run_to_completion(second, LOCAL_PROCESS_TIMEOUT);
-    assert!(result.status.success(), "{}", result.stderr_text());
-    let requests = server.join().unwrap();
-    assert_eq!(requests.len(), 3);
-    let messages = requests[1].body["messages"].as_array().unwrap();
-    assert!(messages.iter().any(|m| m["role"] == "assistant"
-        && m["content"]
-            .as_str()
-            .is_some_and(|s| s.contains("verification_missing"))));
-    assert!(!requests[1].body.to_string().contains("All tests passed."));
-    let result = requests[2].body["messages"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|m| m["role"] == "tool")
-        .expect("session_read result after restart");
-    let content = tool_content::decode_tool_envelope(result["content"].as_str().unwrap());
-    assert_eq!(content["is_error"], false);
-    let hit = &content["result"]["records"][0];
-    assert_eq!(hit["kind"], "run_output_unverified");
-    assert!(hit["preview"]
-        .as_str()
-        .unwrap()
-        .contains("verification_missing"));
-    assert!(!requests[2].body.to_string().contains("All tests passed."));
-    let records = session_records(&ws);
-    assert_eq!(payload_count(&records, "run_output_unverified"), 1);
-    assert_eq!(payload_count(&records, "run_output_committed"), 1);
-    let draft = &records
-        .iter()
-        .find(|r| r["payload"]["type"] == "run_output_unverified")
-        .unwrap()["payload"];
-    assert!(draft["issue"]
-        .as_str()
-        .unwrap()
-        .contains("verification_missing"));
-    assert!(draft["message"].to_string().contains("All tests passed."));
-}
-
-#[test]
-fn verification_uses_latest_result_after_repair_and_ignores_prior_runs() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("verified-repair");
-    fs::write(ws.path("value"), "broken").unwrap();
-    let check = "grep -q fixed value";
-    let result = verify(
-        &ws,
-        check,
-        vec![
-            tool("check", "exec_command", json!({"cmd":check})),
-            tool("read", "file_read", json!({"path":"value"})),
-            tool(
-                "fix",
-                "file_edit",
-                json!({"path":"value","old_text":"broken","new_text":"fixed"}),
-            ),
-            tool("recheck", "exec_command", json!({"cmd":check})),
-            tool("inspect", "file_read", json!({"path":"value"})),
-        ],
-    );
-    assert!(result.status.success(), "{}", result.stderr_text());
-    assert_eq!(fs::read_to_string(ws.path("value")).unwrap(), "fixed");
-    assert_incomplete(&verify(&ws, check, vec![]), "verification_missing");
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
-    assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
-}
-
-#[test]
-fn verification_requires_an_exact_command_in_the_workspace_after_changes() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("stale-verification");
-    fs::create_dir(ws.path("other")).unwrap();
-    for args in [
-        json!({"cmd":"true || true"}),
-        json!({"cmd":"true","workdir":"other"}),
-    ] {
-        assert_incomplete(
-            &verify(&ws, "true", vec![tool("check", "exec_command", args)]),
-            "verification_missing",
-        );
-    }
-    let result = verify(
-        &ws,
-        "true",
-        vec![
-            tool("ok", "exec_command", json!({"cmd":"true"})),
-            tool(
-                "write",
-                "file_write",
-                json!({"path":"after","mode":"create","content":"changed"}),
-            ),
-        ],
-    );
-    assert_incomplete(&result, "verification_stale");
-    assert!(ws.path("after").exists());
-}
-
-#[test]
-fn verification_requires_noninteractive_stdin_even_with_a_zero_exit() {
-    let _guard = local_e2e_guard();
-    for kind in ["pipe", "background"] {
-        let ws = TestWorkspace::new("verification-session");
-        let output = verify_after_exit(&ws, json!({"cmd":"true", "session":{"kind":kind}}));
-        assert_incomplete(&output, "verification_missing");
-    }
-    for stdin_open in [true, false] {
-        let ws = TestWorkspace::new("verification-stdin");
-        let output = verify_after_exit(
-            &ws,
-            json!({"cmd":"true", "tty":false, "stdin_open":stdin_open, "wait_mode":"completion"}),
-        );
-        if stdin_open {
-            assert_incomplete(&output, "verification_missing");
-            assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-        } else {
-            assert!(output.status.success(), "{}", output.stderr_text());
-        }
-    }
-}
-
-#[test]
-fn observing_a_background_exit_does_not_make_it_a_verification() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("verification-background-exit");
-    let output = verify_after_exit(
-        &ws,
-        json!({"cmd":"sleep 0.3", "session":{"kind":"background","return_after_ms":1}}),
-    );
-    assert!(assert_successful_exec_observations(&session_records(&ws)) > 0);
-    assert_incomplete(&output, "verification_missing");
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-}
-
-#[test]
-fn oversized_passive_batch_cannot_invalidate_a_completed_check() {
+fn oversized_passive_batch_leaves_budget_for_a_single_read() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("verified-before-rejected-reads");
     ws.rewrite_config(|config| {
         config["agent"]["max_tool_calls"] = serde_yaml::to_value(2).unwrap();
     });
     fs::write(ws.path("note.txt"), "available").unwrap();
-    let output = verify(
-        &ws,
-        "true",
-        vec![
-            tool("check", "exec_command", json!({"cmd":"true"})),
-            Box::new(|_| {
-                session_history::batch_response(&[
-                    ("first", "file_read", json!({"path":"note.txt"})),
-                    ("second", "file_read", json!({"path":"other.txt"})),
-                ])
-            }),
-            tool("chosen", "file_read", json!({"path":"note.txt"})),
-        ],
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool("check", "exec_command", json!({"cmd":"true"})),
+        Box::new(|_| {
+            session_history::batch_response(&[
+                ("first", "file_read", json!({"path":"note.txt"})),
+                ("second", "file_read", json!({"path":"other.txt"})),
+            ])
+        }),
+        tool("chosen", "file_read", json!({"path":"note.txt"})),
+        Box::new(|_| openai_text_response("Read the selected note.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&ws, "passive-batch", "Check and inspect.", true, true),
+        LOCAL_PROCESS_TIMEOUT,
     );
     assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    let results = model_tool_result_envelopes(&requests[3].body);
+    assert_eq!(results.len(), 4);
+    assert_eq!(results[0]["result"]["exit_code"], 0);
+    assert_eq!(results[3]["result"]["content"], "available");
     assert_eq!(journal_files(&ws, "effect-").len(), 2);
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
-}
-
-#[test]
-fn verification_requires_every_background_exit_even_when_collected_in_reverse() {
-    let _guard = local_e2e_guard();
-    for collect_both in [true, false] {
-        let ws = TestWorkspace::new("verification-background-batch");
-        let first = ws.path("release-first");
-        let second = ws.path("release-second");
-        let (output, requests) = run_verification(
-            &ws,
-            "true",
-            vec![
-                Box::new(|_| {
-                    let launch = |gate: &str, code: u8| {
-                        json!({
-                            "cmd":format!("while [ ! -f {gate} ]; do sleep 0.05; done; exit {code}"),
-                            "session":{"kind":"background","return_after_ms":1}
-                        })
-                    };
-                    session_history::batch_response(&[
-                        ("first", "exec_command", launch("release-first", 7)),
-                        ("second", "exec_command", launch("release-second", 0)),
-                    ])
-                }),
-                Box::new(move |request| {
-                    let launches = model_tool_result_envelopes(&request.body);
-                    assert_eq!(launches.len(), 2);
-                    let session = |index: usize| {
-                        let result = &launches[index]["result"];
-                        assert_eq!(result["alive"], true, "{result}");
-                        result["session_id"].as_u64().unwrap()
-                    };
-                    let (first_id, second_id) = (session(0), session(1));
-                    assert_ne!(first_id, second_id);
-                    // Release only after both launches have returned live sessions.
-                    fs::write(&second, "").unwrap();
-                    let mut polls = vec![(
-                        "poll-second",
-                        "write_stdin",
-                        json!({"session_id":second_id}),
-                    )];
-                    if collect_both {
-                        fs::write(&first, "").unwrap();
-                        polls.push(("poll-first", "write_stdin", json!({"session_id":first_id})));
-                    }
-                    session_history::batch_response(&polls)
-                }),
-                tool("check", "exec_command", json!({"cmd":"true"})),
-                Box::new(|_| openai_text_response("Reported the command results.")),
-            ],
-        );
-        assert_eq!(requests.len(), 4, "{}", output.stderr_text());
-        let polls = model_tool_result_envelopes(&requests[2].body);
-        assert_eq!(polls.len(), if collect_both { 4 } else { 3 });
-        assert_completed_exec_result(&polls[2]["result"]);
-        let verified = model_tool_result_envelopes(&requests[3].body);
-        assert_eq!(verified.len(), polls.len() + 1);
-        assert_completed_exec_result(&verified.last().unwrap()["result"]);
-        if collect_both {
-            assert_eq!(polls[3]["result"]["exit_code"], 7);
-            assert!(output.status.success(), "{}", output.stderr_text());
-            assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
-        } else {
-            let outstanding = polls[0]["result"]["session_id"].as_u64().unwrap();
-            assert_incomplete(&output, "verification_stale");
-            assert!(output
-                .stderr_text()
-                .contains(&format!("session_id={outstanding}")));
-            assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-        }
-    }
-}
-
-#[test]
-fn successful_poll_cannot_verify_a_write_after_launch() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("verification-after-launch");
-    let check = "while [ ! -f updated ]; do sleep 0.05; done";
-    let output = verify_and_inspect(
-        &ws,
-        check,
-        vec![
-            tool(
-                "check",
-                "exec_command",
-                json!({"cmd":check, "yield_time_ms":50}),
-            ),
-            Box::new(|request| {
-                let results = model_tool_result_envelopes(&request.body);
-                assert_eq!(results[0]["result"]["alive"], true);
-                openai_tool_response(
-                    "write",
-                    "file_write",
-                    json!({"path":"updated","mode":"create","content":"changed"}),
-                )
-            }),
-            Box::new(|request| {
-                let results = model_tool_result_envelopes(&request.body);
-                let id = results[0]["result"]["session_id"].as_u64().unwrap();
-                openai_tool_response(
-                    "poll",
-                    "write_stdin",
-                    json!({"session_id":id,"chars":"","wait_mode":"completion","yield_time_ms":3000}),
-                )
-            }),
-        ],
-        assert_last_exit_zero,
-    );
-    assert_incomplete(&output, "verification_stale");
-    assert_eq!(fs::read_to_string(ws.path("updated")).unwrap(), "changed");
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-}
-
-#[test]
-fn verification_requires_the_terminal_poll_for_a_running_command() {
-    let _guard = local_e2e_guard();
-    let check = "sleep 0.5";
-    for poll in [false, true] {
-        let ws = TestWorkspace::new("live-verification");
-        let mut steps = vec![tool(
-            "check",
-            "exec_command",
-            json!({"cmd":check,"yield_time_ms":50}),
-        )];
-        if poll {
-            steps.push(Box::new(|request| {
-                let results = model_tool_result_envelopes(&request.body);
-                assert!(results[0]["result"]["next"]
-                    .as_str()
-                    .unwrap()
-                    .contains("write_stdin"));
-                let id = results[0]["result"]["session_id"].as_u64().unwrap();
-                openai_tool_response(
-                    "poll",
-                    "write_stdin",
-                    json!({"session_id":id,"chars":"","yield_time_ms":3000}),
-                )
-            }));
-        }
-        let output = verify(&ws, check, steps);
-        if poll {
-            assert!(output.status.success(), "{}", output.stderr_text());
-        } else {
-            assert_incomplete(&output, "verification_pending");
-            assert!(output.stderr_text().contains("session_id="));
-        }
-    }
 }
 
 #[test]
@@ -499,9 +87,8 @@ fn check_spilled_running_command(requested_tokens: Option<u64>) {
     if let Some(tokens) = requested_tokens {
         arguments["max_output_tokens"] = json!(tokens);
     }
-    let output = verify(
+    let (output, results) = default_command_exit(
         &ws,
-        check,
         vec![
             tool("check", "exec_command", arguments),
             Box::new(move |request| {
@@ -526,324 +113,17 @@ fn check_spilled_running_command(requested_tokens: Option<u64>) {
                 )
             }),
         ],
-    );
-    assert_incomplete(&output, "verification_failed");
-    assert!(
-        output.stderr_text().contains("code 7"),
-        "{}",
-        output.stderr_text()
-    );
-}
-
-#[test]
-fn verification_reads_exit_status_from_a_spilled_result() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("spilled-verification");
-    ws.rewrite_config(|config| {
-        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
-    });
-    let check = "printf '%05000d' 1";
-    let output = verify(
-        &ws,
-        check,
-        vec![tool("verbose", "exec_command", json!({"cmd":check}))],
+        "The command exited with status 7.",
     );
     assert!(output.status.success(), "{}", output.stderr_text());
-    assert!(session_records(&ws)
-        .iter()
-        .any(|r| r.to_string().contains("application/json")));
-}
-
-#[test]
-fn verification_identifies_an_outstanding_session_despite_a_passing_check() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("verification-outstanding");
-    let (result, requests) = run_verification(
-        &ws,
-        "true",
-        vec![
-            tool(
-                "start",
-                "exec_command",
-                json!({"cmd":"sleep 10","session":{"kind":"background","return_after_ms":1}}),
-            ),
-            tool("check", "exec_command", json!({"cmd":"true"})),
-            Box::new(|_| openai_text_response("All tests passed.")),
-        ],
-    );
-    assert_incomplete(&result, "verification_stale");
-    assert_eq!(requests.len(), 3);
-    assert_last_exit_zero(&requests[2].body);
-    let results = model_tool_result_envelopes(&requests[2].body);
-    let session = results[0]["result"]["session_id"].as_u64().unwrap();
+    let exit = &results.last().unwrap()["result"];
     assert!(
-        result
-            .stderr_text()
-            .contains(&format!("session_id={session}")),
-        "{}",
-        result.stderr_text()
+        exit["exit_code"] == 7
+            || exit["summary"]
+                .as_str()
+                .is_some_and(|s| s.contains("exit_code=7")),
+        "{exit}"
     );
-    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-}
-
-#[test]
-fn verification_withholds_delivery_for_complete_empty_test_reports() {
-    let _guard = local_e2e_guard();
-    for spill in [false, true] {
-        let ws = TestWorkspace::new("verification-empty");
-        ws.rewrite_config(|config| {
-            config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
-        });
-        let empty = "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n";
-        fs::write(ws.path("output"), empty.repeat(if spill { 32 } else { 1 })).unwrap();
-        let check = "cat output";
-        let output = verify(
-            &ws,
-            check,
-            vec![tool("check", "exec_command", json!({"cmd":check}))],
-        );
-        assert_incomplete(&output, "verification_empty");
-        assert_eq!(run_payload_count(&ws, "output_committed"), 0);
-        assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
-        assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
-        assert_eq!(
-            session_records(&ws)
-                .iter()
-                .any(|r| r.to_string().contains("application/json")),
-            spill
-        );
-    }
-}
-
-#[test]
-fn verification_checks_quiet_pytest_reports_without_discarding_a_real_pass() {
-    let _guard = local_e2e_guard();
-    // Reproduce pytest -q output without requiring pytest in the sandbox.
-    for (progress, summary, empty) in [
-        ("s", "1 skipped in 0.01s", true),
-        ("x", "1 xfailed in 0.01s", true),
-        ("s.", "1 passed, 1 skipped in 0.01s", false),
-        ("log: skipped and xfailed", "1 skipped in 0.01s", false),
-    ] {
-        let ws = TestWorkspace::new("verification-pytest");
-        let check =
-            format!("printf '%s' '{progress:<74}[100%]'; echo; printf '%s' '{summary}'; echo");
-        let mut warned = false;
-        let result = verify_and_inspect(
-            &ws,
-            &check,
-            vec![tool("check", "exec_command", json!({"cmd":check}))],
-            |request| {
-                let results = model_tool_result_envelopes(request);
-                let observed = &results.last().unwrap()["result"];
-                assert_completed_exec_result(observed);
-                assert_eq!(
-                    observed["stdout"],
-                    format!("{progress:<74}[100%]\n{summary}\n")
-                );
-                warned = observed.get("test_notice").is_some();
-            },
-        );
-        if empty {
-            assert_incomplete(&result, "verification_empty");
-        } else {
-            assert!(result.status.success(), "{}", result.stderr_text());
-        }
-        assert_eq!(warned, empty, "{check}");
-        assert_eq!(
-            run_payload_count(&ws, "delivery_committed"),
-            usize::from(!empty)
-        );
-        assert_eq!(run_payload_count(&ws, "run_incomplete"), usize::from(empty));
-    }
-}
-
-#[test]
-fn verification_checks_unittest_stderr_without_discarding_a_real_pass() {
-    let _guard = local_e2e_guard();
-    let divider = "-".repeat(70);
-    let skipped = format!("ss\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=2)\n");
-    let mixed = format!("s.\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=1)\n");
-    for (stderr, expected) in [
-        (
-            format!("\n{divider}\nRan 0 tests in 0.000s\n\nNO TESTS RAN\n"),
-            false,
-        ),
-        (skipped.clone(), false),
-        (skipped.repeat(32), false),
-        (mixed, true),
-    ] {
-        let ws = TestWorkspace::new("verification-unittest");
-        ws.rewrite_config(|config| {
-            config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
-        });
-        fs::write(ws.path("report"), stderr).unwrap();
-        let check = "cat report >&2";
-        let result = verify(
-            &ws,
-            check,
-            vec![tool("check", "exec_command", json!({"cmd":check}))],
-        );
-        if expected {
-            assert!(result.status.success(), "{}", result.stderr_text());
-        } else {
-            assert_incomplete(&result, "verification_empty");
-        }
-        assert_eq!(
-            run_payload_count(&ws, "delivery_committed"),
-            usize::from(expected)
-        );
-    }
-}
-
-#[test]
-fn verification_preserves_a_real_test_before_an_empty_terminal_poll() {
-    let _guard = local_e2e_guard();
-    for prior in [false, true] {
-        let ws = TestWorkspace::new("verification-split-suites");
-        let release = ws.path("release");
-        let prefix = if prior {
-            "running 1 test\ntest named ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n"
-        } else {
-            "running 0 te"
-        };
-        fs::write(ws.path("prefix"), prefix).unwrap();
-        fs::write(ws.path("tail"), format!("{}sts\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n", if prior {"running 0 te"} else {""})).unwrap();
-        let check = "cat prefix; while [ ! -f release ]; do sleep 0.05; done; cat tail";
-        let output = verify(
-            &ws,
-            check,
-            vec![
-                tool(
-                    "check",
-                    "exec_command",
-                    json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000}),
-                ),
-                Box::new(move |request| {
-                    fs::write(&release, "").unwrap();
-                    let results = model_tool_result_envelopes(&request.body);
-                    let id = results[0]["result"]["session_id"].as_u64().unwrap();
-                    openai_tool_response(
-                        "poll",
-                        "write_stdin",
-                        json!({"session_id":id,"chars":"","wait_mode":"completion","yield_time_ms":5000}),
-                    )
-                }),
-            ],
-        );
-        if prior {
-            assert!(output.status.success(), "{}", output.stderr_text());
-        } else {
-            assert_incomplete(&output, "verification_empty");
-        }
-    }
-}
-
-#[test]
-fn verification_uses_only_the_latest_test_run_in_either_order() {
-    let _guard = local_e2e_guard();
-    let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n";
-    let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
-    for (first, latest) in [(empty, passed), (passed, empty)] {
-        let ws = TestWorkspace::new("verify-recheck");
-        fs::write(ws.path("report"), first).unwrap();
-        let check = "cat report";
-        let result = verify(
-            &ws,
-            check,
-            vec![
-                tool("check", "exec_command", json!({"cmd":check})),
-                tool("read", "file_read", json!({"path":"report"})),
-                tool(
-                    "change",
-                    "file_edit",
-                    json!({"path":"report","old_text":first,"new_text":latest}),
-                ),
-                tool("recheck", "exec_command", json!({"cmd":check})),
-            ],
-        );
-        assert_eq!(fs::read_to_string(ws.path("report")).unwrap(), latest);
-        if latest == empty {
-            assert_incomplete(&result, "verification_empty");
-        } else {
-            assert!(result.status.success(), "{}", result.stderr_text());
-        }
-    }
-}
-
-#[test]
-fn tiny_model_previews_do_not_hide_empty_verification_reports() {
-    let _guard = local_e2e_guard();
-    for (executed, report) in [
-        (false, "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n"),
-        (true, "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n"),
-    ] {
-        let ws = TestWorkspace::new("tiny-verify");
-        fs::write(ws.path("report"), report).unwrap();
-        let result = verify_and_inspect(
-            &ws,
-            "cat report",
-            vec![tool(
-                "check",
-                "exec_command",
-                json!({"cmd":"cat report","max_output_tokens":1}),
-            )],
-            |request| {
-                let outputs = model_tool_result_envelopes(request);
-                let result = &outputs[0]["result"];
-                assert_eq!(result["exit_code"], 0);
-                assert_eq!(result["truncated"], true);
-                assert!(result["dropped_bytes"].as_u64().unwrap() >= report.len() as u64 - 4);
-                assert!(!request.to_string().contains("filtered out"));
-            },
-        );
-        if executed {
-            assert!(result.status.success(), "{}", result.stderr_text());
-        } else {
-            assert_incomplete(&result, "verification_empty");
-        }
-    }
-}
-
-#[test]
-fn tiny_poll_preview_preserves_the_test_report_for_verification() {
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("tiny-verify-poll");
-    fs::write(ws.path("report"), "\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n").unwrap();
-    let release = ws.path("release");
-    let check = "echo 'running 0 tests'; while [ ! -f release ]; do sleep 0.05; done; cat report";
-    let output = verify_and_inspect(
-        &ws,
-        check,
-        vec![
-            tool(
-                "check",
-                "exec_command",
-                json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000,"max_output_tokens":1}),
-            ),
-            Box::new(move |request| {
-                fs::write(&release, "").unwrap();
-                let results = model_tool_result_envelopes(&request.body);
-                let result = &results[0]["result"];
-                assert_eq!(result["alive"], true);
-                assert_eq!(result["truncated"], true);
-                let session = result["session_id"].as_u64().unwrap();
-                openai_tool_response(
-                    "poll",
-                    "write_stdin",
-                    json!({"session_id":session,"yield_time_ms":3000,"max_output_tokens":1}),
-                )
-            }),
-        ],
-        |request| {
-            let results = model_tool_result_envelopes(request);
-            let last = &results.last().unwrap()["result"];
-            assert_eq!(last["exit_code"], 0);
-            assert_eq!(last["truncated"], true);
-            assert!(!request.to_string().contains("filtered out"));
-        },
-    );
-    assert_incomplete(&output, "verification_empty");
 }
 
 fn default_command_exit(
@@ -1631,37 +911,6 @@ unittest.main(exit=False)
     .unwrap();
 }
 
-#[test]
-fn a_zero_exit_does_not_verify_a_reported_failure() {
-    let _guard = local_e2e_guard();
-    let cmd = "python3 -B suite.py";
-    for pass in [false, true] {
-        let ws = TestWorkspace::new("exit-zero-unittest");
-        write_exit_zero_runner(&ws);
-        if pass {
-            fs::write(ws.path("fixed"), "").unwrap();
-        }
-        let result = verify_and_inspect(
-            &ws,
-            cmd,
-            vec![tool("test", "exec_command", json!({"cmd":cmd}))],
-            |request| {
-                assert_last_exit_zero(request);
-                let output = model_tool_result_envelopes(request);
-                let text = output[0]["result"]["stderr"].as_str().unwrap();
-                assert!(text.contains("Ran 1 test"), "{text}");
-                assert_eq!(text.contains("FAILED (failures=1)"), !pass);
-            },
-        );
-        assert_eq!(fs::read_to_string(ws.path("executions")).unwrap(), "run\n");
-        if pass {
-            assert!(result.status.success(), "{}", result.stderr_text());
-        } else {
-            assert_incomplete(&result, "verification_failed:");
-        }
-    }
-}
-
 fn assert_unconfirmed_warning(output: &ProcessOutput, expected: bool) {
     let warning = format!(
         "Warning: {}",
@@ -1720,7 +969,7 @@ fn default_delivery_distinguishes_reported_failure_from_process_exit() {
 }
 
 #[test]
-fn incomplete_exact_selections_only_block_explicitly_required_checks() {
+fn incomplete_exact_selections_warn_without_blocking_delivery() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("exact-selection");
     fs::write(
@@ -1784,22 +1033,6 @@ fn c() {}
     }
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 5);
     assert_eq!(run_payload_count(&ws, "run_incomplete"), 0);
-
-    for (selected, complete) in [("absent", false), ("b", false), ("c", true)] {
-        let host = TestWorkspace::new("required-exact-selection");
-        fs::copy(ws.path("checks"), host.path("checks")).unwrap();
-        let cmd = format!("./checks --exact a {selected}");
-        let output = verify(
-            &host,
-            &cmd,
-            vec![tool("check", "exec_command", json!({"cmd":cmd}))],
-        );
-        if complete {
-            assert!(output.status.success(), "{}", output.stderr_text());
-        } else {
-            assert_incomplete(&output, "verification_incomplete:");
-        }
-    }
 }
 
 #[test]
@@ -2065,13 +1298,13 @@ fn empty_report_is_scoped_to_its_run_and_does_not_block_a_correction() {
 }
 
 #[test]
-fn a_selected_exit_verifies_only_the_full_original_check() {
+fn a_selected_exit_settles_the_original_check() {
+    let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("selected-exit-check");
     let check = "while [ ! -f release ]; do sleep 0.02; done; echo done";
     let release = ws.path("release");
-    let output = verify(
+    let (output, results) = default_command_exit(
         &ws,
-        check,
         vec![
             tool(
                 "launch",
@@ -2089,6 +1322,8 @@ fn a_selected_exit_verifies_only_the_full_original_check() {
                 )
             }),
         ],
+        "The selected process finished.",
     );
+    assert_eq!(results[1]["result"]["processes"][0]["exit_code"], 0);
     assert!(output.status.success(), "{}", output.stderr_text());
 }

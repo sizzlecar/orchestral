@@ -96,6 +96,15 @@ function run(args, cwd, extraEnv = {}) {
       if (readOnly) fs.chmodSync(directory, 0o700);
     }
   }
+  await scenario('logging keeps machine-readable output clean', async cwd => {
+    for (const filter of [undefined, 'off', 'invalid=not-a-level']) {
+      const result = await run(['mcp', 'list', '--json'], cwd, { RUST_LOG: filter });
+      assert.equal(result.code, 0, result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout).mcpServers, {});
+      if (filter === 'invalid=not-a-level') assert.match(result.stderr, /Invalid RUST_LOG filter/);
+      else assert.equal(result.stderr, '');
+    }
+  });
   await scenario('connection overrides leave shared settings untouched', cwd => sharedSettings(cwd, false));
   if (process.platform !== 'win32') {
     await scenario('read only configuration supports connection overrides', cwd => sharedSettings(cwd, true));

@@ -1,5 +1,5 @@
-//! Negative evidence for an explicitly required check. A report can withhold
-//! credit, never establish process status or turn a failure into a pass.
+//! Bounded test reports for the command history and model advisories.
+//! A report cannot establish process status or turn a failure into a pass.
 
 use super::test_command::DirectTest;
 use serde_json::Value;
@@ -15,7 +15,7 @@ mod unittest;
 // A higher custom Host setting must not make verifier memory unbounded.
 const LIMIT: usize = 1024 * 1024;
 
-/// Bounded, Run-local observation of the required command across polls.
+/// Bounded, Run-local observation of a command across polls.
 /// The Host never exposes artifact contents or model projections through it.
 #[derive(Default)]
 pub struct VerificationCapture {
@@ -45,7 +45,7 @@ impl VerificationCapture {
 
     // npm may emit diagnostics on stderr even when no script was found.
     // A silent child is indistinguishable from a missing script. Use this
-    // for test history only. Explicit checks have their own requirements.
+    // for test history only.
     pub(crate) fn no_script_output(&self) -> bool {
         self.is_complete()
             && self.stdout.trim().is_empty()
@@ -104,7 +104,7 @@ impl VerificationCapture {
     }
 
     // A launcher diagnostic or another command may follow the report.
-    // Keep this weaker observation out of explicit Host verification.
+    // Keep this weaker observation separate from a confirmed failure.
     pub(crate) fn ambiguous_failure(&self, command: &str) -> bool {
         self.has_failure_summary()
             && (DirectTest::unittest_with_tail(command)

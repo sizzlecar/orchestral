@@ -192,8 +192,8 @@ pub(super) async fn replay_started_context(
         &projection,
         inner.config.history_limit,
         LocalTestReports {
-            empty: Some(&trace.empty_test_reports),
-            stale: Some(&trace.stale_test_reports),
+            empty: trace.empty_test_reports.clone(),
+            stale: trace.stale_test_reports.clone(),
             failed: trace.failed_test_reports.clone(),
             ambiguous: trace.ambiguous_test_reports.clone(),
         },
