@@ -1,12 +1,14 @@
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{ensure, Context};
 use clap::{Args, Subcommand};
-use orchestral_core::agent_connector::{AgentConnectorId, AgentSessionListQuery};
+use orchestral_core::agent_connector::{
+    AgentConnectorHealthStatus, AgentConnectorId, AgentSessionListQuery,
+};
 use orchestral_core::agent_protocol::wire::{AgentSessionId, Content};
-use orchestral_runtime::AgentDirectory;
+use orchestral_runtime::{AgentDirectory, AgentDirectoryError};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -21,11 +23,24 @@ pub(crate) struct SessionsCommand {
 #[derive(Debug, Subcommand)]
 enum SessionsSubcommand {
     /// List locally available Agent integrations.
+    #[command(defer = hide_project_options)]
     Agents(OutputArgs),
     /// List built-in sessions or select external history with --connector <ID>.
+    ///
+    /// With --connector, -C filters by recorded directory and --config is rejected.
     List(ListArgs),
     /// Read a built-in session or select external history with --connector <ID>.
+    ///
+    /// -C and --config apply only to built-in history.
     Show(SessionArgs),
+}
+
+// Clap propagates project options from `sessions` before building the leaf.
+// Keep parsing them for the same diagnostic regardless of flag position.
+fn hide_project_options(command: clap::Command) -> clap::Command {
+    command
+        .mut_arg("cwd", |arg| arg.hide(true))
+        .mut_arg("config", |arg| arg.hide(true))
 }
 
 #[derive(Debug, Args)]
@@ -77,6 +92,48 @@ fn parse_connector(id: &str) -> Result<AgentConnectorId, String> {
     Ok(AgentConnectorId::new(id))
 }
 
+// External history records a path, not a live workspace. Resolve relative
+// components without following symlinks or requiring the directory to exist.
+fn external_cwd_filter(path: &Path) -> anyhow::Result<String> {
+    let mut absolute = PathBuf::new();
+    for component in std::path::absolute(path)?.components() {
+        match component {
+            Component::ParentDir => {
+                absolute.pop();
+            }
+            _ => absolute.push(component),
+        }
+    }
+    #[cfg(windows)]
+    let absolute = expand_short_names(absolute);
+    absolute
+        .into_os_string()
+        .into_string()
+        .ok()
+        .context("session directory is not UTF-8")
+}
+
+// Windows can inherit a cwd containing DOS aliases (e.g. RUNNER~1), while
+// session creation records long names. Expand only the user-supplied filter,
+// never paths read from transcripts. GetLongPathNameW preserves symlinks.
+#[cfg(windows)]
+fn expand_short_names(path: PathBuf) -> PathBuf {
+    use normpath::PathExt;
+
+    // A deleted workspace may still have an existing short-named ancestor.
+    for prefix in path.ancestors() {
+        if !prefix.as_os_str().as_encoded_bytes().contains(&b'~') {
+            break;
+        }
+        if let Ok(expanded) = prefix.expand() {
+            let mut result = expanded.into_owned();
+            result.extend(path.strip_prefix(prefix).unwrap().components());
+            return result;
+        }
+    }
+    path
+}
+
 async fn external_directory() -> anyhow::Result<Arc<AgentDirectory>> {
     build_agent_directory(None, None, None, AgentJournalAccess::ReadOnly, false).await
 }
@@ -110,7 +167,7 @@ impl SessionsCommand {
                 );
                 let cwd = default_cwd
                     .as_deref()
-                    .map(|path| crate::local_sessions::workspace(Some(path)))
+                    .map(external_cwd_filter)
                     .transpose()?;
                 let directory = external_directory().await?;
                 let page = directory
@@ -320,14 +377,20 @@ async fn list_agents(
     }
     writeln!(output, "ID\tAgent\tHealth\tVersion\tActions")?;
     for descriptor in descriptors {
-        let health = directory.health(&descriptor.connector_id).await?;
+        let (status, version) = match directory.health(&descriptor.connector_id).await {
+            Ok(health) => (health.status, health.version),
+            Err(AgentDirectoryError::Connector(_)) => {
+                (AgentConnectorHealthStatus::Unavailable, None)
+            }
+            Err(error) => return Err(error.into()),
+        };
         writeln!(
             output,
             "{}\t{}\t{}\t{}\t{}",
             descriptor.connector_id,
             descriptor.display_name,
-            json_name(&health.status)?,
-            health.version.as_deref().unwrap_or("-"),
+            json_name(&status)?,
+            version.as_deref().unwrap_or("-"),
             descriptor
                 .actions
                 .iter()

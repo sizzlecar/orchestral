@@ -56,7 +56,7 @@ async fn read_only_discovery_controller_cannot_create_a_control_run() {
         .await
         .expect_err("read-only controller cannot register a Run");
     assert!(error.to_string().contains("open read-only"));
-    std::fs::remove_dir_all(root).expect("temporary journal cleans up");
+    assert!(!root.exists());
 }
 
 #[tokio::test]
@@ -440,8 +440,10 @@ async fn leased_catalog_tracks_new_runs_and_updates_across_clones() {
     let root = std::env::temp_dir().join(format!("orchestral-catalog-{}", uuid::Uuid::new_v4()));
     let factory = ScriptedStatelessFactory::conformant().unwrap();
     let scenario = ProviderScenario::standard(&factory.descriptor()).unwrap();
-    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
     let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    assert!(reader.catalog_runs().await.unwrap().is_empty());
+    assert!(!root.exists());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
     assert!(store.catalog_runs().await.unwrap().is_empty());
     assert!(reader.catalog_runs().await.unwrap().is_empty());
     let controller = Arc::new(

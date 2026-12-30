@@ -63,6 +63,9 @@ jsonwebtoken = { version = "11", default-features = false, features = ["aws_lc_r
 web-push-native = { version = "0.4", default-features = false, features = ["vapid"] }
 ignore = "0.4"
 
+[target.'cfg(windows)'.dependencies]
+normpath = "1.5"
+
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 async-trait = { workspace = true }

@@ -291,7 +291,13 @@ fn check_session_browsing(root: &TestRoot, address: SocketAddr, token: &str) {
         ],
     ] {
         let page = browse(&args);
-        assert_eq!(page["sessions"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            page["sessions"].as_array().unwrap().len(),
+            1,
+            "{args:?} from {:?} (canonical: {:?}): {page}",
+            root.path,
+            root.path.canonicalize()
+        );
         assert_eq!(page["sessions"][0]["session_id"], first);
     }
     let page = browse(&[
@@ -333,6 +339,164 @@ fn check_session_browsing(root: &TestRoot, address: SocketAddr, token: &str) {
             orchestral_agent_journal_fs::FileAgentJournalStore::open_single_writer(journal)
                 .is_err()
         );
+    }
+}
+
+fn session_cli(root: &TestRoot) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_orchestral"));
+    command
+        .current_dir(&root.path)
+        .env("ORCHESTRAL_HOME", root.path.join("orchestral-home"))
+        .env("CLAUDE_CONFIG_DIR", root.path.join("claude-config"))
+        .env("ORCHESTRAL_CLAUDE_PATH", root.path.join("missing-claude"))
+        // An existing Codex daemon takes precedence over the executable on Unix.
+        .env("CODEX_HOME", root.path.join("codex-home"))
+        .env("ORCHESTRAL_CODEX_PATH", root.path.join("missing-codex"))
+        .arg("sessions");
+    command
+}
+
+fn claude_transcript(root: &TestRoot, cwd: &std::path::Path) -> String {
+    let project = root.path.join("claude-config/projects/project");
+    fs::create_dir_all(&project).unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    let record = serde_json::json!({
+        "type": "user", "uuid": "u1", "sessionId": id, "cwd": cwd,
+        "message": {"content": "fixture"}
+    });
+    fs::write(project.join(format!("{id}.jsonl")), format!("{record}\n")).unwrap();
+    id
+}
+
+fn assert_external_filter(root: &TestRoot, cwd: &std::path::Path, id: &str) {
+    let result = session_cli(root)
+        .args(["list", "--connector", "claude/local", "--json", "-C"])
+        .arg(cwd)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let page: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(
+        page["sessions"].as_array().unwrap().len(),
+        1,
+        "filter {cwd:?} from {:?} (canonical: {:?}): {page}",
+        root.path,
+        root.path.canonicalize()
+    );
+    assert_eq!(page["sessions"][0]["session_id"], id);
+}
+
+#[test]
+fn session_browsing_filters_deleted_workspaces() {
+    let root = TestRoot::new();
+    let deleted = root.path.canonicalize().unwrap().join("deleted");
+    let id = claude_transcript(&root, &deleted);
+    let other = deleted.with_file_name("other");
+    let with_separator = claude_transcript(&root, &other.join(""));
+    assert_external_filter(&root, &other, &with_separator);
+    assert_external_filter(&root, &deleted, &id);
+    assert_external_filter(&root, std::path::Path::new("./deleted"), &id);
+    assert_external_filter(&root, std::path::Path::new("old/../deleted/"), &id);
+    assert!(!deleted.exists());
+}
+
+#[cfg(windows)]
+#[test]
+fn session_browsing_accepts_short_windows_ancestors_of_deleted_workspaces() {
+    use normpath::PathExt;
+
+    let root = TestRoot::new();
+    let long = root.path.join("Project with long name");
+    fs::create_dir(&long).unwrap();
+    let short = long.shorten().unwrap();
+    let deleted = long.canonicalize().unwrap().join("deleted");
+    let id = claude_transcript(&root, &deleted);
+    assert_external_filter(&root, &short.join("deleted"), &id);
+    assert!(!deleted.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn session_browsing_keeps_recorded_symlink_distinct_from_its_target() {
+    let root = TestRoot::new();
+    let target = root.path.canonicalize().unwrap().join("project");
+    let alias = target.with_file_name("alias");
+    fs::create_dir(&target).unwrap();
+    std::os::unix::fs::symlink(&target, &alias).unwrap();
+    let id = claude_transcript(&root, &alias);
+    let other = claude_transcript(&root, &target);
+    assert_external_filter(&root, &alias, &id);
+    assert_external_filter(&root, std::path::Path::new("alias"), &id);
+    assert_external_filter(&root, &target, &other);
+}
+
+#[test]
+fn session_browsing_does_not_initialize_a_cold_home() {
+    let root = TestRoot::new();
+    let id = claude_transcript(&root, &root.path);
+    for args in [
+        &["agents"][..],
+        &["list", "--connector", "claude/local"],
+        &["show", &id, "--connector", "claude/local"],
+    ] {
+        let result = session_cli(&root)
+            .args(args)
+            .arg("--json")
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert!(!root.path.join("orchestral-home").exists(), "{args:?}");
+    }
+}
+
+#[test]
+fn session_browsing_reports_unavailable_agents_individually() {
+    let root = TestRoot::new();
+    for available in [false, true] {
+        let mut command = session_cli(&root);
+        if available {
+            // Claude health only needs an executable that responds to --version.
+            command.env("ORCHESTRAL_CLAUDE_PATH", env!("CARGO_BIN_EXE_orchestral"));
+        }
+        let result = command.arg("agents").output().unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let text = String::from_utf8(result.stdout).unwrap();
+        for (id, status) in [
+            (
+                "claude/local",
+                if available { "ready" } else { "unavailable" },
+            ),
+            ("codex/local", "unavailable"),
+        ] {
+            let row = text.lines().find(|line| line.starts_with(id)).unwrap();
+            assert_eq!(row.split('\t').nth(2), Some(status), "{text}");
+        }
+    }
+}
+
+#[test]
+fn session_browsing_help_only_advertises_applicable_options() {
+    let root = TestRoot::new();
+    for verb in ["agents", "list", "show"] {
+        let result = session_cli(&root).args([verb, "--help"]).output().unwrap();
+        assert!(result.status.success());
+        let help = String::from_utf8(result.stdout).unwrap();
+        assert!(help.contains("--json"));
+        for option in ["-C", "--cwd", "--config"] {
+            assert_eq!(help.contains(option), verb != "agents", "{help}");
+        }
     }
 }
 

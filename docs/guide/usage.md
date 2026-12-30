@@ -292,8 +292,10 @@ orchestral resume --last "Continue verification"  # Headless follow-up; stdin pi
 `sessions` is read-only. Omit `--connector` for built-in history. Use `sessions list --all`
 to include other built-in workspaces. Run `sessions agents` for connector IDs, then use
 `sessions list --connector codex/local` or `sessions show SESSION_ID --connector claude/local`.
-External lists accept `-C` to filter by directory. Create and control external sessions
-through the Host API or web app.
+If a connector fails its health check, `sessions agents` marks it `unavailable` and
+still lists the others. For external history, `sessions list -C DIR` filters by the
+recorded path without resolving symlinks or requiring the directory to still exist.
+Create and control external sessions through the Host API or web app.
 
 Page through lists with `--cursor`. Browsing starts no model. Compaction preserves the
 original transcript. Use `sessions show SESSION_ID --json` for details.

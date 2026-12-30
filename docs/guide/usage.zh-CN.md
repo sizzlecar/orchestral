@@ -254,7 +254,9 @@ orchestral resume --last "继续验证刚才的修改"      # 单轮续接，也
 `sessions` 只读。省略 `--connector` 查看内置会话，`sessions list --all` 跨工作区列出内置历史。
 用 `sessions agents` 查连接器 ID，再用 `sessions list --connector codex/local` 或
 `sessions show SESSION_ID --connector claude/local` 查看外部历史。
-外部列表支持 `-C` 按目录筛选。外部会话的创建和控制由 Host API 与网页端负责。
+`sessions agents` 将健康检查失败的连接器标为 `unavailable`，其他连接器照常列出。
+查看外部历史时，`sessions list -C DIR` 按记录的路径筛选，不解析软链接，目录已删除也能查询。
+外部会话的创建和控制由 Host API 与网页端负责。
 
 列表支持 `--cursor` 翻页。查看历史无需调用模型。上下文压缩保留原始会话记录，
 可用 `sessions show SESSION_ID --json` 查看详情。

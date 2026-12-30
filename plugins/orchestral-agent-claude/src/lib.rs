@@ -278,6 +278,7 @@ impl AgentConnector for ClaudeCodeConnector {
                     AgentConnectorError::invalid("invalid Claude session-list cursor")
                 })?,
         };
+        let cwd = query.cwd.as_deref().map(recorded_path);
         let search = query.search.as_ref().map(|text| text.to_lowercase());
         let mut summaries = self
             .scan()
@@ -285,10 +286,7 @@ impl AgentConnector for ClaudeCodeConnector {
             .into_iter()
             .map(|detail| detail.summary)
             .filter(|summary| {
-                query
-                    .cwd
-                    .as_ref()
-                    .is_none_or(|cwd| summary.cwd.as_ref() == Some(cwd))
+                cwd.is_none_or(|path| summary.cwd.as_deref().map(recorded_path) == Some(path))
                     && search.as_ref().is_none_or(|search| {
                         [&summary.title, &summary.preview, &summary.cwd]
                             .iter()
@@ -555,6 +553,12 @@ fn scan_with_pending(
     }
     peer::overlay_pending(pending, &mut sessions);
     Ok(sessions.into_values().collect())
+}
+
+// Compare path components without touching the filesystem. Host-created sessions
+// can have a Windows verbatim prefix that native transcripts and CLI filters lack.
+fn recorded_path(cwd: &str) -> &Path {
+    dunce::simplified(Path::new(cwd))
 }
 
 fn transcript_detail(id: &str, records: &[Value]) -> AgentSessionDetail {
