@@ -352,7 +352,17 @@ async fn build_agent_host_with_journals(
     if options.config.is_none() && options.cwd.is_some() && local_input_available.is_some() {
         crate::local_sessions::resolve_storage(&mut config, &workspaces.primary)?;
     }
-    let (backend, profile, model, temperature) = resolve_model(&config).await?;
+    let ConfiguredModel {
+        backend,
+        model,
+        profile,
+        temperature,
+    } = configured_model(&config)?;
+    let crate::openai_connection::ResolvedModel {
+        backend,
+        model,
+        capacity_source,
+    } = crate::openai_connection::resolve_model(backend, model).await?;
     let reasoning =
         crate::model_controls::resolve_reasoning(config.agent.reasoning.clone(), profile.as_ref())?;
     let (model_backend, token_meter) = build_model_backend(
@@ -502,16 +512,31 @@ async fn build_agent_host_with_journals(
             sources.join("\n")
         )
     };
+    let source = model_descriptor
+        .extensions
+        .get("orchestral/context-capacity-source")
+        .and_then(serde_json::Value::as_str)
+        .or(capacity_source)
+        .unwrap_or(if declared_context_capacity.is_some() {
+            "backend declaration/configuration"
+        } else {
+            "unknown"
+        });
+    let compaction = match (config.agent.compaction.enabled, config.agent.compaction.strategy) {
+        (false, _) => "disabled",
+        (_, SessionSummarizerStrategy::DeterministicExtractive) => "deterministic extraction",
+        (_, SessionSummarizerStrategy::ModelAssisted) if declared_context_capacity.is_none() =>
+            "deterministic fallback (input_capacity_unknown). Set config.max_context_tokens on the selected backend to its verified context window.",
+        _ => "automatic",
+    };
     let metadata = HostMetadata {
         context_budget: declared_context_capacity.map(|_| agent_config.max_context_tokens),
         workspaces: std::iter::once(workspaces.primary.clone()).chain(workspaces.additional.clone()).collect(),
         journal_location: if config.journal.backend == "memory" { "In memory (this process only)".to_owned() } else { std::fs::canonicalize(&journal_root)?.display().to_string() },
         context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}{}",
             declared_context_capacity.map_or_else(|| "unknown (not reported or configured)".to_owned(), |capacity| format!("{capacity} tokens")),
-            model_descriptor.extensions.get("orchestral/context-capacity-source").and_then(serde_json::Value::as_str)
-                .unwrap_or(if declared_context_capacity.is_some() { "backend declaration/configuration" } else { "unknown; Host fallback or explicit budget" }),
-            agent_config.max_context_tokens, output_budget, output_budget_source,
-            if config.agent.compaction.enabled { "automatic" } else { "disabled" },
+            source, agent_config.max_context_tokens, output_budget, output_budget_source,
+            compaction,
             agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n"),
             reference_summary),
         models: config.providers.models.clone(),
@@ -2166,24 +2191,6 @@ pub(crate) fn configured_model(config: &OrchestralConfig) -> anyhow::Result<Conf
         model,
         temperature,
     })
-}
-
-async fn resolve_model(
-    config: &OrchestralConfig,
-) -> anyhow::Result<(
-    orchestral_core::config::BackendSpec,
-    Option<ModelProfile>,
-    String,
-    f32,
-)> {
-    let ConfiguredModel {
-        backend,
-        model,
-        profile,
-        temperature,
-    } = configured_model(config)?;
-    let (backend, model) = crate::openai_connection::resolve_model(backend, model).await?;
-    Ok((backend, profile, model, temperature))
 }
 
 pub(crate) fn build_model_backend(
