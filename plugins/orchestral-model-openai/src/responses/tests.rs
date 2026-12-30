@@ -191,6 +191,107 @@ fn requests_use_responses_fields_and_preserve_host_schemas() {
 }
 
 #[tokio::test]
+async fn keepalives_before_the_answer_preserve_the_single_http_response() {
+    let answer = frame(terminal(response(vec![text_item("ok")])));
+    let control = decode(answer.clone()).await;
+    let payloads: Vec<_> = control
+        .iter()
+        .map(|event| &event.as_ref().unwrap().payload)
+        .collect();
+    assert!(matches!(payloads.as_slice(), [
+        ModelEvent::TextDelta { delta },
+        ModelEvent::Usage { .. },
+        ModelEvent::Continuation { .. },
+        ModelEvent::Finish { reason: ModelFinishReason::Stop }
+    ] if delta == "ok"));
+
+    // This fixture accepts one request. The heartbeat has no SSE event name.
+    let ping = b"data: {\"type\":\"keepalive\"}\n\n".to_vec();
+    let server = PacedSseServer::start(vec![ping.clone(), ping, answer], Duration::from_millis(5))
+        .await
+        .unwrap();
+    let events = backend(server.endpoint())
+        .start(request(), CancellationToken::new())
+        .await
+        .unwrap()
+        .collect::<Vec<_>>()
+        .await;
+    assert_eq!(events, control);
+    server.finish().await.unwrap();
+}
+
+#[tokio::test]
+async fn keepalives_between_text_and_argument_deltas_preserve_every_event() {
+    let frames = [
+        json!({"type":"response.output_item.added","output_index":0,"item":text_item("")}),
+        json!({"type":"response.output_text.delta","output_index":0,"content_index":0,"item_id":"msg-1","delta":"o"}),
+        json!({"type":"response.output_text.delta","output_index":0,"content_index":0,"item_id":"msg-1","delta":"k"}),
+        json!({"type":"response.output_item.added","output_index":1,"item":call_item("fc-1","call-1","")}),
+        json!({"type":"response.function_call_arguments.delta","output_index":1,"item_id":"fc-1","delta":"{"}),
+        json!({"type":"response.function_call_arguments.delta","output_index":1,"item_id":"fc-1","delta":"}"}),
+        terminal(response(vec![
+            text_item("ok"),
+            call_item("fc-1", "call-1", "{}"),
+        ])),
+    ];
+    let control = decode(frames.iter().cloned().flat_map(frame).collect()).await;
+    assert!(control.iter().all(Result::is_ok), "{control:?}");
+    let pings = frame(json!({"type":"keepalive"})).repeat(2);
+    let mut bytes = Vec::new();
+    for event in frames {
+        bytes.extend_from_slice(&pings);
+        bytes.extend(frame(event));
+    }
+    assert_eq!(decode(bytes).await, control);
+}
+
+#[tokio::test]
+async fn keepalives_cannot_complete_a_stream_or_mask_errors() {
+    let ping = frame(json!({"type":"keepalive"}));
+    for tail in [
+        Vec::new(),
+        b"data: invalid\n\n".to_vec(),
+        b"data: {\"type\":1}\n\n".to_vec(),
+        frame(json!({"type":"response.keepalive"})),
+        frame(json!({"type":"error","code":"server_error","message":"interrupted"})),
+        frame(terminal(response(vec![]))),
+    ] {
+        let control = decode(tail.clone()).await;
+        assert!(matches!(control.as_slice(), [Err(_)]), "{control:?}");
+        assert_eq!(decode([ping.clone(), tail].concat()).await, control);
+    }
+}
+
+#[tokio::test]
+async fn heartbeat_only_stream_respects_run_deadline_cancellation() {
+    let token = CancellationToken::new();
+    let ping = Bytes::from(frame(json!({"type":"keepalive"})));
+    let chunks = stream::unfold(ping, |ping| async move {
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        Some((Ok(ping.clone()), ping))
+    });
+    let mut events = event_stream(
+        request(),
+        chunks.boxed(),
+        token.clone(),
+        128,
+        OpenAiApi::Responses,
+    );
+    // The Run owns the absolute deadline and cancels its model token.
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(25)).await;
+        token.cancel();
+    });
+    let error = tokio::time::timeout(Duration::from_secs(1), events.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(error.code, ModelErrorCode::Cancelled);
+    assert!(events.next().await.is_none());
+}
+
+#[tokio::test]
 async fn streamed_text_is_not_duplicated_by_done_or_terminal_snapshots() {
     let item = text_item("你好 world");
     let events = vec![
