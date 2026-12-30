@@ -166,7 +166,7 @@ pub(super) async fn replay_started_context(
                 !trace.stale_test_reports.is_empty(),
                 tools.can_plan_repair() && !trace.failed_test_reports.is_empty(),
             ),
-            final_instruction: tools.final_instruction.as_deref(),
+            round_instruction: tools.instruction(&trace.pending_exit_ids).as_deref(),
             step_notice: tools.step_notice(&test_history).as_deref(),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
@@ -192,6 +192,7 @@ pub(super) async fn replay_started_context(
         &projection,
         inner.config.history_limit,
         LocalTestReports {
+            pending_exit_ids: trace.pending_exit_ids.clone(),
             empty: trace.empty_test_reports.clone(),
             stale: trace.stale_test_reports.clone(),
             failed: trace.failed_test_reports.clone(),

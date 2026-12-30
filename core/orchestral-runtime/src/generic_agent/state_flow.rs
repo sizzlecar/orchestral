@@ -518,6 +518,7 @@ pub(super) fn commit_model_attempt(
 
 #[derive(Default)]
 pub(super) struct LocalTestReports {
+    pub pending_exit_ids: BTreeSet<u64>,
     pub empty: BTreeSet<ModelToolCallId>,
     pub stale: BTreeSet<ModelToolCallId>,
     pub failed: BTreeSet<ModelToolCallId>,
@@ -531,6 +532,7 @@ pub(super) fn model_context_trace(
     tests: test_reports::TestHistory,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
+        pending_exit_ids: reports.pending_exit_ids,
         check_snapshots: tests.snapshots,
         empty_test_reports: reports.empty,
         stale_test_reports: reports.stale,
@@ -746,10 +748,27 @@ pub(super) fn take_queued_steers(inner: &GenericInner, run_id: &RunId) -> Vec<Qu
         .unwrap_or_default()
 }
 
+// Initial input starts a Run. Only a later user input can interrupt it.
+// A withheld reply consumes the same opportunity as a delivered one, even
+// across checkpoint recovery. Tool exchanges do not consume it.
+pub(super) fn awaiting_steer_reply(records: &[AgentSessionRecord], run_id: &RunId) -> bool {
+    records
+        .iter()
+        .filter(|r| &r.run_id == run_id)
+        .skip(1)
+        .fold(false, |pending, r| match &r.payload {
+            AgentSessionEvent::RunInputCommitted { .. } => true,
+            AgentSessionEvent::RunOutputCommitted { .. }
+            | AgentSessionEvent::RunOutputUnverified { .. } => false,
+            _ => pending,
+        })
+}
+
 pub(super) async fn commit_queued_steers(
     inner: &GenericInner,
     request: &AgentStartRequest,
     model_messages: &mut Vec<ModelMessage>,
+    awaiting_reply: &mut bool,
 ) -> Result<usize, AgentFailure> {
     let run_id = &request.run.spec.run_id;
     let queued = take_queued_steers(inner, run_id);
@@ -795,6 +814,7 @@ pub(super) async fn commit_queued_steers(
             ));
         }
         model_messages.push(steer.message);
+        *awaiting_reply = true;
     }
     Ok(count)
 }

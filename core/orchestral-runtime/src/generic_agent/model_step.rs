@@ -82,6 +82,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         &records,
         run_started,
     ));
+    let mut awaiting_reply = awaiting_steer_reply(&records, &run_id);
     drop(records);
     if run_started {
         reports.restore(&inner, &request, &cancellation).await;
@@ -123,6 +124,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
     } else {
         None
     };
+    // A collection hint belongs to one live decision. Never restore process
+    // handles from a checkpoint or carry them across a new user instruction.
+    let mut collect_exits = BTreeSet::new();
     let rounds = std::iter::successors(Some(next_model_round), |round| round.checked_add(1));
     'model_rounds: for round in rounds {
         let mut has_usage =
@@ -144,7 +148,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             emit_cancel(&inner, &request, &user_message);
             return;
         }
-        match commit_queued_steers(&inner, &request, &mut model_messages).await {
+        match commit_queued_steers(&inner, &request, &mut model_messages, &mut awaiting_reply).await
+        {
             Ok(0) => {}
             Ok(_) => repeated_errors = RepeatedErrors::default(),
             Err(failure) => {
@@ -202,7 +207,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         }
         let ambiguous_test_reports = reports.ambiguous_reports();
         let test_history = reports.history();
+        if awaiting_reply {
+            collect_exits.clear();
+        }
         let step_notice = round_tools.step_notice(&test_history);
+        let round_instruction = round_tools.instruction(&collect_exits);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -217,7 +226,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     !reports.stale_reports().is_empty(),
                     round_tools.can_plan_repair() && !reports.failed_reports().is_empty(),
                 ),
-                final_instruction: round_tools.final_instruction.as_deref(),
+                round_instruction: round_instruction.as_deref(),
                 step_notice: step_notice.as_deref(),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
@@ -295,6 +304,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &model_context,
             inner.config.history_limit,
             LocalTestReports {
+                pending_exit_ids: collect_exits.clone(),
                 empty: reports.empty_reports().clone(),
                 stale: reports.stale_reports().clone(),
                 failed: reports.trace_failures(),
@@ -335,7 +345,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 model_cancellation.cancel();
                 repeated_errors = RepeatedErrors::default();
                 if let Err(failure) =
-                    commit_queued_steers(&inner, &request, &mut model_messages).await
+                    commit_queued_steers(&inner, &request, &mut model_messages, &mut awaiting_reply).await
                 {
                     emit_failure(&inner, &request, &user_message, failure);
                     return;
@@ -394,6 +404,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             }
         };
 
+        // A context-size retry above is still the same decision.
+        collect_exits.clear();
         let mut model_stream = started.stream;
         let model_timing = started.timing;
         let mut expected_sequence = started.expected_sequence;
@@ -432,7 +444,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     model_cancellation.cancel();
                     repeated_errors = RepeatedErrors::default();
                     if let Err(failure) =
-                        commit_queued_steers(&inner, &request, &mut model_messages).await
+                        commit_queued_steers(&inner, &request, &mut model_messages, &mut awaiting_reply).await
                     {
                         emit_failure(&inner, &request, &user_message, failure);
                         return;
@@ -685,6 +697,45 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 emit_cancel(&inner, &request, &user_message);
                                 return;
                             }
+                            // A progress question can make the model stop while its
+                            // original commands are still pending. Allow one decision
+                            // per new user input, with the normal tool and budget gates.
+                            let pending = if std::mem::take(&mut awaiting_reply)
+                                // A final text-only redraft cannot reopen tool use.
+                                && !output_recovery.is_some_and(OutputRecovery::text_only)
+                                && verification_issue.is_some()
+                                && continuation_limit(
+                                    &inner.config,
+                                    &request,
+                                    &total_usage,
+                                    round,
+                                    model_step_limit,
+                                )
+                                .is_none()
+                                && RoundTools::new(
+                                    &inner,
+                                    &request,
+                                    &available,
+                                    round.saturating_add(1),
+                                    tool_call_count,
+                                    None,
+                                )
+                                .can_collect_exits(&inner)
+                            {
+                                reports.pending_exit_ids()
+                            } else {
+                                None
+                            };
+                            // Keep the original factual verdict in history, never
+                            // a directive to act on handles from an earlier Run.
+                            let verification_issue = match pending {
+                                Some(ids) => Some(format!(
+                                    "verification_pending: the draft was written with {} unconfirmed command {}.",
+                                    ids.len(),
+                                    if ids.len() == 1 { "exit" } else { "exits" }
+                                )),
+                                None => verification_issue,
+                            };
                             let request_id = model_request.request_id.clone();
                             let payload = match &verification_issue {
                                 Some(issue) => AgentSessionEvent::RunOutputUnverified {
@@ -723,6 +774,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCandidate {
                                     response: response.clone(),
                                     verification_issue: verification_issue.clone(),
+                                    collect_pending: pending.is_some(),
                                     advisories: reports.issues(),
                                 },
                                 has_usage.then_some(total_usage.clone()),
@@ -733,12 +785,19 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     finish_session(&inner, &request);
                                     return;
                                 }
-                                DeliveryCommit::SteerPending => {
-                                    // The text-only replacement has finished. The next
-                                    // request now belongs to the queued user instruction.
+                                DeliveryCommit::Continue => {
+                                    if let Some(ids) = pending {
+                                        collect_exits.clone_from(ids);
+                                        report_pending_exits(
+                                            &inner,
+                                            &run_id,
+                                            round,
+                                            &format_exit_ids(ids),
+                                        );
+                                    }
+                                    // Never promote a withheld reply to the previous
+                                    // response if the continuation runs out of budget.
                                     output_recovery = None;
-                                    // Never promote an unverified reply to the previous
-                                    // response when a queued Steer runs out of budget.
                                     last_response = if verification_issue.is_some() {
                                         String::new()
                                     } else {
@@ -768,9 +827,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         }
                                         None => assistant_message,
                                     });
-                                    if let Err(failure) =
-                                        commit_queued_steers(&inner, &request, &mut model_messages)
-                                            .await
+                                    if let Err(failure) = commit_queued_steers(
+                                        &inner,
+                                        &request,
+                                        &mut model_messages,
+                                        &mut awaiting_reply,
+                                    )
+                                    .await
                                     {
                                         emit_failure(&inner, &request, &user_message, failure);
                                         return;

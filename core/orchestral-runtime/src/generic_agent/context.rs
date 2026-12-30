@@ -59,6 +59,13 @@ pub(super) struct RoundTools<'a> {
     suppressed: bool,
 }
 
+pub(super) fn format_exit_ids(ids: &BTreeSet<u64>) -> String {
+    ids.iter()
+        .map(|id| format!("session_id={id}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 impl<'a> RoundTools<'a> {
     pub(super) fn new(
         inner: &GenericInner,
@@ -152,6 +159,26 @@ impl<'a> RoundTools<'a> {
             && !self.definitions.is_empty()
     }
 
+    pub(super) fn can_collect_exits(&self, inner: &GenericInner) -> bool {
+        self.final_instruction.is_none()
+            && self.definitions.iter().any(|t| t.name == "write_stdin")
+            && inner.tools.as_ref().is_some_and(|tools| {
+                matches!(tools.runtime.resolve_tool_id("write_stdin"), Ok(Some(id)) if id.as_str() == crate::tools::WRITE_STDIN_ID)
+            })
+    }
+
+    // Pin and meter the instruction only for this request. Reconstruct the
+    // same bytes from its private trace when validating an interrupted attempt.
+    pub(super) fn instruction(&self, pending: &BTreeSet<u64>) -> Option<String> {
+        if self.final_instruction.is_some() || pending.is_empty() {
+            return self.final_instruction.clone();
+        }
+        Some(format!(
+            "Pending exits in this Run only: {}. Collect them with write_stdin (wait_all accepts up to 16 IDs per call) before finishing. Never relaunch or transfer these IDs to a scheduled turn. Respect the latest user instruction.",
+            format_exit_ids(pending)
+        ))
+    }
+
     pub(super) fn step_notice(&self, history: &test_reports::TestHistory) -> Option<String> {
         history.with_scope(self.budget_notice(history))
     }
@@ -225,7 +252,7 @@ pub(super) struct ModelContextBudget<'a> {
     pub(super) recheck_notice: Option<&'static str>,
     pub(super) empty_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
     pub(super) ambiguous_test_reports: Option<&'a BTreeSet<ModelToolCallId>>,
-    pub(super) final_instruction: Option<&'a str>,
+    pub(super) round_instruction: Option<&'a str>,
     pub(super) step_notice: Option<&'a str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
@@ -319,7 +346,7 @@ pub(super) async fn project_model_context(
     let mut system_message =
         system_message_for_run(&inner.config, run_skills, &request.run.spec.extensions);
     let mut trailing_system = None;
-    if let Some(instruction) = budget.final_instruction {
+    if let Some(instruction) = budget.round_instruction {
         // Include this instruction before estimating and admitting input.
         let instruction = instruction.to_owned();
         if inner.backend.descriptor().supports_tool_suppression() {
@@ -699,7 +726,7 @@ pub(super) async fn project_model_messages(
             recheck_notice: None,
             empty_test_reports: None,
             ambiguous_test_reports: None,
-            final_instruction: None,
+            round_instruction: None,
             step_notice: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery

@@ -222,6 +222,9 @@ impl PendingTestReports {
 #[derive(Default)]
 pub(super) struct CommandEvidence {
     outstanding: BTreeSet<u64>,
+    // Bind each process to its guarded launch independently of the bounded
+    // report cache. Numeric session IDs can be reused after a restart.
+    launches: BTreeMap<u64, ToolCallId>,
     // A cancelled or timed-out artifact read may still be recoverable.
     unconfirmed: BTreeSet<ToolCallId>,
     replay_incomplete: bool,
@@ -728,15 +731,49 @@ impl CommandEvidence {
                     }
                 }
             }
-            self.outstanding = check.outstanding;
-            self.lost |= check.lost;
-            self.unconfirmed = check.unconfirmed;
+            self.reconcile_exits(check);
         }
         self.verdict()
     }
 
     fn unavailable() -> String {
         "verification_unavailable: could not confirm the command's exit status. Inspect existing effects before retrying.".to_owned()
+    }
+
+    fn reconcile_exits(&mut self, check: Self) {
+        // A status replay can settle a command, but cannot establish a live
+        // owner. Retain only identities confirmed by both observations.
+        self.launches
+            .retain(|id, call| check.launches.get(id) == Some(call));
+        self.outstanding = check.outstanding;
+        self.lost |= check.lost;
+        self.unconfirmed = check.unconfirmed;
+    }
+
+    fn forget_launches(&mut self) {
+        self.launches.clear();
+        self.pending.clear();
+    }
+
+    fn observe_exit(&mut self, id: u64) {
+        self.outstanding.remove(&id);
+        self.launches.remove(&id);
+    }
+
+    pub(super) fn pending_exit_ids(&self) -> Option<&BTreeSet<u64>> {
+        if self.metadata_only
+            || self.lost
+            || self.replay_incomplete
+            || !self.unconfirmed.is_empty()
+            || self.outstanding.is_empty()
+            || !self
+                .outstanding
+                .iter()
+                .all(|id| self.launches.contains_key(id))
+        {
+            return None;
+        }
+        Some(&self.outstanding)
     }
 
     fn verdict(&self) -> Option<String> {
@@ -860,8 +897,15 @@ impl CommandEvidence {
         }
         match status {
             Some(ProcessStatus::Running { id, .. }) if prior.is_none_or(|p| p == id) => {
-                if required {
-                    self.outstanding.insert(id);
+                if required && prior.is_none() {
+                    // A poll can only observe a launch, never create or rebind it.
+                    if self.outstanding.insert(id) {
+                        self.launches.insert(id, invocation.call_id.clone());
+                    } else {
+                        // Two launches with the same unresolved ID cannot be
+                        // settled by a single terminal observation.
+                        self.lost = true;
+                    }
                 }
                 if let Some(report) = report {
                     if self.pending.remove(&id).is_none() && self.pending.len() < MAX_PENDING {
@@ -871,7 +915,7 @@ impl CommandEvidence {
             }
             Some(ProcessStatus::Exited(code)) => {
                 if let Some(id) = prior {
-                    self.outstanding.remove(&id);
+                    self.observe_exit(id);
                 }
                 if let Some(report) = report {
                     self.finish_check(
@@ -1016,7 +1060,7 @@ impl CommandEvidence {
                 if matches!((row["status"].as_str(),row["exit_code"].as_i64()),
                     (Some("succeeded"), Some(0)) | (Some("failed"), Some(1.. | ..=-1)))
                 {
-                    self.outstanding.remove(&id);
+                    self.observe_exit(id);
                 }
                 continue;
             }
@@ -1027,14 +1071,14 @@ impl CommandEvidence {
                 (Some("succeeded"), Some(0)) => 0,
                 (Some("failed"), Some(code)) if code != 0 => code,
                 (Some("cancelled" | "failed"), None) => {
-                    self.outstanding.remove(&id);
+                    self.observe_exit(id);
                     self.pending.remove(&id);
                     self.lost = true;
                     continue;
                 }
                 _ => continue,
             };
-            self.outstanding.remove(&id);
+            self.observe_exit(id);
             if let Some(mut report) = self.pending.remove(&id) {
                 let scope = report.capture.check_snapshot.take();
                 report.capture = VerificationCapture::default();
@@ -1064,7 +1108,7 @@ impl CommandEvidence {
         }
         // An interrupted process cannot be joined to a new session with a
         // recycled number. Already completed reports remain observations.
-        self.pending.clear();
+        self.forget_launches();
     }
 
     async fn replay(&mut self, inner: &GenericInner, request: &AgentStartRequest) -> bool {
@@ -1098,7 +1142,7 @@ impl CommandEvidence {
                     assistant, tool, ..
                 } => (assistant, tool),
                 AgentSessionEvent::EffectUncertaintyCommitted { .. } => {
-                    self.pending.clear();
+                    self.forget_launches();
                     continue;
                 }
                 _ => continue,
@@ -3732,6 +3776,87 @@ done
             .await;
         assert!(!evidence.has_unresolved_tests());
         assert!(evidence.issues().is_empty());
+    }
+
+    #[tokio::test]
+    async fn pending_exits_outlive_capture_limits_and_settle_without_relaunch() {
+        let rt = runtime();
+        // The first case needs one wait_all, the second needs two. The
+        // per-call limit must never truncate the set exposed to the planner.
+        for count in [MAX_PENDING + 1, 17] {
+            let mut evidence = CommandEvidence::default();
+            let ids: Vec<_> = (1..=count as u64).collect();
+            for &id in &ids {
+                let launch = call(
+                    &format!("launch-{id}"),
+                    EXEC_COMMAND_ID,
+                    json!({"cmd":"check", "session":{"kind":"background","return_after_ms":1}}),
+                );
+                evidence
+                    .observe(&rt, &launch, &result("", Some(id), false))
+                    .await;
+            }
+            assert_eq!(evidence.pending.len(), MAX_PENDING);
+            assert_eq!(
+                evidence.pending_exit_ids(),
+                Some(&ids.iter().copied().collect())
+            );
+            for (batch, selected) in ids.chunks(16).enumerate() {
+                let wait = call(
+                    &format!("wait-{batch}"),
+                    WRITE_STDIN_ID,
+                    json!({"action":"wait_all","session_ids":selected}),
+                );
+                let rows = selected
+                    .iter()
+                    .map(|id| {
+                        json!({
+                            "session_id":id, "status":"succeeded", "exit_code":0,
+                            "stdout":"", "stderr":"", "truncated":false, "dropped_bytes":0
+                        })
+                    })
+                    .collect::<Vec<_>>();
+                let exits = ToolOutcome::Completed {
+                    output: ToolOutput::Inline(json!({"processes":rows})),
+                };
+                evidence.observe(&rt, &wait, &exits).await;
+            }
+            assert_eq!(evidence.seen.len(), count + count.div_ceil(16));
+            assert!(!evidence.unsettled());
+            assert!(evidence.launches.is_empty());
+            assert!(evidence.pending_exit_ids().is_none());
+        }
+    }
+
+    #[tokio::test]
+    async fn status_replay_cannot_restore_or_rebind_live_process_ids() {
+        let rt = runtime();
+        let launch = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"check"}));
+        let running = result("", Some(7), false);
+        let mut evidence = CommandEvidence::default();
+        evidence.observe(&rt, &launch("original"), &running).await;
+        for id in ["original", "different"] {
+            let mut check = CommandEvidence {
+                metadata_only: true,
+                ..Default::default()
+            };
+            check.observe(&rt, &launch(id), &running).await;
+            assert!(check.pending_exit_ids().is_none());
+            evidence.reconcile_exits(check);
+            assert_eq!(evidence.pending_exit_ids().is_some(), id == "original");
+        }
+        assert!(evidence.unsettled());
+
+        let mut recovered = CommandEvidence::default();
+        recovered.observe(&rt, &launch("old"), &running).await;
+        recovered.forget_launches();
+        assert!(recovered.pending_exit_ids().is_none());
+        let poll = call("poll", WRITE_STDIN_ID, json!({"session_id":7}));
+        recovered.observe(&rt, &poll, &running).await;
+        assert!(recovered.pending_exit_ids().is_none());
+        recovered.observe(&rt, &launch("recycled"), &running).await;
+        assert!(recovered.pending_exit_ids().is_none());
+        assert!(recovered.unsettled());
     }
 
     #[tokio::test]

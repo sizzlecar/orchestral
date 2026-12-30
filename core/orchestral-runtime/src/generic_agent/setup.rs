@@ -266,7 +266,7 @@ pub(super) fn generic_config_digest(
     let tool_contract = tools.map(|tools| {
         serde_json::json!({
             "runtime_contract_digest": &tools.runtime_contract_digest,
-            "command_exit": "noninteractive-observation+serial-completion/v3",
+            "command_exit": "noninteractive-observation+serial-completion+steer-continuation/v4",
             "repeat_guard": "per-read-streak+authorized-recheck+undispatched-receipt/v2",
             "batch_preflight": "effectful-input-schema+bounded-read-correction/v2",
             "run_grant": &tools.run_grant,

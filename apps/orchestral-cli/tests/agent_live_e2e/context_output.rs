@@ -1193,6 +1193,248 @@ fn explicit_pipe_eof_drains_the_same_process_with_or_without_final_input() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_keeps_the_original_run_open() {
+    check_pending_steer_reply(PendingReply::Collect, 2);
+}
+
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_collects_all_nine_exits_once() {
+    check_pending_steer_reply(PendingReply::Collect, 9);
+}
+
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_cannot_loop_or_claim_a_pass() {
+    check_pending_steer_reply(PendingReply::StopAgain, 2);
+}
+
+#[cfg(unix)]
+#[test]
+fn tui_status_reply_during_a_background_wait_cannot_reopen_tools_after_redraft() {
+    check_pending_steer_reply(PendingReply::Redraft, 2);
+}
+
+#[cfg(unix)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PendingReply {
+    Collect,
+    StopAgain,
+    Redraft,
+}
+
+#[cfg(unix)]
+fn check_pending_steer_reply(reply: PendingReply, count: usize) {
+    const COLLECT: &str = "Collect them with write_stdin";
+    let collect = reply == PendingReply::Collect;
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("progress-background");
+    let release = ws.path("release");
+    let (ready_tx, ready_rx) = mpsc::channel();
+    let (continue_tx, continue_rx) = mpsc::channel();
+    let names = (1..=count)
+        .map(|i| format!("check-{i:02}"))
+        .collect::<Vec<_>>();
+    let launches = names.clone();
+    let session_ids = move |results: &[Value]| {
+        results[..count]
+            .iter()
+            .map(|r| r["result"]["session_id"].as_u64().unwrap())
+            .collect::<Vec<_>>()
+    };
+    let mut handlers: Vec<FixtureHttpHandler> = vec![
+        Box::new(move |_| {
+            let launch = |name: &str| {
+                json!({
+                    "cmd": format!("echo {name} >> starts; i=0; while [ ! -f release ]; do i=$((i+1)); [ $i -lt 300 ] || exit 9; sleep 0.05; done; echo {name}"),
+                    "session":{"kind":"background","return_after_ms":1}
+                })
+            };
+            let calls = launches
+                .iter()
+                .map(|name| (name.as_str(), "exec_command", launch(name)))
+                .collect::<Vec<_>>();
+            session_history::batch_response(&calls)
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.len(), count);
+            ready_tx.send(()).unwrap();
+            continue_rx.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+            openai_tool_response(
+                "observe",
+                "write_stdin",
+                json!({
+                    "action":"wait_all","yield_time_ms":10,
+                    "session_ids": session_ids(&results)
+                }),
+            )
+        }),
+        Box::new(move |request| {
+            assert!(model_request_text(&request.body).contains("Progress so far?"));
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = results.last().unwrap()["result"]["processes"]
+                .as_array()
+                .unwrap();
+            assert_eq!(rows.len(), count);
+            assert!(
+                rows.iter().all(|row| row["status"] == "running"),
+                "{rows:?}"
+            );
+            openai_tool_response("inspect", "exec_command", json!({"cmd":"printf checking"}))
+        }),
+        Box::new(move |_| {
+            if reply == PendingReply::Redraft {
+                let partial = json!({"choices": [{
+                    "delta": {"content": "INTERIM_DRAFT: the checks are"},
+                    "finish_reason": "length"
+                }]});
+                let usage =
+                    json!({"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 7}});
+                return sse_response(format!(
+                    "data: {partial}\n\ndata: {usage}\n\ndata: [DONE]\n\n"
+                ));
+            }
+            openai_text_response("INTERIM_DRAFT: the checks are running.")
+        }),
+        Box::new(move |request| {
+            let text = model_request_text(&request.body);
+            assert!(!text.contains("INTERIM_DRAFT"));
+            if reply == PendingReply::Redraft {
+                assert!(text.contains("This is the last request."), "{text}");
+                assert!(request.body["tools"].is_null(), "{}", request.body);
+                assert!(!text.contains(COLLECT), "{text}");
+                return openai_text_response("SECOND_UNVERIFIED_DRAFT");
+            }
+            let instruction = text
+                .lines()
+                .find(|line| line.contains(COLLECT))
+                .expect("missing collection instruction");
+            assert_eq!(instruction.matches("session_id=").count(), count);
+            let results = model_tool_result_envelopes(&request.body);
+            let ids = session_ids(&results);
+            for id in &ids {
+                assert!(
+                    instruction.contains(&format!("session_id={id}")),
+                    "{instruction}"
+                );
+            }
+            if !collect {
+                return openai_text_response("SECOND_UNVERIFIED_DRAFT");
+            }
+            fs::write(&release, "").unwrap();
+            openai_tool_response(
+                "finish",
+                "write_stdin",
+                json!({"action":"wait_all","session_ids":ids}),
+            )
+        }),
+    ];
+    if collect {
+        handlers.push(Box::new(move |request| {
+            assert!(!request.body.to_string().contains(COLLECT));
+            let results = model_tool_result_envelopes(&request.body);
+            let rows = results.last().unwrap()["result"]["processes"]
+                .as_array()
+                .unwrap();
+            assert_eq!(rows.len(), count);
+            for (row, id) in rows.iter().zip(session_ids(&results)) {
+                assert_eq!(row["session_id"], id);
+                assert_eq!(row["exit_code"], 0, "{row}");
+            }
+            openai_text_response("ALL_EXITS_OBSERVED")
+        }));
+        handlers.push(Box::new(|request| {
+            let text = model_request_text(&request.body);
+            assert!(text.contains("ALL_EXITS_OBSERVED"), "{text}");
+            assert!(text.contains("Summarize the results."), "{text}");
+            assert!(!request.body.to_string().contains(COLLECT), "{text}");
+            openai_text_response("SUMMARY_READY")
+        }));
+    }
+    let (endpoint, server) = spawn_fixture_http_server(handlers);
+    ws.configure_local_openai(&endpoint);
+    let mut tui = PtyHarness::spawn_with_size(
+        local_tui_command(&ws, "progress-background", "Follow the user's task."),
+        120,
+        32,
+    );
+    tui.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste(&format!("Run all {count} checks."));
+    ready_rx.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+    tui.send_paste("Progress so far?");
+    tui.wait_for_screen(|s| s.contains("Queued 1"), LOCAL_PROCESS_TIMEOUT);
+    continue_tx.send(()).unwrap();
+    let end = tui.wait_for_screen(
+        |s| s.contains("replied") || s.contains("Run incomplete") || s.contains("Run failed"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let expected = if collect {
+        "ALL_EXITS_OBSERVED"
+    } else {
+        "SECOND_UNVERIFIED_DRAFT"
+    };
+    assert!(end.contains(expected), "{end}");
+    assert_eq!(end.contains("verification_pending"), !collect, "{end}");
+    tui.send_paste("/resume");
+    tui.wait_for_screen(
+        |s| s.contains("Sessions · this workspace"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    tui.send(b"\r");
+    let replay = tui.wait_for_screen(
+        |s| s.contains("Resumed ·") && s.contains(expected),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert_eq!(
+        replay.contains("Verification did not pass"),
+        !collect,
+        "{replay}"
+    );
+    assert!(!replay.contains("INTERIM_DRAFT"));
+    assert_eq!(run_payload_count(&ws, "run_started"), 1);
+    assert_eq!(
+        run_payload_count(&ws, "delivery_committed"),
+        usize::from(collect)
+    );
+    if collect {
+        tui.send_paste("Summarize the results.");
+        tui.wait_for_screen(
+            |s| s.contains("SUMMARY_READY") && s.contains("replied"),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+    }
+    tui.send(&[0x04]);
+    let output = tui.finish(LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.text());
+    assert!(!output.text().contains("INTERIM_DRAFT"));
+    assert_eq!(server.join().unwrap().len(), if collect { 7 } else { 5 });
+    // One observation and one inspection after launch. Only the normal
+    // collection path can perform a single additional wait_all.
+    assert_eq!(
+        journal_files(&ws, "effect-").len(),
+        count + 2 + usize::from(collect)
+    );
+    let starts = fs::read_to_string(ws.path("starts")).unwrap();
+    let mut started = starts.lines().collect::<Vec<_>>();
+    started.sort_unstable();
+    assert_eq!(started, names);
+    assert_eq!(
+        run_payload_count(&ws, "run_started"),
+        1 + usize::from(collect)
+    );
+    assert_eq!(
+        run_payload_count(&ws, "delivery_committed"),
+        2 * usize::from(collect)
+    );
+    assert_eq!(
+        run_payload_count(&ws, "run_incomplete"),
+        usize::from(!collect)
+    );
+}
+
 #[test]
 fn tui_steer_yields_the_running_command_without_restarting_it() {
     let _guard = local_e2e_guard();

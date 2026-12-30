@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) enum DeliveryCommit {
     Committed,
-    SteerPending,
+    Continue,
     InteractionPending,
     TerminationPending,
     CheckpointFailed,
@@ -16,7 +16,25 @@ pub(super) fn model_output_id(run_id: &RunId, round: u64) -> OutputId {
 pub(super) struct DeliveryCandidate {
     pub(super) response: String,
     pub(super) verification_issue: Option<String>,
+    pub(super) collect_pending: bool,
     pub(super) advisories: Vec<&'static str>,
+}
+
+// Report only Host observations while the model's draft is withheld.
+pub(super) fn report_pending_exits(inner: &GenericInner, run_id: &RunId, round: u64, ids: &str) {
+    publish_telemetry(
+        inner,
+        run_id,
+        AgentTelemetryEnvelope {
+            telemetry_id: TelemetryId::new(format!("generic-{run_id}-pending-exits-{round}")),
+            run_id: run_id.clone(),
+            provider_seq: None,
+            payload: AgentTelemetry::ProgressReported {
+                message: format!("Waiting for command results · {ids}"),
+                fraction: None,
+            },
+        },
+    );
 }
 
 pub(super) fn try_emit_delivery(
@@ -32,6 +50,7 @@ pub(super) fn try_emit_delivery(
     let DeliveryCandidate {
         response,
         verification_issue,
+        collect_pending,
         advisories,
     } = candidate;
     let output_event_id = AgentEventId::new(format!("generic-{}-output-{round}", run_id.as_str()));
@@ -118,7 +137,7 @@ pub(super) fn try_emit_delivery(
     }
     if !run.queued_steers.is_empty() {
         if withhold {
-            return DeliveryCommit::SteerPending;
+            return DeliveryCommit::Continue;
         }
         // This response precedes the pending input even though the Run must
         // continue. Commit it before InputCommitted can advance the turn.
@@ -132,10 +151,13 @@ pub(super) fn try_emit_delivery(
         let _ = run
             .sender
             .send(Ok(AgentProviderStreamItem::Event(Box::new(output))));
-        return DeliveryCommit::SteerPending;
+        return DeliveryCommit::Continue;
     }
     if !run.pending_inputs.is_empty() || !run.pending_approvals.is_empty() {
         return DeliveryCommit::InteractionPending;
+    }
+    if withhold && collect_pending {
+        return DeliveryCommit::Continue;
     }
     if run
         .stop_cause
