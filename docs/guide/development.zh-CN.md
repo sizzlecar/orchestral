@@ -89,8 +89,9 @@ bash scripts/check_workspace.sh
 bash scripts/check_agent_surface.sh
 ```
 
-CI 覆盖 Linux、macOS、Windows、SDK 文档示例、WASM 目标、重新构建的 PWA Chromium 测试和无需
-模型调用的 Harbor 测试。修改 Web 源码后运行 `scripts/build_web.sh`，详见
+PR 按改动文件选择检查。普通 Rust 改动在 Linux 上使用仓库内的 PWA 产物，仅在涉及相关路径时
+启动跨平台、浏览器、Harbor 和打包检查。推送到 `main`、`dev`、手动运行及发布时仍执行全套检查。
+修改 Web 源码后运行 `scripts/build_web.sh`，详见
 [Web 开发说明](../../web/orchestral-web/README.md)。打包、升级检查和可选真实模型验证见
 [发布流程](../../RELEASING.md)。
 
