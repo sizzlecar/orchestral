@@ -817,11 +817,11 @@ fn resume_reconciles_interrupted_session_across_config_and_permission_changes() 
     first.child.kill().unwrap();
     first.finish(Duration::from_secs(5));
 
-    // Change the base config permissions to workspace-write; SessionOrigin restores
+    // Change the base permissions to auto. SessionOrigin restores
     // the session's recorded full-access preset so the interrupted Run reconciles to
     // RunIncomplete, and a subsequent config change still allows continuing the session.
     workspace.rewrite_config(|config| {
-        config["tools"]["permissions"] = serde_yaml::to_value("workspace-write").unwrap();
+        config["tools"]["permissions"] = serde_yaml::to_value("auto").unwrap();
     });
     let mut command = resume_command(
         &workspace,

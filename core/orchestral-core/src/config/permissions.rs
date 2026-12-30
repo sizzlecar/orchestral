@@ -98,15 +98,14 @@ impl std::str::FromStr for PermissionPreset {
     type Err = String;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value.trim().to_ascii_lowercase().as_str() {
-            "read-only" | "readonly" | "read_only" => Ok(Self::ReadOnly),
-            "auto" | "default" | "workspace-write" | "workspace_write" => Ok(Self::Auto),
-            "full-access" | "full_access" | "full" | "danger-full-access"
-            | "danger_full_access" => Ok(Self::FullAccess),
-            other => Err(format!(
-                "invalid permission preset '{other}'; expected read-only, auto, or full-access"
-            )),
-        }
+        Self::ALL
+            .into_iter()
+            .find(|preset| preset.as_str() == value)
+            .ok_or_else(|| {
+                format!(
+                    "invalid permission preset '{value}'. Expected read-only, auto, or full-access"
+                )
+            })
     }
 }
 
@@ -129,29 +128,46 @@ mod tests {
     use super::*;
 
     #[test]
-    fn permission_presets_parse_aliases_and_round_trip() {
-        for (input, expected) in [
-            ("read-only", PermissionPreset::ReadOnly),
-            ("readonly", PermissionPreset::ReadOnly),
-            ("read_only", PermissionPreset::ReadOnly),
-            ("auto", PermissionPreset::Auto),
-            ("default", PermissionPreset::Auto),
-            ("workspace-write", PermissionPreset::Auto),
-            ("workspace_write", PermissionPreset::Auto),
-            ("full-access", PermissionPreset::FullAccess),
-            ("full_access", PermissionPreset::FullAccess),
-            ("full", PermissionPreset::FullAccess),
-            ("danger-full-access", PermissionPreset::FullAccess),
-            ("danger_full_access", PermissionPreset::FullAccess),
-        ] {
-            let parsed: PermissionPreset = input.parse().unwrap();
-            assert_eq!(parsed, expected);
-            let serialized = serde_json::to_value(parsed).unwrap();
+    fn permission_presets_round_trip_only_canonical_names() {
+        for preset in PermissionPreset::ALL {
+            let name = preset.as_str();
+            assert_eq!(name.parse::<PermissionPreset>().unwrap(), preset);
+            let serialized = serde_json::to_value(preset).unwrap();
+            assert_eq!(serialized, name);
             assert_eq!(
                 serde_json::from_value::<PermissionPreset>(serialized).unwrap(),
-                expected
+                preset
+            );
+            let config: crate::config::ToolsConfig =
+                serde_yaml::from_str(&format!("permissions: {name}")).unwrap();
+            assert_eq!(config.permissions, preset);
+        }
+    }
+
+    #[test]
+    fn invalid_permission_values_never_fall_back_or_expand_access() {
+        for name in [
+            "readonly",
+            "read_only",
+            "default",
+            "workspace-write",
+            "workspace_write",
+            "full",
+            "full_access",
+            "danger-full-access",
+            "danger_full_access",
+            "FULL-ACCESS",
+            "unknown",
+            "",
+        ] {
+            assert!(name.parse::<PermissionPreset>().is_err(), "{name}");
+            assert!(
+                serde_yaml::from_str::<crate::config::ToolsConfig>(&format!(
+                    "permissions: '{name}'"
+                ))
+                .is_err(),
+                "{name}"
             );
         }
-        assert!("unknown".parse::<PermissionPreset>().is_err());
     }
 }

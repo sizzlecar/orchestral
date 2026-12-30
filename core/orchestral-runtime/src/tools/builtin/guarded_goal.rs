@@ -315,13 +315,13 @@ impl SessionGoalRegistry {
 /// Parsed representation of a `/goal` slash command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParsedGoalCommand {
-    /// `/goal` or `/goal status`: open the goal status/management menu.
+    /// `/goal`: open the goal status/management menu.
     Status,
-    /// `/goal stop` or `/goal pause`: pause autonomous continuation.
+    /// `/goal pause`: pause autonomous continuation.
     Pause,
-    /// `/goal resume` or `/goal continue`: resume a paused/blocked goal.
+    /// `/goal resume`: resume a paused/blocked goal.
     Resume,
-    /// `/goal clear` or `/goal reset`: remove the current goal.
+    /// `/goal clear`: remove the current goal.
     Clear,
     /// `/goal [--max-turns N] <objective>`: start a new autonomous goal.
     Start {
@@ -332,68 +332,53 @@ pub enum ParsedGoalCommand {
 
 /// Parses a `/goal` command string.
 pub fn parse_goal_command(raw: &str) -> Result<ParsedGoalCommand, String> {
+    const USAGE: &str =
+        "Usage: /goal | /goal pause | /goal resume | /goal clear | /goal [--max-turns N] <objective>";
     let trimmed = raw.trim();
     let rest = trimmed.strip_prefix("/goal").unwrap_or(trimmed).trim();
-    if rest.is_empty() || rest.eq_ignore_ascii_case("status") || rest.eq_ignore_ascii_case("list") {
-        return Ok(ParsedGoalCommand::Status);
-    }
-    if matches!(
-        rest.to_ascii_lowercase().as_str(),
-        "stop" | "pause" | "off" | "halt"
-    ) {
-        return Ok(ParsedGoalCommand::Pause);
-    }
-    if matches!(
-        rest.to_ascii_lowercase().as_str(),
-        "resume" | "continue" | "next"
-    ) {
-        return Ok(ParsedGoalCommand::Resume);
-    }
-    if matches!(
-        rest.to_ascii_lowercase().as_str(),
-        "clear" | "reset" | "delete" | "remove"
-    ) {
-        return Ok(ParsedGoalCommand::Clear);
+    // Reserve the old controls only as standalone commands. For example,
+    // "continue testing" is still a valid objective.
+    match rest.to_ascii_lowercase().as_str() {
+        "" => return Ok(ParsedGoalCommand::Status),
+        "pause" => return Ok(ParsedGoalCommand::Pause),
+        "resume" => return Ok(ParsedGoalCommand::Resume),
+        "clear" => return Ok(ParsedGoalCommand::Clear),
+        "status" | "list" | "stop" | "off" | "halt" | "continue" | "next" | "reset" | "delete"
+        | "remove" => return Err(USAGE.to_owned()),
+        _ => {}
     }
 
     let mut max_turns = None;
-    let mut tokens = rest.split_whitespace().peekable();
+    let mut tokens = rest.split_whitespace();
     let mut objective_parts = Vec::new();
     while let Some(token) = tokens.next() {
-        if token == "--max-turns" || token == "--turns" || token == "-n" {
-            let value = tokens
-                .next()
-                .ok_or_else(|| format!("{token} requires a positive integer"))?;
-            let parsed = value.parse::<u32>().map_err(|_| {
-                format!("invalid max turns '{value}'; expected 1..={MAX_GOAL_MAX_TURNS}")
-            })?;
-            if !(1..=MAX_GOAL_MAX_TURNS).contains(&parsed) {
-                return Err(format!(
-                    "max_turns must be between 1 and {MAX_GOAL_MAX_TURNS} (got {parsed})"
-                ));
-            }
-            max_turns = Some(parsed);
-        } else if let Some(value) = token
-            .strip_prefix("--max-turns=")
-            .or_else(|| token.strip_prefix("--turns="))
+        let value = if token == "--max-turns" {
+            tokens.next().ok_or_else(|| USAGE.to_owned())?
+        } else if let Some(value) = token.strip_prefix("--max-turns=") {
+            value
+        } else if matches!(token, "--turns" | "-n")
+            || token.starts_with("--turns=")
+            || token.starts_with("-n=")
         {
-            let parsed = value.parse::<u32>().map_err(|_| {
-                format!("invalid max turns '{value}'; expected 1..={MAX_GOAL_MAX_TURNS}")
-            })?;
-            if !(1..=MAX_GOAL_MAX_TURNS).contains(&parsed) {
-                return Err(format!(
-                    "max_turns must be between 1 and {MAX_GOAL_MAX_TURNS} (got {parsed})"
-                ));
-            }
-            max_turns = Some(parsed);
+            return Err(USAGE.to_owned());
         } else {
             objective_parts.push(token);
-        }
+            continue;
+        };
+        max_turns = Some(
+            value
+                .parse::<u32>()
+                .ok()
+                .filter(|n| (1..=MAX_GOAL_MAX_TURNS).contains(n))
+                .ok_or_else(|| {
+                    format!("Expected --max-turns in 1..={MAX_GOAL_MAX_TURNS}. {USAGE}")
+                })?,
+        );
     }
 
     let objective = objective_parts.join(" ");
-    if objective.trim().is_empty() {
-        return Err("Usage: /goal [--max-turns N] <objective> | /goal status | /goal pause | /goal resume | /goal clear".to_owned());
+    if objective.is_empty() {
+        return Err(USAGE.to_owned());
     }
     Ok(ParsedGoalCommand::Start {
         objective,
@@ -602,11 +587,7 @@ mod tests {
             ParsedGoalCommand::Status
         );
         assert_eq!(
-            parse_goal_command("/goal status").unwrap(),
-            ParsedGoalCommand::Status
-        );
-        assert_eq!(
-            parse_goal_command("/goal stop").unwrap(),
+            parse_goal_command("/goal pause").unwrap(),
             ParsedGoalCommand::Pause
         );
         assert_eq!(
@@ -631,6 +612,42 @@ mod tests {
                 max_turns: Some(12),
             }
         );
+    }
+
+    #[test]
+    fn removed_goal_controls_never_become_objectives() {
+        for input in [
+            "status",
+            "LIST",
+            "stop",
+            "off",
+            "halt",
+            "continue",
+            "next",
+            "reset",
+            "delete",
+            "remove",
+            "--turns 2 build",
+            "build --turns=2",
+            "-n 2 build",
+            "build -n=2",
+        ] {
+            assert!(
+                parse_goal_command(&format!("/goal {input}"))
+                    .unwrap_err()
+                    .contains("Usage: /goal"),
+                "{input}"
+            );
+        }
+        for objective in ["stop retrying", "continue fixing the tests", "检查构建"] {
+            assert_eq!(
+                parse_goal_command(&format!("/goal {objective}")).unwrap(),
+                ParsedGoalCommand::Start {
+                    objective: objective.to_owned(),
+                    max_turns: None
+                }
+            );
+        }
     }
 
     #[test]

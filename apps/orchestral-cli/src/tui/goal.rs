@@ -12,7 +12,7 @@ const USAGE_HELP: &str = "No autonomous goal is active in this session.\n\n\
 Usage:\n  \
 /goal <objective>                 Start an autonomous multi-turn goal (default max 8 turns)\n  \
 /goal --max-turns <N> <objective> Start a goal with a custom turn ceiling (1..=50)\n  \
-/goal status                      Inspect the current goal status, turn count, and checkpoint note\n  \
+/goal                             Inspect the current goal status, turn count, and checkpoint note\n  \
 /goal pause                       Pause automatic continuation after the current turn\n  \
 /goal resume                      Resume a paused or blocked goal for the next turn\n  \
 /goal clear                       Clear the goal from this session\n\n\
@@ -274,6 +274,21 @@ mod tests {
         assert_eq!(effects.len(), 1);
         assert_eq!(state.goal_badge.as_deref(), Some("goal 1/4"));
 
+        let session = AgentSessionId::new("session-1");
+        let original = goals.get(&session);
+        for command in ["/goal reset", "/goal stop", "/goal -n 2 replace"] {
+            let rejected = route_effect(
+                &UiEffect::HostCommand {
+                    command: command.to_owned(),
+                },
+                &goals,
+                &mut state,
+            )
+            .unwrap();
+            assert!(rejected.is_empty());
+            assert!(state.ui_notice.as_deref().unwrap().contains("Usage: /goal"));
+            assert_eq!(goals.get(&session), original);
+        }
         route_effect(
             &UiEffect::HostCommand {
                 command: "/goal pause".to_owned(),

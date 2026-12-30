@@ -546,7 +546,6 @@ fn permissions_menu_and_explicit_command_select_all_presets() {
     for (command, expected) in [
         ("/permissions read-only", PermissionPreset::ReadOnly),
         ("/permissions auto", PermissionPreset::Auto),
-        ("/permissions default", PermissionPreset::Auto),
         ("/permissions full-access", PermissionPreset::FullAccess),
     ] {
         let argument = permissions_argument(command).unwrap();
@@ -557,5 +556,22 @@ fn permissions_menu_and_explicit_command_select_all_presets() {
         assert_eq!(overrides.model.as_deref(), Some("model"));
     }
     assert!(permissions_argument("/permissions").is_none());
-    assert!(explicit_permissions("unknown").is_err());
+    for invalid in [
+        "readonly",
+        "read_only",
+        "default",
+        "workspace-write",
+        "workspace_write",
+        "full",
+        "full_access",
+        "danger-full-access",
+        "danger_full_access",
+        "unknown",
+    ] {
+        let command = format!("/permissions {invalid}");
+        assert!(
+            explicit_permissions(permissions_argument(&command).unwrap()).is_err(),
+            "{command}"
+        );
+    }
 }
