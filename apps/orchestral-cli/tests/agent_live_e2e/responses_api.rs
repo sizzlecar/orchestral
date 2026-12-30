@@ -125,7 +125,15 @@ fn responses_cli_edits_through_guarded_tools_and_restores_native_history_after_r
             }),
             Box::new(move |request| {
                 assert_replay(request, 2);
-                reply(text("done", "SOURCE_UPDATED"), streaming)
+                let mut answer = reply(text("done", "SOURCE_UPDATED"), streaming);
+                if streaming {
+                    // Both effects are committed before the provider sends
+                    // heartbeats while preparing its final answer.
+                    let mut body = b"data: {\"type\":\"keepalive\"}\n\n".repeat(2);
+                    body.append(&mut answer.body);
+                    answer.body = body;
+                }
+                answer
             }),
             Box::new(move |request| {
                 assert_replay(request, 2);
