@@ -866,17 +866,26 @@ fn tui_pty_preserves_streamed_history_before_finish_through_reading_and_resize()
     let during = tui.wait_for_screen(|s| s.contains("new output"), LOCAL_PROCESS_TIMEOUT);
     assert_eq!(during.lines().next().unwrap().trim(), anchor);
     tui.send(b"\x1b[F");
-    tui.wait_for_screen(
-        |s| s.contains("Stream paragraph 039."),
-        LOCAL_PROCESS_TIMEOUT,
-    );
+    // The emulator changes size immediately and can retain the last paragraph
+    // from the previous frame. Wait for the live footer on the new bottom row
+    // before taking a history snapshot or sending another resize.
+    let wait_for_live_frame = |tui: &mut PtyHarness, rows: u16| {
+        tui.wait_for_screen(
+            |s| {
+                s.contains("Stream paragraph 039.")
+                    && s.lines().count() == usize::from(rows)
+                    && s.lines()
+                        .next_back()
+                        .is_some_and(|row| row.trim_end().ends_with("stop"))
+            },
+            LOCAL_PROCESS_TIMEOUT,
+        );
+    };
+    wait_for_live_frame(&mut tui, 12);
     assert_history(&mut tui, 40);
     for (cols, rows) in [(80, 28), (60, 12), (100, 24)] {
         tui.resize(cols, rows);
-        tui.wait_for_screen(
-            |s| s.contains("Stream paragraph 039.") && s.lines().count() == rows as usize,
-            LOCAL_PROCESS_TIMEOUT,
-        );
+        wait_for_live_frame(&mut tui, rows);
         assert_history(&mut tui, 40);
     }
     release.send(()).unwrap();
