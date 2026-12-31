@@ -1313,7 +1313,7 @@ fn project_durable(state: &mut UiState, record: &AgentJournalRecord) -> bool {
             update(
                 state,
                 UiMsg::Failed {
-                    message: format!("[{}] {}", failure.code, failure.message),
+                    message: crate::agent::failure_detail(failure),
                 },
             );
             return true;
@@ -1444,7 +1444,7 @@ fn project_terminal_view(
         AgentTerminalState::Failed { failure } => update(
             state,
             UiMsg::Failed {
-                message: format!("[{}] {}", failure.code, failure.message),
+                message: crate::agent::failure_detail(failure),
             },
         ),
         _ => update(

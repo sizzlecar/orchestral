@@ -111,8 +111,9 @@ impl Decoder {
             }
             "response.failed" => return Err(response_error(&event["response"]["error"])),
             "error" => return Err(response_error(event.get("error").unwrap_or(&event))),
-            // Lifecycle/annotation events do not create canonical content.
-            "response.created"
+            // JSON heartbeats, lifecycle events and annotations produce no model content.
+            "keepalive"
+            | "response.created"
             | "response.queued"
             | "response.in_progress"
             | "response.content_part.added"

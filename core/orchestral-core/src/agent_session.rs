@@ -417,7 +417,9 @@ pub enum AgentSessionError {
 
 /// An owned snapshot whose identity, sequence and records have been checked.
 /// No mutable access is exposed until the caller consumes the snapshot.
+#[derive(Clone)]
 pub struct ValidatedSessionTrace {
+    event_indices: BTreeMap<AgentSessionEventId, usize>,
     session_id: AgentSessionId,
     records: Vec<AgentSessionRecord>,
 }
@@ -428,10 +430,64 @@ impl ValidatedSessionTrace {
         session_id: &AgentSessionId,
         records: Vec<AgentSessionRecord>,
     ) -> Result<Self, AgentSessionError> {
-        validate_session_trace(session_id, &records)?;
+        let event_indices = checked_event_indices(session_id, &records)?;
         Ok(Self {
+            event_indices,
             session_id: session_id.clone(),
             records,
+        })
+    }
+
+    /// Inspect the checked records without allowing in-place edits.
+    pub fn records(&self) -> &[AgentSessionRecord] {
+        &self.records
+    }
+
+    /// Extend a verified prefix. A failed append or an exact retry leaves the
+    /// trace unchanged. Persistent stores must still commit before publication.
+    pub fn append(
+        &mut self,
+        draft: AgentSessionEventDraft,
+    ) -> Result<AgentSessionAppend, AgentSessionError> {
+        self.append_with(draft, |_, _| Ok(()))
+    }
+
+    /// Persist a new sealed record against the checked prefix before updating
+    /// either the trace or its event index. Invalid drafts, conflicts and exact
+    /// retries never invoke the callback. If it fails the prefix stays intact.
+    pub fn append_with(
+        &mut self,
+        draft: AgentSessionEventDraft,
+        persist: impl FnOnce(
+            &[AgentSessionRecord],
+            &AgentSessionRecord,
+        ) -> Result<(), AgentSessionError>,
+    ) -> Result<AgentSessionAppend, AgentSessionError> {
+        if draft.session_id != self.session_id {
+            return Err(AgentSessionError::InvalidEvent(
+                "Session append crossed a session boundary".into(),
+            ));
+        }
+        if let Some(index) = self.event_indices.get(&draft.event_id) {
+            draft.validate()?;
+            let existing = &self.records[*index];
+            return if existing.draft_digest == draft.digest()? {
+                Ok(AgentSessionAppend {
+                    record: existing.clone(),
+                    exact_duplicate: true,
+                })
+            } else {
+                Err(AgentSessionError::EventConflict(draft.event_id))
+            };
+        }
+        let record = AgentSessionRecord::seal(draft, self.records.len() as u64 + 1)?;
+        persist(&self.records, &record)?;
+        self.event_indices
+            .insert(record.event_id.clone(), self.records.len());
+        self.records.push(record.clone());
+        Ok(AgentSessionAppend {
+            record,
+            exact_duplicate: false,
         })
     }
 
@@ -548,12 +604,19 @@ pub fn validate_session_trace(
     session_id: &AgentSessionId,
     records: &[AgentSessionRecord],
 ) -> Result<(), AgentSessionError> {
-    let mut event_ids = BTreeSet::new();
+    checked_event_indices(session_id, records).map(|_| ())
+}
+
+fn checked_event_indices(
+    session_id: &AgentSessionId,
+    records: &[AgentSessionRecord],
+) -> Result<BTreeMap<AgentSessionEventId, usize>, AgentSessionError> {
+    let mut event_ids = BTreeMap::new();
     for (index, record) in records.iter().enumerate() {
         record.validate()?;
         if record.session_id != *session_id
             || record.session_seq != index as u64 + 1
-            || !event_ids.insert(&record.event_id)
+            || event_ids.insert(record.event_id.clone(), index).is_some()
         {
             return Err(AgentSessionError::Corrupt(format!(
                 "Session trace diverged at sequence {}",
@@ -561,7 +624,7 @@ pub fn validate_session_trace(
             )));
         }
     }
-    Ok(())
+    Ok(event_ids)
 }
 
 pub fn session_range_digest(
@@ -749,6 +812,60 @@ mod tests {
         assert!(ValidatedSessionTrace::new(&id, vec![first.clone(), second.clone()]).is_ok());
         second.run_id = RunId::new("changed");
         assert!(ValidatedSessionTrace::new(&id, vec![first, second]).is_err());
+    }
+
+    #[test]
+    fn extending_a_checked_session_preserves_its_prefix_on_invalid_input() {
+        let draft = input_draft("first");
+        let id = draft.session_id.clone();
+        let record = AgentSessionRecord::seal(draft.clone(), 1).unwrap();
+        let mut trace = ValidatedSessionTrace::new(&id, vec![record.clone()]).unwrap();
+        let another = AgentSessionEventDraft {
+            session_id: AgentSessionId::new("other"),
+            ..input_draft("second")
+        };
+        assert!(trace.append(another).is_err());
+        let conflict = AgentSessionEventDraft {
+            run_id: RunId::new("other"),
+            ..draft.clone()
+        };
+        assert!(matches!(
+            trace.append(conflict),
+            Err(AgentSessionError::EventConflict(_))
+        ));
+        assert!(trace.append(draft).unwrap().exact_duplicate);
+        assert_eq!(trace.records(), &[record]);
+        assert_eq!(
+            trace
+                .append(input_draft("second"))
+                .unwrap()
+                .record
+                .session_seq,
+            2
+        );
+        validate_session_trace(&id, trace.records()).unwrap();
+    }
+
+    #[test]
+    fn failed_publication_does_not_advance_the_trace_or_reserve_an_event_id() {
+        let first = AgentSessionRecord::seal(input_draft("first"), 1).unwrap();
+        let mut trace = ValidatedSessionTrace::new(&first.session_id, vec![first.clone()]).unwrap();
+        let second = input_draft("second");
+        let error = trace.append_with(second.clone(), |prefix, candidate| {
+            assert_eq!(prefix, std::slice::from_ref(&first));
+            assert_eq!(candidate.session_seq, 2);
+            Err(AgentSessionError::StoreUnavailable("write failed".into()))
+        });
+        assert!(matches!(error, Err(AgentSessionError::StoreUnavailable(_))));
+        assert_eq!(trace.records(), &[first]);
+        let saved = trace.append(second.clone()).unwrap();
+        assert!(!saved.exact_duplicate);
+        assert_eq!(saved.record.session_seq, 2);
+        let duplicate = trace
+            .append_with(second, |_, _| panic!("duplicate write"))
+            .unwrap();
+        assert!(duplicate.exact_duplicate);
+        assert_eq!(duplicate.record, saved.record);
     }
 
     #[tokio::test]

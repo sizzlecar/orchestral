@@ -352,7 +352,17 @@ async fn build_agent_host_with_journals(
     if options.config.is_none() && options.cwd.is_some() && local_input_available.is_some() {
         crate::local_sessions::resolve_storage(&mut config, &workspaces.primary)?;
     }
-    let (backend, profile, model, temperature) = resolve_model(&config).await?;
+    let ConfiguredModel {
+        backend,
+        model,
+        profile,
+        temperature,
+    } = configured_model(&config)?;
+    let crate::openai_connection::ResolvedModel {
+        backend,
+        model,
+        capacity_source,
+    } = crate::openai_connection::resolve_model(backend, model).await?;
     let reasoning =
         crate::model_controls::resolve_reasoning(config.agent.reasoning.clone(), profile.as_ref())?;
     let (model_backend, token_meter) = build_model_backend(
@@ -502,16 +512,31 @@ async fn build_agent_host_with_journals(
             sources.join("\n")
         )
     };
+    let source = model_descriptor
+        .extensions
+        .get("orchestral/context-capacity-source")
+        .and_then(serde_json::Value::as_str)
+        .or(capacity_source)
+        .unwrap_or(if declared_context_capacity.is_some() {
+            "backend declaration/configuration"
+        } else {
+            "unknown"
+        });
+    let compaction = match (config.agent.compaction.enabled, config.agent.compaction.strategy) {
+        (false, _) => "disabled",
+        (_, SessionSummarizerStrategy::DeterministicExtractive) => "deterministic extraction",
+        (_, SessionSummarizerStrategy::ModelAssisted) if declared_context_capacity.is_none() =>
+            "deterministic fallback (input_capacity_unknown). Set config.max_context_tokens on the selected backend to its verified context window.",
+        _ => "automatic",
+    };
     let metadata = HostMetadata {
         context_budget: declared_context_capacity.map(|_| agent_config.max_context_tokens),
         workspaces: std::iter::once(workspaces.primary.clone()).chain(workspaces.additional.clone()).collect(),
         journal_location: if config.journal.backend == "memory" { "In memory (this process only)".to_owned() } else { std::fs::canonicalize(&journal_root)?.display().to_string() },
         context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}{}",
             declared_context_capacity.map_or_else(|| "unknown (not reported or configured)".to_owned(), |capacity| format!("{capacity} tokens")),
-            model_descriptor.extensions.get("orchestral/context-capacity-source").and_then(serde_json::Value::as_str)
-                .unwrap_or(if declared_context_capacity.is_some() { "backend declaration/configuration" } else { "unknown; Host fallback or explicit budget" }),
-            agent_config.max_context_tokens, output_budget, output_budget_source,
-            if config.agent.compaction.enabled { "automatic" } else { "disabled" },
+            source, agent_config.max_context_tokens, output_budget, output_budget_source,
+            compaction,
             agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n"),
             reference_summary),
         models: config.providers.models.clone(),
@@ -835,15 +860,7 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
         match entry_mode {
             EntryMode::HeadlessPrompt(input) => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
-                run_turn(
-                    &client,
-                    &host.approvals,
-                    1,
-                    input,
-                    local_input_available,
-                    resumed,
-                )
-                .await
+                run_turn(&client, &host, 1, input, local_input_available, resumed).await
             }
             EntryMode::HeadlessPipe => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
@@ -855,15 +872,7 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 if input.trim().is_empty() {
                     bail!("stdin pipe did not contain an Agent prompt")
                 }
-                run_turn(
-                    &client,
-                    &host.approvals,
-                    1,
-                    input,
-                    local_input_available,
-                    resumed,
-                )
-                .await
+                run_turn(&client, &host, 1, input, local_input_available, resumed).await
             }
             EntryMode::Tui => {
                 crate::tui::run_tui(
@@ -2168,22 +2177,17 @@ pub(crate) fn configured_model(config: &OrchestralConfig) -> anyhow::Result<Conf
     })
 }
 
-async fn resolve_model(
-    config: &OrchestralConfig,
-) -> anyhow::Result<(
-    orchestral_core::config::BackendSpec,
-    Option<ModelProfile>,
-    String,
-    f32,
-)> {
-    let ConfiguredModel {
-        backend,
-        model,
-        profile,
-        temperature,
-    } = configured_model(config)?;
-    let (backend, model) = crate::openai_connection::resolve_model(backend, model).await?;
-    Ok((backend, profile, model, temperature))
+fn stream_progress_timeout(backend: &BackendSpec) -> anyhow::Result<Option<Duration>> {
+    let Some(value) = backend.config.get("stream_progress_timeout_secs") else {
+        return Ok(None);
+    };
+    let timeout = value
+        .as_u64()
+        .filter(|secs| *secs > 0)
+        .map(Duration::from_secs)
+        .filter(|timeout| std::time::Instant::now().checked_add(*timeout).is_some())
+        .context("backend config.stream_progress_timeout_secs must be a positive integer within the supported timer range")?;
+    Ok(Some(timeout))
 }
 
 pub(crate) fn build_model_backend(
@@ -2204,6 +2208,7 @@ pub(crate) fn build_model_backend(
             .or_else(|| backend.get_config("timeout_secs"))
             .unwrap_or(300),
     );
+    let progress_timeout = stream_progress_timeout(backend)?;
     let max_context_tokens = backend.get_config("max_context_tokens");
     match backend.kind.trim().to_ascii_lowercase().as_str() {
         "google" | "gemini" => {
@@ -2269,6 +2274,7 @@ pub(crate) fn build_model_backend(
                 max_buffered_events,
             })
             .context("build Gemini ModelBackend")?
+            .with_stream_progress_timeout(progress_timeout)
             .with_reasoning_preference(reasoning)
             .context("configure Gemini reasoning")?
             .with_response_header_timeout(Duration::from_secs(
@@ -2324,6 +2330,7 @@ pub(crate) fn build_model_backend(
                     max_buffered_events,
                 })
                 .context("build OpenAI-compatible ModelBackend")?
+                .with_stream_progress_timeout(progress_timeout)
                 .with_api(api)
                 .with_sampling(sampling)
                 .context("configure OpenAI-compatible sampling")?
@@ -2436,7 +2443,7 @@ async fn start_or_continue_turn(
 
 async fn run_turn(
     client: &AgentClient,
-    approval_broker: &Arc<InMemoryHostApprovalBroker>,
+    host: &AgentHost,
     turn: u64,
     input: String,
     allow_replies: bool,
@@ -2445,12 +2452,32 @@ async fn run_turn(
     let (handle, submitted_request) = start_or_continue_turn(client, resumed, input, turn).await?;
     finish_headless_turn(
         client,
-        approval_broker,
+        &host.approvals,
         handle,
         submitted_request,
         allow_replies,
+        matches!(
+            host.session_history,
+            crate::local_sessions::LocalSessionHistory::Directory(_)
+        ),
     )
     .await
+}
+
+/// Shared by headless output, the live TUI and restored history. A model
+/// failure does not roll back earlier tool effects or authorize a replay.
+pub(crate) fn failure_detail(
+    failure: &orchestral_core::agent_protocol::wire::AgentFailure,
+) -> String {
+    let retry = if failure.retryable {
+        " (retryable)"
+    } else {
+        ""
+    };
+    format!(
+        "[{}]{retry}: {}\nUse recorded results. If an action’s outcome is unclear, check what changed before repeating it.",
+        failure.code, failure.message
+    )
 }
 
 async fn finish_headless_turn(
@@ -2459,6 +2486,7 @@ async fn finish_headless_turn(
     handle: orchestral_runtime::AgentRunHandle,
     submitted_request: Option<RequestId>,
     allow_replies: bool,
+    persistent_session: bool,
 ) -> anyhow::Result<()> {
     let run_id = handle.run_id().clone();
     let mut events = handle.subscribe().await.context("subscribe to Agent Run")?;
@@ -2538,16 +2566,21 @@ async fn finish_headless_turn(
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Failed { failure },
         } => {
-            bail!(
-                "Agent Run failed [{}]{}: {}",
-                failure.code,
-                if failure.retryable {
-                    " (retryable)"
-                } else {
-                    ""
-                },
-                failure.message
-            )
+            let detail = failure_detail(failure);
+            if !persistent_session {
+                bail!("Agent Run failed {detail}\nThis session was in memory only.")
+            }
+            let id = client.session_id().as_str();
+            // Session IDs can be supplied by scripts. Only print a runnable
+            // command when the ID is a plain argument on every supported shell.
+            if !id.starts_with('-')
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+            {
+                bail!("Agent Run failed {detail}\nContinue with `orchestral resume {id}` using the same workspace and configuration.")
+            }
+            bail!("Agent Run failed {detail}\nResume session {id:?} in the same workspace.")
         }
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Incomplete { reason },
@@ -2855,7 +2888,7 @@ mod entry_mode_tests {
         let broker = Arc::new(InMemoryHostApprovalBroker::new([7; 32]).unwrap());
         let error = tokio::time::timeout(
             Duration::from_secs(2),
-            finish_headless_turn(&client, &broker, handle, None, false),
+            finish_headless_turn(&client, &broker, handle, None, false, false),
         )
         .await
         .expect("a disconnected provider cannot supply more events")
@@ -2947,6 +2980,47 @@ mod entry_mode_tests {
         assert!(InputMode::Interactive
             .resolve(&EntryMode::HeadlessPipe, false)
             .is_err());
+    }
+
+    #[test]
+    fn stream_progress_timeout_is_opt_in_and_rejects_invalid_limits_before_connecting() {
+        use serde_json::json;
+        let build = |config| {
+            let backend = serde_json::from_value(json!({
+                "name": "local", "kind": "openai", "endpoint": "http://127.0.0.1:1/v1",
+                "config": config,
+            }))
+            .unwrap();
+            super::build_model_backend(
+                &backend,
+                "local-model",
+                0.6,
+                None,
+                8,
+                None,
+                Default::default(),
+            )
+            .map(|(backend, _)| backend.stream_progress_timeout())
+        };
+        let mut config = json!({"auth": "none", "stream_idle_timeout_secs": 10});
+        assert_eq!(build(config.clone()).unwrap(), None);
+        config["stream_progress_timeout_secs"] = json!(7);
+        assert_eq!(
+            build(config.clone()).unwrap(),
+            Some(std::time::Duration::from_secs(7))
+        );
+        for invalid in [
+            json!(0),
+            json!(-1),
+            json!("7"),
+            json!(1.5),
+            json!(null),
+            json!(u64::MAX),
+        ] {
+            config["stream_progress_timeout_secs"] = invalid;
+            let error = build(config.clone()).unwrap_err();
+            assert!(error.to_string().contains("stream_progress_timeout_secs"));
+        }
     }
 
     #[test]

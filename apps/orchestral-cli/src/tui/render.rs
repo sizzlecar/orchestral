@@ -1197,7 +1197,7 @@ fn composer_placeholder(phase: UiPhase) -> &'static str {
         UiPhase::WaitingInput => "Type your response…",
         UiPhase::WaitingApproval => "Press a to allow or d to deny",
         UiPhase::Cancelling => "Stopping the current run…",
-        UiPhase::Failed => "Ask Orchestral to retry another way…",
+        UiPhase::Failed => "Continue in this session…",
         UiPhase::Incomplete => "Continue from the recorded progress…",
         _ => "Ask Orchestral to do anything…",
     }

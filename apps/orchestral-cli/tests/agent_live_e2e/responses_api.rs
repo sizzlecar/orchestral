@@ -125,7 +125,15 @@ fn responses_cli_edits_through_guarded_tools_and_restores_native_history_after_r
             }),
             Box::new(move |request| {
                 assert_replay(request, 2);
-                reply(text("done", "SOURCE_UPDATED"), streaming)
+                let mut answer = reply(text("done", "SOURCE_UPDATED"), streaming);
+                if streaming {
+                    // Both effects are committed before the provider sends
+                    // heartbeats while preparing its final answer.
+                    let mut body = b"data: {\"type\":\"keepalive\"}\n\n".repeat(2);
+                    body.append(&mut answer.body);
+                    answer.body = body;
+                }
+                answer
             }),
             Box::new(move |request| {
                 assert_replay(request, 2);
@@ -180,6 +188,283 @@ fn responses_cli_edits_through_guarded_tools_and_restores_native_history_after_r
             tool_exchanges(&session_records(&workspace)).len(),
             2,
             "restart must preserve completed effects"
+        );
+    }
+}
+
+fn heartbeat_server(
+    ws: &TestWorkspace,
+    progress_secs: Option<u64>,
+    pings: usize,
+) -> (mpsc::Receiver<()>, JoinHandle<Vec<CapturedHttpRequest>>) {
+    let (started, active) = mpsc::channel();
+    let (endpoint, server) = spawn_fixture_server_with_writer(
+        vec![Box::new(|_| reply(text("done", "FINAL_ANSWER"), true))],
+        None,
+        LOCAL_PROCESS_TIMEOUT,
+        move |stream, answer| {
+            let headers =
+                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n";
+            stream.write_all(headers).unwrap();
+            for ping in 0..pings {
+                if stream
+                    .write_all(b"data: {\"type\":\"keepalive\"}\n\n")
+                    .is_err()
+                {
+                    return; // The client timed out or cancelled.
+                }
+                if ping == 1 {
+                    let _ = started.send(());
+                }
+                thread::sleep(Duration::from_millis(100));
+            }
+            let _ = stream.write_all(&answer.body);
+        },
+    );
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    ws.rewrite_config(|config| {
+        // Keep the ordinary retry policy active. A progress timeout
+        // must end this attempt without issuing a second generation.
+        assert!(config["agent"]["model_retry"]["max_retries"]
+            .as_u64()
+            .is_some_and(|n| n > 0));
+        let openai = config["providers"]["backends"]
+            .as_sequence_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|b| b["name"] == "openai")
+            .unwrap();
+        openai["config"]["stream_idle_timeout_secs"] = 1.into();
+        if let Some(seconds) = progress_secs {
+            openai["config"]["stream_progress_timeout_secs"] = seconds.into();
+        }
+    });
+    (active, server)
+}
+
+#[test]
+fn responses_progress_timeout_allows_tui_cancellation_during_heartbeats() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("responses-progress-cancel");
+    let (active, server) = heartbeat_server(&ws, Some(5), 20);
+    let mut tui = PtyHarness::spawn(local_tui_command(
+        &ws,
+        "progress-cancel",
+        "Answer the user.",
+    ));
+    tui.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste("Hello");
+    active.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+    tui.send(&[0x03]);
+    tui.wait_for_text("cancelled", LOCAL_PROCESS_TIMEOUT);
+    tui.send(&[0x04]);
+    let output = tui.finish(LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.text());
+    assert_eq!(server.join().unwrap().len(), 1);
+    assert_eq!(run_payload_count(&ws, "run_cancelled"), 1);
+    assert_eq!(run_payload_count(&ws, "run_failed"), 0);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+    assert_eq!(checkpoint_event_count(&ws, "model_retry_scheduled"), 0);
+}
+
+#[test]
+fn responses_progress_timeout_is_opt_in_and_heartbeats_only_reset_network_idle() {
+    let _guard = local_e2e_guard();
+    // A delayed answer stays within the network read budget thanks to pings.
+    // Only the independent progress budget can expire before the answer.
+    for (progress_secs, pings, succeeds) in
+        [(Some(1), 15, false), (Some(1), 2, true), (None, 15, true)]
+    {
+        let ws = TestWorkspace::new("responses-progress-timeout");
+        let (_, server) = heartbeat_server(&ws, progress_secs, pings);
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "progress-timeout", "Hello", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        let stderr = output.stderr_text();
+        assert_eq!(output.status.success(), succeeds, "{stderr}");
+        if !succeeds {
+            assert!(stderr.contains("[model_unavailable]"), "{stderr}");
+            assert!(stderr.contains("model progress timeout"), "{stderr}");
+            assert!(!stderr.contains("(retryable)"), "{stderr}");
+        }
+        assert_eq!(server.join().unwrap().len(), 1);
+        assert_eq!(checkpoint_event_count(&ws, "model_retry_scheduled"), 0);
+        assert_eq!(run_payload_count(&ws, "run_failed"), usize::from(!succeeds));
+        assert_eq!(
+            payload_count(&session_records(&ws), "run_output_committed"),
+            usize::from(succeeds)
+        );
+        assert_eq!(
+            run_payload_count(&ws, "delivery_committed"),
+            usize::from(succeeds)
+        );
+        assert_eq!(
+            output.stdout_text().matches("FINAL_ANSWER").count(),
+            usize::from(succeeds)
+        );
+    }
+}
+
+#[test]
+fn responses_failure_after_tool_keeps_the_cli_session_resumable() {
+    check_responses_failure_after_tool(false);
+}
+
+#[test]
+fn responses_failure_after_tool_stops_the_tui_and_keeps_the_evidence() {
+    check_responses_failure_after_tool(true);
+}
+
+#[test]
+fn cli_failure_does_not_print_an_unusable_resume_command() {
+    let _guard = local_e2e_guard();
+    for (memory, session, notice) in [
+        (true, "unsaved", "in memory only"),
+        (
+            false,
+            "session with spaces",
+            "Resume session \"session with spaces\"",
+        ),
+    ] {
+        let ws = TestWorkspace::new("failure-resume");
+        if memory {
+            ws.rewrite_config(|value| value["journal"]["backend"] = "memory".into());
+        }
+        let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(|_| reply(vec![], true))]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let first = run_to_completion(
+            local_default_agent_command(&ws, session, "Hello", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(!first.status.success());
+        let stderr = first.stderr_text();
+        assert!(stderr.contains(notice), "{stderr}");
+        assert!(!stderr.contains("orchestral resume"), "{stderr}");
+        assert_eq!(server.join().unwrap().len(), 1);
+    }
+}
+
+fn check_responses_failure_after_tool(tui: bool) {
+    const SESSION: &str = "failed-after-write";
+    const FOLLOW_UP: &str = "Summarize the recorded change.";
+    let _guard = local_e2e_guard();
+    for (event, code, reason) in [
+        (
+            json!({"type":"response.unsupported"}),
+            "model_unsupported",
+            "unsupported Responses event type 'response.unsupported'",
+        ),
+        (
+            json!({"type":"response.completed", "response":{"status":"completed","output":[]}}),
+            "model_protocol",
+            "Responses completed without deliverable text or Tool calls",
+        ),
+    ] {
+        let ws = TestWorkspace::new("failed-after-write");
+        ws.disable_exec();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                reply(
+                    call(
+                        "save",
+                        "file_write",
+                        json!({"path":"saved.txt","mode":"create","content":"saved once"}),
+                    ),
+                    true,
+                )
+            }),
+            Box::new(move |_| sse_response(format!("data: {event}\n\n"))),
+            Box::new(|request| {
+                assert!(request.body["input"].to_string().contains(FOLLOW_UP));
+                reply(text("summary", "RECORDED_CHANGE_VISIBLE"), true)
+            }),
+        ]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let assert_failure = |message: &str| {
+            for expected in [
+                "Run failed",
+                code,
+                reason,
+                "recorded results",
+                "before repeating",
+            ] {
+                assert!(message.contains(expected), "missing {expected}: {message}");
+            }
+        };
+        if tui {
+            let start = || {
+                PtyHarness::spawn_with_size(
+                    local_tui_command(&ws, SESSION, "Save changes."),
+                    130,
+                    30,
+                )
+            };
+            let mut first = start();
+            first.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+            first.send_paste("Save the file.");
+            let screen = first.wait_for_screen(
+                |s| {
+                    s.contains("Run failed")
+                        && s.contains("Continue in this session")
+                        && !s.contains("Working")
+                },
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert_failure(&screen);
+            assert!(!screen.contains("replied"));
+            first.send(&[0x04]);
+            assert!(first.finish(LOCAL_PROCESS_TIMEOUT).status.success());
+            let mut next = start();
+            let history = next.wait_for_screen(
+                |s| s.contains("Run failed") && s.contains("Ask Orchestral"),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert_failure(&history);
+            next.send_paste(FOLLOW_UP);
+            next.wait_for_screen(
+                |s| s.contains("RECORDED_CHANGE_VISIBLE") && s.contains("replied"),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            next.send(&[0x04]);
+            assert!(next.finish(LOCAL_PROCESS_TIMEOUT).status.success());
+        } else {
+            let first = run_to_completion(
+                local_default_agent_command(&ws, SESSION, "Save the file.", true, true),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert!(!first.status.success());
+            assert_failure(&first.stderr_text());
+            assert!(first
+                .stderr_text()
+                .contains("orchestral resume failed-after-write"));
+            let next = run_to_completion(
+                session_history::resume_command(&ws, SESSION, FOLLOW_UP),
+                LOCAL_PROCESS_TIMEOUT,
+            );
+            assert!(next.status.success(), "{}", next.stderr_text());
+            assert_eq!(next.stdout_text().trim(), "RECORDED_CHANGE_VISIBLE");
+        }
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), 3);
+        let saved_result = |request: &CapturedHttpRequest| {
+            let input = request.body["input"].as_array().unwrap();
+            let outputs: Vec<_> = input
+                .iter()
+                .filter(|item| item["type"] == "function_call_output" && item["call_id"] == "save")
+                .collect();
+            assert_eq!(outputs.len(), 1, "{input:?}");
+            let output = tool_content::decode_tool_envelope(outputs[0]["output"].as_str().unwrap());
+            assert_eq!(output["is_error"], false);
+            output
+        };
+        assert_eq!(saved_result(&requests[1]), saved_result(&requests[2]));
+        assert_eq!(run_payload_count(&ws, "run_failed"), 1);
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+        assert_eq!(journal_files(&ws, "effect-").len(), 1);
+        assert_eq!(
+            fs::read_to_string(ws.path("saved.txt")).unwrap(),
+            "saved once"
         );
     }
 }

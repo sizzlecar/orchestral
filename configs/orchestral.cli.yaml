@@ -40,6 +40,8 @@ providers:
       config:
         # Official OpenAI uses responses; other services use chat_completions.
         # api: responses
+        # Optional for all backends. Heartbeats do not count as model output.
+        # stream_progress_timeout_secs: 120
         stream_idle_timeout_secs: 300
     - name: google
       kind: gemini

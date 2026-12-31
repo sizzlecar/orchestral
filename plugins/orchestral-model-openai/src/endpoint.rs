@@ -155,12 +155,20 @@ fn parse_model_metadata(value: &serde_json::Value) -> Result<Vec<DiscoveredModel
         else {
             continue;
         };
-        // Optional OpenAI-compatible serving metadata, not a nominal model
-        // window inferred from its name. Older endpoints may omit this field.
-        let capacity = model
-            .get("max_model_len")
-            .and_then(serde_json::Value::as_u64)
-            .filter(|tokens| *tokens > 0);
+        // Only explicit, full-window declarations count. A routed service
+        // can advertise a lower limit than the model catalog does.
+        let capacity = [
+            model.get("max_model_len"),
+            model.get("context_length"),
+            model.get("context_window"),
+            model.get("max_context_tokens"),
+            model.pointer("/top_provider/context_length"),
+        ]
+        .into_iter()
+        .flatten()
+        .filter_map(serde_json::Value::as_u64)
+        .filter(|tokens| *tokens > 0)
+        .min();
         let reasoning = parse_reasoning_metadata(model, index)?;
         match models.entry(id.to_owned()) {
             std::collections::btree_map::Entry::Occupied(mut entry) => {
@@ -376,6 +384,25 @@ mod tests {
             .iter()
             .filter(|m| m.id != "known")
             .all(|m| m.max_context_tokens.is_none()));
+    }
+
+    #[test]
+    fn full_window_declarations_use_the_smallest_positive_integer() {
+        for key in ["context_length", "context_window", "max_context_tokens"] {
+            let models = parse_model_metadata(&json!({"data": [
+                {"id": "known", (key): 65536},
+                {"id": "unknown", (key): "65536", "max_input_tokens": 4096, "max_tokens": 1024}
+            ]}))
+            .unwrap();
+            assert_eq!(models[0].max_context_tokens, Some(65536));
+            assert_eq!(models[1].max_context_tokens, None);
+        }
+        let models = parse_model_metadata(&json!({"data": [
+            {"id": "routed", "context_length": 131072, "top_provider": {"context_length": 8192}},
+            {"id": "routed", "max_model_len": 65536, "context_window": 0}
+        ]}))
+        .unwrap();
+        assert_eq!(models[0].max_context_tokens, Some(8192));
     }
 
     #[test]

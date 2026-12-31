@@ -289,6 +289,7 @@ pub(super) async fn local_snapshot_and_refresh(
             include_thoughts: backend.include_thoughts,
             thinking_control: backend.thinking_control,
             response_header_timeout: backend.response_header_timeout,
+            stream_progress_timeout: backend.stream_progress_timeout,
             catalog_url: backend.catalog_url.clone(),
         };
         tokio::spawn(async move {

@@ -3939,9 +3939,22 @@ fn read_with_updates(mut stream: impl Read, updates: mpsc::Sender<Vec<u8>>) -> V
 
 fn session_records(workspace: &TestWorkspace) -> Vec<Value> {
     let files = journal_files(workspace, "session-");
-    assert_eq!(files.len(), 1, "expected one Session journal: {files:?}");
-    serde_json::from_slice(&fs::read(&files[0]).expect("read Session journal"))
-        .expect("parse Session journal")
+    // A session may span numbered segments. Its unnumbered tail sorts last.
+    assert!(!files.is_empty(), "expected a Session journal");
+    let mut records = Vec::<Value>::new();
+    for file in files {
+        let part: Vec<Value> =
+            serde_json::from_slice(&fs::read(file).expect("read Session journal"))
+                .expect("parse Session journal");
+        for row in part {
+            assert_eq!(row["session_seq"], records.len() + 1);
+            if let Some(first) = records.first() {
+                assert_eq!(row["session_id"], first["session_id"]);
+            }
+            records.push(row);
+        }
+    }
+    records
 }
 
 fn payload_count(records: &[Value], kind: &str) -> usize {
@@ -4206,6 +4219,19 @@ fn spawn_observed_fixture_server(
     timeout: Duration,
     after_flush: impl Fn(&str) + Send + 'static,
 ) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
+    spawn_fixture_server_with_writer(handlers, models, timeout, move |stream, response| {
+        let status = response.status;
+        write_http_fixture_response(stream, response);
+        after_flush(status);
+    })
+}
+
+fn spawn_fixture_server_with_writer(
+    handlers: Vec<FixtureHttpHandler>,
+    models: Option<FixtureHttpHandler>,
+    timeout: Duration,
+    write_response: impl Fn(&mut TcpStream, FixtureHttpResponse) + Send + 'static,
+) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind local HTTP fixture");
     listener
         .set_nonblocking(true)
@@ -4260,9 +4286,7 @@ fn spawn_observed_fixture_server(
                 }
                 let response = handler(&request);
                 let repeat = response.repeat_handler;
-                let status = response.status;
-                write_http_fixture_response(&mut stream, response);
-                after_flush(status);
+                write_response(&mut stream, response);
                 captured.push(request);
                 if !repeat {
                     break;
