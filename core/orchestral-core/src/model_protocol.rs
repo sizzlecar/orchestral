@@ -624,6 +624,12 @@ impl ModelError {
 pub trait ModelBackend: Send + Sync {
     fn descriptor(&self) -> ModelDescriptor;
 
+    /// Optional per-attempt limit enforced by the Agent runtime while waiting
+    /// for the first or next decoded output. Independent of transport activity.
+    fn stream_progress_timeout(&self) -> Option<std::time::Duration> {
+        None
+    }
+
     /// Inspect selectable model IDs without generating output. None means the
     /// adapter has no catalog; Some(empty) means the service returned no models.
     async fn list_models(&self) -> Result<Option<Vec<String>>, ModelError> {
@@ -693,6 +699,10 @@ pub trait ModelBackend: Send + Sync {
 
 #[async_trait]
 impl ModelBackend for Arc<dyn ModelBackend> {
+    fn stream_progress_timeout(&self) -> Option<std::time::Duration> {
+        (**self).stream_progress_timeout()
+    }
+
     fn descriptor(&self) -> ModelDescriptor {
         (**self).descriptor()
     }
