@@ -136,7 +136,7 @@ fn publish(path: &Path, bytes: &[u8]) -> Result<Part, AgentSessionError> {
     Ok(Part::new(path.to_owned(), bytes))
 }
 
-fn freeze(tail: &mut Part, last: u64) -> Result<(), AgentSessionError> {
+fn freeze(tail: &Part, last: u64) -> Result<Part, AgentSessionError> {
     let path = segment_path(&tail.path, last);
     match fs::hard_link(&tail.path, &path) {
         Ok(()) => {}
@@ -160,13 +160,17 @@ fn freeze(tail: &mut Part, last: u64) -> Result<(), AgentSessionError> {
             if Digest::sha256(&bytes) != tail.digest {
                 return Err(corrupt("session changed during rollover"));
             }
-            *tail = publish(&path, &bytes)?;
-            return Ok(());
+            return publish(&path, &bytes);
         }
     }
     sync_directory(&path).map_err(session_unavailable)?;
-    tail.path = path;
-    Ok(())
+    Ok(Part {
+        path,
+        digest: tail.digest.clone(),
+        len: tail.len,
+        #[cfg(unix)]
+        token: None,
+    })
 }
 
 /// Cache one checked session per store. A directory browse does not retain a
@@ -259,24 +263,33 @@ impl Snapshot {
         &mut self,
         draft: AgentSessionEventDraft,
     ) -> Result<AgentSessionAppend, AgentSessionError> {
-        let append = self.trace.append(draft)?;
-        if append.exact_duplicate {
-            return Ok(append);
-        }
-        let records = self.trace.records();
-        let previous = records.len() - 1;
-        if let Some(tail) = self.parts.last_mut() {
-            if tail.len >= SEGMENT_BYTES || previous - self.tail_start >= SEGMENT_RECORDS {
-                freeze(tail, previous as u64)?;
-                self.tail_start = previous;
+        self.trace.append_with(draft, |prefix, record| {
+            let rollover = self.parts.last().filter(|tail| {
+                tail.len >= SEGMENT_BYTES || prefix.len() - self.tail_start >= SEGMENT_RECORDS
+            });
+            let start = if rollover.is_some() {
+                prefix.len()
             } else {
-                self.parts.pop();
+                self.tail_start
+            };
+            let records: Vec<_> = prefix[start..].iter().chain([record]).collect();
+            let bytes = serde_json::to_vec(&records)
+                .map_err(|e| corrupt(format!("could not encode session tail: {e}")))?;
+
+            // Keep the old segment paths and prefix until the replacement is
+            // durable. A failed publication can leave a staged segment on disk.
+            let sealed = rollover
+                .map(|tail| freeze(tail, prefix.len() as u64))
+                .transpose()?;
+            let tail = publish(&self.head, &bytes)?;
+            self.parts.pop();
+            if let Some(part) = sealed {
+                self.parts.push(part);
             }
-        }
-        let bytes = serde_json::to_vec(&records[self.tail_start..])
-            .map_err(|e| corrupt(format!("could not encode session tail: {e}")))?;
-        self.parts.push(publish(&self.head, &bytes)?);
-        Ok(append)
+            self.parts.push(tail);
+            self.tail_start = start;
+            Ok(())
+        })
     }
 }
 
@@ -300,16 +313,17 @@ impl FileAgentJournalStore {
                     if !fresh.trace.records().starts_with(old.trace.records()) {
                         return Err(corrupt("session changed its committed prefix"));
                     }
+                    // A rename may have succeeded before directory sync failed.
+                    // Finish that barrier before acknowledging a visible retry.
+                    if fresh.trace.records().len() > old.trace.records().len() {
+                        sync_directory(&fresh.head).map_err(session_unavailable)?;
+                    }
                     *old = fresh;
                 }
             }
             _ => *cache = Some(Snapshot::read(head, id)?),
         }
-        // Do not retain an unpublished mutation, even on a sync error.
-        let mut snapshot = cache.take().expect("session was loaded");
-        let result = op(&mut snapshot)?;
-        *cache = Some(snapshot);
-        Ok(result)
+        op(cache.as_mut().expect("session was loaded"))
     }
 
     pub(super) fn load_session_sync(

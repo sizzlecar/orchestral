@@ -160,10 +160,21 @@ async fn legacy_rollover_survives_staged_writes_and_deduplicates_across_restart(
         store.append(draft("first")).await,
         Err(AgentSessionError::Corrupt(_))
     ));
+    // A failed rotation must neither install the unpublished record nor
+    // allow a shorter tail to replace the verified prefix on the next call.
+    let committed = fs::read(&head).unwrap();
+    seed_legacy(&root, 127);
+    assert!(matches!(
+        store.append(draft("first")).await,
+        Err(AgentSessionError::Corrupt(_))
+    ));
+    fs::write(&head, &committed).unwrap();
+    assert_eq!(store.load_session(&id).await.unwrap().len(), 128);
     assert_eq!(reader.load_session(&id).await.unwrap().len(), 128);
     fs::copy(&head, &segment).unwrap();
     assert_eq!(reader.load_session(&id).await.unwrap().len(), 128);
     let first = store.append(draft("first")).await.unwrap();
+    assert!(!first.exact_duplicate);
     assert_eq!(first.record.session_seq, 129);
     let tail: Vec<AgentSessionRecord> = serde_json::from_slice(&fs::read(&head).unwrap()).unwrap();
     assert_eq!(tail, [first.record]);
@@ -246,11 +257,24 @@ async fn sealed_corruption_and_missing_parts_are_never_accepted_as_a_shorter_ses
 #[tokio::test]
 async fn rolled_back_tail_cannot_reuse_a_committed_sequence_even_on_retry() {
     let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
-    let store = FileAgentJournalStore::open(&root).unwrap();
-    let head = seed_legacy(&root, 1);
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    store.append(draft("first")).await.unwrap();
+    let head = root.join(format!(
+        "session-{}.json",
+        Digest::sha256("session").as_str()
+    ));
     let prefix = fs::read(&head).unwrap();
     store.append(draft("second")).await.unwrap();
     let committed = fs::read(&head).unwrap();
+    let mut conflict = draft("second");
+    conflict.payload = AgentSessionEvent::RunInputCommitted {
+        message: ModelMessage::text(ModelRole::User, "different payload"),
+    };
+    assert!(matches!(
+        store.append(conflict).await,
+        Err(AgentSessionError::EventConflict(_))
+    ));
+    assert_eq!(fs::read(&head).unwrap(), committed);
     fs::write(&head, &prefix).unwrap();
     for _ in 0..2 {
         assert!(matches!(
@@ -269,6 +293,43 @@ async fn rolled_back_tail_cannot_reuse_a_committed_sequence_even_on_retry() {
             .session_seq,
         3
     );
+    drop(store);
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let records = reader
+        .load_session(&draft("first").session_id)
+        .await
+        .unwrap();
+    assert_eq!(records.len(), 3);
+    assert_eq!(records[1].event_id, draft("second").event_id);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn visible_tail_after_an_unacknowledged_publish_is_adopted_once() {
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let first = store.append(draft("first")).await.unwrap().record;
+    let head = root.join(format!(
+        "session-{}.json",
+        Digest::sha256("session").as_str()
+    ));
+
+    // Reproduce the state after rename but before the writer acknowledged
+    // publication. Only the first record is in the writer's checked cache.
+    let second = AgentSessionRecord::seal(draft("second"), 2).unwrap();
+    let bytes = serde_json::to_vec(&[&first, &second]).unwrap();
+    fs::write(&head, &bytes).unwrap();
+    let retry = store.append(draft("second")).await.unwrap();
+    assert!(retry.exact_duplicate);
+    assert_eq!(retry.record, second);
+    assert_eq!(fs::read(&head).unwrap(), bytes);
+
+    let third = store.append(draft("third")).await.unwrap().record;
+    assert_eq!(third.session_seq, 3);
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let history = reader.load_session(&first.session_id).await.unwrap();
+    assert_eq!(history, [first, second, third]);
+    drop(store);
     fs::remove_dir_all(root).unwrap();
 }
 

@@ -449,6 +449,20 @@ impl ValidatedSessionTrace {
         &mut self,
         draft: AgentSessionEventDraft,
     ) -> Result<AgentSessionAppend, AgentSessionError> {
+        self.append_with(draft, |_, _| Ok(()))
+    }
+
+    /// Persist a new sealed record against the checked prefix before updating
+    /// either the trace or its event index. Invalid drafts, conflicts and exact
+    /// retries never invoke the callback. If it fails the prefix stays intact.
+    pub fn append_with(
+        &mut self,
+        draft: AgentSessionEventDraft,
+        persist: impl FnOnce(
+            &[AgentSessionRecord],
+            &AgentSessionRecord,
+        ) -> Result<(), AgentSessionError>,
+    ) -> Result<AgentSessionAppend, AgentSessionError> {
         if draft.session_id != self.session_id {
             return Err(AgentSessionError::InvalidEvent(
                 "Session append crossed a session boundary".into(),
@@ -467,6 +481,7 @@ impl ValidatedSessionTrace {
             };
         }
         let record = AgentSessionRecord::seal(draft, self.records.len() as u64 + 1)?;
+        persist(&self.records, &record)?;
         self.event_indices
             .insert(record.event_id.clone(), self.records.len());
         self.records.push(record.clone());
@@ -829,6 +844,28 @@ mod tests {
             2
         );
         validate_session_trace(&id, trace.records()).unwrap();
+    }
+
+    #[test]
+    fn failed_publication_does_not_advance_the_trace_or_reserve_an_event_id() {
+        let first = AgentSessionRecord::seal(input_draft("first"), 1).unwrap();
+        let mut trace = ValidatedSessionTrace::new(&first.session_id, vec![first.clone()]).unwrap();
+        let second = input_draft("second");
+        let error = trace.append_with(second.clone(), |prefix, candidate| {
+            assert_eq!(prefix, std::slice::from_ref(&first));
+            assert_eq!(candidate.session_seq, 2);
+            Err(AgentSessionError::StoreUnavailable("write failed".into()))
+        });
+        assert!(matches!(error, Err(AgentSessionError::StoreUnavailable(_))));
+        assert_eq!(trace.records(), &[first]);
+        let saved = trace.append(second.clone()).unwrap();
+        assert!(!saved.exact_duplicate);
+        assert_eq!(saved.record.session_seq, 2);
+        let duplicate = trace
+            .append_with(second, |_, _| panic!("duplicate write"))
+            .unwrap();
+        assert!(duplicate.exact_duplicate);
+        assert_eq!(duplicate.record, saved.record);
     }
 
     #[tokio::test]
