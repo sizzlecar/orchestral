@@ -86,6 +86,7 @@ impl OpenAiCompatibleConfig {
 pub struct OpenAiCompatibleBackend {
     client: Client,
     config: OpenAiCompatibleConfig,
+    stream_progress_timeout: Option<Duration>,
     sampling: OpenAiSamplingConfig,
     reasoning: Option<OpenAiReasoningControl>,
     tool_result_format: OpenAiToolResultFormat,
@@ -107,10 +108,17 @@ impl OpenAiCompatibleBackend {
             client,
             config,
             sampling: OpenAiSamplingConfig::default(),
+            stream_progress_timeout: None,
             reasoning: None,
             tool_result_format: OpenAiToolResultFormat::default(),
             api,
         })
+    }
+
+    /// Set the Agent runtime's optional limit between model output events.
+    pub fn with_stream_progress_timeout(mut self, timeout: Option<Duration>) -> Self {
+        self.stream_progress_timeout = timeout;
+        self
     }
 
     /// Override the service default, including Responses-compatible proxies.
@@ -392,6 +400,10 @@ impl ModelTokenMeter for OpenAiCompatibleBackend {
 
 #[async_trait]
 impl ModelBackend for OpenAiCompatibleBackend {
+    fn stream_progress_timeout(&self) -> Option<Duration> {
+        self.stream_progress_timeout
+    }
+
     fn reasoning_preference_candidates(&self) -> Vec<ReasoningPreference> {
         OpenAiReasoningEffort::ALL
             .into_iter()

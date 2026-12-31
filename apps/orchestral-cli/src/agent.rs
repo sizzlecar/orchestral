@@ -2177,6 +2177,19 @@ pub(crate) fn configured_model(config: &OrchestralConfig) -> anyhow::Result<Conf
     })
 }
 
+fn stream_progress_timeout(backend: &BackendSpec) -> anyhow::Result<Option<Duration>> {
+    let Some(value) = backend.config.get("stream_progress_timeout_secs") else {
+        return Ok(None);
+    };
+    let timeout = value
+        .as_u64()
+        .filter(|secs| *secs > 0)
+        .map(Duration::from_secs)
+        .filter(|timeout| std::time::Instant::now().checked_add(*timeout).is_some())
+        .context("backend config.stream_progress_timeout_secs must be a positive integer within the supported timer range")?;
+    Ok(Some(timeout))
+}
+
 pub(crate) fn build_model_backend(
     backend: &BackendSpec,
     model: &str,
@@ -2195,6 +2208,7 @@ pub(crate) fn build_model_backend(
             .or_else(|| backend.get_config("timeout_secs"))
             .unwrap_or(300),
     );
+    let progress_timeout = stream_progress_timeout(backend)?;
     let max_context_tokens = backend.get_config("max_context_tokens");
     match backend.kind.trim().to_ascii_lowercase().as_str() {
         "google" | "gemini" => {
@@ -2260,6 +2274,7 @@ pub(crate) fn build_model_backend(
                 max_buffered_events,
             })
             .context("build Gemini ModelBackend")?
+            .with_stream_progress_timeout(progress_timeout)
             .with_reasoning_preference(reasoning)
             .context("configure Gemini reasoning")?
             .with_response_header_timeout(Duration::from_secs(
@@ -2315,6 +2330,7 @@ pub(crate) fn build_model_backend(
                     max_buffered_events,
                 })
                 .context("build OpenAI-compatible ModelBackend")?
+                .with_stream_progress_timeout(progress_timeout)
                 .with_api(api)
                 .with_sampling(sampling)
                 .context("configure OpenAI-compatible sampling")?
@@ -2964,6 +2980,47 @@ mod entry_mode_tests {
         assert!(InputMode::Interactive
             .resolve(&EntryMode::HeadlessPipe, false)
             .is_err());
+    }
+
+    #[test]
+    fn stream_progress_timeout_is_opt_in_and_rejects_invalid_limits_before_connecting() {
+        use serde_json::json;
+        let build = |config| {
+            let backend = serde_json::from_value(json!({
+                "name": "local", "kind": "openai", "endpoint": "http://127.0.0.1:1/v1",
+                "config": config,
+            }))
+            .unwrap();
+            super::build_model_backend(
+                &backend,
+                "local-model",
+                0.6,
+                None,
+                8,
+                None,
+                Default::default(),
+            )
+            .map(|(backend, _)| backend.stream_progress_timeout())
+        };
+        let mut config = json!({"auth": "none", "stream_idle_timeout_secs": 10});
+        assert_eq!(build(config.clone()).unwrap(), None);
+        config["stream_progress_timeout_secs"] = json!(7);
+        assert_eq!(
+            build(config.clone()).unwrap(),
+            Some(std::time::Duration::from_secs(7))
+        );
+        for invalid in [
+            json!(0),
+            json!(-1),
+            json!("7"),
+            json!(1.5),
+            json!(null),
+            json!(u64::MAX),
+        ] {
+            config["stream_progress_timeout_secs"] = invalid;
+            let error = build(config.clone()).unwrap_err();
+            assert!(error.to_string().contains("stream_progress_timeout_secs"));
+        }
     }
 
     #[test]

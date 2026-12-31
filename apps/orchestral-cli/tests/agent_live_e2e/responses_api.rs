@@ -192,6 +192,120 @@ fn responses_cli_edits_through_guarded_tools_and_restores_native_history_after_r
     }
 }
 
+fn heartbeat_server(
+    ws: &TestWorkspace,
+    progress_secs: Option<u64>,
+    pings: usize,
+) -> (mpsc::Receiver<()>, JoinHandle<Vec<CapturedHttpRequest>>) {
+    let (started, active) = mpsc::channel();
+    let (endpoint, server) = spawn_fixture_server_with_writer(
+        vec![Box::new(|_| reply(text("done", "FINAL_ANSWER"), true))],
+        None,
+        LOCAL_PROCESS_TIMEOUT,
+        move |stream, answer| {
+            let headers =
+                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n";
+            stream.write_all(headers).unwrap();
+            for ping in 0..pings {
+                if stream
+                    .write_all(b"data: {\"type\":\"keepalive\"}\n\n")
+                    .is_err()
+                {
+                    return; // The client timed out or cancelled.
+                }
+                if ping == 1 {
+                    let _ = started.send(());
+                }
+                thread::sleep(Duration::from_millis(100));
+            }
+            let _ = stream.write_all(&answer.body);
+        },
+    );
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    ws.rewrite_config(|config| {
+        // Keep the ordinary retry policy active. A progress timeout
+        // must end this attempt without issuing a second generation.
+        assert!(config["agent"]["model_retry"]["max_retries"]
+            .as_u64()
+            .is_some_and(|n| n > 0));
+        let openai = config["providers"]["backends"]
+            .as_sequence_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|b| b["name"] == "openai")
+            .unwrap();
+        openai["config"]["stream_idle_timeout_secs"] = 1.into();
+        if let Some(seconds) = progress_secs {
+            openai["config"]["stream_progress_timeout_secs"] = seconds.into();
+        }
+    });
+    (active, server)
+}
+
+#[test]
+fn responses_progress_timeout_allows_tui_cancellation_during_heartbeats() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("responses-progress-cancel");
+    let (active, server) = heartbeat_server(&ws, Some(5), 20);
+    let mut tui = PtyHarness::spawn(local_tui_command(
+        &ws,
+        "progress-cancel",
+        "Answer the user.",
+    ));
+    tui.wait_for_screen(|s| s.contains("Ask Orchestral"), LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste("Hello");
+    active.recv_timeout(LOCAL_PROCESS_TIMEOUT).unwrap();
+    tui.send(&[0x03]);
+    tui.wait_for_text("cancelled", LOCAL_PROCESS_TIMEOUT);
+    tui.send(&[0x04]);
+    let output = tui.finish(LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.text());
+    assert_eq!(server.join().unwrap().len(), 1);
+    assert_eq!(run_payload_count(&ws, "run_cancelled"), 1);
+    assert_eq!(run_payload_count(&ws, "run_failed"), 0);
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+    assert_eq!(checkpoint_event_count(&ws, "model_retry_scheduled"), 0);
+}
+
+#[test]
+fn responses_progress_timeout_is_opt_in_and_heartbeats_only_reset_network_idle() {
+    let _guard = local_e2e_guard();
+    // A delayed answer stays within the network read budget thanks to pings.
+    // Only the independent progress budget can expire before the answer.
+    for (progress_secs, pings, succeeds) in
+        [(Some(1), 15, false), (Some(1), 2, true), (None, 15, true)]
+    {
+        let ws = TestWorkspace::new("responses-progress-timeout");
+        let (_, server) = heartbeat_server(&ws, progress_secs, pings);
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "progress-timeout", "Hello", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        let stderr = output.stderr_text();
+        assert_eq!(output.status.success(), succeeds, "{stderr}");
+        if !succeeds {
+            assert!(stderr.contains("[model_unavailable]"), "{stderr}");
+            assert!(stderr.contains("model progress timeout"), "{stderr}");
+            assert!(!stderr.contains("(retryable)"), "{stderr}");
+        }
+        assert_eq!(server.join().unwrap().len(), 1);
+        assert_eq!(checkpoint_event_count(&ws, "model_retry_scheduled"), 0);
+        assert_eq!(run_payload_count(&ws, "run_failed"), usize::from(!succeeds));
+        assert_eq!(
+            payload_count(&session_records(&ws), "run_output_committed"),
+            usize::from(succeeds)
+        );
+        assert_eq!(
+            run_payload_count(&ws, "delivery_committed"),
+            usize::from(succeeds)
+        );
+        assert_eq!(
+            output.stdout_text().matches("FINAL_ANSWER").count(),
+            usize::from(succeeds)
+        );
+    }
+}
+
 #[test]
 fn responses_failure_after_tool_keeps_the_cli_session_resumable() {
     check_responses_failure_after_tool(false);

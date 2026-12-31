@@ -166,6 +166,11 @@ Gemini CLI 默认将 HTTP send 到收到响应头的总时间限制为 45 秒，
 `Unavailable` 进入现有有界重试策略，不重放已经执行的工具；它只能缩短挂起请求的
 恢复等待，不能保证上游推理延迟。SDK 可显式调用 `with_response_header_timeout`。
 
+OpenAI 兼容服务和 Gemini 可在所选 backend 的 `config` 下设置
+`stream_progress_timeout_secs`（正整数，默认关闭）。每次模型请求从启动时计时，
+收到非空正文、推理摘要或工具调用进展后重新计时。网络心跳、用量统计和等待提示
+都不续期。超时只取消本次模型请求，不自动重试，也不延长 Run 截止时间。
+
 模型请求、首个内容事件或流中后续事件等待超过 10 秒时，运行时以 ProgressReported
 报告等待状态；收到后续内容时 UI 恢复内容展示。这一提示保留原有待完成读取，
 不重发请求，不改变重试及取消语义。Gemini 错误详情记录 authentication、response_headers、

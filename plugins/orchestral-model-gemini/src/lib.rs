@@ -110,6 +110,7 @@ pub struct GeminiModelBackend {
     include_thoughts: bool,
     thinking_control: Option<GeminiThinkingControl>,
     response_header_timeout: Duration,
+    stream_progress_timeout: Option<Duration>,
     catalog_url: Option<String>,
 }
 
@@ -224,6 +225,7 @@ impl GeminiModelBackend {
                 generation: 0,
             })),
             response_header_timeout: config.timeout,
+            stream_progress_timeout: None,
             thinking_control: config.thinking_level.map(GeminiThinkingControl::Level),
             config,
             metadata: tokio::sync::OnceCell::new(),
@@ -301,6 +303,12 @@ impl GeminiModelBackend {
         self.thinking_control =
             GeminiThinkingControl::from_preference(&self.config.model, &preference)?;
         Ok(self)
+    }
+
+    /// Set the Agent runtime's optional limit between model output events.
+    pub fn with_stream_progress_timeout(mut self, timeout: Option<Duration>) -> Self {
+        self.stream_progress_timeout = timeout;
+        self
     }
 
     /// Bound the HTTP send through response headers, including connection and
@@ -477,6 +485,10 @@ impl ModelTokenMeter for GeminiModelBackend {
 
 #[async_trait]
 impl ModelBackend for GeminiModelBackend {
+    fn stream_progress_timeout(&self) -> Option<Duration> {
+        self.stream_progress_timeout
+    }
+
     fn reasoning_capabilities(&self) -> ModelReasoningCapabilities {
         GeminiReasoningCapabilities::for_model(&self.config.model)
             .map(|capabilities| ModelReasoningCapabilities {
